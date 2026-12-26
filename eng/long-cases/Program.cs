@@ -19,11 +19,13 @@ Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
     ["GND-19"] = PressLaw,
     ["GND-20"] = WholeShocks,
     ["GND-22"] = BlocksStopAtTheWall,
+    ["GND-23"] = CubesAreThrown,
     ["GND-34"] = RobotStands,
     ["GND-37"] = () => CubeSlides(0, 1) ?? CubeSlides(30, 1),
     ["GND-39"] = () => CubeSlides(0, 5),
     ["GND-41"] = CubesEndTheirThrow,
     ["GND-42"] = CylinderStands,
+    ["GND-48"] = SameBytes,
     ["SOL-29"] = BarBends,
     ["SOL-36"] = BoxMoves,
 };
@@ -137,6 +139,34 @@ static string? BlocksStopAtTheWall()
             return FormattableString.Invariant($"start {i}: it touches at {touches} s, {1000 * depth} mm deep, and it {(stops ? "stops" : "does not stop")}");
     }
     return null;
+}
+
+// The case GND-23 (row S7.10): 300 thrown cubes come to rest on each of their six sides.
+static string? CubesAreThrown()
+{
+    var thrown = SolidScenes.Throws(300, false);
+    var ends = ParallelRuns.Of(thrown.Length, Environment.ProcessorCount, number => SolidScenes.Fall(thrown[number]));
+    var (moves, gain) = (ends.Count(end => end.Side < 0), ends.Max(end => end.Gain));
+    var counts = Enumerable.Range(0, 6).Select(side => ends.Count(end => end.Side == side)).ToArray();
+    var square = counts.Sum(count => (count - 50.0) * (count - 50) / 50);
+    Console.WriteLine(FormattableString.Invariant($"      sides {string.Join(" ", counts)}, chi-square {square}, largest gain {gain} J"));
+    return moves == 0 && square <= 15.0862724527 && gain <= 1e-6 ? null : FormattableString.Invariant($"{moves} cubes are not at rest on a side");
+}
+
+// The case GND-48 (row S7.10): 40 throws in slices, and 60 throws with 1 and 8 workers.
+static string? SameBytes()
+{
+    var thrown = SolidScenes.Throws(60, false);
+    for (var i = 0; i < 40; i++)
+    {
+        var whole = SolidScenes.InSlices(thrown[i], 1000, 1);
+        foreach (var slices in new[] { 4, 40 })
+            if (!whole.AsSpan().SequenceEqual(SolidScenes.InSlices(thrown[i], 1000, slices)))
+                return $"throw {i}: {slices} slices give other bytes";
+    }
+    byte[][] Ends(int workers) => ParallelRuns.Of(thrown.Length, workers, number => SolidScenes.Bytes(SolidScenes.Fall(thrown[number]).End));
+    var (one, eight) = (Ends(1), Ends(8));
+    return Enumerable.Range(0, thrown.Length).Where(i => !one[i].AsSpan().SequenceEqual(eight[i])).Select(i => $"throw {i}: 8 workers give other bytes").FirstOrDefault();
 }
 
 // The case GND-41 (row S7.8): 150 cubes that a person throws on a plate with a hole.

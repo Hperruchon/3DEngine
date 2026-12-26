@@ -1,0 +1,74 @@
+---
+id: 1646
+title: The repeated runs of a throw
+status: Active
+phase: S7.10
+opened: 2026-12-26
+depends-on: [1642]
+governed-by: [0275, 0289, 0291, 0292, 0402, 0801, 0811]
+writes:
+  create:
+    - Design.Mechanics/Ground/RepeatedRuns.cs
+    - Design.Mechanics/ParallelRuns.cs
+    - Design.Tests/Mechanics/Ground/RepeatedRunsTests.cs
+    - docs/adr/0811-parallel-runs-give-the-same-bytes.md
+    - tasks/TASK-1646-repeated-runs.md
+  modify:
+    - Design.Tests/Governance/DeterminismCallGateTests.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Mechanics/CheckMotionTests.cs
+    - Design.Tests/Mechanics/Ground/GroundShockTests.cs
+    - Design.Tests/Mechanics/Ground/SolidScenes.cs
+    - Design.Tests/Mechanics/RealShapeTests.cs
+    - docs/CURRENT-STATE.md
+    - docs/adr/README.md
+    - docs/design/lane/done.json
+    - docs/design/sheets/sol-chocs-marche.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/templates.md
+    - eng/long-cases/Program.cs
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Mechanics/Cases/**
+    - CLAUDE.md
+---
+
+## Context
+A small change of the start can change the word of a motion. The section 6.8 of the sheet asks then for 60 runs. One processor is too slow for them.
+
+## Goal
+60 runs give one word and the range of the risk. The number of threads and the size of a slice change no byte.
+
+## Scope (in)
+- The cases GND-23 (K23), GND-24 (K24) and GND-48 (K48). 10 throws are in the tests, and 300 in `eng/long-cases`.
+- The rule of the parallel runs (ADR-0811) and its gate.
+- Three slow tests of the rows before, below one second, in their own commit.
+
+## Scope (out)
+- The three changes of the start (friction, place, angle), the slices of a long run in the app, and the card: S7.12.
+- The line of the rule in `CLAUDE.md`. The owner or the session that he speaks with adds it.
+
+## Acceptance criteria
+- [x] The three cases pass.
+- [x] The bytes are the same with 1, 3 and 8 threads, and with slices of 1, 4 and 40 steps.
+- [x] The word is never "good", and each run with no answer is counted and named.
+- [x] The gate refuses a parallel loop that no other rule sees.
+- [ ] Another agent reviewed the range.
+
+## Progress
+- 2026-12-26: the code exists. The 300 throws of GND-23 all come to rest. The sides have 56, 41, 55, 54, 57 and 37 cubes: chi-square 7.5, below 20.5. The largest
+  gain of energy is 1.2e-15 J.
+- 2026-12-26: a parallel sum in `GroundRun` passed each old gate. The new rule of `DeterminismCallGateTests` refuses it. The rule also found the parallel work of
+  `Solid/Front.cs`, which was there before. Its sums have one order and its tests compare the bits, so it is on the list with its reason.
+- 2026-12-26: three planted faults, each caught: a run with no answer that does not make the risk larger, 60 good runs that give "good", and results in the order of their ends.
+
+## Outcome
+Status: Active
+
+## Method
+Mechanical: the documents, the long cases and the three faster tests.
+Judgement:  a run with no number can be good or refused, so it makes the range of the risk wider on its two sides.
+Weakest:    the gate reads the names of the parallel tools of .NET. A new tool with another name passes until somebody adds it.
+Self-review: the diff was read before the review.

@@ -91,21 +91,88 @@ internal static class SolidScenes
         return (touches, depth, Math.Abs(end.Groups[1].Speeds[0]) < 1e-9 && Math.Abs(GroundScenes.Place(end, 1).X + 0.0006) <= 1e-7);
     }
 
-    // The start of each throw of GND-41.
-    public static (Vector3D Place, UnitQuaternion Turn, double[] Speeds)[] Throws(int count)
+    // The start of each throw of GND-41, on a plate with a hole, or of GND-23, on a floor.
+    public static (Vector3D Place, UnitQuaternion Turn, double[] Speeds)[] Throws(int count, bool onPlate = true)
     {
-        var next = Row(161803);
+        var (seed, size) = onPlate ? (161803, 1) : (314159, 2);
+        var next = Row(seed);
         return [.. Enumerable.Range(0, count).Select(_ =>
         {
-            var place = new Vector3D(120 * next() - 60, 120 * next() - 60, 60 + 40 * next()) * 0.001;
+            var place = onPlate ? new Vector3D(120 * next() - 60, 120 * next() - 60, 60 + 40 * next()) * 0.001 : new(0, 0, 0.1 + 0.1 * next());
             double[] turn;
             do
                 turn = [2 * next() - 1, 2 * next() - 1, 2 * next() - 1, 2 * next() - 1];
             while (turn.Sum(part => part * part) is > 1 or < 0.01);
             var length = Math.Sqrt(turn.Sum(part => part * part));
             return (place, new UnitQuaternion(turn[0] / length, turn[1] / length, turn[2] / length, turn[3] / length),
-                new[] { next() - 0.5, next() - 0.5, -next(), 20 * next() - 10, 20 * next() - 10, 20 * next() - 10 });
+                new[] { size * (next() - 0.5), size * (next() - 0.5), -next(), 20 * next() - 10, 20 * next() - 10, 20 * next() - 10 });
         })];
+    }
+
+    // The cube of GND-23 on its floor: eight corners.
+    public static GroundStep Cube((Vector3D Place, UnitQuaternion Turn, double[] Speeds) thrown, out GroundState start)
+    {
+        var size = new Vector3D(Side, Side, Side);
+        var motion = new GroundStep([new(GroundScenes.Alone(GroundScenes.Solid(0.1, size), thrown.Place, thrown.Turn), true)],
+            [.. GroundScenes.Corners(0, size, GroundScenes.Floor, 0.3, -1, 0.3), .. GroundScenes.Corners(0, size, GroundScenes.Floor, 0.3, 1, 0.3)], []);
+        start = motion.Start([[]], [thrown.Speeds]);
+        return motion;
+    }
+
+    // One throw of GND-23, with steps of 1 ms. Side: the side of the cube that is down at the end, from 0 to 5, or -1 when the cube is not at rest on one side after
+    // 10 s. Gain, in J: the largest energy above the energy of the start. End: the last state.
+    public static (int Side, double Gain, GroundState End) Fall((Vector3D Place, UnitQuaternion Turn, double[] Speeds) thrown)
+    {
+        var motion = Cube(thrown, out var state);
+        double Energy(GroundState at) => motion.Kinetic(at) + 0.1 * 9.81 * GroundScenes.Place(at).Z;
+        var (first, gain, since) = (Energy(state), 0.0, 0);
+        for (var step = 1; step <= 10000; step++)
+        {
+            foreach (var piece in motion.Next(state, step * 0.001, out var fault) ?? throw new InvalidOperationException($"step {step}: {fault}"))
+            {
+                state = piece.End;
+                gain = Math.Max(gain, Energy(state) - first);
+                var speeds = state.Groups[0].Speeds;
+                if (new Vector3D(speeds[0], speeds[1], speeds[2]).Length() >= 0.001 || new Vector3D(speeds[3], speeds[4], speeds[5]).Length() >= 0.01)
+                    since = step;
+            }
+            if (step - since < 500)
+                continue;
+            var turn = state.Groups[0].Base.Turn;
+            var down = new UnitQuaternion(turn.W, -turn.X, -turn.Y, -turn.Z) * new Vector3D(0, 0, -1);
+            double[] sides = [down.X, -down.X, down.Y, -down.Y, down.Z, -down.Z];
+            return (GroundScenes.Place(state).Z - Side / 2 is > -1e-6 and < 1e-6 ? Array.FindIndex(sides, side => side > 1 - 1e-9) : -1, gain, state);
+        }
+        return (-1, gain, state);
+    }
+
+    // The bytes of a state: each number and each word of it.
+    public static byte[] Bytes(GroundState state) =>
+        [.. new[] { state.Time }.Concat(state.Groups.SelectMany(group => new[]
+        {
+            group.Base.Position.X, group.Base.Position.Y, group.Base.Position.Z, group.Base.Turn.W, group.Base.Turn.X, group.Base.Turn.Y, group.Base.Turn.Z,
+        }.Concat(group.Values).Concat(group.Speeds))).Concat(state.Contacts.SelectMany(contact => new[]
+        {
+            contact.Force.X, contact.Force.Y, contact.Force.Z, contact.Place.X, contact.Place.Y, contact.Place.Z,
+            contact.IsClosed ? 1 : 0, contact.IsFlat ? 1 : 0, contact.IsLeaving ? 1 : 0,
+        })).Concat(state.Efforts).SelectMany(BitConverter.GetBytes)];
+
+    // Some steps of 1 ms of a throw of GND-23, in slices (GND-48). Each slice has only what the slice before gave, and a new machine. The bytes of all the states.
+    public static byte[] InSlices((Vector3D Place, UnitQuaternion Turn, double[] Speeds) thrown, int steps, int slices, Func<GroundState, GroundState>? between = null)
+    {
+        Cube(thrown, out var state);
+        var bytes = new List<byte>();
+        for (var slice = 0; slice < slices; slice++)
+        {
+            var motion = Cube(thrown, out _);
+            for (var step = slice * steps / slices + 1; step <= (slice + 1) * steps / slices; step++)
+            {
+                state = motion.Next(state, step * 0.001, out var fault)?[^1].End ?? throw new InvalidOperationException($"step {step}: {fault}");
+                bytes.AddRange(Bytes(state));
+            }
+            state = between?.Invoke(state) ?? state;
+        }
+        return [.. bytes];
     }
 
     // One throw of GND-41 on the plate with a hole. Ends: the cube lies still, or it is over the side. Gain, in J: how much the energy goes up from its lowest value.
