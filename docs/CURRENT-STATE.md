@@ -1865,3 +1865,12 @@ The page « Ce que l'app sait faire » said 59 commands and 22 questions for the
 
 Proofs, on Windows only: the judge of the test is a new body of the new size. What is missing: the drag of a face of a cone.
 New tests: 1. New diagnostic codes: none. Open entries: none new.
+
+## v0.793 — An open joint counts through each chain of joints (P0.529, TASK-1668)
+
+`CheckFits` knew an open joint only between its two bodies. A lid that enters its box by 3 mm was "good" while the slider of a third body was open (R-0503, now closed).
+`OpenJoints.cs` follows each chain of joints between the two bodies. A body that no joint places is on the ground, and an excluded body still counts. `CheckMaking` takes the same word.
+In a loop of joints, one open joint takes the word away, also when the two bodies did not move. A planar joint made from two faces does it too.
+The review found one false "good", with an excluded body: corrected. Two planted faults of two made a test fail. Proofs, on Windows only, with the tests of the fits and of the making.
+
+New tests: 12. New diagnostic codes: none. Open findings: none.

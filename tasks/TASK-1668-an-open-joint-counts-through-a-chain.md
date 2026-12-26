@@ -1,7 +1,7 @@
 ---
 id: 1668
 title: An open joint counts through each chain of joints
-status: Active
+status: Done
 phase: P0.529
 opened: 2026-12-26
 depends-on: [686]
@@ -39,7 +39,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.793
 
 ## Method
 
