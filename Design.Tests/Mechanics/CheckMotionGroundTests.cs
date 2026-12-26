@@ -104,7 +104,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var project = await Floor(bounce: bounce, friction: high, state: state, backend: backend, lowest: low, middle: low == high ? high : "0.205");
         var wedge = await Wedge(project, 5, (0, 0), (40, 15), (5, 40));
         if (hasMotor)
-            await BallArm(project, wedge, (10, 10, 5), "5", face: (await project.Session.Query<ConnectorsInfo>(new GetConnectorsQuery { BodyId = wedge })).Result!.Faces.First(each => each.Reference.ItemId is null).Reference.Element);
+            await BallArm(project, wedge, (10, 10, 5), "5", face: await Top(project, wedge));
         var size = Math.Sqrt(1 + 0.41 * 0.41);
         var motion = await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = $"[{{\"do\":\"wait\",\"for\":\"{time}\"}}]", HeldBodyIds = "", WeightX = 0.41 / size, WeightY = 0, WeightZ = -1 / size, AllowedGap = gap }, "motionId");
         var answer = await Check(project, motion);
@@ -115,6 +115,27 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         var slip = 0.5 * G * 1000 * (0.41 - 0.31) / size * 0.02 * 0.02;
         Assert.InRange(Number(Line(answer), "longest slip"), 0.99 * slip, 1.01 * slip);
     }
+
+    // A corner of the wedge starts 0.9 mm above the floor and lands. The top of its pole of 600 mm then moves 605 x 0.9 / 120 = 4.5 mm: this way decides, and not the one of the mass centre.
+    [NativeManifoldTheory]
+    [InlineData(1.8, Verdict.Depends)]
+    [InlineData(4.5, Verdict.Depends)]
+    [InlineData(50, Verdict.Good)]
+    public async Task A_High_Body_That_Lands_Moves_By_The_Way_Of_Its_Top(double gap, Verdict word)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var project = await Floor(bounce: "0", backend: backend);
+        const double X = 0.9 / 120;
+        var z = Math.Sqrt(1 - X * X);
+        await project.Do(new SetFloorCommand { Height = 0, NormalX = X, NormalY = 0, NormalZ = z, Surface = "steel" });
+        var wedge = await Wedge(project, 5, (0, -60), (120, 1), (5, 60));
+        await project.Join(JointRecord.Fixed, wedge, await Top(project, wedge), await Box(project, (35, -5, 5), (10, 10, 600), "1"));
+        var motion = await project.Do(new AddMotionCommand { MotionName = "Land", Orders = "[{\"do\":\"wait\",\"for\":\"0.02\"}]", HeldBodyIds = "", WeightX = -X, WeightY = 0, WeightZ = -z, AllowedGap = gap }, "motionId");
+        Assert.Equal(word, Line(await Check(project, motion)).Verdict);
+    }
+
+    private static async Task<string> Top(MachineReaderTests.Project project, Guid wedge)
+        => (await project.Session.Query<ConnectorsInfo>(new GetConnectorsQuery { BodyId = wedge })).Result!.Faces.First(each => each.Reference.ItemId is null).Reference.Element;
 
     // A flat body with three corners that touch the floor. No side is parallel to an axis of the floor, so a tilted one comes down on one corner after the other.
     private static async Task<Guid> Wedge(MachineReaderTests.Project project, double height, params (double X, double Y)[] corners)

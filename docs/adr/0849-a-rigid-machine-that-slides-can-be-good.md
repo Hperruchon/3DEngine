@@ -25,7 +25,7 @@ A machine that slips or lands was "it depends" at best (ADR-0843, item 5). One r
 1. **Who can be "good".** A machine that nobody holds, that starts on the floor, and that has no spring and no joint that moves. The motion has a gap. The friction and the bounce of the floor are known.
 2. **The runs.** One run has the middle of each value. Two runs have the ends of each value alone: height, two turns, each friction, each other range. Two runs have the ends of all the frictions together. 60 runs start at
    random places in the ranges. The lowest friction is divided by 1.2 when its state is only "published". `BounceRuns` repeats all of it for each bounce.
-3. **The answer.** Each run gives the room to each limit: the gap less the longest way, the height above the floor of the bodies that start higher, the distance to the other objects, and the border of the feet at the end. The word
+3. **The answer.** Each run gives the room to each limit: the gap less the longest way of a corner of each body or of a contact, the height above the floor of the bodies that start higher, the distance to the other objects, and the border of the feet at the end. The word
    is "good" only if the smallest room is larger than ten times its error, plus all that the values change. The error is the change with the step and with the order of the shocks.
 4. **The tested range.** Mass ratio 100, friction 0 to 1.5, shock 4.43 m/s, 40 contact points (sheet `sol-chocs-marche.md`, section 6.9). Outside it, the word stays "it depends".
 5. **A machine with motors that slides or walks** stays "it depends". Nobody calculates the effort of its motors on a floor where it moves, and a motor that is too weak changes the motion (R-0711).

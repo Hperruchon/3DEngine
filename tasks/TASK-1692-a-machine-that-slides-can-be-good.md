@@ -44,6 +44,7 @@ A held machine, and a machine whose motors move on the floor (R-0711). The row p
 
 ## Progress
 - 2026-12-26: the runs, the word and its table. Before the first commit, a judge with the closed form read 170 random slides: 23 "good", none false. Two planted faults, each one caught: only the middle friction, and a joint with a motor.
+- 2026-12-26: another agent found a false "good" of the line of the floor: a pole of 600 mm on a wedge that lands moves 4.5 mm at its top, with a gap of 1.8 mm. The way counted only the mass centre of the first body. It now counts each corner of each body, and the input is a test.
 
 ## Method
 Second way of the tests: the closed form of a slide.

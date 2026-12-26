@@ -147,9 +147,6 @@ internal sealed class GroundScene
     // How many numbers from 0 to 1 a run of Word takes: the height, two turns, the friction and the bounce of each pair, each mass with a range, two for each spring and those of each motor.
     public int Numbers => middles.Length;
 
-    // A machine that slides or lands has the lowest height, the distance to the nearest object and the room at the border of the contacts at the end, in m.
-    private static readonly double[] WalkMargins = [Length, Length, Length];
-
     // The start of a run, from its numbers: how much higher it is, in m, and its turns around two axes of the floor, in rad.
     public static (double Lift, double One, double Two) Change(IReadOnlyList<double> numbers) => (MostLift * numbers[0], MostTurn * (2 * numbers[1] - 1), MostTurn * (2 * numbers[2] - 1));
 
@@ -188,7 +185,7 @@ internal sealed class GroundScene
         var lowest = Heights(step.Bodies(StartOf(step))[0]).Min();
         step = StepOf(values, new(centres[1] + normal * (lift - lowest), turn), numbers);
 
-        var look = Look(step, orders.End, stop, null, slice, room is null ? null : WalkMargins, room);
+        var look = Look(step, orders.End, stop, null, slice, room is { } part ? [part, Length, Length, Length] : null, room);
         stop.ThrowIfCancellationRequested();
         return (step, look);
     }
@@ -249,11 +246,11 @@ internal sealed class GroundScene
             return (isSeen && look.Motion.Numbers is { } all && all[margins.Length - 1] < 0.5 ? Of(all, gap) : null, Of(look.Motion.Changes, 0), look.Watch is not { HasLanding: false });
         }
 
-        // The way of the first body counts too: in the air nothing slips.
+        // The way of each corner counts too: in the air nothing slips, and a high body that turns moves far at its top.
         double[] Of(IReadOnlyList<double> all, double limit)
         {
-            var way = all.Skip(FirstSlip).Take(bodies.Count).Append(all.Count > 1 ? all[1] : 0).Max();
-            return [limit > 0 ? limit - way : way, .. all.Skip(margins.Length)];
+            var way = all.Skip(FirstSlip).Take(bodies.Count).Append(all.Count > margins.Length ? all[margins.Length] : 0).Max();
+            return [limit > 0 ? limit - way : way, .. all.Skip(margins.Length + 1)];
         }
     }
 
@@ -538,13 +535,22 @@ internal sealed class GroundScene
                 ComesDown(step.Bodies(piece.Start)[0], step.Bodies(now)[0], now.Time, time);
             Sweep(after, time);
             if (room is not null)
-                (all[^3], all[^2], all[^1]) = (isNew ? LowestHeight(now) : Math.Min(all[^3], LowestHeight(now)), isNew ? Nearest() : Math.Min(all[^2], Nearest()), feet.Inside);
+            {
+                // The longest way of a corner of a body, the lowest height, the nearest object and the room at the border of the contacts at the end, in m.
+                var own = all.AsSpan(margins.Length);
+                own[0] = Math.Max(own[0], bodies.Index().Max(body => Moved(body.Index, after, atStart)));
+                (own[1], own[2], own[3]) = (isNew ? LowestHeight(now) : Math.Min(own[1], LowestHeight(now)), isNew ? Nearest() : Math.Min(own[2], Nearest()), feet.Inside);
+            }
             else if (more is not null)
                 Stand(feet, all.AsSpan(margins.Length), now, before, after, isNew);
 
             for (var index = 0; index < moved.Count; index++)
                 all[FirstSlip + bodies.Count + index] = Math.Max(all[FirstSlip + bodies.Count + index], Math.Abs(now.Groups[0].Values[moved[index].Joint - 1 + first] - WantedAt(moved[index].Joint, now.Time)));
         }
+
+        // The longest way of a corner of the body, in m: a body that turns moves more at its far end than at its mass centre.
+        double Moved(int body, BodyMotion[] to, BodyMotion[] from)
+            => bodies[body].Corners.Max(corner => (to[body].Position + to[body].Turn * (corner - centres[body + 1]) - from[body].Position - from[body].Turn * (corner - centres[body + 1])).Length());
 
         // The nearest other object, and the lowest body that starts above the floor, in m.
         double Nearest() => others.Where(other => other.Box is not null).SelectMany(other => swept.Select(own => Distance(own, other.Box!.Value))).Append(Far).Min();
@@ -554,18 +560,15 @@ internal sealed class GroundScene
         {
             var size = (High(swept.Select(own => own.High)) + High(swept.Select(own => own.Low * -1))).Length();
             var (distance, height) = (Nearest(), Math.Min(size, LowestHeight(state)));
-            var move = bodies.Index().Where(body => body.Index == 0 || heights[body.Index] <= Stands).Max(body => Moved(body.Index, atStart));
+            var move = bodies.Index().Where(body => body.Index == 0 || heights[body.Index] <= Stands).Max(body => Moved(body.Index, after, atStart));
             double[] masses = [.. bodies.Select((_, body) => machine.Parts[body + 1].Value!.Value.Mass)];
-            var moved = Math.Sqrt(masses.Select((mass, body) => mass * Moved(body, before) * Moved(body, before)).Sum() / masses.Sum());
+            var moved = Math.Sqrt(masses.Select((mass, body) => mass * Moved(body, after, before) * Moved(body, after, before)).Sum() / masses.Sum());
             (all[0], all[1], all[2], all[3]) = (Math.Max(all[0], feet.Friction), isNew ? feet.Inside : Math.Min(all[1], feet.Inside), isNew ? height : Math.Min(all[2], height), Math.Max(all[3], move));
             (all[4], all[5]) = (isNew ? feet.Load : Math.Min(all[4], feet.Load), Math.Max(all[5], size));
             (all[6], all[7]) = (Math.Min(StandCase.MostGrowth, (isNew ? 1 : all[6]) * watch.Grows(feet, moved, isNew)), isNew ? distance : Math.Min(all[7], distance));
             all[8] = Math.Max(all[8], feet.Push);
             foreach (var joint in legs)
                 watch.Reach[joint] = Math.Max(watch.Reach.GetValueOrDefault(joint), ReachOf(joint, after, state));
-
-            double Moved(int body, BodyMotion[] from)
-                => bodies[body].Corners.Max(corner => (after[body].Position + after[body].Turn * (corner - centres[body + 1]) - from[body].Position - from[body].Turn * (corner - centres[body + 1])).Length());
 
             static Vector3D High(IEnumerable<Vector3D> places) => places.Aggregate((one, two) => new(Math.Max(one.X, two.X), Math.Max(one.Y, two.Y), Math.Max(one.Z, two.Z)));
         }
