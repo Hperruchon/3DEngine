@@ -29,9 +29,10 @@ REP-9, REP-17, REP-23, REP-30).
    `marginLow` and `marginHigh`. A square that has not its whole place on the face is left out, and `W-REPEAT-CUT` names it. The limit of 1000 counts the squares.
 3. **The copies left out.** The new field `skip` holds the copies in text: `2,5` in a row, `2:3,4:1` in a grid. The count starts at 0. All the copies left out
    give `E-REPEAT-VALUE-INVALID`. A number with no copy does nothing, and `W-REPEAT-CUT` names it, so a face that becomes smaller keeps the row.
+   The numbers stay when the pitch or the count changes. The lines on the part then show the places, and « Remettre » puts them back.
 4. **The names.** A face of a grid starts with `r<i>/<j>/`. A groove has `bottom` and no `top`. A hole has only its sides.
-5. **The check.** The step uses the points of item 8 of ADR-0606, with the volume that leaves. A shape that is open at a side, or that goes through, gives
-   `E-REPEAT-NOT-WHOLE`.
+5. **The check.** The step uses the points of item 8 of ADR-0606, with the volume that leaves. A groove can be open on the whole of a side, as at a
+   margin of 0. A groove that is open on a part of a side or that goes through, and a hole that is open at a side, give `E-REPEAT-NOT-WHOLE`.
 6. **The wall.** The window gives the thinnest wall beside a groove from the query of the walls, and warns below the limit of the project. It does not say "good".
 
 ## Consequences

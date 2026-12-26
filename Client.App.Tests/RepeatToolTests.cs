@@ -89,6 +89,7 @@ public sealed class RepeatToolTests
         {
             (Four with { Shape = RepeatShapeCommand.Groove }, "4 rainures, 30,67 mm entre deux.\nParoi la plus mince : 28 mm."),
             (Four with { Shape = RepeatShapeCommand.Groove, Height = 29.5 }, "4 rainures, 30,67 mm entre deux.\nAttention : il reste 0,5 mm de paroi, la limite est 1,2 mm."),
+            (Four with { Shape = RepeatShapeCommand.Groove, Height = 28.804 }, "4 rainures, 30,67 mm entre deux.\nAttention : il reste 1,19 mm de paroi, la limite est 1,2 mm."),
             (Four with { Shape = RepeatShapeCommand.Groove, Height = 30 }, "Refusé : la rainure traverse la paroi."),
             (Four with { Shape = RepeatShapeCommand.Hole, Height = 31 }, "Refusé : la forme sort par un côté de la pièce. Donne une marge plus grande."),
             (Four with { Shape = RepeatShapeCommand.Hole, Margin = 5, Low = 5, High = 5 }, "Refusé : le trou ne traverse pas la paroi, ou il va trop loin. Change la profondeur."),
@@ -126,6 +127,37 @@ public sealed class RepeatToolTests
         var changed = Assert.IsType<SetRepeatCommand>(screen.Log()[^1]);
         Assert.Equal((RepeatShapeCommand.Hole, 4L, null), (changed.Shape, changed.Count2, changed.Skip));
         Assert.Equal("52 trous posés.", screen.Line.Text);
+    });
+
+    // A drawn wall below the limit warns, also when a round face leaves the word undecided. A wall with no complete measure is not shown.
+    [Theory]
+    [InlineData(1.19, LimitCheck.Undecided, true, "Attention : il reste 1,19 mm de paroi, la limite est 1,2 mm.")]
+    [InlineData(1.21, LimitCheck.Undecided, true, "Paroi la plus mince : 1,21 mm.")]
+    [InlineData(1.21, LimitCheck.Undecided, false, "Paroi pas vérifiée.")]
+    public void The_Wall_Of_A_Groove_Warns_Below_The_Limit(double wall, string outcome, bool complete, string line) => TestLanguage.In("fr", () =>
+    {
+        var body = Guid.NewGuid();
+        var check = new LimitCheck(Guid.NewGuid(), LimitCheck.Wall, 1.2, outcome, [new LimitItem(body, null, wall, outcome, true)], CheckBasis.DependsOnData);
+        var answer = new WallsAndGapsInfo([body], [new WallMeasure(body, wall, null, null, complete, true)], null, 0, CheckBasis.DependsOnData, [check]);
+        Assert.Equal(line, RepeatCopies.Wall(answer, body).Replace('\u00a0', ' '));
+    });
+
+    // A tap on a side of the part, in line with a rib, moves the row there and takes no copy out. A tap on the same face keeps the answer.
+    [Fact]
+    public void A_Tap_On_Another_Face_Takes_No_Copy_Out() => TestLanguage.In("fr", () =>
+    {
+        using var screen = Open(false);
+        screen.Do(new RepeatChoiceAction(Four));
+        Settle(screen);
+        var said = Said(screen);
+        screen.Tap(screen.Place(0, 0, 15));
+        Settle(screen);
+        Assert.Equal(said, Said(screen));
+        screen.Tap(screen.Place(-16.33, 30, 0));
+        Settle(screen);
+        Tap(screen, "Créer");
+        var made = Assert.IsType<RepeatShapeCommand>(screen.Log()[^1]);
+        Assert.Equal(("+y", null), (made.Element, made.Skip));
     });
 
     [Fact]

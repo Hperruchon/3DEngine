@@ -2193,3 +2193,12 @@ A phone found one fault: a press on a line was lost when the sheet moved in the 
 Proofs, on Windows only: `OrdersToolTests` at three sizes, `OrderWordsTests`, `PlayBarTests`, and 15 pictures. Not tried on the real phone.
 Open: the window makes one motion, and it does not play an order that waits for a sensor. The check of the motion is S3.9.
 New tests: 41. New diagnostic codes: none. Open findings: none.
+
+## v0.819 — Grooves, holes, a grid and copies left out in a repeat (B6.5, TASK-0694)
+
+- `RepeatShape` and `SetRepeat` have the shapes `groove` and `hole`, a grid (`pitch2`, `count2`) and the copies left out (`skip`) (ADR-0316).
+- The card of the repeat has these choices. A tap on a copy takes it out, and « Remettre » puts all back.
+- The card gives the thinnest wall behind a groove. It warns below the limit of the project, also when the result is undecided.
+- REP-9, REP-17 and REP-23 pass. An old project does not change: the new fields can be absent.
+- One review by another agent: five findings, all corrected. A second tap on the same face no longer leaves the card with "Pas vérifié".
+- Open: a round hole and the other sections. On a phone of 360 x 640 the card hides about half of the part.

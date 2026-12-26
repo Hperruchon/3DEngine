@@ -18,12 +18,13 @@ internal static class RepeatCopies
         return parts.Length > 1 && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out _) ? $"{parts[0][1..]}:{parts[1]}" : parts[0][1..];
     }
 
-    // The copy at a point of the part, or null: seen from above the face, the point is in the outline of the copy.
+    // The copy at a point of the part, or null: the point is in the outline of the copy, seen from above the face, and between its foot and its end.
     public static string? At(RepeatTrial trial, RepeatPlace place, (double X, double Y, double Z) hit, BodyPlacement at)
     {
         ArgumentNullException.ThrowIfNull(trial);
         ArgumentNullException.ThrowIfNull(place);
-        return trial.Ribs.GroupBy(face => Number(face.Reference.Element)).FirstOrDefault(copy => In(copy, place.Along) && (place.Across is not { } across || In(copy, across)))?.Key;
+        return trial.Ribs.GroupBy(face => Number(face.Reference.Element)).FirstOrDefault(copy => In(copy, place.Along) && (place.Across is not { } across
+            || (In(copy, across) && In(copy, BodyActions.Cross((place.Along.X, place.Along.Y, place.Along.Z), (across.X, across.Y, across.Z))))))?.Key;
 
         bool In(IEnumerable<FaceEntry> copy, DatumPoint way)
         {
@@ -52,10 +53,20 @@ internal static class RepeatCopies
     public static async Task<string> Wall(DocumentSession copy, Guid body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(copy);
-        var answer = (await copy.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{body}" }, ct).ConfigureAwait(false)).Result;
-        if (answer?.Limits.Where(check => check.Measure == LimitCheck.Wall && check.Items.Any(item => item.BodyId == body && item.Outcome == LimitCheck.Fail)).MaxBy(check => check.Limit) is { } broken)
-            return WindowTexts.Say("repeat.wall-thin", RepeatTrial.Shown(broken.Items.First(item => item.BodyId == body).Value ?? 0), RepeatTrial.Shown(broken.Limit));
+        return Wall((await copy.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{body}" }, ct).ConfigureAwait(false)).Result, body);
+    }
+
+    // A wall near a round face can be drawn below the limit and stay undecided: it warns too.
+    internal static string Wall(WallsAndGapsInfo? answer, Guid body)
+    {
+        if (answer?.Limits.Where(check => check.Measure == LimitCheck.Wall && check.Items.Any(item => IsBelow(item, check.Limit))).MaxBy(check => check.Limit) is { } broken)
+            return WindowTexts.Say("repeat.wall-thin", Down(broken.Items.First(item => item.BodyId == body).Value ?? 0), RepeatTrial.Shown(broken.Limit));
         return answer?.Walls.FirstOrDefault(wall => wall.BodyId == body) is { Complete: true, Thickness: { } thickness }
-            ? WindowTexts.Say("walls.thickness", RepeatTrial.Shown(thickness)) : WindowTexts.Say("repeat.wall-unknown");
+            ? WindowTexts.Say("walls.thickness", Down(thickness)) : WindowTexts.Say("repeat.wall-unknown");
+
+        bool IsBelow(LimitItem item, double limit) => item.BodyId == body && (item.Outcome == LimitCheck.Fail || (item.Outcome != LimitCheck.Pass && item.Value < limit));
+
+        // A wall is never shown larger than it is.
+        static string Down(double value) => RepeatTrial.Shown(Math.Floor((value * 100) + 0.0001) / 100);
     }
 }

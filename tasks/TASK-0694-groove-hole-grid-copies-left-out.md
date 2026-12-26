@@ -1,7 +1,7 @@
 ---
 id: 0694
 title: Groove, hole, grid and copies left out in a repeat
-status: Active
+status: Done
 phase: B6.5
 opened: 2026-12-26
 depends-on: [0689]
@@ -43,10 +43,12 @@ writes:
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.819
 
 ## Method
 
 - The window runs the same commands as the agent. The words of the wall come from the query of the walls.
+
+- Another agent reviewed the range one time: no false "good". Its five findings are corrected, and it accepted ADR-0316.
 
 Self-review: the author read the diff.

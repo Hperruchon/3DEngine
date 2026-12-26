@@ -35,9 +35,11 @@ internal sealed class RepeatArm : IDisposable
         (Place, Loaded, Choice, More) = (place, loaded, loaded ?? new RepeatChoice(), false);
     }
 
-    // The same choice on another face of the part.
+    // The same choice on another face of the part. The same face again keeps its answer: nothing would ask for a new one.
     public void Move(RepeatPlace place)
     {
+        if (place == Place)
+            return;
         Place = place;
         _trial.Drop();
     }
