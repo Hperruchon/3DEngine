@@ -72,7 +72,7 @@ internal sealed class LoadDivision
     private static double Turn((double X, double Y) a, (double X, double Y) b, (double X, double Y) c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
 
     // The places around the outside, counterclockwise.
-    private static int[] Hull((double X, double Y)[] places)
+    internal static int[] Hull((double X, double Y)[] places)
     {
         int[] sorted = [.. Enumerable.Range(0, places.Length).OrderBy(i => places[i].X).ThenBy(i => places[i].Y)];
         List<int> Side(IEnumerable<int> along)

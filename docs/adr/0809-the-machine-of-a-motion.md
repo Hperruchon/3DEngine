@@ -66,7 +66,7 @@ Good: a later row takes `Best` and the names, and it cannot forget a thing.
 Bad: a free body near the machine gives "pas vérifié", also when it is really out of the way. The person must join it, hold it, or move it away.
 A real collision along the path is a later row.
 
-`CheckMotion` calculates the motion with its orders and gives the word (ADR-0815). Next: S7.12 uses the floor.
+`CheckMotion` calculates the motion with its orders and gives the word (ADR-0815). Next: S7.18 uses the floor.
 
 ## History
 
