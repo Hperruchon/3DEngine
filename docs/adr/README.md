@@ -338,13 +338,17 @@ names. Do not read all of them.
 | [0810](0810-the-floor-and-the-shape-of-a-contact.md) | A project has one floor, and a body has the shape and the surface of its contact with it | Accepted | Contracts, calculation | 0808 | — |
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Accepted | Calculation | — | — |
 | [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813, 0409 |
+| [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
+| [0812](0812-the-electric-part-and-its-sheet.md) | A project keeps its electric parts, and a motor and its electric part have one data sheet | Amended | Contracts, calculation | 0604, 0807 | 0813 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Accepted | Contracts, calculation | 0812 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Accepted | Calculation, queries | — | — |
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 | [0818](0818-the-word-of-a-machine-at-rest.md) | A machine stands only when no small change of its place, of its masses or of its floor makes it fall | Accepted | Calculation, queries | — | — |
+| [0822](0822-a-long-walk-continues-on-a-new-stack.md) | A long walk over the steps of a body continues on a new stack | Accepted | Geometry | 0811 | — |
 | [0823](0823-a-review-after-thirty-milestones-and-no-list-of-files.md) | A review follows thirty product milestones, and a record lists no files | Accepted | Process | — | — |
+| [0824](0824-most-of-a-row-is-its-code.md) | Most of the work of a row is its code, with fewer tests, reviews and planted faults | Accepted | Process, run | 0614 | — |
 
 ## Topics
 
@@ -374,7 +378,7 @@ A withdrawn or superseded record leaves the repository (ADR-0293). Its number is
 `AdrGateTests` reads this line. `docs/INDEX.md` gives the commit that holds the records.
 
 Removed numbers: 0003, 0011, 0084, 0087, 0088, 0093, 0095, 0097, 0099, 0117, 0131, 0175, 0178.
-| [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Accepted | Process, run | 0288, 0290 | — |
+| [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Amended | Process, run | 0288, 0290 | 0824 |
 | [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Amended | Contracts, geometry, assembly | 0239 | 0620 |
 | [0617](0617-the-mirror-of-a-body.md) | The mirror of a body is a new part that follows its source, or the second half of one body | Accepted | Contracts, geometry | 0262 | — |
 | [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Accepted | Contracts, geometry, assembly | 0200, 0239 | — |

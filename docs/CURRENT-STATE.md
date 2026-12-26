@@ -1662,3 +1662,39 @@ New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: no
 A codebase review is due after thirty product milestones, not fifteen (ADR-0823, the owner). The plan starts it at 23 counted rows.
 
 A record has no list of files: the field `affects` left 333 records, the template and the gates, and the front matter gate refuses it. `governed-by` of an open task must name records in force. `AffectsCitationGateTests` is now `AdrCitationGateTests`, and holds only that a cited record exists. `CLAUDE.md` has the new limit and rule 7 of determinism.
+
+## v0.774 — A body with many steps gives its answers (P0.521, TASK-1653)
+
+TASK-1653 closes R-0106 and R-0108. A long chain of steps filled the stack, and .NET stopped the program: 1500 moves of one box stopped it at a new size
+of the box. `DeepWalk` continues the walk on a new stack after each 32 steps. The seven files with a walk that calls itself use it: the exact solid,
+the rebuild, the mass, the hidden parts, the catch, the hollow and the lid. No calculation changes, and a short chain takes the same way as before.
+A chain of 5000 moves takes a new size in less than 0.1 s. It is not a list, and there is no limit on the number of steps.
+ADR-0822 gives the reason, and `DeterminismCallGateTests` names the file: the caller waits, so one thread works at a time.
+
+R-0108 had no fault now: ADR-0609 item 7 corrected it on 2026-12-25. The tests now hold a Union, a Cut and a common part with an independent copy.
+
+New tests: 15. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.775 — Most of the work of a row is its code (P0.525, TASK-1657)
+
+The owner gave the split of the tokens: code 40 to 50 %, planted faults 5 %, less for tests and reviews (ADR-0824).
+A row has one test for each line of its acceptance, at most two planted faults, and one look of a reviewer, only for a calculation that can say
+"good", a gap or the saved form. A second look follows only a false "good" or a lost project.
+Local on Windows: the quick check passes. No gate counts the lines of the tests.
+
+## v0.776 — Read a parameter from a file (P0.523, TASK-1655)
+
+TASK-1655 closes V257. On Windows, a short argument can now give a large data sheet.
+Use `--param k=@path` for a UTF-8 file with up to 65536 bytes of text. Use `--param k=@@name` for the text `@name`.
+The parser keeps line endings and skips an optional byte order mark. The binder still checks each value.
+All six new cases failed with the old parser. The local build and all 49 command line tests passed after the change.
+The local program applied a data sheet of 65536 bytes from a file.
+
+## v0.777 — The buttons keep their place during a new preview (P0.524, TASK-1656)
+
+TASK-1656 closes R-0301. On a computer, the proposal card now stands on its bottom edge and grows upwards, so its buttons keep their place when the
+warning changes, with the details open or closed. One line stays free for the warning. A warning that does not fit scrolls.
+The test compares all three buttons on the same proposal at 1440 × 900 and 384 × 823.
+With one line kept, the four counts moved the buttons down 20 pixels on the computer. A long error moved them down 40 pixels.
+Codex wrote the change. The review by Claude found two faults: a warning of more than one line, and the details open. Both are cases of the test.
+The local build and the 81 tests of the proposal and its preview pass. Nobody looked at the card on a screen. A card with no free room above still takes another place.

@@ -408,7 +408,8 @@ internal static class KernelProjection
     }
 
     // The curves of the handle in one state of the Document, in the frame of the body: the answer of the step that creates it.
-    internal static Dictionary<FaceTag, Drawing.SideCurve> CurvesOf(KernelWalk walk, Guid handle) => walk.Graph.Step(handle)?.Curves(walk, handle) ?? [];
+    internal static Dictionary<FaceTag, Drawing.SideCurve> CurvesOf(KernelWalk walk, Guid handle)
+        => DeepWalk.Step((walk, handle), static at => at.walk.Graph.Step(at.handle)?.Curves(at.walk, at.handle) ?? []);
 
     // ADR-0180 item 10 (phase K15b, TASK-0434): the command that creates a live body, and the exact map of the Translate and
     // Rotate steps after it, as the walk of the solid applies them: a point q of the command is at X q.X + Y q.Y + Z q.Z +
@@ -446,7 +447,7 @@ internal static class KernelProjection
                 Offset = Placements.Point(placement, map.Offset),
             };
 
-    internal static Placement? PlacedOf(FeatureGraph graph, Guid handle) => graph.Step(handle)?.Placed(graph, handle);
+    internal static Placement? PlacedOf(FeatureGraph graph, Guid handle) => DeepWalk.Step((graph, handle), static at => at.graph.Step(at.handle)?.Placed(at.graph, at.handle));
 
     // ADR-0180 item 10: the sketch in effect of an extrude, the exact frame of its datum and the distance in effect, as the
     // walk of the solid reads them; null when the kernel cannot build the extrude from them.
@@ -466,7 +467,7 @@ internal static class KernelProjection
     // ADR-0602 item 4: the solid of the handle in one state of the Document, in the frame of the body: the answer of the step that creates it.
     // ADR-0198 item 6 (phase K23, TASK-0496): the rebuild of a Hole reads its body here too, in the state after the edit.
     internal static (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
-        => walk.Graph.Step(handle) is { } step ? step.Solid(walk, handle) : (null, $"No command in effect creates the body '{handle}'.");
+        => DeepWalk.Step((walk, handle), static at => at.walk.Graph.Step(at.handle) is { } step ? step.Solid(at.walk, at.handle) : (null, $"No command in effect creates the body '{at.handle}'."));
 
     // Finding E200 of the codebase review of 2026-11-10 (phase P0.140, TASK-0338): the frame of a datum on a face in exact
     // numbers, built as the kernel builds the solid of that face: a face of an extrude from the exact frame of its own

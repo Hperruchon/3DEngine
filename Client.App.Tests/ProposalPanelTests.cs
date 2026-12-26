@@ -5,7 +5,10 @@ using Client.Core.Input;
 using Client.Vulkan;
 using Design.Contracts;
 using Design.Core.Commands;
+using Design.Core.Features;
+using Design.Core.Preview;
 using Design.Core.Proposing;
+using Design.Core.Queries;
 
 namespace Client.App.Tests;
 
@@ -246,6 +249,96 @@ public sealed class ProposalPanelTests
         Assert.True(screen.Ui.Pieces.AnswerCard.ItemRectangles.Any(), $"{screen.Ui.Pieces.AnswerCard.Body} {screen.Actions.Selection} {screen.Ui.Pieces.AnswerCard.Rectangle}");
         screen.Press(ProposalPanel.PillItem);
         Assert.True(Panel(screen).Open);
+    }
+
+    [Theory]
+    [InlineData(1440, 900, "none", true)]
+    [InlineData(1440, 900, "none", false)]
+    [InlineData(384, 823, "none", false)]
+    [InlineData(1440, 900, "counts", true)]
+    [InlineData(1440, 900, "counts", false)]
+    [InlineData(384, 823, "counts", false)]
+    [InlineData(1440, 900, "error", true)]
+    [InlineData(1440, 900, "error", false)]
+    [InlineData(384, 823, "error", false)]
+    public void The_Buttons_Keep_Their_Place_While_The_Preview_Updates(int width, int height, string warning, bool details)
+    {
+        var display = new Vector2(width, height);
+        using var ui = new AppWindow(Document.Millimetre, Theme.Small(display));
+        var card = new ProposalCard(Guid.NewGuid(), "Widen the plate", ["SetBoxSize"]);
+        var preview = new PreviewCard(card.Id, 1, true, null, null, null, null, [], [], [], [], 0);
+
+        var panel = ui.Pieces.ProposalPanel;
+        var next = preview with { Version = 2 };
+        if (warning == "counts")
+        {
+            var plate = Guid.NewGuid();
+            var part = new BodyRecord(new BodyHandle(plate), "Box", "Plate", true, Guid.NewGuid());
+            var a = Guid.NewGuid();
+            var b = Guid.NewGuid();
+            var fault = new PairCheck(a, b, PairClass.Overlapping, 10, null, 0, null, null, false, true, false, CheckBasis.Guaranteed);
+            next = next with
+            {
+                Bodies = new BodyDifferences([], [part], []),
+                Dependants = [new DependantEntry(Dependants.Joint, Guid.NewGuid(), "J2", plate)],
+                Checks = [new PairChange(a, b, null, new PairState(PairStates.Overlapping, fault, null)),
+                    new PairChange(a, plate, null, new PairState(PairStates.Limit, null, null))],
+            };
+            Assert.Equal((1, 1, 1, 1), PreviewTexts.Consequence(next));
+        }
+        else if (warning == "error")
+            next = next with { Error = "The plate cannot grow because the hole touches the edge of the plate and the new face has no room for the joint." };
+
+        void Frame() => ui.Frame(1f / 60f, display, Vector2.One, [], null, new DocumentLine("plate", null), proposals: [card]);
+
+        Vector4[] Places(PreviewCard result, bool scrolls = false)
+        {
+            ui.Pieces.ProposalView.Show(result);
+            for (var i = 0; i < 3; i++)
+                Frame();
+
+            var places = Buttons.Select(item => ui.ItemRectangle(item)!.Value).ToArray();
+            Assert.All(places, box => Assert.True(box.X >= 0 && box.Y >= 0 && box.Z <= width && box.W <= height, box.ToString()));
+
+            var lines = new List<string>();
+            var key = ProposalPanel.WarningItem;
+            while (panel.Shown.TryGetValue(key, out var line))
+            {
+                var box = ui.ItemRectangle(key)!.Value;
+                Assert.True(box.X >= 0 && box.Y >= 0 && box.Z <= width, $"{line} {box}");
+                if (!scrolls)
+                    Assert.True(box.W <= places[0].Y, $"{line} {box}");
+                lines.Add(line);
+                key = $"{ProposalPanel.WarningItem}:{lines.Count + 1}";
+            }
+
+            Assert.Equal(PreviewTexts.Warning(result, 1) ?? string.Empty, string.Join(' ', lines));
+            if (scrolls)
+                Assert.True(ui.ItemRectangle(ProposalPanel.WarningItem + $":{lines.Count}")!.Value.W > places[0].Y);
+            else if (result.Current && result.Version == 2 && warning != "none")
+                Assert.True(lines.Count >= 2);
+            return places;
+        }
+
+        Places(preview);
+        if (!Theme.Small(display) && !details)
+        {
+            var box = ui.ItemRectangle(ProposalPanel.DetailsItem)!.Value;
+            foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
+            {
+                ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0, (box.X + box.Z) / 2f, (box.Y + box.W) / 2f, 1, PointerButtons.Left, KeyModifiers.None, phase, 0)]);
+                Frame();
+            }
+        }
+
+        var before = Places(preview);
+        Assert.Equal(details, ui.ItemRectangle(ProposalPanel.SwitchItem(PreviewMode.Both)) is not null);
+        Assert.Equal(before, Places(preview with { Current = false }));
+        Assert.Equal(before, Places(next));
+        Assert.Equal(before, Places(next with { Current = false }));
+        Assert.Equal(before, Places(preview with { Version = 3 }));
+        if (next.Error is { } reason)
+            Assert.Equal(before, Places(next with { Version = 4, Error = string.Join(' ', Enumerable.Repeat(reason, 20)) }, scrolls: true));
     }
 
     // The buttons and the reasons stay in the display with the longest text of an assistant, and nothing of the card is under the bars.

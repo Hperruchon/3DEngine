@@ -174,7 +174,9 @@ internal static class CutMass
     // Finding E246 of the codebase review of 2026-11-28 (TASK-0476): a Subtract builds its cut from the step only when its
     // subtrahend is a curved tool, as the case of Steps says; a Subtract by another body is a first body of the chain, whose solid
     // has its placement now. Until TASK-0476 such a cut moved a second time.
-    private static Cut? Walk(Document document, FeatureGraph graph, Guid handle)
+    private static Cut? Walk(Document document, FeatureGraph graph, Guid handle) => DeepWalk.Step((document, graph, handle), static at => Placed(at.document, at.graph, at.handle));
+
+    private static Cut? Placed(Document document, FeatureGraph graph, Guid handle)
     {
         if (Steps(document, graph, handle) is not { } cut)
             return null;

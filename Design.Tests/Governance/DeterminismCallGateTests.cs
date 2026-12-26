@@ -37,7 +37,7 @@ namespace Design.Tests.Governance;
 //
 // ADR-0811 (row S7.10): work that starts in parallel is an offence, except in the file that keeps each result by the number of its run, in the file of the
 // fronts of the strength calculation, whose sums have one order, in the two files that start one worker beside the document, and in the file that waits before it
-// writes an asset again. A sum in a parallel loop has
+// writes an asset again. ADR-0822: and in the file that gives a long walk a new stack, where the caller waits. A sum in a parallel loop has
 // other last digits in each run.
 public class DeterminismCallGateTests
 {
@@ -56,6 +56,7 @@ public class DeterminismCallGateTests
         ("Design.Mechanics/Solid/Front.cs", "System.Threading.Tasks.TaskFactory"),
         ("Design.Core/Analysis/CalculationRunner.cs", "System.Threading.Thread"),
         ("Design.Core/Assets/AssetStore.cs", "System.Threading.Tasks.Task.Delay"),
+        ("Design.Core/Features/DeepWalk.cs", "System.Threading.Thread"),
         ("Design.Core/Proposing/Proposals.Preview.cs", "System.Threading.Tasks.Task.Run"),
     ];
 
@@ -172,6 +173,8 @@ public class DeterminismCallGateTests
     [InlineData("Design.Mechanics/ParallelRuns.cs", "Parallel.For(0, 9, i => F())", null)]
     [InlineData("Design.Core/Analysis/CalculationRunner.cs", "new Thread(F)", null)]
     [InlineData("Design.Core/Proposing/Proposals.Preview.cs", "Task.Run(F)", null)]
+    [InlineData("Design.Core/Features/DeepWalk.cs", "new Thread(F)", null)]
+    [InlineData("Design.Core/Features/DeepWalk.cs", "Task.Run(F)", "System.Threading.Tasks.Task.Run")]
     [InlineData("Design.Mechanics/Ground/GroundRun.cs", "Parallel.For(0, 9, i => F())", "System.Threading.Tasks.Parallel")]
     [InlineData("Design.Mechanics/ParallelRuns.cs", "Task.Run(F)", "System.Threading.Tasks.Task.Run")]
     [InlineData("Design.Mechanics/ParallelRuns.cs", "new[] { 0.1 }.AsParallel().Sum()", "System.Linq.ParallelEnumerable")]

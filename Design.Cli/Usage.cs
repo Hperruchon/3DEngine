@@ -35,6 +35,10 @@ Usage:
                                                   Write the joints of a document file as robot.urdf and meshes/*.stl.
   design help                                     Print this usage.
 
+Use --param k=@path to read the value from a UTF-8 file. The text can have up to 65536 bytes.
+The reader skips an optional UTF-8 byte order mark and keeps all spaces and line endings.
+For a literal value that starts with @, add one @. For example, --param k=@@name gives @name.
+
 With --file, apply opens the document file, applies the command and writes it to the file, so the next
 apply builds on it and a query finds its bodies. A file that does not exist becomes a new document, a part
 or an assembly with --kind assembly; when the command does not apply, the new file is deleted. With

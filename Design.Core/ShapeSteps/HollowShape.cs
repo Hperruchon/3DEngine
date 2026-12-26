@@ -166,6 +166,9 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
     // The first command of the body with its moves, as KernelProjection.PlacedOf gives it, past the round steps, which it collects. An extrude must be the
     // first step itself: a copy of a contour is not read.
     private static KernelProjection.Placement? Placed(FeatureGraph graph, Guid handle, List<RoundEdgesCommand> rounds)
+        => DeepWalk.Step((graph, handle, rounds), static at => First(at.graph, at.handle, at.rounds));
+
+    private static KernelProjection.Placement? First(FeatureGraph graph, Guid handle, List<RoundEdgesCommand> rounds)
     {
         if (graph.Step(handle) is not { } step)
             return null;
