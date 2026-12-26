@@ -17,11 +17,11 @@ internal sealed class FrameAxes(WindowTexts texts)
     // The face that holds the origin, by its name in the project, so the origin follows the face.
     private sealed record ViewOrigin(Guid Body, DatumReference Face);
 
-    // The scene of one frame, as the axes read it. Faces gives the faces of a body at its present place.
+    // The scene of one frame, as the axes read it. Part is the box of the part in hand on the window. Faces gives the faces of a body at its present place.
     public sealed record Scene(
         Camera Camera, Vector2 Display, string Unit, IReadOnlyList<LiveBody> Bodies, double Size,
         Func<Guid, FacesInfo?> Faces, Func<Guid, BodyPlacement> PlacementOf,
-        Guid? Selection = null, FaceEntry? Face = null, IReadOnlyList<FaceSegment>? Edge = null, DatumPoint? Middle = null);
+        Guid? Selection = null, FaceEntry? Face = null, IReadOnlyList<FaceSegment>? Edge = null, DatumPoint? Middle = null, Vector4? Part = null);
 
     private const float Gap = 4f, Edge = 10f;
 
@@ -122,12 +122,13 @@ internal sealed class FrameAxes(WindowTexts texts)
         var (first, second) = (Said.Place ?? Said.From, Said.Place is null ? null : Said.From);
         var most = MathF.Min(280f, room.Z - room.X - side - (2f * Edge) - Gap);
         (first, second) = (Theme.Fit(first, most - 16f), second is null ? null : Theme.Fit(second, most - 16f));
-        var words = new Vector2(MathF.Max(ImGui.CalcTextSize(first).X, second is null ? 0f : ImGui.CalcTextSize(second).X) + 16f, small ? 52f : (2f * line) + 6f);
+        var words = new Vector2(MathF.Max(ImGui.CalcTextSize(first).X, second is null ? 0f : ImGui.CalcTextSize(second).X) + 16f, small ? 52f : MathF.Max(44f, (2f * line) + 6f));
         ImGui.PopFont();
 
         var whole = Free(room, new(side + Gap + words.X, side), taken, false);
-        // The numbers leave first. A menu that is open keeps them.
-        if ((whole ?? Free(room, new(side, side), taken, true)) is not { } at)
+        // The numbers leave first. The axes alone go beside the part in hand when they can, because a letter over the part takes its press.
+        var beside = whole is null && scene.Part is { } part ? Free(room, new(side, side), [.. taken, part], true) : whole;
+        if ((beside ?? Free(room, new(side, side), taken, true)) is not { } at)
         {
             Close();
             return;
@@ -220,7 +221,7 @@ internal sealed class FrameAxes(WindowTexts texts)
             lines.Add(new(FaceItem, "plane", texts.Get("axes.on-face"), _origin == touched));
         lines.Add(new(ShowItem, "point", texts.Get("axes.show"), _shown));
 
-        var least = small ? Theme.Finger : 36f;
+        var least = small ? Theme.Finger : Theme.Pointer;
         var numbers = Numbers!.Value;
         var width = MathF.Min(320f, room.Z - room.X - (2f * Edge));
         var height = (lines.Count * least) + 12f;

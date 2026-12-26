@@ -1045,7 +1045,8 @@ public sealed class SessionScreen : IDisposable
             Selection, Selection is { } inHand ? _actions?.SelectedFace(_renderer.KeyOf(inHand)) : null,
             Selection is { } edgeBody ? _actions?.SelectedEdge(_renderer.KeyOf(edgeBody))?.Segments : null,
             Selection is { } partInHand && _renderer.BoxOf(partInHand) is { } partBox
-                ? new((partBox.Min.X + partBox.Max.X) / 2, (partBox.Min.Y + partBox.Max.Y) / 2, (partBox.Min.Z + partBox.Max.Z) / 2) : null));
+                ? new((partBox.Min.X + partBox.Max.X) / 2, (partBox.Min.Y + partBox.Max.Y) / 2, (partBox.Min.Z + partBox.Max.Z) / 2) : null,
+            Selection is { } seen ? ScreenBox(seen) : null));
 
         // ADR-0243 item 1: the context of the person, sent on each change and at the end of an orbit, never once for each frame.
         if (_proposalDesk is { } contextDesk && _actions is { } contextActions)

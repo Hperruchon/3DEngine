@@ -159,6 +159,18 @@ public sealed class FrameAxesTests : IDisposable
         Assert.True(withNumbers > 0);
     }
 
+    // With sizes at the usual place, the axes alone go beside the part, because a letter over the part takes its press.
+    [Fact]
+    public void Axes_Alone_Do_Not_Cover_The_Part()
+    {
+        using var window = new Window(this, new(384, 823)) { Sizes = true, Part = new(20, 250, 345, 520), Corner = 3 };
+        window.Touch(_box, 0, 0, 1);
+        window.Step().Step();
+        Assert.Null(window.Axes.Numbers);
+        var axes = Assert.NotNull(window.Axes.Box);
+        Assert.True(axes.X >= 345 || axes.Z <= 20 || axes.Y >= 520 || axes.W <= 250, $"{axes}");
+    }
+
     // The menu sends nothing to the project, and its file keeps each byte.
     [Fact]
     public void An_Origin_That_Moves_Changes_No_Byte_Of_The_Project()
@@ -225,6 +237,8 @@ public sealed class FrameAxesTests : IDisposable
 
         public bool Sizes { get; init; }
 
+        public Vector4? Part { get; init; }
+
         public int Corner { get; set; }
 
         public void Touch(Guid body, double x, double y, double z)
@@ -260,12 +274,13 @@ public sealed class FrameAxesTests : IDisposable
                 middle = new(Mid(ends, p => p.X), Mid(ends, p => p.Y), Mid(ends, p => p.Z));
             }
 
-            Axes.Follow(new(Camera, display, "mm", live, 60, Faces, At, _held, _held is { } body ? Faces(body)?.Faces.FirstOrDefault(entry => entry.Reference == _face) : null, null, middle));
+            Axes.Follow(new(Camera, display, "mm", live, 60, Faces, At, _held, _held is { } body ? Faces(body)?.Faces.FirstOrDefault(entry => entry.Reference == _face) : null, null, middle, Part));
             var box = ((-30.0, -20.0, 0.0), (30.0, 20.0, 36.0));
             // A label on each corner of the free part, one after the other, over the low place and the high place of the axes.
-            var near = Corner switch { 0 => new Vector2(70, display.Y - 200), 1 => new Vector2(70, 130), _ => new Vector2(display.X - 80, display.Y / 2) };
+            var near = Corner switch { 0 or 3 => new Vector2(70, display.Y - 200), 1 => new Vector2(70, 130), _ => new Vector2(display.X - 80, display.Y / 2) };
             IReadOnlyList<EdgeValues.Value>? values = !Sizes ? null
-                : [new("d", "60 mm", near, 60, of._box, null, null, "Width"), new("e", "36 mm", near + new Vector2(0, 60), 36, of._box, null, null, "Height")];
+                : [new("d", "60 mm", near, 60, of._box, null, null, "Width"), new("e", "36 mm", near + new Vector2(0, 60), 36, of._box, null, null, "Height"),
+                    .. Corner != 3 ? [] : new[] { 110, 165, 220 }.Select(y => new EdgeValues.Value($"f{y}", "20 mm", new(70, y), 20, of._box, null, null, "Width"))];
             Ui.Frame(1f / 60f, display, Vector2.One, live, _held, null,
                 dimensions: Sizes ? DimensionOverlay.Of(box, box, Camera, display.X, display.Y, "mm", false, null) : null, values: values);
             return this;
