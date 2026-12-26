@@ -173,7 +173,7 @@ public sealed class SheetAddTests
         // record from before the add of the top view still holds the top view.
         Assert.Equal("Sheet 1 has the top view already.", actions.Add(stale, [FlatView.Top], Plate));
         Assert.Equal(3, Assert.Single(await Sheets(host)).Views.Count);
-        Assert.Equal($"No live sheet with id '{Guid.Empty}' exists.", actions.Add(stale with { Id = Guid.Empty }, [FlatView.Top], Plate));
+        Assert.Equal("This sheet does not exist any more.", actions.Add(stale with { Id = Guid.Empty }, [FlatView.Top], Plate));
     }
 
     // Item 5: the scale of each view is one command and one step of undo, and the places stay.

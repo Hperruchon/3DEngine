@@ -23,7 +23,7 @@ public sealed class BodyOriginTests
         var (box, moved) = (Guid.Parse("33333333-0000-0000-0000-000000000000"), Guid.Parse("44444444-0000-0000-0000-000000000000"));
         Assert.Equal("Part 3", new LiveBody(moved, "Solid", null, true, Origin: new BodyOrigin(box, "Box"), Number: 3).Label);
         Assert.Equal("Plate", new LiveBody(moved, "Solid", "Plate", true, Origin: new BodyOrigin(box, "Box")).Label);
-        Assert.Equal("a body", new LiveBody(moved, "Solid", null, true).Label);
+        Assert.Equal("a part", new LiveBody(moved, "Solid", null, true).Label);
     }
 
     // The moved body takes the place of its origin in the list, after an event and after the first read of a new client, and an

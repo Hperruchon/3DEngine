@@ -300,7 +300,7 @@ public sealed class ProjectPathTests : IDisposable
         var exported = Path.Combine(_folder, "export");
         var outcome = projects.Take(exported, null, DialogPurpose.ExportStep);
 
-        Assert.Equal("Exported 2 bodies to export.step", outcome.Line);
+        Assert.Equal("Exported 2 parts to export.step", outcome.Line);
         var expected = await session.Host.Session.Read((document, _) => Design.Core.Export.StepExport.Write(document).Content);
         Assert.Equal(expected, File.ReadAllBytes(exported + ".step"));
         Assert.Equal(before, Bytes(file));

@@ -448,7 +448,7 @@ public sealed class ShelfLoopWindowTests
         Assert.Equal(named["Fond"], Assert.Single(card.Targets!).BodyId);
         var preview = await Preview(window, id);
         Assert.Equal([named["Fond"]], preview.Bodies!.Removed.Select(body => body.Handle.Id));
-        Assert.Equal("1 part goes · 2 things lose their part", PreviewTexts.Warning(preview, 1));
+        Assert.Equal("1 part is removed · 2 items lose their part", PreviewTexts.Warning(preview, 1));
         var lines = PreviewTexts.LinesOf(preview, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
         Assert.Contains("Joint fixed with Bas", lines);
         Assert.Contains("Joint fixed with Haut", lines);
@@ -460,7 +460,7 @@ public sealed class ShelfLoopWindowTests
         Assert.True(outcome.State == "accepted", outcome.Text);
         // The run of R45 of 2026-12-17 (TASK-0561): the line after the accept says that the selected panel went.
         Assert.True(window.Dispatch.AcceptedBodyRemoved);
-        Assert.Equal("Proposal accepted: Fond is gone.", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
+        Assert.Equal("Proposal accepted: Fond is removed.", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
         Assert.False((await window.Named()).ContainsKey("Fond"));
         var rows = await Unresolved(window, 2);
         Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => DependantTexts.Of(row.Entry)));

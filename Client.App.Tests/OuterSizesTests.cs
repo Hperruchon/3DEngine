@@ -72,7 +72,7 @@ public sealed class OuterSizesTests
 
         using var unnamed = Shown(Unnamed).Ui;
         Assert.Equal(
-            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "a body · Thickness 18 mm", "a body · Outside 400 mm", "a body · Outside 800 mm"],
+            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "a part · Thickness 18 mm", "a part · Outside 400 mm", "a part · Outside 800 mm"],
             unnamed.Pieces.OuterSizes.Plates.Select(plate => plate.Text));
     }
 

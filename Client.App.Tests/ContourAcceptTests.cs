@@ -123,7 +123,7 @@ public sealed class ContourAcceptTests : IDisposable
         Assert.Equal(2, sketch.Points.Count);
         Assert.Empty(sketch.Lines);
         Assert.StartsWith("E-GEOM-INVALID-PARAM: ", actions.Message);
-        Assert.EndsWith("The accept stopped: the sketch exists with 1 of 4 points and 0 of 4 lines, and 2 steps of undo remove them.", actions.Message);
+        Assert.EndsWith("Stopped: the sketch exists with 1 of 4 points and 0 of 4 lines, and 2 steps of undo remove them.", actions.Message);
     }
 
     // ADR-0047 item 3: a reject drops the proposal and sends no command; an image of one grey gives no
@@ -151,7 +151,7 @@ public sealed class ContourAcceptTests : IDisposable
 
         Assert.Null(rejected);
         Assert.Null(none);
-        Assert.Equal("No proposal to accept.", noProposal);
+        Assert.Equal("There is no contour to accept.", noProposal);
         Assert.Equal(before + 1, placedFlat);
         Assert.Null(actions.Proposal);
         Assert.Equal(Client.Core.Vision.ContourProposal.NoRegion, actions.Message);

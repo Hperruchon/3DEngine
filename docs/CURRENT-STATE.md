@@ -2317,3 +2317,10 @@ Less is proved in two places: the motion of the leg stops at half of its step, a
 Local result on Windows. The time on GitHub is not measured yet: read the next run of `main`.
 
 New tests: none, and one double test left. New diagnostic codes: none. Open findings: none.
+
+## v0.840 — The English texts are corrected, with four small corrections (P0.279) (P0.279, TASK-1698)
+
+`Client.App/Texts/en.json` was read one time against `fr.json`, and 115 texts changed. "part" replaces "body", and "Touch" replaces "Tap".
+`WindowTextGateTests` already refuses a missing text, so there is no new test. T226 is closed: `@design` has `Design.Values`.
+Three comments no longer speak of the old window, and `docs/design/objects.md` gives 2.23 for case 4-C.
+T228 stays open: the phone build adds 76 seconds on a first build, over the limit of one minute. V258 stays open: it is more than ten lines.

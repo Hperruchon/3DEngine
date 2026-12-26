@@ -6,7 +6,7 @@ using ImGuiNET;
 
 namespace Client.App.Ui;
 
-// ADR-0802 item 2 (row P0.289, TASK-1604): the frame of the new window holds each piece. A piece never uses another piece.
+// ADR-0802 item 2 (row P0.289, TASK-1604): the frame of the window holds each piece. A piece never uses another piece.
 internal sealed class WindowFrame(WindowTexts texts)
 {
     private readonly SpaceTools _tools = new(texts);
@@ -173,7 +173,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         }
     }
 
-    // The fonts of the pieces go after the fonts of the old window, so an old place keeps its font.
+    // The fonts of the pieces go after the font of the answer card, so each font keeps its place in the list.
     public static void LoadFonts(ImGuiIOPtr io, (nint Pointer, int Length) data, ImFontConfigPtr font, AnswerCard card)
     {
         card.LoadFont(io, data, font);
@@ -246,7 +246,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
     public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || DriveTool.Column.Covers(x, y) || FloorTool.Column.Covers(x, y) || OrdersTool.Covers(x, y) || PlayBar.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
-    // Escape, and Back of a phone: first an open menu closes, then the old window closes its front thing, and last the person comes back to
+    // Escape, and Back of a phone: first an open menu closes, then the front thing of the window closes, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
     public bool TakeEscape(IEnumerable<InputSample> samples, Vector2 display)
     {

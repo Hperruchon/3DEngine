@@ -241,7 +241,7 @@ internal static partial class Theme
     internal const uint OnAccent = 0xFF2A2204;      // #04222a, a text on the accent
     internal const uint Shade = 0x66000000;
 
-    // The sizes of the text of the bars, and their fonts, which WindowFrame loads after the fonts of the old window.
+    // The sizes of the text of the bars, and their fonts, which WindowFrame loads after the font of the answer card.
     internal const float BarSize = 18f;
     internal const float LabelSize = 14f;
     internal const int BarFontIndex = 4;

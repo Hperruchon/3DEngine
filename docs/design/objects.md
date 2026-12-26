@@ -487,7 +487,7 @@ On the plate: the back face down, 230 x 40 and 220 x 40, 14 high. The hook lies 
 |---|---|---|
 | 4-A. Rail in one piece | refusé | 440 for a plate of 256 (362 across) |
 | 4-B. Slot of the head 18.00 high | refusé | gap 0 for 0.095 to 0.315 |
-| 4-C. No countersink | refusé | the head stands out by 2.48, the hook does not rest |
+| 4-C. No countersink | refusé | the head stands out by 2.23, the hook does not rest |
 | 4-D. Shelf with its lower face at z 56 | refusé | 13 of lift needed, 10 free |
 | 4-E. Screw of A at x 60, so 360 apart, stud distance 400 typed | refusé | 40 from the axis of the stud, 22.5 outside a stud of 35 |
 | 4-F. Hook at x 185 to 215 before the screw at 200 | refusé for this order | « le crochet cache la vis, mets la vis d'abord » |
