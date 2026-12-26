@@ -124,11 +124,52 @@ public class PlateTests
     public void A_Very_Long_Plate_Is_A_Strip_Over_Its_Short_Side()
         => Assert.All(new[] { 10, 50, 1e6 }, ratio => Assert.InRange(Plate.RestingFactor(ratio).High!.Value, 5 / 384.0, 5 / 384.0 * 1.0003));
 
+    // The second way for a bridge with a soft link: a bar with one held end, and random springs at its other end that also turn it and twist it. In parts of
+    // F L^3 / (E I), with the place, the turn and the twist of the end. A wide arm can move more than a free one, because its link can twist it.
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(1)]
+    [InlineData(2.5)]
+    public void No_Soft_Link_Bends_A_Bridge_More_Than_Its_High_Side(double wide)
+    {
+        var random = new Random(820);
+        double[][] gives = [[1 / 3.0, 0.5, 0], [0.5, 1, 0], [0, 0, 0.65]];
+        double[] free = [1 / 8.0, 1 / 6.0, 0];
+        var high = Plate.BridgeBend(Of(0.01), Of(60), Of(60 * wide), Of(2), Of(2000), Of(0.3), Of(0), Of(0)).High!.Value * 2000 * (60 * wide * 8 / 12) / (0.01 * 60 * 60 * 60);
+        var worst = 0.0;
+        for (var trial = 0; trial < 30_000; trial++)
+        {
+            var springs = new double[3][];
+            for (var i = 0; i < 3; i++)
+                springs[i] = new double[3];
+            for (var count = random.Next(4); count > 0; count--)
+            {
+                double[] way = [random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5];
+                var stiff = Math.Pow(10, (random.NextDouble() * 8) - 2);
+                for (var i = 0; i < 3; i++)
+                    for (var j = 0; j < 3; j++)
+                        springs[i][j] += stiff * way[i] * way[j];
+            }
+            // (1 + gives * springs) * end = free
+            var sum = Enumerable.Range(0, 3).Select(i => Enumerable.Range(0, 3).Select(j => (i == j ? 1 : 0) + Enumerable.Range(0, 3).Sum(k => gives[i][k] * springs[k][j])).ToArray()).ToArray();
+            var whole = Determinant(sum);
+            var end = Enumerable.Range(0, 3).Select(c => Determinant([.. sum.Select((row, i) => row.Select((x, j) => j == c ? free[i] : x).ToArray())]) / whole).ToArray();
+            var push = Enumerable.Range(0, 3).Select(i => -Enumerable.Range(0, 3).Sum(j => springs[i][j] * end[j])).ToArray();
+            for (var x = 0.1; x < 1.01; x += 0.1)
+                worst = Math.Max(worst, Math.Abs((((6 * x * x) - (4 * x * x * x) + (x * x * x * x)) / 24) + (push[0] * ((x * x / 2) - (x * x * x / 6))) + (push[1] * x * x / 2))
+                    + Math.Abs(push[2] * 0.65 * x * wide / 2));
+        }
+        Assert.InRange(worst, 0.126, high);
+    }
+
+    private static double Determinant(double[][] a) => (a[0][0] * ((a[1][1] * a[2][2]) - (a[1][2] * a[2][1]))) - (a[0][1] * ((a[1][0] * a[2][2]) - (a[1][2] * a[2][0])))
+        + (a[0][2] * ((a[1][0] * a[2][1]) - (a[1][1] * a[2][0])));
+
     [Fact]
     public void Outside_Its_Range_No_Law_Gives_A_Number()
     {
         static LowHigh Panel(double force = 1, double side = 60, double contraction = 0.3, double holder = 0) => Plate.PanelBend(Of(force), Of(100), Of(side), Of(2), Of(2000), Of(contraction), Of(holder));
-        static LowHigh Bridge(double force = 1, double length = 60, double holder = 0) => Plate.BridgeBend(Of(force), Of(length), Of(20), Of(2), Of(2000), Of(0.3), Of(holder));
+        static LowHigh Bridge(double force = 0.5, double length = 60, double holder = 0, double twist = 0) => Plate.BridgeBend(Of(force), Of(length), Of(20), Of(2), Of(2000), Of(0.3), Of(holder), Of(twist));
         static LowHigh Press(double length = 120, double limit = 0.01, ValueState state = ValueState.Published) => Plate.BucklingForce(Of(length), Of(10), Of(4), Of(2060), 1, new(limit, null, null, state));
         static bool Known(LowHigh number) => (number.Low ?? number.Value ?? number.High) is not null;
 
@@ -136,7 +177,7 @@ public class PlateTests
         // Thicker than 1/10 of the short side, or 1/5 of the length of a bridge.
         Assert.False(Known(Panel(side: 19.9)) || Known(Bridge(length: 9.9)));
         // More than half of the thickness, by the force or by the holders.
-        Assert.False(Known(Panel(force: 1000)) || Known(Bridge(force: 1000)) || Known(Panel(holder: 1)) || Known(Bridge(holder: 1)));
+        Assert.False(Known(Panel(force: 1000)) || Known(Bridge(force: 1000)) || Known(Panel(holder: 1)) || Known(Bridge(holder: 1)) || Known(Bridge(twist: 0.001)));
         Assert.False(Known(Panel(contraction: 0.6)) || Known(Plate.PanelBend(Of(1), Of(100), Of(60), Of(2), new(null, 2000, null, ValueState.Published), Of(0.3), Of(0))));
         // The shortening at the force is pi^2 h^2 / (12 L^2): 0.0091 at 38 long. Above the limit the material gives way first.
         Assert.True(Known(Press(38)));

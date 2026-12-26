@@ -9,7 +9,7 @@ namespace Design.Core.Queries;
 // the material there. A cell with 2 h or more holds the zone; a thinner one is a part of the zone.
 internal sealed class ThinZones
 {
-    // The work of one body, as a count of edges and cells. Above it the list is not complete.
+    // The work of one body, as a count of edges and cells: one time to find the zones, and one time to compare them. Above it the list is not complete.
     private const long WorkLimit = 200_000_000;
 
     // A holder that is higher than this many thicknesses counts as this high. The corners farther away then need no cell.
@@ -34,23 +34,28 @@ internal sealed class ThinZones
         public bool IsAir => High <= Low;
     }
 
-    // The holder at one side: how far it goes out from the zone, its height, and its length along the side. Null when the side has a free part.
-    internal sealed record Holder(double Width, double Height, double Span);
+    // The holder at one side: how far it goes out from the zone, its height from Low to High, and its length along the side. Null when the side has a free part.
+    internal sealed record Holder(double Width, double Low, double High, double Span)
+    {
+        public double Height => High - Low;
+    }
 
     // One zone. Bend goes out of the zone, so the thickness is the smallest size. For a zone with two opposite holders or one, Length goes from the held side. Whole
     // says that the zone is a rectangle with one thickness, and that each side is held on its whole length or is free.
-    // Linked says that thick material joins the holders of all held sides (item 2).
+    // Ring is the height of the material that goes round a panel with its four corners. It is 0 when no such material is there.
     internal sealed record Zone(string Kind, int HeldEdges, double Length, double Width, double Thickness, double? Thinnest, FaceTag Face, FaceTag Opposite,
-        double[] Middle, IReadOnlyList<string> Shape, IReadOnlyList<Holder> Along, IReadOnlyList<Holder> Across, bool Linked);
+        double[] Middle, IReadOnlyList<string> Shape, IReadOnlyList<Holder> Along, IReadOnlyList<Holder> Across, double Ring);
 
     private sealed record Found(Zone Zone, Grid Grid, bool[,] Set, double Area, double SeedArea);
 
     private readonly List<Face> _faces = [];
+    private readonly long _limit;
     private readonly CancellationToken _ct;
     private long _work;
 
-    private ThinZones(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, CancellationToken ct)
+    private ThinZones(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, long limit, CancellationToken ct)
     {
+        _limit = limit;
         _ct = ct;
         // The numbers go from the first corner of the solid, so a body far from the origin keeps its small sizes.
         var origin = brep.Vertices[0];
@@ -62,14 +67,14 @@ internal sealed class ThinZones
         }
     }
 
-    // The zones, the largest one first. Complete is false when the solid needs too much work.
-    public static (IReadOnlyList<Zone> Zones, bool Complete) Find(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, CancellationToken ct)
+    // The zones, the largest one first. Complete is false when the solid needs too much work: then the list can be empty for a body with thin zones.
+    public static (IReadOnlyList<Zone> Zones, bool Complete) Find(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, CancellationToken ct, long limit = WorkLimit)
     {
         var brep = Brep.Of(solid);
         if (brep.Faces.Count == 0)
             return ([], true);
         var origin = Numbers(brep.Vertices[0].ToDoubles());
-        var (found, complete) = new ThinZones(brep, curves, ct).Run();
+        var (found, complete) = new ThinZones(brep, curves, limit, ct).Run();
         return ([.. found.Select(zone => zone with { Middle = Add(zone.Middle, origin) })], complete);
     }
 
@@ -87,18 +92,20 @@ internal sealed class ThinZones
                 var thickness = one.Offset + other.Offset;
                 if (Dot(one.Normal, other.Normal) > -1 + 1e-9 || Length(Cross(one.Normal, other.Normal)) > 1e-9 || thickness <= Near || !MayBeThin(planes[a], planes[b], thickness))
                     continue;
-                if (_work > WorkLimit)
+                if (_work > _limit)
                     complete = false;
                 else
                     complete = Pair(planes[a], planes[b], thickness, found);
             }
 
         // The two faces of a zone and the two sides of a step can give the same zone. The one with the most cells of its own thickness stays. A small zone in a large one stays too.
+        // This part has its own limit, so a search that stopped keeps its zones. The zones that were not compared leave the list: they can be doubles.
+        _work = 0;
         var kept = new List<Found>();
         foreach (var one in found.OrderByDescending(one => one.SeedArea).ThenByDescending(one => one.Area))
         {
             _ct.ThrowIfCancellationRequested();
-            if (_work > WorkLimit)
+            if (_work > _limit)
             {
                 complete = false;
                 break;
@@ -186,12 +193,6 @@ internal sealed class ThinZones
         public List<double> Us { get; } = us;
         public List<double> Vs { get; } = vs;
         public Cell[,] Cells { get; } = new Cell[us.Count - 1, vs.Count - 1];
-        // The material of a cell that has more than the piece in Cells, or another one, near the zone.
-        public Dictionary<(int I, int J), List<(double Low, double High)>> Others { get; } = [];
-
-        // The cells with a sloped or round face near the zone, at any height.
-        public bool[,] SlopedAnywhere { get; } = new bool[us.Count - 1, vs.Count - 1];
-
         public int Columns => Us.Count - 1;
         public int Rows => Vs.Count - 1;
 
@@ -206,7 +207,7 @@ internal sealed class ThinZones
     private bool Pair(List<int> one, List<int> other, double thickness, List<Found> found)
     {
         if (Cut(one, other, thickness) is not { } grid)
-            return _work <= WorkLimit;
+            return _work <= _limit;
 
         var done = new bool[grid.Columns, grid.Rows];
         for (var i = 0; i < grid.Columns; i++)
@@ -242,7 +243,7 @@ internal sealed class ThinZones
         var used = near.SelectMany(face => _faces[face].Loops.SelectMany(loop => loop)).Distinct().ToList();
         var (us, vs) = (Stations(used.Select(corner => places[corner].U)), Stations(used.Select(corner => places[corner].V)));
         _work += CellWork * us.Count * vs.Count;
-        if (_work > WorkLimit)
+        if (_work > _limit)
             return null;
         var grid = new Grid(u, v, w, zero, thickness, us, vs);
 
@@ -253,7 +254,7 @@ internal sealed class ThinZones
         for (var i = 0; i < grid.Columns; i++)
         {
             _ct.ThrowIfCancellationRequested();
-            if (_work > WorkLimit)
+            if (_work > _limit)
                 return null;
             // Not the exact middle: a line there can touch a corner of a symmetric part.
             var across = grid.Us[i] + ((grid.Us[i + 1] - grid.Us[i]) * 0.4871);
@@ -287,18 +288,15 @@ internal sealed class ThinZones
                         var normal = _faces[hit.Face].Normal;
                         events.Add(((_faces[hit.Face].Offset - (Dot(normal, u) * across) - (Dot(normal, v) * along)) / Dot(normal, w) - zero, hit.Enters, hit.Face));
                     }
-                List<(double Low, double High)> pieces = [];
-                grid.Cells[i, j] = Material(events, thickness, pieces);
-                if (pieces.Count > 1 || (pieces.Count == 1 && grid.Cells[i, j].IsAir))
-                    grid.Others[(i, j)] = pieces;
+                grid.Cells[i, j] = Material(events, thickness);
             }
         }
         Slope(grid, places, bottom, top);
-        return _work <= WorkLimit ? grid : null;
+        return _work <= _limit ? grid : null;
     }
 
     // The piece of material on a line that shares the most with the zone.
-    private static Cell Material(List<(double W, bool Enters, int Face)> events, double thickness, List<(double Low, double High)> all)
+    private static Cell Material(List<(double W, bool Enters, int Face)> events, double thickness)
     {
         events.Sort((a, b) => a.W != b.W ? a.W.CompareTo(b.W) : b.Enters.CompareTo(a.Enters));
         var (depth, pieces) = (0, 0);
@@ -310,7 +308,6 @@ internal sealed class ThinZones
                 from = (w, face);
             if (enters || --depth != 0)
                 continue;
-            all.Add((from.W, w));
             var shared = Math.Min(w, thickness) - Math.Max(from.W, 0);
             if (shared <= Near)
                 continue;
@@ -340,7 +337,6 @@ internal sealed class ThinZones
                         _work++;
                         if (grid.Vs[j + 1] <= firstV + Near || grid.Vs[j] >= lastV - Near)
                             continue;
-                        grid.SlopedAnywhere[i, j] = true;
                         // A face above or below the material of this cell changes nothing.
                         var (from, to) = grid.Cells[i, j] is { IsAir: false } cell ? (cell.Low, cell.High) : (0, grid.Thickness);
                         grid.Sloped[i, j] |= high > from - Near && low < to + Near;
@@ -464,7 +460,7 @@ internal sealed class ThinZones
     }
 
     // One side of a zone, line by line: where it is, and what is next to it.
-    private sealed record Side(double Place, double HeldPart, bool OnePlace, bool HasArm, bool SmallContact, Holder? Holder, IReadOnlyList<(int I, int J)> Cells);
+    private sealed record Side(double Place, double HeldPart, bool OnePlace, bool HasArm, bool SmallContact, Holder? Holder);
 
     private void Add(Grid grid, bool[,] set, bool[,] whole, bool arm, List<Found> found)
     {
@@ -530,8 +526,7 @@ internal sealed class ThinZones
         var middle = grid.Place((sides[0].Place + sides[1].Place) / 2, (sides[2].Place + sides[3].Place) / 2, thickness / 2);
         var zone = new Zone(kind, edges, length, width, thickness, sloped ? null : thinnest, _faces[faces.MaxBy(face => face.Value).Key].Tag, _faces[opposites.MaxBy(face => face.Value).Key].Tag,
             middle, shape, Of(alongU ? 0 : 2), Of(alongU ? 2 : 0),
-            kind is ThinZoneWords.Bridge or ThinZoneWords.Panel && shape.Count == 0
-                && Linked(grid, [.. sides.Where((_, k) => held[k]).SelectMany(side => side.Cells)], kind == ThinZoneWords.Panel ? Math.Max(length, width) : width));
+            kind == ThinZoneWords.Panel && shape.Count == 0 ? Ring(grid, sides) : 0);
         found.Add(new(zone, grid, set, area, seeds));
     }
 
@@ -585,7 +580,7 @@ internal sealed class ThinZones
         }
         var place = Most(places);
         var one = places.All(at => Math.Abs(at.Place - place) <= Near);
-        return new(place, held / all, one, arms, small, thick && one && held > all * (1 - 1e-9) ? HolderOf() : null, [.. holder.Select(at => turned ? (at.J, at.I) : (at.I, at.J))]);
+        return new(place, held / all, one, arms, small, thick && one && held > all * (1 - 1e-9) ? HolderOf() : null);
 
         // The part of the holder that is the same along the whole side, and how far it goes on past the two ends of the side.
         Holder HolderOf()
@@ -600,91 +595,32 @@ internal sealed class ThinZones
             var (first, last) = (holder[0].J, holder[^1].J);
             bool Row(int j) => Enumerable.Range(Math.Min(start, end - step), Math.Abs(end - start)).All(i => Same(i, j));
             if (end == start)
-                return new(0, high - low, 0);
+                return new(0, low, high, 0);
             while (Row(first - 1))
                 first--;
             while (Row(last + 1))
                 last++;
-            return new(step < 0 ? us[start + 1] - us[end + 1] : us[end] - us[start], high - low, vs[last + 1] - vs[first]);
+            return new(Math.Min(step < 0 ? us[start + 1] - us[end + 1] : us[end] - us[start], FarthestHolder * grid.Thickness), low, high, vs[last + 1] - vs[first]);
         }
     }
 
-    // A block at the end of a bar holds nothing when nothing holds the block. So thick material must join all holders, past the zone: a column of it, H
-    // high and as wide as W along and across, can move from each holder to each other one. H is 2, 4 or 8 thicknesses, and W is at least one. Such a
-    // column is at least 10 times as stiff as the zone. Farther than FarthestHolder, and in a cell with a slope, no material counts.
-    private bool Linked(Grid grid, (int I, int J)[] holders, double zoneWidth)
-        => new[] { 2, 4, 8 }.Any(high => Linked(grid, holders, high * grid.Thickness, Math.Max(grid.Thickness, 10 * zoneWidth / (high * high * high)) - (10 * Near)));
-
-    private bool Linked(Grid grid, (int I, int J)[] holders, double high, double wide)
+    // The four holders of a panel can be four posts that nothing joins. So the material must go round the panel, with the four corners, as wide as the
+    // holders. Its height is what all of it has at the same place, and it is at least two thicknesses.
+    private static double Ring(Grid grid, Side[] sides)
     {
-        var (lowU, lowV) = (Places(grid.Us, wide), Places(grid.Vs, wide));
-        if (lowU.Count == 0 || lowV.Count == 0)
-            return false;
-        _work += (long)lowU.Count * lowV.Count;
-        if (_work > WorkLimit)
-            return false;
-        var (bottom, top) = (-FarthestHolder * grid.Thickness, (FarthestHolder + 1) * grid.Thickness);
-        var groups = new List<int>();
-        int Group(int at)
-        {
-            while (groups[at] != at)
-                at = groups[at] = groups[groups[at]];
-            return at;
-        }
-        var touched = holders.Distinct().ToDictionary(cell => cell, _ => new List<int>());
-        var columns = new List<(double Low, double High, int Group)>[lowU.Count, lowV.Count];
-        for (var a = 0; a < lowU.Count; a++)
-        {
-            _ct.ThrowIfCancellationRequested();
-            for (var b = 0; b < lowV.Count; b++)
-            {
-                List<(double Low, double High)> free = [(bottom, top)];
-                for (var i = lowU[a].From; i <= lowU[a].To && free.Count > 0; i++)
-                    for (var j = lowV[b].From; j <= lowV[b].To && free.Count > 0; j++)
-                    {
-                        _work++;
-                        if (free.Count == 1 && !grid.SlopedAnywhere[i, j] && !grid.Others.ContainsKey((i, j)))
-                        {
-                            var (low, up) = (Math.Max(free[0].Low, grid.Cells[i, j].Low), Math.Min(free[0].High, grid.Cells[i, j].High));
-                            if (up - low >= high - Near)
-                                free[0] = (low, up);
-                            else
-                                free.Clear();
-                            continue;
-                        }
-                        free = [.. free.SelectMany(one => MaterialOf(grid, i, j).Select(other => (Low: Math.Max(one.Low, other.Low), High: Math.Min(one.High, other.High)))).Where(piece => piece.High - piece.Low >= high - Near)];
-                    }
-                if (_work > WorkLimit)
-                    return false;
-                columns[a, b] = [];
-                foreach (var (from, to) in free)
-                {
-                    var group = groups.Count;
-                    groups.Add(group);
-                    columns[a, b].Add((from, to, group));
-                    foreach (var other in (a > 0 ? columns[a - 1, b] : []).Concat(b > 0 ? columns[a, b - 1] : []))
-                        if (Math.Min(to, other.High) - Math.Max(from, other.Low) >= high - Near)
-                            groups[Group(other.Group)] = Group(group);
-                    if (Math.Min(to, grid.Thickness) - Math.Max(from, 0) > Near)
-                        for (var i = lowU[a].From; i <= lowU[a].To; i++)
-                            for (var j = lowV[b].From; j <= lowV[b].To; j++)
-                                if (touched.TryGetValue((i, j), out var list))
-                                    list.Add(group);
-                }
-            }
-        }
-        return touched.Values.Select(list => list.Select(Group).ToHashSet()).Aggregate((one, other) => [.. one.Intersect(other)]).Count > 0;
-    }
+        var holders = sides.Select(side => side.Holder!).ToArray();
+        var (low, high) = (holders.Max(holder => holder.Low), holders.Min(holder => holder.High));
+        foreach (var u in new[] { 0, 1 })
+            foreach (var v in new[] { 2, 3 })
+                for (var i = 0; i < grid.Columns; i++)
+                    for (var j = 0; j < grid.Rows; j++)
+                        if (IsPast(grid.Us, i, u) && IsPast(grid.Vs, j, v))
+                            (low, high) = grid.Cells[i, j] is { IsAir: false } cell && !grid.Sloped[i, j] ? (Math.Max(low, cell.Low), Math.Min(high, cell.High)) : (0, 0);
+        return Math.Min(high, grid.Thickness) - Math.Max(low, 0) >= HeldBar.MadeSize(grid.Thickness).Low - Near && high - low >= (2 * grid.Thickness) - Near ? high - low : 0;
 
-    private static IEnumerable<(double Low, double High)> MaterialOf(Grid grid, int i, int j)
-        => grid.SlopedAnywhere[i, j] ? [] : grid.Others.TryGetValue((i, j), out var pieces) ? pieces : grid.Cells[i, j] is { IsAir: false } cell ? [(cell.Low, cell.High)] : [];
-
-    // The places of a square between the stations: for each one, the first and the last cell that it covers.
-    private static List<(int From, int To)> Places(List<double> stations, double wide)
-    {
-        var last = stations[^1] - wide;
-        var starts = Stations(stations.Concat(stations.Select(place => place - wide)).Where(place => place >= stations[0] && place <= last));
-        return [.. starts.Zip(starts.Skip(1), (from, to) => (from + to) / 2).Select(place => (Index(stations, place), Index(stations, place + wide)))];
+        bool IsPast(List<double> stations, int at, int side) => side % 2 == 0
+            ? stations[at] < sides[side].Place - Near && stations[at + 1] > sides[side].Place - holders[side].Width + Near
+            : stations[at + 1] > sides[side].Place + Near && stations[at] < sides[side].Place + holders[side].Width - Near;
     }
 
     // The value with the most length.

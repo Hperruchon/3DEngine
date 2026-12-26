@@ -237,8 +237,9 @@ refused, or an answer does not have its shape, the test fails.
 - **Read the thin zones of a body.** `GetThinZones` takes a `bodyId` and a `force` in newtons that is not required. Each zone has its `kind` (`plate`, `tongue`, `bridge`,
   `corner`, `wall`, `panel`), `heldEdges`, its sizes, its two faces and its `middle`. `bendLow` and `bendHigh` are the bend in mm when the force is spread on the face.
   `buckleLow` and `buckleHigh` are the force in newtons along the bar at which it goes out to the side. A null has its reason in `bendReasons` or `buckleReasons`. `loose-holder` says that no thick
-  material joins the holders, so one of them can be a free block. `notCounted` names what the numbers leave out: tell it to the person. The
-  answer has no word, so do not say that a zone holds. `complete` false says that a zone can be missing (ADR-0407).
+  material goes round the panel, so its holders can move one from the other. `notCounted` names what the numbers leave out: tell it to the person. The
+  answer has no word, so do not say that a zone holds. `complete` false says that a zone can be missing. An empty list with `complete` false does not say that
+  the body has no thin zone (ADR-0407).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
   result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).

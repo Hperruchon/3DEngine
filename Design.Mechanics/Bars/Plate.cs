@@ -57,19 +57,70 @@ public static class Plate
         var factor = new LowHigh(RestingFactor(least).Low, null, RestingFactor(most).High, ValueState.Standard);
         var perSide = forceN.DividedBy(longMm).DividedBy(stiffnessMPa);
         var bend = factor.Times(perSide).Times(Cube(shortMm)).Times(LowHigh.Exact(12)).Times(Flat(sideContraction)).DividedBy(Cube(thicknessMm));
-        return Between(bend, Shear(perSide.Times(shortMm).DividedBy(thicknessMm), sideContraction), holderMm, thicknessMm);
+        return Between(bend.Times(HeldPart), bend.Plus(Shear(perSide.Times(shortMm).DividedBy(thicknessMm), sideContraction)).Plus(holderMm).High, thicknessMm);
     }
 
-    // The bend of a zone with two opposite sides that have material and two free sides. A wide one is stiffer than a bar by the side contraction.
-    public static LowHigh BridgeBend(LowHigh forceN, LowHigh lengthMm, LowHigh widthMm, LowHigh thicknessMm, LowHigh stiffnessMPa, LowHigh sideContraction, LowHigh holderMm)
+    // The bend of a zone with two opposite sides that have material and two free sides. The low side has two held ends. A wide zone is stiffer than a bar by the side
+    // contraction. The high side is FreeBend: the other holder can be soft or loose.
+    public static LowHigh BridgeBend(LowHigh forceN, LowHigh lengthMm, LowHigh widthMm, LowHigh thicknessMm, LowHigh stiffnessMPa, LowHigh sideContraction, LowHigh holderMm, LowHigh holderTwist)
     {
         if (!(lengthMm.DividedBy(thicknessMm).Low >= ThinBar * (1 - Bar.OnTheLimit)) || !Contraction(sideContraction))
             return Bar.NotKnown;
         var section = widthMm.Times(Cube(thicknessMm)).DividedBy(LowHigh.Exact(12));
-        var bend = SupportedBend(forceN, lengthMm, stiffnessMPa, section, spread: true, held: false);
-        var wide = new LowHigh(bend.Times(Flat(sideContraction)).Low, null, bend.High, Bar.Weakest(bend.State, sideContraction.State));
-        return Between(wide, Shear(forceN.Times(lengthMm).DividedBy(stiffnessMPa).DividedBy(widthMm).DividedBy(thicknessMm), sideContraction), holderMm, thicknessMm);
+        var resting = SupportedBend(forceN, lengthMm, stiffnessMPa, section, spread: true, held: false);
+        return Between(resting.Times(Flat(sideContraction)).Times(HeldPart), FreeBend(forceN, lengthMm, widthMm, thicknessMm, stiffnessMPa, sideContraction, holderMm, holderTwist), thicknessMm);
     }
+
+    // The largest movement of any place of a zone that one holder holds, with any material at its other sides. The other material carries no force of its own.
+    //
+    // The free arm moves by u = C f. A material that holds it can only take away the part of the movement that it stops, and the energy measures this part. So the
+    // place a moves by at most (u(a, f) + sqrt(u(a, a) u(f, f))) / 2, where u(a, a) is the movement of a below 1 N at a, and u(f, f) is the work of the spread
+    // force. This is a little more than the free arm, because a link beside a wide arm can also turn its end. In parts of L^3 / (E I), the three are 1/8, 1/3 and
+    // 1/20. A force at the corner turns the arm too: (1 + side contraction) (b / L)^2 / 8 more. The holder moves by holderMm below the force, and turns by holderTwist
+    // for 1 N mm. A corner can tilt it by as much again. The root gives way as a length of half of the thickness (A5), and the sum has 1/10 more.
+    private static double? FreeBend(LowHigh forceN, LowHigh lengthMm, LowHigh widthMm, LowHigh thicknessMm, LowHigh stiffnessMPa, LowHigh sideContraction, LowHigh holderMm, LowHigh holderTwist)
+    {
+        if (forceN.High is not { } force || lengthMm.High + (thicknessMm.High / 2) is not { } length || widthMm is not { Low: > 0 and var width, High: { } widest } || thicknessMm.Low is not > 0
+            || stiffnessMPa.Low is not > 0 || holderMm.High / force is not { } moves || holderTwist.High is not { } turns)
+            return null;
+        var (thin, stiffness, contraction) = (thicknessMm.Low.Value, stiffnessMPa.Low.Value, sideContraction.High!.Value);
+        var arm = 12 * length * length * length / (stiffness * width * thin * thin * thin);
+        var shear = 2.4 * (1 + contraction) * length / (stiffness * width * thin);
+        var turned = turns * length * length;
+        var spread = (arm / 8) + (shear / 2) + moves + (turned / 2);
+        var corner = (arm * ((1 / 3.0) + ((1 + contraction) * widest * widest / (8 * length * length)))) + shear + (2 * moves) + turned;
+        var work = (arm / 20) + (shear / 3) + moves + (turned / 4);
+        return 1.1 * force * (spread + Math.Sqrt(corner * work)) / 2;
+    }
+
+    // How far a ring round a panel gives way when one of its sides is still: its two other bars go out from this side, with half of the force on each one. The force is in
+    // the middle of the panel, so an end bends the most when a quarter of it goes to each end. The root gives way as half of the height more (A5). The shear has the
+    // factor 6/5. The panel rests on the inner edge of the bar, so the bar also turns.
+    public static LowHigh RingBend(LowHigh forceN, LowHigh lengthMm, LowHigh widthMm, LowHigh heightMm, LowHigh stiffnessMPa, LowHigh sideContraction)
+    {
+        var width = Narrower(widthMm, lengthMm);
+        var end = forceN.DividedBy(LowHigh.Exact(4)).DividedBy(stiffnessMPa);
+        var bend = end.Times(Cube(lengthMm.Plus(heightMm.DividedBy(LowHigh.Exact(2))))).Times(LowHigh.Exact(4)).DividedBy(width).DividedBy(Cube(heightMm));
+        var shear = Shear(end.Times(LowHigh.Exact(8)).Times(lengthMm).DividedBy(width).DividedBy(heightMm), sideContraction);
+        var turn = forceN.Times(width).Times(width).Times(HolderTwist(lengthMm, lengthMm, width, heightMm, stiffnessMPa, sideContraction)).DividedBy(LowHigh.Exact(2));
+        return bend.Plus(shear).Plus(turn);
+    }
+
+    // How far a holder turns about its length for 1 N mm that is spread on the width of the zone, when its two ends are still: T (2 S - b) / (8 G J). Only 1/5 of the span
+    // counts as its width and as its height. The J of a bar is at least long x short^3 / 3 x (1 - 0.63 short / long).
+    public static LowHigh HolderTwist(LowHigh spanMm, LowHigh zoneMm, LowHigh widthMm, LowHigh heightMm, LowHigh stiffnessMPa, LowHigh sideContraction)
+    {
+        var most = spanMm.DividedBy(LowHigh.Exact(WidestHolder));
+        var (width, height) = (Narrower(widthMm, most), Narrower(heightMm, most));
+        var (wide, thin) = width.Low < height.Low ? (height, width) : (width, height);
+        if (thin.Low is not (> 0 and var least) || wide.Low is not { } longest || spanMm.High is not { } span || stiffnessMPa.Low is not > 0 || sideContraction.High is not { } contraction)
+            return Bar.NotKnown;
+        var turning = longest * least * least * least / 3 * (1 - (0.63 * least / longest));
+        return new(0, null, (2 * span - Math.Min(zoneMm.Low ?? 0, span)) * (1 + contraction) / (4 * stiffnessMPa.Low.Value * turning), Bar.Weakest(stiffnessMPa.State, sideContraction.State));
+    }
+
+    private static LowHigh Narrower(LowHigh one, LowHigh most)
+        => one.High <= most.Low ? one : most.High <= one.Low ? most : new(Math.Min(one.Low ?? 0, most.Low ?? 0), null, most.High, Bar.Weakest(one.State, most.State));
 
     // How far a holder bends between its own ends, as a bar with half of the force in its middle. The largest load on one side of a plate is below
     // this one. A holder that is wide against its span bends more near the zone than far from it, so only 1/5 of the span counts as its width. A series of a
@@ -77,8 +128,7 @@ public static class Plate
     public static LowHigh HolderBend(LowHigh forceN, LowHigh spanMm, LowHigh widthMm, LowHigh heightMm, LowHigh stiffnessMPa, LowHigh sideContraction)
     {
         var half = forceN.DividedBy(LowHigh.Exact(2));
-        var most = spanMm.DividedBy(LowHigh.Exact(WidestHolder));
-        var width = widthMm.High <= most.Low ? widthMm : most.High <= widthMm.Low ? most : new LowHigh(Math.Min(widthMm.Low ?? 0, most.Low ?? 0), null, most.High, Bar.Weakest(widthMm.State, most.State));
+        var width = Narrower(widthMm, spanMm.DividedBy(LowHigh.Exact(WidestHolder)));
         var section = width.Times(Cube(heightMm)).DividedBy(LowHigh.Exact(12));
         return SupportedBend(half, spanMm, stiffnessMPa, section, spread: false, held: false)
             .Plus(Shear(half.Times(LowHigh.Exact(2)).Times(spanMm).DividedBy(stiffnessMPa).DividedBy(width).DividedBy(heightMm), sideContraction))
@@ -108,13 +158,8 @@ public static class Plate
         return new(sheared.Low, force.Value, force.High, Bar.Weakest(force.State, stretchLimit.State));
     }
 
-    private static LowHigh Between(LowHigh resting, LowHigh shear, LowHigh holder, LowHigh thickness)
-    {
-        var most = resting.Plus(shear).Plus(holder);
-        return most.High is { } high && resting.Times(HeldPart).Low is >= 0 and var low && high <= LargestBend * thickness.Low * (1 + Bar.OnTheLimit)
-            ? new(low, null, high, most.State)
-            : Bar.NotKnown;
-    }
+    private static LowHigh Between(LowHigh least, double? most, LowHigh thickness)
+        => most is { } high && least.Low is >= 0 and var low && high <= LargestBend * thickness.Low * (1 + Bar.OnTheLimit) ? new(low, null, high, least.State) : Bar.NotKnown;
 
     // F L / (8 x 5/6 x G A), with 1 / G = 2 (1 + side contraction) / E. The argument is F L / (E A).
     private static LowHigh Shear(LowHigh stretch, LowHigh sideContraction)

@@ -96,7 +96,7 @@ public sealed class GetThinZonesQueryHandler : IQueryHandler, ISplitQueryHandler
             return (NoNumber, [ThinZoneWords.NoLaw]);
         var stops = Stops(zone, matter, reason);
         var clean = stops.Count == 0;
-        if (clean && !zone.Linked)
+        if (clean && zone is { Kind: ThinZoneWords.Panel, Ring: 0 })
             stops.Add(ThinZoneWords.LooseHolder);
         if (force is null)
             stops.Add(ThinZoneWords.NoForce);
@@ -109,27 +109,31 @@ public sealed class GetThinZonesQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var newtons = new LowHigh(force, force, force, ValueState.Typed);
         var (stiffness, contraction) = (matter!.Stiffness, matter.SideContraction);
-        // The two holders at two opposite sides give way one with the other, so the largest one counts. The two directions of a panel add up.
-        LowHigh Sag(IReadOnlyList<ThinZones.Holder> holders) => holders.Count == 0
-            ? LowHigh.Exact(0)
-            : holders.Select(holder => Plate.HolderBend(newtons, HeldBar.MadeSize(holder.Span), HeldBar.MadeSize(Math.Min(holder.Width, HeldBar.LargestMm)), HeldBar.MadeSize(Math.Min(holder.Height, HeldBar.LargestMm)), stiffness, contraction))
-                .MaxBy(sag => sag.High ?? double.MaxValue)!;
-        var holder = Sag(zone.Along).Plus(Sag(zone.Across));
+        // The app does not know which holder is still, so the one with the largest bend counts.
+        LowHigh Sag(IReadOnlyList<ThinZones.Holder> holders, double part) => holders.Select(holder => Plate.HolderBend(newtons.Times(LowHigh.Exact(part)), HeldBar.MadeSize(holder.Span),
+            HeldBar.MadeSize(holder.Width), HeldBar.MadeSize(holder.Height), stiffness, contraction)).MaxBy(sag => sag.High ?? double.MaxValue)!;
+        // One side of the ring is still. The two bars beside it carry the last one.
+        LowHigh Round(double way, IReadOnlyList<ThinZones.Holder> ends, IReadOnlyList<ThinZones.Holder> bars) => Sag(ends, 1).Plus(Plate.RingBend(newtons,
+            HeldBar.MadeSize(way + ends.Max(end => end.Width)), HeldBar.MadeSize(bars.Min(bar => bar.Width)), HeldBar.MadeSize(zone.Ring), stiffness, contraction));
         var bend = zone.Kind == ThinZoneWords.Panel
-            ? Plate.PanelBend(newtons, width, length, thickness, stiffness, contraction, holder)
-            : Plate.BridgeBend(newtons, length, width, thickness, stiffness, contraction, holder);
+            ? Plate.PanelBend(newtons, width, length, thickness, stiffness, contraction,
+                new[] { Round(zone.Length, zone.Along, zone.Across), Round(zone.Width, zone.Across, zone.Along) }.MaxBy(sag => sag.High ?? double.MaxValue)!)
+            : Plate.BridgeBend(newtons, length, width, thickness, stiffness, contraction, Sag(zone.Along, 2), Twist(zone, matter));
         return bend.High is null ? (NoNumber, [ThinZoneWords.LargeBend]) : (bend, []);
     }
 
-    // The low side has one held end and one end that moves, and the high side two held ends. The link between the two holders of a bridge can give way
-    // to the side, so its low side is the one of a tongue.
+    // How far the softest holder turns.
+    private static LowHigh Twist(ThinZones.Zone zone, CheckBendingQueryHandler.Matter matter)
+        => zone.Along.Select(holder => Plate.HolderTwist(HeldBar.MadeSize(holder.Span), HeldBar.MadeSize(zone.Width), HeldBar.MadeSize(holder.Width), HeldBar.MadeSize(holder.Height),
+            matter.Stiffness, matter.SideContraction)).MaxBy(twist => twist.High ?? double.MaxValue)!;
+
+    // The low side has one held end and one end that moves, and the high side two held ends. The other holder of a bridge can give way to the side, so its low side
+    // is the one of a tongue. The held end turns with its holder: 1 / P is at most the sum for a held end and for a stiff bar on this holder (Dunkerley).
     private static (double? Low, double? High, IReadOnlyList<string> Reasons) Buckle(ThinZones.Zone zone, CheckBendingQueryHandler.Matter? matter, string? reason)
     {
         if (zone.Kind is not (ThinZoneWords.Tongue or ThinZoneWords.Bridge))
             return (null, null, [ThinZoneWords.NoLaw]);
         var stops = Stops(zone, matter, reason);
-        if (stops.Count == 0 && zone.Kind == ThinZoneWords.Bridge && !zone.Linked)
-            stops.Add(ThinZoneWords.LooseHolder);
         if (stops.Count > 0)
             return (null, null, stops);
 
@@ -140,7 +144,8 @@ public sealed class GetThinZonesQueryHandler : IQueryHandler, ISplitQueryHandler
         var longer = Bar.HeldLength(length, LowHigh.Exact(zone.Thickness), LowHigh.Exact(zone.Along.Min(holder => Math.Min(holder.Width, holder.Height))));
         if (longer.High is null)
             return (null, null, [ThinZoneWords.ThinHolder]);
-        var low = Plate.BucklingForce(longer, width, thickness, soft, 0.25, matter.StretchLimit).Low;
+        var low = Plate.BucklingForce(longer, width, thickness, soft, 0.25, matter.StretchLimit).Low is { } still
+            ? still / (1 + (still * length.High * Twist(zone, matter).High)) : null;
         var high = Plate.BucklingForce(length, width, thickness, soft, 4, matter.StretchLimit).High;
         return low is null || high is null ? (null, null, [ThinZoneWords.MaterialFirst]) : (low, high, []);
     }

@@ -222,6 +222,26 @@ public sealed class GetThinZonesTests
         Assert.True(clean > 15, $"{clean}");
     }
 
+    // A search that stops keeps the zones that it found and compared, and it says that it stopped.
+    [Fact]
+    public void A_Search_That_Stops_Keeps_Its_Zones()
+    {
+        var blocks = new Blocks().With(0, 40, 0, 30, 0, 2).With(-8, 0, 0, 30, 0, 20).With(40, 48, 0, 30, 0, 20).With(48, 80, 0, 30, 0, 3).With(80, 90, 0, 30, 0, 30);
+        var whole = ThinZones.Find(blocks.Solid()!, NoRound, default);
+        Assert.True(whole.Complete && whole.Zones.Count > 1);
+        var kept = 0;
+        for (var limit = 1L; limit < 1_000_000; limit = (limit * 5 / 4) + 1)
+        {
+            var (zones, complete) = ThinZones.Find(blocks.Solid()!, NoRound, default, limit);
+            Assert.All(zones, zone => Assert.Contains(whole.Zones, one => Says(one) == Says(zone)));
+            Assert.True(complete ? zones.Count == whole.Zones.Count : zones.Count <= whole.Zones.Count);
+            kept += complete ? 0 : zones.Count;
+        }
+        Assert.True(kept > 0);
+
+        static string Says(ThinZones.Zone zone) => $"{zone.Kind} {zone.HeldEdges} {zone.Length:0.###} {zone.Width:0.###} {zone.Thickness:0.###} {string.Join(' ', zone.Middle.Select(place => place.ToString("0.###")))}";
+    }
+
     private static async Task Printed(PlantedObjects objects, Guid body, string? filling = "full")
     {
         var sheet = await objects.Made(new AddDataSheetCommand { Sheet = RepositoryFiles.Read("Design.Values", "Library", "material", "pla-basic.json") }, "sheetId");
@@ -241,7 +261,7 @@ public sealed class GetThinZonesTests
         Assert.True(box.Complete);
         Assert.Equal(["panel 4: 100 x 60 x 2.4", "wall 3: 100 x 34.92 x 3.2", "wall 3: 100 x 34.92 x 3.2", "wall 3: 60 x 34.92 x 3.2", "wall 3: 60 x 30 x 3.2"], box.Zones.Select(Says));
         var floor = box.Zones[0];
-        Assert.True(floor.BendLow > 0 && floor.BendHigh > floor.BendLow && floor.BendHigh < 0.1 && floor.BendReasons.Count == 0);
+        Assert.True(floor.BendLow > 0 && floor.BendHigh > floor.BendLow && floor.BendHigh < 0.15 && floor.BendReasons.Count == 0, $"{floor.BendLow} {floor.BendHigh} {string.Join(' ', floor.BendReasons)}");
 
         // The other check gives one number, the thinnest wall of the box. It is behind the groove of the lid.
         var walls = await objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = body.ToString() });
@@ -281,19 +301,19 @@ public sealed class GetThinZonesTests
         var floor = await Floor(objects, tray, 10);
         var each = 10 / 3600.0 * Math.Pow(60, 4) * 12 * 0.84 / 8;
         Assert.InRange(floor.BendLow!.Value, 0.45 * 0.00126 * each / 2910, 0.00126 * each / 2910);
-        Assert.InRange(floor.BendHigh!.Value, 0.00406 * each / 1890, 1.5 * 0.00406 * each / 1890);
+        Assert.InRange(floor.BendHigh!.Value, 0.00406 * each / 1890, 2 * 0.00406 * each / 1890);
 
         using var others = new PlantedObjects();
         // The floor of the tunnel joins the two holders of the bridge.
         var bridge = await others.Cut(await others.Block(0, 140, 0, 20, 0, 40), await others.Block(10, 130, -1, 21, 2, 12));
         await Printed(others, bridge);
-        var zone = Assert.Single((await Asked(others, bridge, 0.5)).Zones, one => one.Thickness < 3);
+        var zone = Assert.Single((await Asked(others, bridge, 0.05)).Zones, one => one.Thickness < 3);
         Assert.Equal(("bridge 2: 120 x 20 x 2", 0, 0), (Says(zone), zone.BendReasons.Count, zone.BuckleReasons.Count));
-        var bar = 0.5 * Math.Pow(120, 3) / (20 * 8 / 12.0) / 384;
+        var bar = 0.05 * Math.Pow(120, 3) / (20 * 8 / 12.0) / 384;
         Assert.InRange(zone.BendLow!.Value, 0.6 * bar / 2910, bar * 0.84 / 2910);
-        Assert.InRange(zone.BendHigh!.Value, 5 * bar / 1890, 7 * bar / 1890);
+        Assert.InRange(zone.BendHigh!.Value, 1.1 * 48 * bar / 1890, 1.7 * 48 * bar / 1890);
         var across = Math.PI * Math.PI * 20 * 8 / 12 / (120 * 120);
-        Assert.InRange(zone.BuckleLow!.Value, 0.7 * across * 1890 / 4, across * 1890 / 4);
+        Assert.InRange(zone.BuckleLow!.Value, 0.6 * across * 1890 / 4, across * 1890 / 4);
         Assert.InRange(zone.BuckleHigh!.Value, 4 * across * 2910, 1.6 * 4 * across * 2910);
 
         using var third = new PlantedObjects();
@@ -330,26 +350,39 @@ public sealed class GetThinZonesTests
         await No(ThinZoneWords.Steps, async objects => await objects.Cut(await Tray(objects), await objects.Block(30, 40, 10, 70, 1.5, 5)));
         await No(ThinZoneWords.PartlyHeld, async objects => await objects.Cut(await Tray(objects), await objects.Block(-5, 10, 30, 40, -5, 30)));
         await No(ThinZoneWords.Sloped, async objects => await objects.Cut(await Tray(objects), await objects.Bar(8, 40, 40, 1, 5)));
+        // The ring round the floor is open at one corner.
+        await No(ThinZoneWords.LooseHolder, async objects => await objects.Cut(await Tray(objects), await objects.Block(-5, 10, -5, 10, -5, 30)));
         await No(ThinZoneWords.TooLarge, async objects => await objects.Cut(await objects.Block(0, 900, 0, 900, 0, 60), await objects.Block(50, 850, 50, 850, 8, 70)));
     }
 
-    // A holder that nothing holds is no support: a free head on a column, a free head on an arm, and two blocks at the ends of a bar.
+    // A bridge with soft material between its two holders. The body is held at one holder. The two truths are the largest movement of the arm at 1 N, for 1890 and
+    // for 2910 MPa, from bricks with 27 nodes (the review of TASK-0820). In the last three bodies nothing holds the other holder. The truth of the last one is by hand:
+    // F L^3 / (8 E I), and 0.84 of it at 2910 for a wide arm. The second force is low, so the app gives a number.
     [NativeManifoldFact]
-    public async Task A_Free_Block_At_The_End_Of_A_Bar_Is_No_Support()
+    public async Task A_Bridge_With_A_Soft_Link_Holds_The_True_Bend()
     {
-        async Task No(string kind, int thickness, Func<PlantedObjects, Task<Guid>> made)
+        async Task Holds(string size, double low, double soft, double stiff, params int[][] blocks)
         {
             using var objects = new PlantedObjects();
-            var body = await made(objects);
+            var body = await objects.Block(blocks[0][0], blocks[0][1], blocks[0][2], blocks[0][3], blocks[0][4], blocks[0][5]);
+            foreach (var one in blocks.Skip(1))
+                body = await objects.Joined(body, await objects.Block(one[0], one[1], one[2], one[3], one[4], one[5]));
             await Printed(objects, body);
-            var zone = Assert.Single((await Asked(objects, body, 1)).Zones, one => one.Thickness == thickness);
-            Assert.StartsWith(kind, Says(zone));
-            Assert.True(zone is { BendLow: null, BendHigh: null, BuckleLow: null, BuckleHigh: null } && zone.BendReasons.Contains(ThinZoneWords.LooseHolder) && zone.BuckleReasons.Contains(ThinZoneWords.LooseHolder));
+            foreach (var force in new[] { 1, low })
+            {
+                var zone = Assert.Single((await Asked(objects, body, force)).Zones, one => Says(one) == size);
+                Assert.True((force > low && zone.BendReasons is [ThinZoneWords.LargeBend]) || (zone.BendLow <= stiff * force && zone.BendHigh >= soft * force),
+                    $"{size}, {force} N: {zone.BendLow}..{zone.BendHigh} {string.Join(' ', zone.BendReasons)}, and the truth is {stiff * force}..{soft * force}");
+            }
         }
 
-        await No("bridge 2: 200 x 10 x 4", 4, async objects => await objects.Joined(await objects.Joined(await objects.Block(-20, 20, -20, 20, -20, 0), await objects.Block(-5, 5, -2, 2, 0, 200)), await objects.Block(-10, 10, -10, 10, 200, 210)));
-        await No("bridge 2: 40 x 10 x 2", 2, async objects => await objects.Joined(await objects.Joined(await objects.Block(-20, 0, -10, 20, -10, 10), await objects.Block(0, 40, 0, 10, 0, 2)), await objects.Block(40, 46, 0, 10, -2, 2.5)));
-        await No("bridge 2: 120 x 20 x 2", 2, async objects => await objects.Cut(await objects.Block(0, 140, 0, 20, 0, 20), await objects.Block(10, 130, -1, 21, 2, 30)));
+        await Holds("bridge 2: 40 x 10 x 2", 0.2, 0.177, 0.115, [-20, 0, -5, 60, -10, 12], [0, 40, 0, 10, 0, 2], [40, 53, 0, 55, 0, 4], [0, 40, 42, 55, 0, 4]);
+        await Holds("bridge 2: 40 x 10 x 2", 0.2, 0.338, 0.219, [-20, 0, -5, 60, -10, 12], [0, 40, 0, 10, 0, 2], [40, 453, 0, 13, 0, 4], [440, 453, 13, 55, 0, 4], [0, 440, 42, 55, 0, 4]);
+        await Holds("bridge 2: 60 x 80 x 2", 0.2, 0.138, 0.090, [-20, 0, -5, 95, -10, 26], [0, 60, 0, 80, 0, 2], [60, 63, 0, 87, 0, 16], [0, 60, 84, 87, 0, 16]);
+        await Holds("bridge 2: 60 x 40 x 2", 0.2, 0.121, 0.078, [-20, 0, -5, 95, -10, 26], [0, 60, 0, 40, 0, 2], [60, 63, 0, 47, 0, 16], [0, 60, 44, 47, 0, 16]);
+        await Holds("bridge 2: 200 x 10 x 4", 0.05, 9.9, 6.4, [-20, 20, -20, 20, -20, 0], [-5, 5, -2, 2, 0, 200], [-10, 10, -10, 10, 200, 210]);
+        await Holds("bridge 2: 40 x 10 x 2", 0.2, 0.63, 0.41, [-20, 0, -10, 20, -10, 10], [0, 40, 0, 10, 0, 2], [40, 46, 0, 10, -2, 3]);
+        await Holds("bridge 2: 120 x 20 x 2", 0.05, 8.57, 4.68, [0, 10, 0, 20, 0, 20], [10, 130, 0, 20, 0, 2], [130, 140, 0, 20, 0, 20]);
     }
 
     // Holders that touch the zone on 0.002 mm of its height hold nothing for sure.
