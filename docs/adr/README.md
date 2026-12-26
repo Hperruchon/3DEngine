@@ -356,6 +356,7 @@ names. Do not read all of them.
 | [0827](0827-the-measures-of-a-person.md) | A person can measure his own parts, and the measures give the errors of his process | Accepted | Contracts, calculation | 0613 | — |
 | [0826](0826-a-complete-project-is-one-zip-file.md) | A complete project is one ZIP file, and only the bytes that the app writes open | Accepted | Persistence, clients | 0044 | — |
 | [0828](0828-the-way-of-a-plug-and-the-air-in-a-box.md) | A sheet gives the place of a mounted plug, and two queries check its way out and the heat of a closed box | Accepted | Contracts, calculation, queries | 0409, 0812 | — |
+| [0831](0831-a-print-with-its-layers.md) | A print has the stiffness of its layers, and an unknown print direction gives the worst answer | Accepted | Calculation, strength | — | — |
 
 ## Topics
 

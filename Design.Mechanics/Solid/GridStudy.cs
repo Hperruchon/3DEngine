@@ -146,8 +146,8 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
         return error <= LargestError * largest ? error : null;
     }
 
-    // Each force of the loads times the movement of its point.
-    private static double WorkNmm(SolidQuestion question, double[] movements) => question.Loads.Sum(load => load.Points.Zip(load.SharesN()).Sum(one =>
+    // Each force of the loads and of the own mass times the movement of its point.
+    private static double WorkNmm(SolidQuestion question, double[] movements) => question.OwnMassWorkNmm(movements) + question.Loads.Sum(load => load.Points.Zip(load.SharesN()).Sum(one =>
         question.Grid.MovementAt(movements, one.First.Brick, one.First.PlaceMm).Dot(one.Second)));
 
     // At each corner of the material in each fine brick. Where a gap goes through a brick, or where bricks touch at an edge only, one place has more than one movement, so the look
@@ -165,7 +165,7 @@ public sealed record GridStudy(Grid Grid, SolidAnswer Finest, double ErrorMm)
     // The same part, held and pushed at the same places in the same way. A place that is not on the lines of the first grid changes with the bricks.
     private static bool IsFiner(SolidQuestion coarse, SolidQuestion fine)
     {
-        if (!(fine.Grid.IsHalfOf(coarse.Grid) && fine.StiffnessMPa == coarse.StiffnessMPa && fine.SideContraction == coarse.SideContraction
+        if (!(fine.Grid.IsHalfOf(coarse.Grid) && fine.StiffnessMPa == coarse.StiffnessMPa && fine.SideContraction == coarse.SideContraction && fine.Layers == coarse.Layers && fine.Free == coarse.Free
             && fine.Supports.Select(support => support.Kind).SequenceEqual(coarse.Supports.Select(support => support.Kind)) && fine.Loads.Count == coarse.Loads.Count
             && fine.Supports.Zip(coarse.Supports).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))
             && fine.Loads.Zip(coarse.Loads).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))))
