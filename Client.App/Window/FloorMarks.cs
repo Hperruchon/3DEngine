@@ -24,7 +24,7 @@ internal sealed class FloorMarks
     internal (int Edge, int Outline, int Feet, int Arrows, bool? Inside) Drawn { get; private set; }
 
     // The feet of the last frame, for a test: how many are in the air, and the texts of the ones that slip.
-    internal (int InAir, IReadOnlyList<string> Slips) Played => (_feet.Count(foot => !foot.Touches), [.. _slips.Select(slip => slip.Text)]);
+    internal (int InAir, IReadOnlyList<string> Slips) Played { get; private set; } = (0, []);
 
     // Row S7.15: a slip that is shorter than this, in mm, is not shown.
     private const double Seen = 0.5;
@@ -53,6 +53,7 @@ internal sealed class FloorMarks
         }
 
         Drawn = (0, 0, _feet.Count, _arrows.Count / 3, null);
+        Played = (_feet.Count(foot => !foot.Touches), [.. _slips.Select(slip => slip.Text)]);
     }
 
     private static Vector3 Of(Vector3D place) => new((float)place.X, (float)place.Y, (float)place.Z);

@@ -104,14 +104,12 @@ internal sealed class MotionChecks
         if (_session is not { } session || _motion is not { } motion || _seen is not { } seen || Fresh(seen)?.Result is not { } result)
             return;
         var oldest = _trials.Count < MostKept ? _trials.Count : _trials.Index().MinBy(trial => trial.Item.Date).Index;
-        session.Results.Write(NameOf(motion, oldest), result);
+        session.Results.Write(ResultStore.TrialName(motion, oldest + 1), result);
         _trials = TrialsOf(session, motion);
     }
 
-    private static string NameOf(Guid motion, int number) => $"trial-{motion:N}-{number + 1}";
-
     private static IReadOnlyList<CalculationResult> TrialsOf(DocumentSession session, Guid motion)
-        => [.. Enumerable.Range(0, MostKept).Select(number => session.Results.Read(NameOf(motion, number))).OfType<CalculationResult>()];
+        => [.. Enumerable.Range(0, MostKept).Select(number => session.Results.Read(ResultStore.TrialName(motion, number + 1))).OfType<CalculationResult>()];
 
     private void End()
     {

@@ -5,10 +5,7 @@ namespace Design.Core.Mechanics;
 
 // Row S7.15 (TASK-0834; docs/design/sheets/sol-chocs-marche.md, sections 4 and 5): the motion of a machine on its floor as the calculation found it, for the window only. ResultText does not
 // write it, so a kept answer has no motion. It is one run, with the middle of each value, and it gives no word.
-public sealed record FloorMotion(Vector3D Normal, IReadOnlyList<Guid> Bodies, IReadOnlyList<FloorInstant> Instants)
-{
-    public double End => Instants[^1].Time;
-}
+public sealed record FloorMotion(Vector3D Normal, IReadOnlyList<Guid> Bodies, IReadOnlyList<FloorInstant> Instants);
 
 // Places has one place for each body. Feet has the bodies that touched the floor before this time or at this time. The time is in s.
 public sealed record FloorInstant(double Time, IReadOnlyList<BodyPlace> Places, IReadOnlyList<FloorFoot> Feet);

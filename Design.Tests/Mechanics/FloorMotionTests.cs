@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core.Commands;
@@ -26,7 +27,7 @@ public sealed class FloorMotionTests
         var answer = await Check(project, await project.Do(new AddMotionCommand { MotionName = "Slide", Orders = "[{\"do\":\"wait\",\"for\":\"0.1\"}]", HeldBodyIds = "", WeightX = 0.41 / size, WeightY = 0, WeightZ = -1 / size }, "motionId"));
         var motion = answer.OnFloor!;
         var way = 500 * G * (0.41 - 0.31) / size * 0.01;
-        Assert.Equal((body, 0.1), (Assert.Single(motion.Bodies), Math.Round(motion.End, 9)));
+        Assert.Equal((body, 0.1), (Assert.Single(motion.Bodies), Math.Round(motion.Instants[^1].Time, 9)));
         Assert.InRange(motion.Instants.Count, 10, 12);
         var last = motion.Instants[^1];
         var foot = Assert.Single(last.Feet);
@@ -37,7 +38,8 @@ public sealed class FloorMotionTests
         Assert.InRange(Math.Abs(motion.Normal.Dot(foot.At)), 0, 1e-6);
         Assert.Equal(foot.Slip, Number(answer, MotionGround.Line, "largest slip of a body in one step"), way * 0.02);
 
-        // The file of a result has the numbers and not the places.
+        // The file of a result has the numbers and not the places. An agent that asks the query gets the same.
+        Assert.DoesNotContain(nameof(FloorMotion.Instants), JsonSerializer.Serialize(answer), StringComparison.OrdinalIgnoreCase);
         var kept = ResultText.Read(ResultText.Of(new("CheckMotion", 1, null, "key", DateTime.UnixEpoch, answer)))!.Answer;
         Assert.Null(kept.OnFloor);
         Assert.Equal(answer.Lines[0].Numbers, kept.Lines[0].Numbers);
