@@ -20,7 +20,7 @@ Sous le nom du projet, le **bilan** dit « Bon », « Refusé », « Pas v�
 Le **repère** X, Y, Z est en bas à gauche. Touche une lettre pour regarder le long de son axe, et encore une fois pour voir l'autre côté.
 Un **soleil** donne aux pièces une ombre douce, sur elles et sur le sol. Les couleurs des signes et les cotes ne sont jamais dans l'ombre.
 
-« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue.
+« Vues », puis **« Caméra et lumière »** : tu gardes une vue avec un nom, tu choisis l'objectif ou une vue sans perspective, et tu tires le soleil. La vue et sa lumière restent dans le projet. L'agent peut aussi préparer une vue. Dans Animer, choisis une pièce puis **« Suivre »** : pendant le mouvement, la pièce garde sa place à l'écran.
 À côté, l'app donne la place de la pièce ou de la face que tu tiens. Touche ces nombres pour mettre l'origine sur une face plate, et lire
 la distance d'une face à une autre. Cette origine n'est pas gardée dans le projet.
 Le **champ** « Écris ce que tu veux » (Ctrl K sur le PC, en bas sur le téléphone) lance un outil ou change une taille, sans assistant : « socle plus large », « de 100 à 140 mm », « diamètre de l’axe à 25 ».
@@ -77,7 +77,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Moteur, ressort et transmission d'une liaison (espace Assembler) : choisir un moteur ou taper sa fiche, choisir une transmission parmi cinq, et lire ce qui manque | Fenêtre et agent |
 | Liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
-| Écrire les ordres d'un mouvement (taper une ligne, tirer une pièce, attendre, répéter), les changer dans une seule liste, et les jouer à l'écran. Une carte dit si les moteurs suivent, si des pièces se touchent et ce qui n'est pas compté | Fenêtre |
+| Écrire les ordres d'un mouvement (taper une ligne, tirer une pièce, attendre, répéter), les changer dans une seule liste, et les jouer à l'écran. Une carte dit si les moteurs suivent, si des pièces se touchent et ce qui n'est pas compté. Si ça ne va pas, « Voir » montre l'instant, et « Corriger » propose de bouger plus lentement ou de changer le moteur, seulement si le nouveau calcul dit « bon » | Fenêtre |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |
 | Dire si chaque moteur reçoit assez de courant pendant le mouvement, avec ses fils et sa pile, et à quel instant il manque de tension | Agent |

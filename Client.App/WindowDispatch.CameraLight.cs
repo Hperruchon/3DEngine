@@ -40,7 +40,7 @@ internal sealed partial class WindowDispatch
         if (_views is not { } read || read.Key != key)
             _views = read = (key, _host.Session.Query<SavedViewsInfo>(new GetSavedViewsQuery()).GetAwaiter().GetResult().Result?.Views ?? []);
         var (right, up, forward) = Camera.Axes();
-        CameraLight.Show(read.Views, Camera.NoPerspective ? null : Camera.Lens(Aspect), Vector(right), Vector(up), Vector(forward));
+        CameraLight.Show(read.Views, Camera.NoPerspective ? null : Camera.Lens(Aspect), Vector(right), Vector(up), Vector(forward), PartToFollow());
     }
 
     private float Aspect => _port.Extent is { height: > 0, width: > 0 } window ? (float)window.width / window.height : 1f;
@@ -51,6 +51,7 @@ internal sealed partial class WindowDispatch
     {
         EndArms();
         _ui.Pieces.NumberPad.End(null);
+        _toFollow = Selection is { } body ? _scene.LiveBodies.FirstOrDefault(live => live.Id == body)?.ShownId : null;
         _actions.Select(null);
         CameraLight.Open = true;
     }
@@ -76,8 +77,9 @@ internal sealed partial class WindowDispatch
             : new SetSavedViewCommand { CommandId = id, GroupId = Guid.NewGuid(), View = view };
         if (SendLid([command], kept is null ? "step.add-saved-view" : "step.set-saved-view") is { } refused)
             return refused;
+        var ended = kept is not null && _followed is not null && view.FollowsBodyId is null;
         Place(view with { Id = kept ?? id });
-        return null;
+        return ended ? WindowTexts.Say("camera-light.follow-ended", name) : null;
     }
 
     private void ShowView(Guid id)
@@ -111,13 +113,14 @@ internal sealed partial class WindowDispatch
 
     private SavedViewRecord InHand(Guid id, string name)
     {
-        var (eye, target, light) = (Camera.Eye(), Camera.Target, CameraLight.Light);
+        // The project keeps the camera for the followed part at rest (ADR-0852 item 1).
+        var (eye, target, light) = (AtRest(Camera.Eye()), AtRest(Camera.Target), CameraLight.Light);
         // A sight along the vertical takes the level up of the picture. Each other sight has the vertical of the world.
         var up = Camera.Axes().Up;
         var level = Math.Abs(up.Z) < 1e-3;
         return new SavedViewRecord(id, name, Point(level ? (target.X, target.Y, eye.Z) : eye), Point(target), level ? new DatumAxis(up.X, up.Y, 0) : new DatumAxis(0, 0, 1),
             Camera.NoPerspective ? null : Camera.Lens(Aspect), Camera.NoPerspective ? Camera.ShortSide(Aspect) : null,
-            new DatumAxis(light.Toward.X, light.Toward.Y, light.Toward.Z), light.Force, light.Softness);
+            new DatumAxis(light.Toward.X, light.Toward.Y, light.Toward.Z), light.Force, light.Softness, FollowedLive);
     }
 
     private (double X, double Y) FreeMiddle()
@@ -131,6 +134,8 @@ internal sealed partial class WindowDispatch
     private void Place(SavedViewRecord view)
     {
         ViewPicture.Place(Camera, view, Aspect, FreeMiddle());
+        _followed = view.FollowsBodyId is not { } body ? null : _followed is { } same && same.Body == body ? same with { Told = false } : new(_host.Session, body, default(Vector3), false);
+        WithFollowed();
         CameraLight.Light = ViewPicture.LightOf(view);
         CameraLight.Choose(view.Id, view.Name);
     }

@@ -6,7 +6,7 @@
 # Design.Tests/Pipeline/QuickCheckTests.cs reads this file: each test and each path must exist.
 
 # A test that makes a design with commands and reads it again: each part of the engine can change its answer.
-@design | Design.Kernel Design.Geometry.Manifold Design.Core Design.Contracts
+@design | Design.Kernel Design.Geometry.Manifold Design.Core Design.Contracts Design.Values
 
 # The tests of one tool.
 Design.Tests.Pipeline.JudgeToolTests | eng/judges eng/calculix-judge

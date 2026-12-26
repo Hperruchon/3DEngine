@@ -360,7 +360,7 @@ A source gets the time, the places and the speeds of the bodies, at the middle o
 - **Propeller, later:** `T = CT * rho * n^2 * D^4` and `Q = CP * rho * n^2 * D^5 / (2 pi)`, n in turns for each second. Or a table speed, thrust, torque, with straight lines between points. Outside the table: pas vérifié.
 - **Air density:** low 1.0161, normal 1.225, high 1.3137 kg/m3.
 - **Drag, later:** `c * v * |v|`.
-- Until then the card says « Pas compté : air. ».
+- Until then the card says « Pas compté : … air … », and it adds « ne change pas la réponse » when the high estimate shows it (S3.11, ADR-0853).
 
 **Start of the drones:** D0, a propeller on a held arm, with case 33. D1, a free body with four propellers and the 6 columns. The turn is a quaternion updated with the mean turn speed in the Cayley form: only `+ - * /` and `sqrt`, as in the trial of the ground. D2, the controller. D3, drag and wind. D0 is ready to start after M12.
 

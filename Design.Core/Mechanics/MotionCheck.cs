@@ -4,6 +4,7 @@ using Design.Core.Data;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Mechanics;
+using Design.Mechanics.Air;
 using Design.Mechanics.Ground;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
@@ -42,6 +43,10 @@ internal sealed class MotionCheck
     public const string IsLate = "the motor is late on the way, and the motion does not say which delay or which gap it permits";
     public const string TooMuchEffort = "the motor gives more than its sheet permits for this time";
     public const string OthersNotGood = "another part of the machine is not good";
+    public const string AirDecides = "the high estimate of the air changes the answer";
+    public const string NoAirShape = "the area of a moving body is not known, so the air has no estimate";
+    public const string AirIsSmall = "the air (its high estimate does not change the answer)";
+    public const string NoAir = "the air";
     public const string Supposed = "a value is only supposed or has no sides";
     public const string OneLegCarries = "the motor holds its share, but not the whole push of the floor on its one leg";
     public const string HasPlay = "the play of the gears is not known, or it uses the gap that is permitted";
@@ -87,6 +92,7 @@ internal sealed class MotionCheck
     private readonly MotionRecord motion;
     private readonly MotionOrders orders;
     private readonly CancellationToken stop;
+    private readonly AirPush? air;
     private readonly JointRange[] ranges;
     private readonly MotionState start;
     private readonly Drive?[] drives;
@@ -95,8 +101,10 @@ internal sealed class MotionCheck
     private IReadOnlyDictionary<int, double> legs = new Dictionary<int, double>();
     private (HashSet<int> Real, IReadOnlyList<FollowedOrder?>? Joints, MotionFault? Fault)? withRoom;
 
-    private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
+    // Air        which way the high estimate of the air pushes the joints, or null for a check with no air.
+    private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop, AirPush? air = null)
     {
+        this.air = air;
         (this.machine, this.motion, this.orders, this.stop) = (machine, motion, orders, stop);
         ranges = [.. machine.Joints.Select((joint, index) => (joint, index)).Where(item => IsMoving(item.index) && !(double.IsInfinity(item.joint.Low) && double.IsInfinity(item.joint.High)))
             .Select(item => new JointRange(item.index, item.joint.Low, item.joint.High, ValueState.Standard))];
@@ -121,6 +129,7 @@ internal sealed class MotionCheck
         IReadOnlyList<SelfCheck> checks = [];
         // A hot wire and a short time of the battery do not change this motion, so they change no other line.
         List<ResultLine> others = [];
+        var air = NoAir;
         var (isOnGround, missing) = (false, (string?)null);
         if (orders.Fault is { } fault)
         {
@@ -179,18 +188,32 @@ internal sealed class MotionCheck
                     others = [.. machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, []))];
                 else if (wiring is not null)
                 {
-                    (var supplies, others) = check.Supplies(wiring);
+                    (var supplies, others) = check.Supplies(wiring, [check]);
                     var bad = lines.Any(line => line.Verdict != Verdict.Good);
                     lines = supplies.Any(line => line.Verdict != Verdict.Good) ? [.. lines.Select(NotAlone)] : lines;
                     lines.AddRange(bad ? supplies.Select(NotAlone) : supplies);
                     others = lines.Any(line => line.Verdict != Verdict.Good) ? [.. others.Select(NotAlone)] : others;
                 }
                 checks = check.checks;
+                var hasShapes = machine.Parts.All(part => !part.Moves || part.Air is not null);
+                var good = lines.Concat(others).Where(line => line.Verdict == Verdict.Good).Select(line => line.Name).ToHashSet();
+                if (good.Count > 0)
+                {
+                    if (hasShapes)
+                        good.IntersectWith(check.NotGoodInAir(query.Volts, check.legs.Count > 0 ? null : wiring, workers ?? Environment.ProcessorCount));
+                    if (good.Count > 0)
+                        (lines, others) = ([.. lines.Select(InAir)], [.. others.Select(InAir)]);
+                    else if (!stands && lines.Concat(others).All(line => line.Verdict == Verdict.Good))
+                        air = AirIsSmall;
+                    ResultLine InAir(ResultLine line) => line.Verdict == Verdict.Good && good.Contains(line.Name) ? line with { Verdict = Verdict.Depends, Reason = hasShapes ? AirDecides : NoAirShape } : NotAlone(line);
+                }
             }
         }
 
         notCounted.AddRange(wiring is null || !machine.Motors.Any(motor => wiring.PartOf.ContainsKey(motor.Id)) ? [MotorSupplyCheck.NoWire]
             : [MotorSupplyCheck.NotInMotion, MotionCurrents.NoPause, .. machine.Motors.Where(motor => !wiring.PartOf.ContainsKey(motor.Id)).Select(motor => MotorSupplyCheck.OneNoWire + motor.Id)]);
+
+        notCounted.Add(air);
 
         // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
         var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
@@ -215,12 +238,28 @@ internal sealed class MotionCheck
     internal static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
 
     // The circuit of each motor that has a wire. The efforts come from the runs of the words of the motors.
-    private (List<ResultLine> Needed, List<ResultLine> Others) Supplies(MotionWiring wiring) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
+    // With the air, the runs of each push come together: the worst side of one motor can be in another push than the worst side of the next motor.
+    private (List<ResultLine> Needed, List<ResultLine> Others) Supplies(MotionWiring wiring, IReadOnlyList<MotionCheck> all) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
     {
         var drive = drives[motor.Joint];
-        var known = steps.GetValueOrDefault(motor.Joint);
-        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, known.Runs ?? [], drive?.Fault ?? (motor.IsStepper ? MotorSupplyCheck.Stepper : known.Runs is null ? MotorSupplyCheck.OtherMotor : null), known.IsSure);
+        var known = all.Select(check => check.steps.GetValueOrDefault(motor.Joint)).ToList();
+        List<MotionStep>? runs = known.Any(one => one.Runs is null) ? null : [.. known.SelectMany(one => one.Runs)];
+        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, runs ?? [], drive?.Fault ?? (motor.IsStepper ? MotorSupplyCheck.Stepper : runs is null ? MotorSupplyCheck.OtherMotor : null), known.All(one => one.IsSure));
     })], orders.End, stop).Lines();
+
+    // The names of the lines that are not good by themselves with the high estimate of the air (row S3.11).
+    // Each push is one more check of the same machine. The way of the air can make a motor easier, so a refused line never becomes good.
+    private HashSet<string> NotGoodInAir(double? volts, MotionWiring? wiring, int workers)
+    {
+        var pushes = ParallelRuns.Of(Enum.GetValues<AirPush>().Length, workers, push =>
+        {
+            var check = new MotionCheck(machine, motion, orders, volts, stop, (AirPush)push) { legs = legs };
+            var motors = check.Motors(_ => { });
+            return (Check: check, Lines: motors.Concat(check.Springs(motors)).ToList());
+        });
+        var (supplies, others) = wiring is null ? ([], []) : Supplies(wiring, [.. pushes.Select(push => push.Check)]);
+        return [.. pushes.SelectMany(push => push.Lines).Concat(supplies).Concat(others).Where(line => line.Verdict != Verdict.Good && line.Reason != OthersNotGood).Select(line => line.Name)];
+    }
 
     private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
 
@@ -404,7 +443,8 @@ internal sealed class MotionCheck
             var motors = drives.OfType<Drive>().Select(item => item == drive && isReal(item)
                 ? item.Motor(OrderOf(item.Joint), true, Side(sides, own.Stall), Side(sides, own.Free), Side(sides, own.Friction), Side(sides, own.Rotor), Side(sides, own.Forward), Side(sides, own.Back))
                 : item.Motor(OrderOf(item.Joint), isReal(item)));
-            return new(linked, [.. held], [], null, null, ranges, [.. motors]);
+            return new(linked, [.. held], air is { } push ? [new AirOnJoints(linked, [.. machine.Parts.Select(part => part.Air)], [.. machine.Joints.Select((_, joint) => OrderOf(joint))], push)] : [],
+                air is null ? null : StillAir.Heaviest, null, ranges, [.. motors]);
         }
 
         // The word of the motion with its time steps. A motor that gives more than each effort of the motion follows its order, so only the middle run of such a motor is
@@ -431,7 +471,7 @@ internal sealed class MotionCheck
                     stop.ThrowIfCancellationRequested();
                     found = list?[joint];
                     fault ??= why;
-                    word = found is null ? Verdict.NotVerified : WordOf(found);
+                    word = found is null ? Verdict.NotVerified : InAir(found, WordOf(found));
                     // Only "refused" can come before the exact calculation.
                     if (word is Verdict.NotVerified or Verdict.Refused)
                         break;
@@ -461,7 +501,12 @@ internal sealed class MotionCheck
             // With no limit, a lag inside the error is no lag. A motor with room has only a rounding.
             var agrees = (found.Word(null, null) == Verdict.Good && found.LargestLag <= FollowedOrder.NoLag) || found.Status <= ValueState.Supposed;
             checks.Add(new($"{name}: the motion with time steps agrees with the calculation of the efforts", agrees));
-            return agrees ? Verdict.Good : Verdict.NotVerified;
+            return agrees ? InAir(found, Verdict.Good) : Verdict.NotVerified;
+
+            // The air has the largest speed and acceleration of the order. A run that is faster has more air than that, so it proves no "good" (row S3.11).
+            // This is a second guard: a motor that is late has no "good" before it, so it changes no word today.
+            Verdict InAir(FollowedOrder of, Verdict word) =>
+                word == Verdict.Good && air is not null && !of.IsWithin(topSpeed, OrderOf(joint).LargestAcceleration) ? Verdict.Depends : word;
 
             // A joint that only holds is at the end of its order at each instant.
             Verdict WordOf(FollowedOrder of) => of.Word(gap, topSpeed <= 0 ? gap : motion.AcceptedDelay is { } delay ? delay * topSpeed : null);

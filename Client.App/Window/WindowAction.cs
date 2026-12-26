@@ -120,6 +120,9 @@ internal sealed record RemoveViewAction(Guid View) : WindowAction;
 
 // The lens in mm; null is the picture with no perspective.
 internal sealed record LensAction(double? Lens) : WindowAction;
+
+// Row B7.14 (ADR-0852): the camera follows this part from now on, or no part.
+internal sealed record FollowAction(Guid? Body) : WindowAction;
 internal sealed record FillingAction(bool Full, double? Percent = null) : WindowAction;
 internal sealed record HoleAction(Guid Body) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
@@ -577,7 +580,7 @@ internal sealed record AcceptProposalAction(Guid Proposal) : WindowAction;
 // A reject carries the value of its reason and its text, or null for each.
 internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null, string? Text = null) : WindowAction;
 
-// Row B2.13 (TASK-0680): what the old window gives for the proposal of a frame. The panel says each value (ProposalPanel.Around).
+// Row B2.13 (TASK-0680): what the window gives to the proposal panel in one frame. The panel says each value (ProposalPanel.Around).
 internal sealed record ProposalFrame(Vector2 Display, Vector4 Inset, Vector4 Free, IReadOnlyList<Vector4> Windows, IReadOnlyList<LiveBody> Bodies, string Unit, Guid? Page, bool Away, bool Sketching, bool Held, int? Log);
 
 // Rows S5.8 and S5.9 (TASK-1678, TASK-1679, sheet electronique.md 5): what the person asks of the wiring.
@@ -659,3 +662,11 @@ internal sealed record StopMotionAction : WindowAction;
 
 // Row S7.15: « Garder l'essai » of a motion on the floor.
 internal sealed record KeepRunAction : WindowAction;
+
+// Row S3.10: « Voir » of the card of the motion puts the drawing at the instant at which the motion fails.
+internal sealed record SeeMotionAction(double Time) : WindowAction;
+
+// « Corriger » opens the proposals of the card, and « Revenir » closes them.
+internal sealed record FixMotionAction : WindowAction;
+
+internal sealed record ApplyMotionFixAction(int Number) : WindowAction;

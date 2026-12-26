@@ -40,6 +40,7 @@ internal static class SavedViewResults
         ["lightZ"] = new("number", Required: true, Unit: UnitKinds.Direction),
         ["lightForce"] = new("number", Required: true, Unit: UnitKinds.Ratio),
         ["shadow"] = new("number", Required: true, Unit: UnitKinds.Ratio),
+        ["followsBodyId"] = new("guid", Required: false),
     };
 
     public static Dictionary<string, object?> Encode(SavedViewRecord view)
@@ -56,6 +57,7 @@ internal static class SavedViewResults
         };
         if (view.Lens is { } lens) fields["lens"] = lens;
         if (view.Height is { } height) fields["height"] = height;
+        if (view.FollowsBodyId is { } body) fields["followsBodyId"] = body;
         return fields;
     }
 
@@ -65,7 +67,7 @@ internal static class SavedViewResults
         return new(id, (string)fields["name"]!,
             new(Number("eyeX"), Number("eyeY"), Number("eyeZ")), new(Number("targetX"), Number("targetY"), Number("targetZ")), new(Number("upX"), Number("upY"), Number("upZ")),
             fields.GetValueOrDefault("lens") as double?, fields.GetValueOrDefault("height") as double?,
-            new(Number("lightX"), Number("lightY"), Number("lightZ")), Number("lightForce"), Number("shadow"));
+            new(Number("lightX"), Number("lightY"), Number("lightZ")), Number("lightForce"), Number("shadow"), fields.GetValueOrDefault("followsBodyId") as Guid?);
     }
 
     public static CommandHandlerResult Add(AddSavedViewCommand add, Document document)
@@ -73,17 +75,27 @@ internal static class SavedViewResults
         if (Features.FeatureList.Of(document).Holds(add.CommandId))
             return MechanicsResults.Failure(DiagnosticCodes.SavedViewIdInUse, $"The log holds a command with the id '{add.CommandId}', and a saved view takes the id of its command.");
         var view = add.View with { Id = add.CommandId };
-        return Fault(view) is { } fault ? Invalid(fault) : MechanicsResults.Success("savedViewId", RecordChange.Created(view));
+        if (Fault(view) is { } fault) return Invalid(fault);
+        return Following(document, view, null) is { } followed ? MechanicsResults.Success("savedViewId", RecordChange.Created(followed)) : NoPart(view);
     }
 
     public static CommandHandlerResult Set(SetSavedViewCommand set, Document document)
     {
         if (Find(document, set.View.Id) is not { } before) return NotFound(set.View.Id);
         if (Fault(set.View) is { } fault) return Invalid(fault);
-        return set.View == before
+        if (Following(document, set.View, before.FollowsBodyId) is not { } view) return NoPart(set.View);
+        return view == before
             ? Invalid("The view already has these values, so the command changes nothing")
-            : MechanicsResults.Success("savedViewId", RecordChange.Changed(set.View));
+            : MechanicsResults.Success("savedViewId", RecordChange.Changed(view));
     }
+
+    // ADR-0852 item 2: the first body of the chain, so a later cut or hole keeps it. A part that left stays the followed part of its view, so a rename is possible.
+    private static SavedViewRecord? Following(Document document, SavedViewRecord view, Guid? before) =>
+        view.FollowsBodyId is not { } id || id == before ? view
+        : MotionResults.BodyOf(document, id) is { } body ? view with { FollowsBodyId = MakingResults.OriginOf(body) }
+        : null;
+
+    private static CommandHandlerResult NoPart(SavedViewRecord view) => Invalid($"The project has no body with the id '{view.FollowsBodyId}' to follow");
 
     public static CommandHandlerResult Remove(RemoveSavedViewCommand remove, Document document) =>
         Find(document, remove.SavedViewId) is null

@@ -38,6 +38,11 @@ internal sealed class MotionChecks
     private KeptResult? _kept;
     private ErrorDetail? _refusal;
 
+    // « Corriger » is open. After « Appliquer », the version from which the person took a proposal: the new version is calculated at once.
+    private readonly MotionFixes _fixes = new();
+    private bool _fixing;
+    private long? _took;
+
     internal bool Settled { get; private set; } = true;
 
     // The card of the last frame, or null.
@@ -51,8 +56,9 @@ internal sealed class MotionChecks
         : _kept is { Stale: false } ? _kept : null;
 
     // One time in each frame. Asked is true after a press on « Jouer ». Hidden is true while the list of the orders has the place of the card.
-    public void Show(DocumentSession session, long version, SessionMotion motion, bool here, bool asked, bool hidden, AnswerCard card, Func<Vector4?> part, WindowTexts texts)
+    public void Show(ISessionHost host, long version, SessionMotion motion, bool here, bool asked, bool hidden, AnswerCard card, Func<Vector4?> part, WindowTexts texts)
     {
+        var session = host.Session;
         var id = here ? motion.Motion?.Id : null;
         if (_session != session || _motion != id)
         {
@@ -72,6 +78,8 @@ internal sealed class MotionChecks
             _open = false;
         }
 
+        if (_took is { } before && before != version)
+            (_took, asked) = (null, true);
         Follow(session, version, shown, asked);
         var offers = !_offered && (_kept is not null || _run?.Result is not null) && card.Body is null;
         _offered |= offers || asked;
@@ -85,12 +93,26 @@ internal sealed class MotionChecks
         var fresh = Fresh(version);
         Walk = fresh?.Result.Answer.OnFloor;
         Card = _open && !hidden ? MotionCard.Of(motion, _wanted || _starting is not null, _run, _refusal, fresh, _trials, texts) : null;
+        _fixing &= _open && !Runs && fresh is { } now && MotionCard.Fails(now.Verdict);
+        if (!_fixing)
+            _fixes.End();
+        else if (Card is not null && fresh is { } bad)
+            Card = _fixes.Show(host, version, shown, motion, bad.Verdict, bad.Result.Answer, texts);
         if (_open)
             card.Show(Card, hidden ? null : part());
+        Settled &= _took is null && (!_fixing || _fixes.Settled);
     }
+
+    // « Corriger », then « Revenir ».
+    public void Fix() => (_fixing, Settled) = (!_fixing, false);
+
+    public IReadOnlyList<Command> Take(int number, Guid group) => _fixing ? _fixes.Commands(number, group) : [];
+
+    public void Took() => (_fixing, _took, Settled) = (false, _seen, false);
 
     public void Stop()
     {
+        _fixes.Stop();
         _wanted = false;
         if (_session is { } session && _run is { } run && Runs)
             session.Runs.Stop(run.Id);
@@ -116,7 +138,8 @@ internal sealed class MotionChecks
         Stop();
         _trials = [];
         (_seen, _run, _kept, _refusal, _starting, _looking) = (null, null, null, null, null, null);
-        (_open, _offered, Settled) = (false, false, true);
+        (_open, _offered, Settled, _fixing, _took) = (false, false, true, false, null);
+        _fixes.End();
     }
 
     private void Follow(DocumentSession session, long version, Guid motion, bool asked)

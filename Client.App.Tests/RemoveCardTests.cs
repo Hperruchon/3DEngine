@@ -136,8 +136,8 @@ public sealed class RemoveCardTests
             Dependants = [ToLeft, Spacing],
         };
 
-        Assert.Equal("1 part goes · 2 things lose their part", PreviewTexts.Warning(card, 1));
-        Assert.Equal("1 part goes", PreviewTexts.Warning(card with { Dependants = [] }, 1));
+        Assert.Equal("1 part is removed · 2 items lose their part", PreviewTexts.Warning(card, 1));
+        Assert.Equal("1 part is removed", PreviewTexts.Warning(card with { Dependants = [] }, 1));
 
         var lines = PreviewTexts.LinesOf(card, [Back], "mm");
         Assert.Equal(WindowTexts.Say("remove.lost"), Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);

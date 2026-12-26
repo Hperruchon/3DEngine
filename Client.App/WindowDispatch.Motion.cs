@@ -93,16 +93,30 @@ internal sealed partial class WindowDispatch
             _ordersView = View();
         }
 
-        MotionChecks.Show(_host.Session, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
+        MotionChecks.Show(_host, version, _motion, here, bar.TakeAsked(), tool.Ceiling is not null, _ui.Pieces.AnswerCard, () => Travel(version, width, height), _ui.Pieces.Texts);
         if (here && _walk is { } plays)
             _ui.Pieces.FloorMarks.Play(plays, WalkPlay.At(plays, bar.Time), Camera, width, height);
-        return here && bar.Time > 0 ? PosesAt(bar.Time) : pulls ? null : WirePoses;
+        return Follow(here && bar.Time > 0 ? PosesAt(bar.Time) : pulls ? null : WirePoses);
 
         ((double, double, double), double, double, double) View() => (Camera.Target, Camera.Distance, Camera.YawDegrees, Camera.PitchDegrees);
     }
 
     private IReadOnlyDictionary<Guid, (SessionMotion.Quaterniond Turn, System.Numerics.Vector3 Shift)> PosesAt(double time)
         => _walk is { } walk ? WalkPlay.Poses(walk, time) : _motion.Poses(time, _scene.PlacementOf);
+
+    // « Appliquer » of a proposal of the card (S3.10): its commands are one group, thus one undo step.
+    private void TakeFix(int number)
+    {
+        var group = Guid.NewGuid();
+        var commands = MotionChecks.Take(number, group);
+        if (commands.Count == 0)
+            return;
+        _steps.ExpectGroup([.. commands.Select(command => command.CommandId)], group, WindowTexts.Say("motion.fix.step"));
+        if (_actions.SendGroup(commands) is { } refusal)
+            _line.Text = refusal;
+        else
+            MotionChecks.Took();
+    }
 
     // The visible parts on the window, at nine times of the motion.
     // A limit: a part that turns more than 45 degrees between two of these times can pass a little outside the box. Take more times if a card covers a part.

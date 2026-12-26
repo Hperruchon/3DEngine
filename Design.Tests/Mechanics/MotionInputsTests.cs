@@ -27,6 +27,8 @@ public sealed class MotionInputsTests
     // What the key leaves out, with its reason. A new member of a record is not here, so it must be in the key.
     private static readonly Dictionary<string, string> LeftOut = new()
     {
+        ["AirShape.Length"] = "the corners give it",
+        ["AirShape.Middle"] = "the corners give it",
         ["MotionRecord.Name"] = "a name changes no number",
         ["Known.Source"] = "the text that says who gave a mass changes no number",
         ["StrengthCheckRecord.Name"] = "a name changes no number",
@@ -90,7 +92,7 @@ public sealed class MotionInputsTests
         return new(
             new(Id(1), "Walk", "[]", [Id(2)], 0, 0, -1, 0.1, 0.2, "0.3"),
             [Id(2)],
-            [new(Id(3), false, true, new(Id(4), new(Id(3), null!, null, null, 1), new("E-TEST", "A text."), new(known, false, true, known, "full", 12), new(1, 0, 0, 0, 4, 5, 6)))],
+            [new(Id(3), false, true, new(Id(4), new(Id(3), null!, null, null, 1), new("E-TEST", "A text."), new(known, false, true, known, "full", 12), new(1, 0, 0, 0, 4, 5, 6)), new(0.01, [new(1, 2, 3)]))],
             [new(Id(5), new("joint", JointKind.Pivot, 0, 1, frame, frame), 0.1, -1, 1)],
             new(0, 0, -9.81),
             [new(Id(6), 0, false, false, [new(7.4, Range(1), Range(2), Range(3), Range(4), Range(5), Range(6), Range(7), Range(8), Range(9), limits, new SpeedLine((0, 2), (5, 1)))])],

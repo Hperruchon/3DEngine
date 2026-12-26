@@ -61,8 +61,9 @@ public sealed class HingeTests
         }, "jointId");
     }
 
+    // The order of the assembly and fault 2-F (a pin behind two closed ends) are in ObjectFileTests, on the hinge box with its bits.
     [NativeManifoldFact]
-    public async Task The_Hinge_Has_The_Numbers_Of_The_Sheet_And_Each_Part_Goes_In()
+    public async Task The_Hinge_Has_The_Numbers_Of_The_Sheet_And_Its_Lid_Turns()
     {
         using var objects = new PlantedObjects();
         var cut = await objects.Made(Hinge(await Base(objects)));
@@ -79,27 +80,6 @@ public sealed class HingeTests
 
         var travel = await objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = joint });
         Assert.True(travel.Free, $"{travel}");
-
-        var order = await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
-        Assert.True(order.Complete, $"{order.Fault} {string.Join(',', order.Stuck.SelectMany(part => part.BodyIds))}");
-        Assert.Contains(order.Steps, step => step.BodyIds.SequenceEqual([pin]) && step.Direction!.EndsWith('x'));
-    }
-
-    // Fault 2-F of the sheet: the outside ends of the two knuckles are closed over 1 mm, so the pin does not go in.
-    [NativeManifoldFact]
-    public async Task A_Pin_Behind_Two_Closed_Ends_Is_Refused_With_Its_Name()
-    {
-        using var objects = new PlantedObjects();
-        var cut = await objects.Made(Hinge(await Base(objects)));
-        var lid = await objects.Made(new CreateLidCommand { CutId = cut });
-        var closed = await objects.Joined(cut, await objects.Block(-16, -15, 20, 24, 5.5, 9.5), await objects.Block(15, 16, 20, 24, 5.5, 9.5));
-        var pin = await Pin(objects);
-        await Held(objects, cut, lid, pin, closed);
-
-        var order = await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
-
-        Assert.False(order.Complete);
-        Assert.Contains(order.Stuck, part => part.BodyIds.Contains(pin));
     }
 
     [NativeManifoldFact]

@@ -419,7 +419,7 @@ public sealed class LinePaperTests
         var strokes = ViewLines.Of(lines, camera, Width, Height);
         Assert.Equal([false, true], strokes.Select(stroke => stroke.Centre));
         var notes = ViewLines.Notes(lines, [Body, scan]);
-        Assert.Equal(["Scan gives no lines: a mesh body has no faces of the kernel", "A body gives no lines: a fault"], notes);
+        Assert.Equal(["Scan gives no lines: a mesh body has no faces of the kernel", "A part gives no lines: a fault"], notes);
 
         var display = new Vector2(Width, Height);
         using var ui = new AppWindow(Document.Millimetre);

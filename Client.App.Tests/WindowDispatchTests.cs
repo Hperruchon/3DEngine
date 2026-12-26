@@ -488,7 +488,7 @@ public sealed class WindowDispatchTests
         window.Dispatch.Apply([new UndoAction()], window.Bodies.Live);
         Assert.Single(await session.Read((document, _) => document.Joints.ToList()));
         Assert.Single(window.Actions.DependantsOf(back));
-        Assert.Equal("Remove body", window.Steps.Undo);
+        Assert.Equal("Remove part", window.Steps.Undo);
 
         window.Dispatch.Apply([new ConfirmRemoveAction(back, false)], window.Bodies.Live);
         Assert.IsType<RemoveBodyCommand>((await window.Log())[^1]);

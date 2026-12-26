@@ -36,6 +36,9 @@ internal sealed class PlayBar(WindowTexts texts)
 
     public void Rewind() => (Time, Playing) = (0, false);
 
+    // « Voir » of the card of the motion: the drawing stands at this instant.
+    public void Go(double time) => (Time, Playing) = (Math.Clamp(time, 0, _course?.End ?? 0), false);
+
     // Another motion starts at its start.
     // Calculated is true for the motion of the calculation, and false for the one that the orders ask.
     public void Show(MotionCourse? course, bool any, bool calculated = false)

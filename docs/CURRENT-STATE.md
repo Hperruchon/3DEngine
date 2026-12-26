@@ -2306,3 +2306,47 @@ Local result on Windows, with pictures at 1440 x 900, 384 x 823 and 360 x 640, o
 The last run of `main`, 51994251393, has no failed test: its Windows job stopped at its limit of 20 minutes. The run before it needed 17 minutes, so the tests are near the limit.
 
 New tests: 10. New diagnostic codes: none. Open findings: none.
+
+## v0.840 — The tests are faster, and GitHub tests the optimised code (P0.534, TASK-1699)
+
+The jobs "Gate" of Windows and macOS stopped at 20 minutes since v0.834, with no failed test. The limit is 30 minutes for now (R-0713).
+`Design.Tests` needs 1,231 s in place of 2,188 s, and 983 s with the optimised code (4 threads, without the governance tests). A part of this gain comes from a quieter PC. The processor time is 1,818 s, 1,250 s and 828 s.
+GitHub builds with `-p:Optimize=true` (ADR-0856). The local builds do not change.
+Changed classes: `ObjectFileTests`, `SeveralMotorsTests`, `CheckMotionGroundTests`, `SolidStudyTests`, `HingeTests`. Nothing moved to `eng/long-cases/`.
+Less is proved in two places: the motion of the leg stops at half of its step, and the grids are counted on a bar with no load.
+Local result on Windows. The time on GitHub is not measured yet: read the next run of `main`.
+
+New tests: none, and one double test left. New diagnostic codes: none. Open findings: none.
+
+## v0.841 — The English texts are corrected, with four small corrections (P0.279, TASK-1698)
+
+`Client.App/Texts/en.json` was read one time against `fr.json`, and 115 texts changed. "part" replaces "body", and "Touch" replaces "Tap".
+`WindowTextGateTests` already refuses a missing text, so there is no new test. T226 is closed: `@design` has `Design.Values`.
+Three comments no longer speak of the old window, and `docs/design/objects.md` gives 2.23 for case 4-C.
+T228 stays open: the phone build adds 76 seconds on a first build, over the limit of one minute. V258 stays open: it is more than ten lines.
+
+## v0.842 — « Voir » and « Corriger » on the card of a motion (S3.10, TASK-1695)
+
+The card of a motion has two buttons. « Voir » goes to the instant of the first fault and takes the view to its place.
+« Corriger » gives at most two changes: the same motion slower, at most 8 times, or another motor of the library.
+The program calculates each change on a copy of the project. It shows only a change that gives « Bon ».
+Nothing changes before « Appliquer ». One undo takes the change back.
+Another ratio and a spring are not proposed. No motor of the library passes today, because its sheets do not give each value.
+Local result on Windows, with pictures at three sizes. Not tried on the real phone. New tests: 3 (one is a picture).
+New diagnostic codes: none. Open findings: none.
+
+## v0.843 — A saved view follows a part that moves (B7.14, TASK-0698)
+
+« Caméra et lumière » has the line « Suivre cette pièce » in the space Animer (ADR-0852). While a motion plays, the part keeps its place on the screen within 2 pixels, on PC and phone sizes. The hand still turns and zooms.
+A saved view keeps the followed part in the project (`FollowsBodyId`, optional). Its values are for the part at rest. Each kept old project opens with the same design.
+A part that left: the window says it one time and the view stays in place. A part that a hand pulls is not followed.
+One review accepted the saved form, with two low findings, both corrected. The row also corrects the no-break space of five French texts of S3.10.
+Local result on Windows, with pictures at three sizes. Not tried on the real phone. New tests: 4. New diagnostic codes: none. Open finding: at 384 x 823 the card of a motion calculation lies over the card « Caméra et lumière » until the person folds it.
+
+## v0.844 — The air can take away the word "good" of a motion (S3.11, TASK-1697)
+
+The card of a motion names the air in "Pas compté", with a high estimate of its force (`Design.Mechanics/Air`, ADR-0853).
+`CheckMotion` calculates each motion again with four pushes of the air. If a push changes a "good" line, the word is "it depends".
+Two motors of one source have the four pushes together. A run faster than its order proves no "good": a second guard, which changes no word today.
+A machine on a floor keeps its words, and the card says that the air is not counted (R-0712). The method number of `CheckMotion` is 7.
+Local result on Windows. New diagnostic codes: none. Open entries: R-0712. Open findings: none.

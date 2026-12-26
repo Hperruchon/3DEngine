@@ -155,7 +155,7 @@ public sealed class ObjectFileTests
         var held = Numbers("held");
         var face = await file.FaceAt("bar", held[0], held[1], held[2], held[3], held[4], held[5]);
 
-        var info = await file.Objects.Asked<BendingInfo>(new CheckBendingQuery
+        var info = await file.Asked<BendingInfo>(new CheckBendingQuery
         {
             BodyId = file.Body("bar"), HeldFeatureId = face.FeatureId, HeldElement = face.Element, HeldItemId = face.ItemId,
             X = at[0], Y = at[1], Z = at[2], Dx = along[0], Dy = along[1], Dz = along[2], ForceLow = newtons, ForceHigh = newtons,
@@ -220,7 +220,7 @@ public sealed class ObjectFileTests
                     Near(value.GetDouble(), file.Volumes[of]);
                     break;
                 case "weight":
-                    var density = (await file.Objects.Asked<MakingInfo>(new GetMakingQuery())).Materials.Single().Values.Single(entry => entry is { Key: "density", Condition: "full" });
+                    var density = (await file.Asked<MakingInfo>(new GetMakingQuery())).Materials.Single().Values.Single(entry => entry is { Key: "density", Condition: "full" });
                     Near(value.GetDouble(), file.Volumes[of] * double.Parse(density.Value!, CultureInfo.InvariantCulture) * 1e-9 * 9.81);
                     break;
                 case "size":
@@ -240,24 +240,24 @@ public sealed class ObjectFileTests
                     await EachHook(file, touch => Near(value.GetDouble(), touch.Overlap));
                     break;
                 case WayOut:
-                    Assert.True((await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Free);
+                    Assert.True((await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Free);
                     Near(value.GetDouble(), await End(file, "box", 1) + await End(file, "lid", -1));
                     break;
                 case NoWayToBend:
                     // The width of the lid at its hooks less the free width between the crests of the two bumps.
-                    Assert.Null((await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches);
+                    Assert.Null((await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches);
                     Assert.InRange(await Stop(file), 0.5, 0.6);
                     var bumps = PlanarBoolean.Intersect(await file.Objects.Solid(file.Body("box")), KernelSolid.Box(Guid.NewGuid(), 1, 100, 2).Translate(Vector3R.FromDoubles(5.2, 33.2, 33.6)))!;
                     var corners2 = bumps.Polygons.SelectMany(piece => piece.Vertices).Select(corner => corner.Y.ToDouble()).ToList();
                     Near(value.GetDouble(), 62.87 - (corners2.Where(y => y > 33.2).Min() - corners2.Where(y => y < 33.2).Max()));
                     break;
                 case TurnFree:
-                    var turn = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                    var turn = await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
                     Assert.True(turn.Free);
                     Assert.Equal(value.EnumerateArray().Select(end => end.GetDouble()), [Degrees(turn.Lower), Degrees(turn.Upper)]);
                     break;
                 case TurnContact:
-                    var stop = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                    var stop = await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
                     // 2-C: the front wall of the lid comes to a front bit. 2-D: the back edge of the lid goes into the base at once.
                     Assert.False(stop.Free);
                     Assert.StartsWith(value.GetDouble() > 0 ? "bits" : "base", file.PartOf(stop.FixedBodyId!.Value), StringComparison.Ordinal);
@@ -320,12 +320,13 @@ public sealed class ObjectFileTests
             }
         }
 
-        // The smallest bought part comes last: it is one more body in the place of the drawn one.
-        foreach (var answer in answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)))
+        // The smallest bought parts come last: each is one more body in the place of the drawn one.
+        var bought = answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)).Select(answer => (Answer: answer, Name: answer.GetProperty("name").GetString()!)).ToList();
+        var smallest = await file.WithSizes(bought.Select(entry => entry.Name.Split(": ")[0]).Select(of => Smallest[of] is var (part, step, shape, size) ? (of, part, step, shape, size) : default));
+        foreach (var ((answer, name), line) in bought.Zip(smallest))
         {
-            var (of, tightening) = (answer.GetProperty("name").GetString()!.Split(": ")[0], answer.GetProperty("name").GetString()!.EndsWith("tightening", StringComparison.Ordinal));
-            var (part, step, shape, size) = Smallest[of];
-            var small = (await file.WithSize(of, part, step, shape, size)).TotalGap!.Value;
+            var tightening = name.EndsWith("tightening", StringComparison.Ordinal);
+            var small = line.TotalGap!.Value;
             var least = answer.GetProperty("bought").EnumerateArray().Select(end => end.GetDouble()).ToList();
             Assert.Equal(tightening ? -least[0] : least[1], small, 1e-9);
         }
@@ -335,7 +336,7 @@ public sealed class ObjectFileTests
     private static async Task<(double Front, double Up, double Grams)> Centre(ObjectFile file, string part)
     {
         var axis = await Axis(file);
-        var mass = await file.Objects.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = file.Body(part) });
+        var mass = await file.Asked<MassProperties>(new GetMassPropertiesQuery { BodyId = file.Body(part) });
         return (axis.Y - mass.Centre.Y, mass.Centre.Z - axis.Z, mass.Volume * 1.24e-3);
     }
 
@@ -343,10 +344,10 @@ public sealed class ObjectFileTests
     private static async Task<Guid> PrintedOnFloor(ObjectFile file)
     {
         const string Key = "desktop-print";
-        var held = (await file.Objects.Asked<DataSheetsInfo>(new GetDataSheetsQuery())).Sheets.SingleOrDefault(sheet => sheet.Sheet.Key == Key);
+        var held = (await file.Asked<DataSheetsInfo>(new GetDataSheetsQuery())).Sheets.SingleOrDefault(sheet => sheet.Sheet.Key == Key);
         if (held is not null)
             return held.Sheet.Id;
-        var library = await file.Objects.Asked<LibraryInfo>(new GetLibraryQuery());
+        var library = await file.Asked<LibraryInfo>(new GetLibraryQuery());
         var print = await file.Objects.Made(new AddDataSheetCommand { Sheet = library.Sheets.Single(sheet => sheet.Key == Key).Text }, "sheetId");
         foreach (var part in new[] { "box", "lid" })
             Assert.Null((await file.Objects.Session.Apply(new SetBodyProcessCommand { BodyId = file.Body(part), ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 })).Error);
@@ -357,7 +358,7 @@ public sealed class ObjectFileTests
 
     private static async Task EachHook(ObjectFile file, Action<CatchTouch> check)
     {
-        var hooks = (await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches!;
+        var hooks = (await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint })).Catches!;
         Assert.Equal(2, hooks.Count);
         Assert.All(hooks, check);
     }
@@ -392,7 +393,7 @@ public sealed class ObjectFileTests
     // The place where the slide of the file stops between its two limits.
     private static async Task<double> Stop(ObjectFile file)
     {
-        var travel = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+        var travel = await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
         Assert.False(travel.Free);
         return travel.Contact!.Distance;
     }
@@ -403,7 +404,7 @@ public sealed class ObjectFileTests
     {
         _ = await PrintedOnFloor(file);
 
-        var info = await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery());
+        var info = await file.Asked<MakingCheckInfo>(new CheckMakingQuery());
 
         var lip = Assert.Single(info.Lines, line => line.SurfaceBodyId is not null);
         Assert.Equal((word, MakingReason.SurfaceInAir, file.Body("box"), new MissingValue(file.Body("box"), "lipDrop")), (lip.Verdict, lip.Reason, lip.SurfaceBodyId!.Value, Assert.Single(lip.Missing)));
@@ -416,11 +417,11 @@ public sealed class ObjectFileTests
     private static async Task PlateOf(ObjectFile file, string word)
     {
         var print = await PrintedOnFloor(file);
-        Assert.All((await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts, part => Assert.Equal(("not-verified", 5), (part.Plate.Verdict, part.Plate.Missing.Count)));
+        Assert.All((await file.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts, part => Assert.Equal(("not-verified", 5), (part.Plate.Verdict, part.Plate.Missing.Count)));
         foreach (var (key, value) in new[] { ("plateX", "256"), ("plateY", "256"), ("plateZ", "250"), ("cornerX", "18"), ("cornerY", "28") })
             Assert.Null((await file.Objects.Session.Apply(new SetDataValueCommand { SheetId = print, Key = key, Value = value, Unit = "mm", State = "typed", Source = "Test." })).Error);
 
-        var parts = (await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts.ToDictionary(part => part.BodyId, part => part.Plate);
+        var parts = (await file.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts.ToDictionary(part => part.BodyId, part => part.Plate);
 
         Assert.Equal((word, word), (parts[file.Body("box")].Verdict, parts[file.Body("lid")].Verdict));
         Assert.Equal((106.4, 66.4, 104.8, 62.87), (Math.Round(parts[file.Body("box")].Length!.Value, 9), Math.Round(parts[file.Body("box")].Width!.Value, 9), Math.Round(parts[file.Body("lid")].Length!.Value, 9), Math.Round(parts[file.Body("lid")].Width!.Value, 9)));
@@ -428,7 +429,7 @@ public sealed class ObjectFileTests
 
     // Row B5.6: the saved question about the catch of the lid, and its answer.
     private static async Task<CatchCheckInfo> CatchOf(ObjectFile file)
-        => await file.Objects.Asked<CatchCheckInfo>(new CheckCatchQuery
+        => await file.Asked<CatchCheckInfo>(new CheckCatchQuery
         {
             StrengthCheckId = await file.Objects.Made(new AddStrengthCheckCommand { CheckName = "Catch", Kind = "catch", BodyId = file.Body("lid"), OtherBodyId = file.Body("box") }, "strengthCheckId"),
         });
@@ -467,7 +468,7 @@ public sealed class ObjectFileTests
             if (Asked("wall"))
             {
                 var limits = ObjectFile.Read(name).GetProperty("limits");
-                var info = await file.Objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery
+                var info = await file.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery
                 {
                     BodyIds = answers is null ? null : string.Join(',', answers.Where(answer => CheckOf(answer) == "wall").Select(answer => file.Body(answer.Split(':')[0]))),
                     WallRequirementId = await file.Objects.Limit(limits.GetProperty("wall").GetDouble()), GapRequirementId = await file.Objects.Limit(limits.GetProperty("gap").GetDouble()),
@@ -478,7 +479,7 @@ public sealed class ObjectFileTests
                 lines.AddRange(walls.Where(wall => !wall.Complete).Select(wall => $"wall | {Part(file, wall.BodyId)} | not complete"));
             }
 
-            if (Asked("screw") && (await file.Objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws.Count > 0)
+            if (Asked("screw") && (await file.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws.Count > 0)
                 lines.Add("screw | a screw that the file does not have");
             if (Asked("order"))
             {
@@ -495,7 +496,7 @@ public sealed class ObjectFileTests
 
             if (Asked("travel"))
             {
-                var travel = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                var travel = await file.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
                 if (travel.Free != true)
                     lines.Add($"travel | contact at {(travel.Contact is { } at ? at.Distance != 0 ? Number(at.Distance) + " mm" : Number(Math.Atan2(at.Sin, at.Cos) * 180 / Math.PI) + " degrees" : "an unknown place")}");
             }

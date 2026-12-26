@@ -79,7 +79,7 @@ public sealed class AcceptConsequenceTests
     public void The_Counts_Come_From_The_Preview()
     {
         Assert.Equal((1, 1, 0, 0), PreviewTexts.Consequence(Row()));
-        Assert.Equal("1 new fault · 1 part goes", PreviewTexts.Warning(Row(), 1));
+        Assert.Equal("1 new fault · 1 part is removed", PreviewTexts.Warning(Row(), 1));
 
         var checks = new List<PairChange>
         {
@@ -93,7 +93,7 @@ public sealed class AcceptConsequenceTests
         };
         var many = Card([Record(Back, "Back panel"), Record(Post, "Post")], checks);
         Assert.Equal((2, 2, 0, 1), PreviewTexts.Consequence(many));
-        Assert.Equal("2 new faults · 2 parts go · 1 contact with no answer", PreviewTexts.Warning(many, 1));
+        Assert.Equal("2 new faults · 2 parts are removed · 1 contact with no answer", PreviewTexts.Warning(many, 1));
         Assert.Equal("1 contact with no answer", PreviewTexts.Warning(Card([], [new PairChange(Shelf, Post, State(PairClass.Apart), Limit)]), 1));
 
         // No count with no preview, while the preview is not current, for a failed preview and for a preview that stops.
@@ -229,7 +229,7 @@ public sealed class AcceptConsequenceTests
                     data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, null, File, proposals: cards);
                 }
 
-                Assert.Equal("1 new fault · 1 part goes", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WarningItem]);
+                Assert.Equal("1 new fault · 1 part is removed", ui.Pieces.ProposalPanel.Shown[ProposalPanel.WarningItem]);
                 Assert.NotNull(ui.ItemRectangle(ProposalView.GoesItem(post)));
                 renderer.ProposalPreview = new PreviewDraw(preview, ui.Pieces.ProposalView.Mode);
                 pictures["window"] = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
@@ -312,7 +312,7 @@ public sealed class AcceptConsequenceTests
             var id = await PostProposal(surface, $"{{\"summary\":\"Remove the back\",\"commands\":[{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}]}}");
             var preview = new HostedSession(surface.Host).Preview(id) ?? throw new InvalidOperationException("No preview.");
             Assert.Equal(joint, Assert.Single(preview.Dependants).Id);
-            Assert.Equal("1 part goes · 1 thing loses its part", PreviewTexts.Warning(preview, 1));
+            Assert.Equal("1 part is removed · 1 item loses its part", PreviewTexts.Warning(preview, 1));
         });
     }
 

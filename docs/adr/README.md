@@ -292,7 +292,8 @@ names. Do not read all of them.
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
 | [0316](0316-grooves-holes-and-grids-of-a-repeat.md) | A repeat makes grooves, holes and grids, and leaves copies out | Accepted | Geometry, commands | 0606 | — |
-| [0317](0317-a-saved-view-goes-into-the-project.md) | A saved view goes into the project with its light, and the camera in hand stays out | Accepted | Clients, rendering | 0009, 0023 | — |
+| [0317](0317-a-saved-view-goes-into-the-project.md) | A saved view goes into the project with its light, and the camera in hand stays out | Amended | Clients, rendering | 0009, 0023 | 0852 |
+| [0852](0852-a-saved-view-can-follow-a-part.md) | A saved view can follow a part, and its values are for the part at rest | Accepted | Clients, rendering | 0317 | — |
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
 | [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Amended | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | 0305, 0403, 0817 |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
@@ -375,6 +376,8 @@ names. Do not read all of them.
 | [0837](0837-the-question-about-a-whole-part.md) | The question about a whole part keeps its faces and forces as text, and it never says "good" by itself | Accepted | Contracts, calculation, strength | 0814, 0832 | — |
 | [0846](0846-the-marks-of-the-floor-come-from-a-query.md) | The marks of the floor in the window come from a query | Accepted | Clients, queries | — | — |
 | [0849](0849-a-rigid-machine-that-slides-can-be-good.md) | A rigid machine that slides on the floor can be "good", when each friction, bounce and order of the shocks gives the same answer | Accepted | Calculation, queries | 0843 | — |
+| [0856](0856-github-tests-the-optimised-code.md) | GitHub tests the optimised code | Accepted | Process, tests | — | — |
+| [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics
 

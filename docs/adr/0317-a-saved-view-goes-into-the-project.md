@@ -1,13 +1,13 @@
 ---
 id: 0317
 title: A saved view goes into the project with its light, and the camera in hand stays out
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: [0009, 0023]
-amended-by: []
+amended-by: [0852]
 enforced-by: Design.Tests/View/SavedViewCommandTests.cs
 notes: Row B7.13, TASK-0695.
 ---
@@ -30,7 +30,7 @@ No camera entered the design (ADR-0009, ADR-0023 item 2). The owner gave the go 
 6. **What the window does.** « Garder » sends the command, then puts the camera at the saved values. Thus the kept picture and the shown picture come from the same numbers.
 7. **No calculation reads a view.** A test reads the source of each `Design.*` project and permits only the files of this record.
 
-`FollowsBodyId` is not here. The row B7.14 adds it as an optional field, which changes no saved project.
+ADR-0852 adds `FollowsBodyId`, an optional field that changes no saved project.
 
 ## Alternatives considered
 
@@ -47,3 +47,4 @@ Bad: a long part that fills a wide computer window can go over the edge of an up
 ## History
 
 - 2026-12-26 · TASK-0695 · Written.
+- 2026-12-26 · TASK-0698 · Amended by ADR-0852.

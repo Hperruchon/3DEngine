@@ -109,7 +109,7 @@ public sealed class ImageActionsTests : IDisposable
         Assert.StartsWith("Calibrated: ", actions.Message);
 
         actions.Calibrate(40);
-        Assert.Equal("A calibration needs two taps on the image.", actions.Message);
+        Assert.Equal("First touch two points of the image.", actions.Message);
     }
 
     // Finding V70 of the codebase review of 2026-11-01 (TASK-0162): with an active sketch a tap gives a
@@ -181,7 +181,7 @@ public sealed class ImageActionsTests : IDisposable
         actions.Tap(camera, 500, 300, 800, 600, [image]);
         actions.Calibrate(40);
 
-        Assert.EndsWith("Tap two points of the image again.", refused);
+        Assert.EndsWith("Touch two points of the image again.", refused);
         Assert.Equal(0, cleared);
         Assert.Null(actions.Calibrating);
         Assert.StartsWith("Calibrated: ", actions.Message);
