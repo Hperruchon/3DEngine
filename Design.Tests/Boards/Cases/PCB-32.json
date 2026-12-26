@@ -3,7 +3,7 @@
   "title": "Supply and connector of the robot",
   "source": "circuit-imprime, case 32; section 6",
   "rows": ["S10.4", "S10.8"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "servo, supply", "value": "4 to 7.4", "unit": "V" },
     { "name": "batteries", "value": "lithium-ion, 2 cells: 6.0 to 8.4; LiFePO4, 2 cells: 5.0 to 7.3", "unit": "V" },

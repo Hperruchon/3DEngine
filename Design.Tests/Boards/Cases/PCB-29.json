@@ -3,12 +3,12 @@
   "title": "Heat map against exact answers",
   "source": "circuit-imprime, case 29; section 6, heat map",
   "rows": ["S10.3", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "plate", "value": "1.6 mm, 0.3 W/mK", "unit": "mm" },
     { "name": "board, a", "value": "30 x 25 mm, 1 W spread evenly, 8 or 25 W/m2K on each face" },
     { "name": "strip, b", "value": "100 x 5 mm, copper of 0.035 on both faces, 390 W/mK, 0.5 W at one end, half on each face, 8 W/m2K on each face" },
-    { "name": "disc, c", "value": "copper as in b on a very large plate, 1 W spread evenly in a disc of 5 mm radius, half on each face, 8 W/m2K on each face" },
+    { "name": "disc, c", "value": "copper as in b on a very large plate, 1 W spread evenly in a disc of 5 mm radius, half on each face, 8 W/m2K on each face. The map uses a plate of 300 x 300 mm, the centre at a corner of four squares, and at 20 mm the mean of the two squares beside this point" },
     { "name": "edges", "value": "no heat leaves by an edge" }
   ],
   "answers": [

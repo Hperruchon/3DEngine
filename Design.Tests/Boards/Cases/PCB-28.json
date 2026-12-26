@@ -3,7 +3,7 @@
   "title": "Ground plane of the motor driver board",
   "source": "circuit-imprime, case 28; section 6, plane",
   "rows": ["S10.2", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "board", "value": "the layout of PCB-27" },
     { "name": "plane", "value": "whole board, 0.30 from the edge, 0.30 from other nets, 0.25 from the bare holes of 3.2" },
@@ -20,8 +20,8 @@
     { "name": "spokes: each GND hole, with the smallest neck", "property": "joined", "added": true, "how": "the same" },
     { "name": "area of the plane", "unit": "mm2", "value": 652.5, "tolerance": 0.5, "sheet": "652.5", "how": "converged: 653.0, 652.4, 652.5 at steps 0.1, 0.05, 0.02" },
     { "name": "all copper below", "unit": "mm2", "value": 672.1, "tolerance": 0.5, "sheet": "672.1", "how": "the plane and the pads of other nets" },
-    { "name": "all copper above", "unit": "mm2", "value": 93, "tolerance": 0.5, "sheet": "92.9", "how": "pads, vias and tracks" },
-    { "name": "spokes: area of the plane", "unit": "mm2", "value": 648.3, "tolerance": 0.5, "added": true, "how": "at step 0.02" }
+    { "name": "all copper above", "unit": "mm2", "value": 92.71, "tolerance": 0.5, "sheet": "92.9", "how": "pads, vias and tracks" },
+    { "name": "spokes: area of the plane", "unit": "mm2", "value": 648.3, "tolerance": 0.5, "added": true, "how": "at step 0.02; the three pads count, their gaps do not" }
   ],
   "plantedErrors": [
     { "error": "The whole plane is cut because one strip is cut.", "name": "each GND hole, with the smallest neck", "property": "cut" },

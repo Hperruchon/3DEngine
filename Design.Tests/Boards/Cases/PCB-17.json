@@ -3,7 +3,7 @@
   "title": "Neck of the ground plane",
   "source": "circuit-imprime, case 17; section 6, plane",
   "rows": ["S10.2", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "plane", "value": "0 to 20 by 0 to 10; its copper stays 0.30 from the edge", "unit": "mm" },
     { "name": "track of another net", "value": "0.5 wide, round ends, on x = 10, from below the plane to y = 9.2 - n", "unit": "mm" },
@@ -40,7 +40,7 @@
   ],
   "readings": [
     "The word is the answer. The step depends on the place of the squares: with other centres, a neck of 0.2 or 0.24 can need another step, and the word is the same.",
-    "A neck of 0.255 and one of 0.35 are exactly at the limit of the proof. Use whole numbers there.",
+    "With a neck of 0.255, one row of centres is exactly at the limit of the proof. Use whole numbers there.",
     "\"Joined\" below 0.25 and \"cut\" above 0.25 are faults. \"Undecided\" is never a fault, but it must not come for the ten other necks."
   ]
 }

@@ -3,7 +3,7 @@
   "title": "Layout of the motor driver board",
   "source": "circuit-imprime, case 27; section 11, P2",
   "rows": ["S10.1", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "board", "value": "30 x 25 x 1.6, its lower left corner at (0, 0)", "unit": "mm" },
     { "name": "pads of U1", "value": "U1.1 GND (12.3, 14.905) 1.55 x 0.6; U1.2 IN2 (12.3, 13.635) 1.55 x 0.6; U1.3 IN1 (12.3, 12.365) 1.55 x 0.6; U1.4 ILIM (12.3, 11.095) 1.55 x 0.6; U1.5 +12V (17.7, 11.095) 1.55 x 0.6; U1.6 OUT1 (17.7, 12.365) 1.55 x 0.6; U1.7 GND (17.7, 13.635) 1.55 x 0.6; U1.8 OUT2 (17.7, 14.905) 1.55 x 0.6; U1.EP GND (15, 13) 2.95 x 4.9", "unit": "mm" },
@@ -26,8 +26,8 @@
     { "name": "connections", "unit": "count", "value": 15, "tolerance": 0, "sheet": "15", "how": "22 pads - 7 nets" },
     { "name": "missing connections", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "joint rule of section 3" },
     { "name": "short circuits", "unit": "count", "value": 0, "tolerance": 0, "sheet": "0", "how": "no two nets touch" },
-    { "name": "smallest gap", "unit": "mm", "value": 0.45, "tolerance": 0.001, "sheet": "0.450", "how": "signal pad to heat pad: 13.525 - 13.075" },
-    { "name": "next gap", "unit": "mm", "value": 0.495, "tolerance": 0.001, "sheet": "0.495", "how": "pin 5 to C1: 10.795 - 10.3" },
+    { "name": "smallest gap, without the plane", "unit": "mm", "value": 0.45, "tolerance": 0.001, "sheet": "0.450", "how": "signal pad to heat pad: 13.525 - 13.075" },
+    { "name": "next gap, without the plane", "unit": "mm", "value": 0.495, "tolerance": 0.001, "sheet": "0.495", "how": "pin 5 to C1: 10.795 - 10.3" },
     { "name": "copper to edge, without the plane", "unit": "mm", "value": 1.65, "tolerance": 0.001, "sheet": "1.65", "how": "J3: 2.5 - 0.85" },
     { "name": "plated holes", "unit": "count", "value": 17, "tolerance": 0, "sheet": "17", "how": "8 of 0.3, 2 of 0.8, 3 of 1.1, 4 of 1.2" },
     { "name": "bare holes", "unit": "count", "value": 3, "tolerance": 0, "sheet": "3", "how": "3 of 3.2" },
@@ -38,11 +38,12 @@
   ],
   "plantedErrors": [
     { "error": "The plane joins a pad of another net.", "name": "short circuits", "unit": "count", "value": 1 },
-    { "error": "The vias do not join the two sides.", "name": "missing connections", "unit": "count", "value": 5 },
+    { "error": "The vias of 0.3 do not join the two sides.", "name": "missing connections", "unit": "count", "value": 3 },
+    { "error": "No plated hole joins the two sides.", "name": "missing connections", "unit": "count", "value": 5 },
     { "error": "A radius is used as a diameter.", "name": "copper to edge, without the plane", "unit": "mm", "value": 0.8 }
   ],
   "readings": [
-    "The plane is 0.30 from the edge, so the smallest distance of all copper to the edge is 0.30, exactly the limit.",
+    "The plane is 0.30 from the edge, so the smallest distance of all copper to the edge is 0.30, exactly the limit. It is also 0.30 from the pads of other nets.",
     "The screw heads are above, on the side of the parts. Below are posts of PLA. So the plane needs only 0.25 round a bare hole, and no distance to a head.",
     "The bodies of J1, J2, J3 and C2 have no size in the sheet, and this file does not judge them."
   ]

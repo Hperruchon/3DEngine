@@ -3,42 +3,49 @@
   "title": "Posts of PLA",
   "source": "circuit-imprime, case 30; section 6, heat map",
   "rows": ["S10.3", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "air", "value": 40, "unit": "C" },
     { "name": "PLA", "value": "softens from 54 to 57", "unit": "C" },
-    { "name": "posts", "value": "PLA, at the three bare holes: the squares of (3.5, 3.5), (3.5, 21.5) and (26.5, 21.5). Highest of the two faces for the hot side, lowest for the cool side" },
+    { "name": "posts", "value": "PLA, below, at the three bare holes (3.5, 3.5), (3.5, 21.5) and (26.5, 21.5); diameter 5.5, hole 3.2", "unit": "mm" },
+    { "name": "hot side of a post", "value": "the highest square of the lower face whose centre is from 1.6 to 2.75 mm from the hole centre" },
+    { "name": "cool side of a post", "value": "the lowest of the two faces in the square of the hole centre" },
     { "name": "board", "value": "the layout of PCB-27, with the ground plane of PCB-28: pads joined directly, no spokes" },
     { "name": "step", "value": "0.5 mm, squares from the corner (0, 0)" },
     { "name": "copper on one face", "value": "390 W/mK; hot: 0.030 mm, only in squares that are full; cool: 0.040 mm, in each square that is touched" },
     { "name": "plate", "value": "1.6 mm; hot 0.3 W/mK; cool 0.9 along and 0.3 through; each face carries half of the plate" },
     { "name": "air exchange, each face", "value": "hot 8, cool 25", "unit": "W/m2K" },
+    { "name": "two squares side by side", "value": "two half squares in series: 2 a b / (a + b)" },
+    { "name": "a point on a line between squares", "value": "belongs to the square with the larger x and y" },
     { "name": "vias", "value": "the 8 vias of 0.3: 1/228 W/K each, in the square of the centre. The holes of the parts do not count" },
-    { "name": "cool case only", "value": "0.005 W/K at each of the 7 pads of J1, J2 and J3 (wires); 0.01 W/K at the centre of each hole of 3.2 (screws); 25 W/m2K on the top and the four sides of each body, shared by the squares under it" },
+    { "name": "cool case only", "value": "0.005 W/K at each of the 7 pads of J1, J2 and J3 (wires); 0.01 W/K at the centre of each hole of 3.2 (screws); 25 W/m2K on the top and the four sides of each body, shared by the squares whose centre is under it. All three on the upper face" },
     { "name": "bodies, supposed: centre, size x, y, height", "value": "U1 (15, 13) 3.9 x 4.9 x 1.7; J1 (14.54, 4.5) 10.16 x 8 x 10; J2 (25, 13) 8 x 10.16 x 10; J3 (2.5, 13) 2.54 x 7.62 x 8.5; C2 (25, 3.8) 6.3 x 6.3 x 11; C1 (17.75, 9.65) 2 x 1.25 x 1.25; R1 (10.2, 9.65) 2 x 1.25 x 0.5", "unit": "mm" },
     { "name": "heat of the chip", "value": "enters evenly in the rectangle of the heat pad, on the top face; chip = mean of the map there + 2.7 K/W x P" },
     { "name": "power", "value": "hot: 1.11 I^2 + 0.01 x 12.6 + 0.08 I; cool: 0.565 I^2; I is an exact RMS value", "unit": "W" }
   ],
   "answers": [
-    { "name": "resistance at the posts, high", "unit": "K/W", "value": 76.2615442725, "tolerance": 6.1, "added": true, "how": "hot case, one watt" },
+    { "name": "resistance at the posts, high", "unit": "K/W", "value": 83.1499538121, "tolerance": 6.65, "added": true, "how": "hot case, one watt" },
     { "name": "resistance at the posts, low", "unit": "K/W", "value": 1.14614940338, "tolerance": 0.2, "added": true, "how": "cool case, one watt" },
-    { "name": "0 A: hottest post, high", "unit": "C", "value": 49.6089545783, "tolerance": 0.769, "sheet": "50", "how": "40 + hot power x highest value of the three places" },
+    { "name": "0 A: hottest post, high", "unit": "C", "value": 50.4768941803, "tolerance": 0.838, "added": true, "how": "40 + hot power x highest value of the three places" },
     { "name": "motor stopped: answer", "verdict": "good", "how": "high <= 54" },
-    { "name": "0.25 A: hottest post, high", "unit": "C", "value": 56.4248300977, "tolerance": 1.31, "sheet": "56", "how": "40 + hot power x highest value of the three places" },
+    { "name": "0.22 A: hottest post, high", "unit": "C", "value": 56.407481486, "tolerance": 1.31, "added": true, "how": "40 + hot power x highest value of the three places" },
+    { "name": "0.22 A: answer", "verdict": "depends", "added": true, "how": "low <= 57, and high > 54" },
+    { "name": "0.25 A: hottest post, high", "unit": "C", "value": 57.9084213023, "tolerance": 1.43, "added": true, "how": "40 + hot power x highest value of the three places" },
     { "name": "0.25 A: answer", "verdict": "depends", "how": "low <= 57, and high > 54" },
-    { "name": "0.65 A: hottest post, high", "unit": "C", "value": 89.3393126057, "tolerance": 3.95, "sheet": "89", "how": "40 + hot power x highest value of the three places" },
+    { "name": "0.65 A: hottest post, high", "unit": "C", "value": 93.7959413676, "tolerance": 4.3, "added": true, "how": "40 + hot power x highest value of the three places" },
     { "name": "0.65 A: coolest post, low", "unit": "C", "value": 40.2736001895, "tolerance": 0.5, "sheet": "40", "how": "40 + cool power x lowest value" },
     { "name": "0.65 A: answer", "verdict": "depends", "place": "La matière des pieds. En PETG, refais le calcul.", "how": "low <= 57, and high > 54" },
-    { "name": "last current that is good", "unit": "A", "value": 0.194553113322, "tolerance": 0.03, "sheet": "0.19", "how": "hot power x resistance = 14" }
+    { "name": "last current that is good", "unit": "A", "value": 0.162635112139, "tolerance": 0.012, "added": true, "how": "hot power x resistance = 14" }
   ],
   "plantedErrors": [
     { "error": "Only the chip is checked.", "name": "0.65 A: answer", "verdict": "good" },
-    { "error": "57 is used as the limit of \"good\".", "name": "0.25 A: answer", "verdict": "good" },
-    { "error": "57 is used as the limit of \"good\".", "name": "last current that is good", "unit": "A", "value": 0.261640418415 },
+    { "error": "57 is used as the limit of \"good\".", "name": "0.22 A: answer", "verdict": "good" },
+    { "error": "The map is read at the centre of the hole, where no plate is.", "name": "last current that is good", "unit": "A", "value": 0.194553113322 },
+    { "error": "57 is used as the limit of \"good\".", "name": "last current that is good", "unit": "A", "value": 0.232244012189 },
     { "error": "The heat of the chip at rest is forgotten.", "name": "0 A: hottest post, high", "unit": "C", "value": 40 }
   ],
   "readings": [
-    "\"At most 50\" of the sheet is 49.6 here.",
+    "The sheet had 50, 56 and 89 degrees C and 0.19 A: these are the values at the centre of the hole. The plate that the post touches is hotter. The sheet is corrected.",
     "The word \"refused\" asks for a low value above 57. No current of this driver reaches it: at 3.6 A the coolest post is at 48 degrees C."
   ]
 }

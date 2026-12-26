@@ -3,7 +3,7 @@
   "title": "Finish one connection",
   "source": "circuit-imprime, case 18; section 7",
   "rows": ["S10.5", "S10.6"],
-  "checked": "one agent calculated it. The answers with \"added\" are not in the sheet",
+  "checked": "two agents calculated it apart, and their numbers agree. The answers with \"added\" are not in the sheet",
   "given": [
     { "name": "grid", "value": "0.5 mm, or 0.25 where the name says it; it starts at (0, 0); x from -5 to 15, y from -10 to 10" },
     { "name": "costs", "value": "straight 408, diagonal 577, turn 408; the first step has no turn" },
