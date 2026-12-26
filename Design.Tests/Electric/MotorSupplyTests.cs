@@ -224,6 +224,13 @@ public class MotorSupplyTests
         var small = MotorEnds.Of([.. SmallServo.Select(row => (row.Weak(), row.Strong()))], false)!;
         Assert.True(small.Weak.At(4, 1).VoltsFor(-0.5, 1) < 4 && small.Need(4, -0.5, 1) > 4);
 
+        // A motor between the two sends current back, when the weak one and the strong one do not. At the voltage of a full battery, a sheet with a flat torque can fail alone.
+        Assert.True(small.CanGiveBack(4.904, 0.156, 0.156, 2.8));
+        Assert.False(MotorEnds.Of([(At7.Weak(), At7.Strong())], true)!.CanGiveBack(7.4, 1, 1, 0.1));
+        MotorRow[] flat = [new(5, 2, 1, 0, 5), new(6, 2.2, 1.05, 0, 6.5)];
+        var ends6 = MotorEnds.Of([.. flat.Select(row => (row.Weak(), row.Strong()))], false)!;
+        Assert.True(ends6.Need(5, -1.6, 4.4) < 5 && ends6.Need(6, -1.6, 4.4) > 6);
+
         var random = new Random(65);
         double Between(double low, double high) => low + random.NextDouble() * (high - low);
         var (goods, braking, refused) = (0, 0, 0);

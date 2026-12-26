@@ -12,6 +12,8 @@ namespace Design.Core.ShapeSteps;
 // effect, so the walls keep their thickness when the size changes.
 internal sealed class HollowStep(HollowBodyCommand hollow) : LaterStep(hollow)
 {
+    public HollowBodyCommand Values => hollow;
+
     private bool KeepsInside => hollow.Keep == HollowBodyCommand.Inside;
 
     public override IReadOnlyList<Guid> Operands => [hollow.BodyId];

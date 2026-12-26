@@ -1053,7 +1053,7 @@ public sealed class SessionScreen : IDisposable
         {
             var context = PersonContextSender.CardOf(contextActions, _renderer.LiveBodies, Camera,
                 PersonContextSender.ToolOf(_dispatch?.SnapArm.Armed is not null, _dispatch?.JointArm.Child is not null, _dispatch?.JointArm.Kind is not null,
-                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
+                    _dispatch?.FaceArm.Child is not null || _dispatch?.JoinArm.Body is not null || _dispatch?.HoleArm.Body is not null || _dispatch?.LidArm.Box is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
                 proposals);
             if (_contextSender.Next(context) is { } send)
                 contextDesk.SendContext(send);
@@ -1166,6 +1166,7 @@ public sealed class SessionScreen : IDisposable
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
         _dispatch.ShowJoin(_ui.Pieces.FunctionTool);
+        _dispatch.ShowLid(_ui.Pieces.FunctionTool, version);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);
         _ui.Pieces.AssemblyMarks.ShowCollisions(collided.Count == 0 ? null
@@ -1190,7 +1191,7 @@ public sealed class SessionScreen : IDisposable
         _ui.Pieces.RemoveCard.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), !_overlaps.Current ? 0 : _overlaps.Stopped ? null : _overlaps.Pairs!.Count(pair => !_dispatch!.Fits.Names(pair)), _overlaps.Current)
         {
-            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
+            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Label : WindowTexts.Say("body.unnamed")),
         });
         _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.

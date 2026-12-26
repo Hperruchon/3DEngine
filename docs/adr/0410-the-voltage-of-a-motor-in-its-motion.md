@@ -27,11 +27,11 @@ motor late in a motion that is good at the voltage of the sheet. No program said
    instant, the highest current, and the two ends of the mean current. The key of a kept answer reads the wiring too.
 2. **Good.** All motors of the circuit are weak: 10 % less torque and speed, and 10 % more blocked current than the worst side of the sheet. Each one has its highest effort and takes its whole current.
    The wires are hot. The battery is empty, then full. A supply has its lowest voltage. Each motor must have enough voltage at each instant.
-   For its need, each choice of the least and the most torque, speed and friction counts.
+   For its need, each choice of the least and the most torque, speed, friction and blocked current counts.
 3. **Refused.** The strongest motor alone, with its lowest effort, cold wires and the highest voltage of a supply, does not have enough at one instant. A battery becomes empty, so the empty
    one is a proof. The line also gives the lowest voltage of the battery that works.
 4. **Depends.** Each other failure, and each of these: a voltage outside the rows of the sheet, a source at its largest current, a voltage below the lowest one of the motor, a motor that sends current
-   back to a source that does not take it, a supposed number, and a circuit with no order: a loop, or two sources that share a wire.
+   back to a source that does not take it, a supposed number, and a circuit with no order: a loop, or two sources that use a wire in two directions.
 5. **Not verified.** A motor behind a regulator, a machine on the floor, a circuit with another motor whose effort nobody knows, a wire with no sheet or no length, a source with no
    largest current, a motor with no lowest voltage in its sheet, and a voltage that falls.
 6. **The free current helps a motor that brakes.** It is the friction of the motor, so it is against the speed. The code of S5.3 had it against the torque. The expected answer ELE-41 has this rule,

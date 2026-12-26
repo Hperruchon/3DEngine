@@ -62,7 +62,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     public const string BelowLowest = "the motor gets less than the lowest voltage of its sheet";
     public const string GivesBack = "a motor brakes and sends current back, and the source does not take it: the voltage can rise";
     public const string AboveLimit = "the source can come to its largest current";
-    public const string NoOrder = "the circuit has a loop, or two sources share a wire, so the worst case is not one case";
+    public const string NoOrder = "the circuit has a loop, or two sources use a wire in two directions, so the worst case is not one case";
     public const string NoLimit = "the sheet of the source does not give its largest current";
 
     private const int MostInstants = 4000;
@@ -85,11 +85,11 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         // The effort that is nearest to 0, or 0.
         public double Least => Low * High <= 0 ? 0 : Math.Abs(Low) < Math.Abs(High) ? Low : High;
 
-        public bool CanGiveBack(MotorRow row)
+        public bool CanGiveBack(MotorEnds ends, double volts)
         {
             var speed = Speed;
             double[] brakes = [.. new[] { Low, High }.Where(torque => torque * speed < 0).Select(Math.Abs)];
-            return brakes.Length > 0 && row.GivesBack(Math.Abs(Least), brakes.Max(), speed);
+            return brakes.Length > 0 && ends.CanGiveBack(volts, Math.Abs(Least), brakes.Max(), speed);
         }
     }
 
@@ -296,7 +296,7 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
         var takesBack = source.Part.Kind == "battery" || source.Part.Sheet.Word("takesCurrentBack") == "yes";
         (bool Is, string Reason)[] reasons =
         [
-            (!hasOrder, NoOrder), (!isKnown, OutsideRows), (!works, Depends), (sourceAmps * BetweenInstants > Math.Min(limit, source.HighLimitAmps), AboveLimit), (lowest < motor.Part.Needed, BelowLowest),
+            (!hasOrder, NoOrder), (!isKnown, OutsideRows), (!works || !fullWorks, Depends), (sourceAmps * BetweenInstants > Math.Min(limit, source.HighLimitAmps), AboveLimit), (lowest < motor.Part.Needed, BelowLowest),
             (givesBack && !takesBack, GivesBack), (sure.Word != Verdict.Good, names), (!turning.All(one => one.Motor.IsSure), MotionCheck.Supposed),
         ];
         string[] found = [.. reasons.Where(one => one.Is).Select(one => one.Reason)];
@@ -333,5 +333,5 @@ internal sealed class MotorSupplyCheck(MotionWiring wiring, IReadOnlyList<Suppli
     }
 
     private static bool SomeGiveBack(List<Turning> turning, Instant instant, SupplyInstant there)
-        => turning.Select((motor, i) => instant.Efforts[i].CanGiveBack(motor.Ends.Weak.At(there.Motors[i].Volts, 0)) || instant.Efforts[i].CanGiveBack(motor.Ends.Strong.At(there.Motors[i].Volts, 0))).Contains(true);
+        => turning.Select((motor, i) => instant.Efforts[i].CanGiveBack(motor.Ends, there.Motors[i].Volts)).Contains(true);
 }

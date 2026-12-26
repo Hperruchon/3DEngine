@@ -73,6 +73,9 @@ internal abstract class ShapeStep(Command command)
     // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.
     public CutForLidCommand? LidCut => (this as LidCutStep)?.Values;
 
+    // Row B5.3 (TASK-0685): the command of a hollow, or null for each other step.
+    public HollowBodyCommand? Hollow => (this as HollowStep)?.Values;
+
     // ADR-0618 item 6: the cut that a lid closes, or null for each other step.
     public Guid? CutOfLid => (this as LidStep)?.Cut;
 

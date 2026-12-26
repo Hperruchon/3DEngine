@@ -15,16 +15,16 @@ namespace Client.App;
 // rebuild, or null (ADR-0037 item 6).
 //
 // ADR-0227 item 5 (phase K32, TASK-0539): Origin is the first body of the chain of consumers of the body, or null. An unnamed
-// body shows the kind and the identifier of its origin, so a Translate, a Rotate or a boolean changes no shown name.
-internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible, BodyFault? Fault = null, BodyOrigin? Origin = null)
+// body shows the number of its origin (LogOrder.PartNumbers), so a Translate, a Rotate or a boolean changes no shown name.
+internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible, BodyFault? Fault = null, BodyOrigin? Origin = null, int Number = 0)
 {
-    // The kind and the identifier that the client shows for the body when it has no name.
+    // The kind of the origin of the body, for the words that search a part.
     public string ShownKind => Origin?.Kind ?? Kind;
 
     public Guid ShownId => Origin?.Id ?? Id;
 
-    // The name of the body for a person, or its kind and the start of its identifier.
-    public string Label => Name ?? $"{ShownKind}  {ShownId.ToString()[..8]}";
+    // The name of the body for a person. A part with no name is « Pièce 1 », and always the same number.
+    public string Label => Name ?? (Number > 0 ? WindowTexts.Say("body.number", Number) : WindowTexts.Say("body.unnamed"));
 }
 
 // The projection of the live bodies of the session into the scene of the desktop
@@ -65,6 +65,9 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     // Each live body, in the order of its creation, for the panel of the user interface
     // (ADR-0027 item 7). It holds a body also when its mesh failed.
     private readonly List<LiveBody> _live = new();
+
+    // The numbers of the parts, read again when a part comes that has none.
+    private IReadOnlyDictionary<Guid, int> _numbers = new Dictionary<Guid, int>();
 
     // The geometry key and the placement of the mesh that the desktop holds for each live body.
     private readonly Dictionary<Guid, (Guid Key, BodyPlacement? Placement)> _geometry = new();
@@ -330,6 +333,9 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
         // ADR-0227 item 5: a body with the origin of a live body takes the place of that body in the list. The commit gives
         // body.created before body.consumed, so the body of the same origin is still in the list.
         var created = new LiveBody(change.BodyId, change.Kind, change.Name, change.Visible, change.Fault, change.Origin);
+        if (!_numbers.ContainsKey(created.ShownId))
+            _numbers = _host.Session.Read((document, _) => LogOrder.PartNumbers(document)).GetAwaiter().GetResult();
+        created = created with { Number = _numbers.GetValueOrDefault(created.ShownId) };
         var place = _live.FindIndex(body => body.ShownId == created.ShownId);
         if (place < 0)
             _live.Add(created);

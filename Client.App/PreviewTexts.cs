@@ -60,7 +60,7 @@ internal static class PreviewTexts
         if (card.Error is not null)
             return lines;
 
-        string Name(Guid id) => card.BodyName(id) ?? (bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Name ?? live.ShownKind : id.ToString()[..8]);
+        string Name(Guid id) => card.BodyName(id) ?? (bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Label : id.ToString()[..8]);
 
         void List<T>(string item, IReadOnlyList<T> values, Action<T, int> add)
         {

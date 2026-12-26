@@ -95,10 +95,6 @@ internal sealed partial class WindowDispatch
     {
         var group = Guid.NewGuid();
         var commands = StartExamples.Of(example, group);
-        _steps.ExpectGroup([.. commands.Select(command => command.CommandId)], group, WindowTexts.Say(example == StartExample.Axis ? "step.axis" : "step.arm"));
-        if (_actions.SendGroup(commands) is not { } refused)
-            return null;
-        _steps.Forget();
-        return refused;
+        return SendUnit(commands, group, WindowTexts.Say(example switch { StartExample.Axis => "step.axis", StartExample.Arm => "step.arm", _ => "step.box-lid" }));
     }
 }

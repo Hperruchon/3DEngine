@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.780.
+Mis à jour le 26 décembre 2026, à la version v0.782.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -47,12 +47,12 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Moteur, ressort et transmission | Un projet les garde sur une liaison, avec leur fiche. Le calcul du mouvement les lira plus tard. Une bielle reste « en attente ». |
 | Mouvements | Un projet garde la liste des ordres d'un mouvement, les pièces tenues et le sens du poids. L'app ne calcule pas encore le mouvement. |
 | B2.5 | « Réunir » et « Trou » sont dans la nouvelle fenêtre. |
-| Le couvercle qui glisse | Fait, par l'agent : la boîte creuse donne sa rainure et son couvercle, avec le bon jeu. Si tu allonges la boîte, le couvercle suit et le jeu reste le même. L'app dit aussi à quel endroit un couvercle se bloque. Dans la fenêtre, c'est la prochaine tâche |
+| Le couvercle qui glisse | Fait, dans la fenêtre et par l'agent : la boîte creuse donne sa rainure et son couvercle, avec le bon jeu. Si tu allonges la boîte, le couvercle suit et le jeu reste le même. L'app dit aussi à quel endroit un couvercle se bloque. Dans la fenêtre, tu choisis glissière ou charnière, tu tapes ses tailles, tu l'ouvres et tu le fermes. Le couvercle « emboîté » vient plus tard |
 | Machines | L'app sait tirer d'un projet les masses, les liaisons, les moteurs et les ressorts d'une machine, et nommer ce qui manque. Elle ne calcule pas encore le mouvement. |
 | Le miroir d'une pièce | Fait, par l'agent : l'app fait la pièce gauche à partir de la droite, et la copie suit chaque changement. Elle peut aussi compléter une moitié. Elle dit ce que la copie ne prend pas. Pas encore dans la fenêtre. |
 | Bilan et champ « Écris ce que tu veux » | fait, sauf l’essai avec le clavier d’un vrai téléphone |
 | Le cran du couvercle | Fait, par l'agent : la boîte reçoit deux petites bosses et le couvercle deux petits bras qui passent dessus. L'app vérifie que le couvercle passe, et elle montre toute autre pièce qui le bloque. Elle dit aussi si le cran tient, si une main l'ouvre et si les bras cassent. Sans cran, la fiche dit que le couvercle peut tomber |
-| Feuille de départ : tracer d’un geste, deux exemples | fait, sauf l’essai au doigt sur un vrai téléphone ; « Boîte à couvercle » attend B5.3 |
+| Feuille de départ : tracer d’un geste, trois exemples | fait, sauf l’essai au doigt sur un vrai téléphone |
 | Cotes sur la pièce, dessin et « Percer » dans la nouvelle fenêtre | fait, sauf l’essai au doigt sur un vrai téléphone |
 | Le repère X, Y, Z et l’origine sur une face | fait, sauf l’essai au doigt sur un vrai téléphone |
 | La proposition de l’assistant dans la nouvelle fenêtre : accepter, refuser, demander un changement | fait, sauf l’essai au doigt sur un vrai téléphone |
@@ -62,6 +62,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Vérifier un mouvement | Fait pour l'agent et la ligne de commande : l'app dit si chaque moteur a assez de force et si une pièce en touche une autre en route, avec l'endroit et l'instant. S'il manque une valeur, elle dit « pas vérifié », jamais « bon ». Dans la fenêtre, c'est la tâche S3.7 |
 | Les parois et le fond d'une pièce | Fait, par l'agent : l'app liste les parois, le fond, les ponts et les languettes d'une pièce, avec leurs tailles et leurs bords tenus. Quand une formule sûre existe, elle donne la flexion la plus petite et la plus grande, et la force qui fait plier de côté. Sinon elle dit pourquoi. Pas de chiffre pour une paroi de boîte ouverte. Pas encore dans la fenêtre |
 | Composants électriques de la bibliothèque | 19 vraies pièces ont leur fiche et leurs broches : servos STS3215 et XL330, carte Pico, adaptateurs, fusibles, un fil. Deux agents ont lu chaque notice, chacun de son côté. Le plus souvent, la réponse reste « pas vérifié », car les fabricants ne donnent pas tout. |
+| Courant des moteurs pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

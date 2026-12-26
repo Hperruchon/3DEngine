@@ -138,6 +138,16 @@ internal sealed class StepTexts
         }
     }
 
+    // Row B5.3: the step of this command has more commands, so its text is the text of their group.
+    public void ExpectWith(Guid command, IReadOnlyList<Guid> commands, Guid group)
+    {
+        lock (_lock)
+        {
+            if (_expected.Find(expected => expected.Command == command).Text is { } text)
+                ExpectGroup(commands, group, text);
+        }
+    }
+
     // The window sent its commands, so a text that no command took goes.
     public void Forget()
     {

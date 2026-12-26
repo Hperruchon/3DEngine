@@ -59,7 +59,7 @@ public sealed class OuterSizesTests
 
     private static bool Overlap(Vector4 a, Vector4 b) => a.X < b.Z && a.Z > b.X && a.Y < b.W && a.W > b.Y;
 
-    // Items 1 and 2: a plate of the selected body gives its name, or its kind and a short identifier as its row; each has the
+    // Items 1 and 2: a plate of the selected body gives its name, or the words of a part with no number; each has the
     // colour of its box. ADR-0234 item 1 (TASK-0546): each value says its kind first, and a plate of the whole has no word
     // "Overall"; the line of the thin axis of a board says "Thickness".
     [Fact]
@@ -72,7 +72,7 @@ public sealed class OuterSizesTests
 
         using var unnamed = Shown(Unnamed).Ui;
         Assert.Equal(
-            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "Box 72000000 · Thickness 18 mm", "Box 72000000 · Outside 400 mm", "Box 72000000 · Outside 800 mm"],
+            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "a body · Thickness 18 mm", "a body · Outside 400 mm", "a body · Outside 800 mm"],
             unnamed.Pieces.OuterSizes.Plates.Select(plate => plate.Text));
     }
 

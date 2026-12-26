@@ -6,6 +6,7 @@ using Client.Core.Models;
 using Client.Core.Picking;
 using Client.Vulkan;
 using Design.Contracts;
+using Design.Core;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Export;
@@ -74,7 +75,8 @@ internal sealed class StartScreen : IDisposable
             var read = host.Session.Read((document, _) =>
             {
                 version = document.Version;
-                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible), body.Placement ?? BodyPlacement.Identity)).ToList();
+                var numbers = LogOrder.PartNumbers(document);
+                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible, null, body.Origin, numbers.GetValueOrDefault(body.Origin?.Id ?? body.Handle.Id)), body.Placement ?? BodyPlacement.Identity)).ToList();
             }).GetAwaiter().GetResult();
             if (version == _version)
                 return;
@@ -111,13 +113,13 @@ internal sealed class StartScreen : IDisposable
     private readonly List<IDisposable> _owned = [];
     private readonly bool _phone;
     private readonly Bodies _bodies;
+    private bool _lid;
     private readonly WindowDispatch _dispatch;
     private readonly SessionSketches _sketches;
     private readonly ShapeDrag _shape = new();
     private readonly IntentMachine _intents = new();
     private readonly Files _files = new();
     private readonly ProjectFiles _projects;
-    private readonly Scene _drawn = SessionScene.Create();
     private UiDrawData _data = UiDrawData.Empty;
     private ulong _time;
 
@@ -190,6 +192,19 @@ internal sealed class StartScreen : IDisposable
 
     public Design.Core.DocumentSession Session => _host.Session;
 
+    // Draws until the card of the lid shows the document of now.
+    public void SettleLid()
+    {
+        Frames(2);
+        while (Actions.Selection is { } body && !_dispatch.LidArm.Read(Session, Steps.LogCount, body).Ended)
+        {
+            Thread.Sleep(1);
+            Frame();
+        }
+
+        Frames(3);
+    }
+
     public IReadOnlyList<LiveBody> Live => _bodies.LiveBodies;
 
     public IReadOnlyList<SketchInfo> Sketches => [.. _sketches.Live];
@@ -261,6 +276,11 @@ internal sealed class StartScreen : IDisposable
         Preview = _shape.Preview(Camera, Width, Height)?.Labels.Single().Text;
         Start.Drawing = Preview is not null;
         _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
+        // Row B5.3: the card of a lid reads the gaps of its parts.
+        _lid |= _dispatch.LidArm.Box is not null;
+        if (_lid)
+            _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
+        _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
         // Row B2.18 (TASK-0681): the steps of the project, and the marks of its joints and of its screws.
         if (Ui.Pieces.HistoryList.Open)
@@ -397,13 +417,15 @@ internal sealed class StartScreen : IDisposable
     {
         using var target = new OffscreenTarget(device, new VkExtent2D(Width, Height));
         using var renderer = new SceneRenderer(device, target.RenderPass, _host);
+        // A scene of its own: a body that moved since the picture before has no second drawing.
+        var drawn = SessionScene.Create();
         using var panel = new UiRenderer(device, target.RenderPass);
         var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
-        renderer.Update(_drawn, new Camera { ZUp = true }, (float)Width / Height);
+        renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
         Frame();
         var pixels = target.Render((commandBuffer, framebuffer, extent) =>
-            renderer.Record(commandBuffer, framebuffer, extent, _drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Actions.Selection));
+            renderer.Record(commandBuffer, framebuffer, extent, drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Actions.Selection));
         var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");
         Directory.CreateDirectory(folder);
         Png.Write(Path.Combine(folder, $"start-{Width}x{Height}-{name}.png"), (int)Width, (int)Height, pixels);

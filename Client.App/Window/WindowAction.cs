@@ -80,6 +80,13 @@ internal sealed record MoveBodyAction(Guid Body, double Dx, double Dy, double Dz
 internal sealed record JoinAction(Guid Body) : WindowAction;
 internal sealed record JoinModeAction(JoinMode Mode) : WindowAction;
 internal sealed record CloseJoinAction : WindowAction;
+internal sealed record LidAction(Guid Body) : WindowAction;
+internal sealed record LidFieldAction(LidField Field) : WindowAction;
+
+// Row B5.3: a choice of the card of the lid. Field and Value are the number that the pad gives. Make is true for « Créer ».
+internal sealed record LidChoiceAction(LidChoice Choice, LidField? Field = null, double Value = 0, bool Make = false) : WindowAction;
+internal sealed record TurnLidAction(bool Open) : WindowAction;
+internal sealed record CloseLidAction : WindowAction;
 internal sealed record HoleAction(Guid Body, bool Ribs = false) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
 internal sealed record RibsAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, double Width, double Height, double Pitch, Design.Contracts.BodyPlacement At) : WindowAction;
@@ -452,7 +459,7 @@ internal sealed record JointShown(
     Vector2? MoveAt = null);
 
 // Row B2.10 (TASK-0677): an example of the start.
-internal enum StartExample { Axis, Arm }
+internal enum StartExample { Axis, Arm, Lid }
 
 internal sealed record ExampleAction(StartExample Example) : WindowAction;
 
