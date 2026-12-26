@@ -203,6 +203,7 @@ internal static class ReasonTexts
         Codes.TongueInvalid => "reason.tongue-invalid",
         Codes.TongueNoRoom => "reason.tongue-no-room",
         Codes.TongueNotFound => "reason.tongue-not-found",
+        Codes.TongueNotJudged => "reason.tongue-not-judged",
         Codes.MirrorPlane => "reason.mirror-plane",
         Codes.MirrorEmpty => "reason.mirror-empty",
         Codes.MirrorApart => "reason.mirror-apart",

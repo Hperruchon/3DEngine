@@ -448,6 +448,7 @@ public static class DiagnosticCodes
     public const string TongueInvalid = "E-TONGUE-INVALID";
     public const string TongueNoRoom = "E-TONGUE-NO-ROOM";
     public const string TongueNotFound = "E-TONGUE-NOT-FOUND";
+    public const string TongueNotJudged = "W-TONGUE-NOT-JUDGED"; // Finding E308, TASK-1704: a later step that the check of a new size cannot follow.
 
     // Row B6.6, TASK-1227: a plane that gives no mirror, a mirror that adds nothing, and two halves that are not one piece.
     public const string MirrorPlane = "E-MIRROR-PLANE";

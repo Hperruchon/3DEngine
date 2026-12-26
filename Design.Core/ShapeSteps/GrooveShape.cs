@@ -81,25 +81,27 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
             after = rest;
         }
 
-        var thin = Walls(tongues, cuts, up, body, after);
+        var (thin, part) = (Walls(tongues, cuts, up, body, body, after), (PartEnd?)null);
         if (thin is null && atEnd)
         {
-            var (last, why) = KernelProjection.Solid(walk, TongueShape.Last(walk.Graph, groove.CommandId));
+            part = PartEnd.Of(walk.Graph, groove);
+            var (last, why) = part.Solid(walk);
             if (last is null)
                 return (null, DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body of the groove '{groove.CommandId}': {why}");
-            thin = Walls(tongues, cuts, up, last, last);
+            thin = Walls(tongues, cuts, up, body, last, last);
         }
 
         return thin is { } found
-            ? (null, DiagnosticCodes.TongueNoRoom, $"The wall {found.Side} the groove is thinner than {TonguePlace.Number(TongueShape.LeastWall)} mm {TonguePlace.Text(frame, found.Place)}.")
+            ? (null, DiagnosticCodes.TongueNoRoom, $"The wall {found.Side} the groove is thinner than {TonguePlace.Number(TongueShape.LeastWall)} mm {part?.Place(walk.Graph, found.Place) ?? TonguePlace.Text(frame, found.Place)}.")
             : (new(body, solids), null, null);
     }
 
-    // Item 7: the wall above the tongue is full, inside the box of the body, and no part above the groove is thin. The wall at each side has its thickness or is not there: that side is open.
-    private static (string Side, Vector3R Place)? Walls(List<TongueBlock> tongues, List<TongueBlock> cuts, (int Axis, int Sign) up, KernelSolid above, KernelSolid beside)
+    // Item 7: the wall above the tongue is full, inside the box of the body and of what a later cut leaves of it, and no part above the groove is thin. The wall at each side has its thickness or is not there: that side is open.
+    private static (string Side, Vector3R Place)? Walls(List<TongueBlock> tongues, List<TongueBlock> cuts, (int Axis, int Sign) up, KernelSolid whole, KernelSolid above, KernelSolid beside)
     {
-        var (points, grid) = (above.Polygons.SelectMany(face => face.Vertices).Select(point => new TongueBlock(point, point, Guid.Empty)), new TongueBlock.Grid(beside));
-        var box = points.Aggregate((a, b) => a.Around(b));
+        static TongueBlock Box(KernelSolid solid) => solid.Polygons.SelectMany(face => face.Vertices).Select(point => new TongueBlock(point, point, Guid.Empty)).Aggregate((a, b) => a.Around(b));
+        var grid = new TongueBlock.Grid(beside);
+        TongueBlock[] boxes = [Box(whole), Box(above)];
         foreach (var (tongue, cut) in tongues.Zip(cuts))
         {
             var roof = cut.Beside(up.Axis, up.Sign, Wall, grid);
@@ -108,8 +110,11 @@ internal sealed record GrooveShape(KernelSolid Body, IReadOnlyList<KernelSolid> 
             {
                 foreach (var sign in (int[])[1, -1])
                 {
-                    if (axis != up.Axis && (slab.Side(axis, sign) - box.Side(axis, sign)).Sign == sign)
-                        slab = slab.To(axis, sign, box.Side(axis, sign));
+                    foreach (var side in boxes.Select(box => box.Side(axis, sign)))
+                    {
+                        if (axis != up.Axis && (slab.Side(axis, sign) - side).Sign == sign)
+                            slab = slab.To(axis, sign, side);
+                    }
                 }
             }
 

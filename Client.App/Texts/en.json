@@ -1135,6 +1135,7 @@
   "reason.tongue-invalid": "{0}",
   "reason.tongue-no-room": "{0}",
   "reason.tongue-not-found": "{0}",
+  "reason.tongue-not-judged": "Not verified: the app cannot follow a later step of this part. Measure the wall at the tongue after that step.",
   "reason.transmission-invalid": "{0}",
   "reason.transmission-not-found": "{0}",
   "reason.truncated": "{0}",

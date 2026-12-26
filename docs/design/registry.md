@@ -541,7 +541,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `EDGE` | `E-EDGE-INVALID` (not an edge of two flat faces, inside edge, STL), `E-EDGE-CORNER` (another radius or not square), `E-EDGE-NO-ROOM` | B3.1, B3.3 |
 | `HOLLOW` | `E-HOLLOW-INVALID`, `E-HOLLOW-FORM`, `W-HOLLOW-SHARP-CORNER` | B4.1, B4.2 |
 | `LID` | `E-LID-INVALID`, `E-LID-NO-ROOM`, `E-LID-NOT-FOUND` | B5.2 |
-| `TONGUE` | `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM` (a wall becomes too thin; the message names the place), `E-TONGUE-NOT-FOUND` | B5.12 |
+| `TONGUE` | `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM` (a wall becomes too thin; the message names the place), `E-TONGUE-NOT-FOUND`, `W-TONGUE-NOT-JUDGED` (a later step cannot be followed) | B5.12 |
 | `SAVEDVIEW` | `E-SAVEDVIEW-NOT-FOUND`, `E-SAVEDVIEW-ID-IN-USE`, `E-SAVEDVIEW-INVALID` | B7.13 |
 | `DATA` | `E-DATA-NOT-FOUND`, `E-DATA-IN-USE`, `E-DATA-ID-IN-USE`, `E-DATA-VALUE-INVALID`, `E-DATA-SHEET-INVALID`, `E-DATA-SHEET-TOO-LARGE` | B2.1 |
 | `MAKING` | `E-MAKING-BODY-NOT-FOUND` (B2.1), `E-MAKING-DOWN-INVALID` (B7.1), `E-MAKING-GRAIN-INVALID` (B15.7), `E-MAKING-MASS-INVALID` (S3.1) | see cell |

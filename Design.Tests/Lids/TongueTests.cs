@@ -6,6 +6,7 @@ using Design.Core.Features;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
 using Design.Core.ShapeSteps;
+using Design.Core.Sketch;
 using Design.Geometry.Manifold;
 using Design.Kernel;
 using Design.Tests.Geometry;
@@ -164,6 +165,59 @@ public sealed class TongueTests
         }
 
         Assert.Equal(good ? null : DiagnosticCodes.TongueNoRoom, last.Error?.Code);
+    }
+
+    // Finding E308: a new size judges the wall also when the part moves or joins another body before the cut. The first row is the case of the review.
+    // The pocket is in the coordinates of the part after those steps. A step that the check cannot follow gives a warning, never silence.
+    [NativeManifoldTheory]
+    [InlineData("move", -10, 10, 5, 20, 5, 9.7, 1.65, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("move", -10, 10, 5, 20, 5, 9.1, 1.6, null)]
+    [InlineData("turn", -20, -5, -10, 10, 5, 9.7, 1.65, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("move up,turn", -20, -5, -10, 10, 8, 12.7, 1.65, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("move up,turn", -20, -5, -10, 10, 8, 12.1, 1.6, null)]
+    [InlineData("union", -10, 10, 5, 20, 5, 9.7, 1.65, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("union", -10, 10, 5, 20, 5, 9.1, 1.6, null)]
+    [InlineData("place,union", -20, -5, -10, 10, 5, 9.7, 1.65, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("place,union", -20, -5, -10, 10, 5, 9.1, 1.6, null)]
+    [InlineData("groove,move up", -10, 10, 14.4, 20, 12, 14.5, 2.2, DiagnosticCodes.TongueNoRoom)]
+    [InlineData("groove,move up", -10, 10, 14.4, 20, 12, 14.5, 1.65, null)]
+    [InlineData("tool", -10, 10, 14.4, 20, 9, 11.5, 1.65, DiagnosticCodes.TongueNotJudged)]
+    public async Task A_New_Size_Judges_The_Wall_After_A_Move_Or_A_Union(string steps, double x0, double x1, double y0, double y1, double z0, double z1, double thickness, string? code)
+    {
+        using var objects = new PlantedObjects();
+        var a = await objects.Made(new HollowBodyCommand { BodyId = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 20 }), Thickness = 3.2, OpenFaces = "+z", Keep = "outside" });
+        var item = JsonNode.Parse("""{ "a": { "size": [40, 30, 20], "wall": 3.2 }, "edges": [{ "side": "+y", "loop": "opening" }] }""")!;
+        var tongue = await objects.Made(new AddTongueCommand { BodyId = a, Edges = Edges(await objects.Solid(a), item, 10), Thickness = 1.6, Height = 2 });
+        var groove = await objects.Made(new CutTongueGrooveCommand { CommandId = Guid.NewGuid(), TongueId = tongue, BodyId = await objects.Block(-20, 20, -15, 15, 10, 14), GapFunction = "drop-in" });
+        var part = steps.StartsWith("groove", StringComparison.Ordinal) ? groove : tongue;
+        foreach (var step in steps.Split(','))
+        {
+            part = step switch
+            {
+                "move" => await objects.Made(new TranslateCommand { BodyId = part, Dx = 0, Dy = 0.5, Dz = 0 }),
+                "move up" => await objects.Made(new TranslateCommand { BodyId = part, Dx = 0, Dy = 0, Dz = 3 }),
+                "turn" => await objects.Made(new RotateCommand { BodyId = part, Qw = 1, Qx = 0, Qy = 0, Qz = 1 }),
+                "place" => await objects.Made(new PlaceBodyCommand { BodyId = part, Qw = 1, Qx = 0, Qy = 0, Qz = 1, Dx = 0, Dy = 0, Dz = 0 }),
+                "union" => await objects.Joined(await objects.Block(20, 30, -15, 15, -10, 0), part),
+                "tool" => await objects.Cut(await objects.Block(-50, 50, -50, 50, -50, 50), part),
+                _ => part,
+            };
+        }
+
+        await objects.Cut(part, await objects.Block(x0, x1, y0, y1, z0, z1));
+        var set = new SetTongueCommand { TongueId = tongue, Thickness = thickness, Height = 2 };
+        var last = await objects.Session.Apply(set);
+        Assert.Equal(code, last.Error?.Code ?? last.Diagnostics.SingleOrDefault()?.Code);
+        Assert.Equal(code == DiagnosticCodes.TongueNoRoom, last.Error is not null);
+        if (last.Error is not { } error)
+            return;
+        // The place is on the wall of the pocket, where the part is now.
+        var (x, y, _) = TonguePlace.Of(error.Message)!.Value;
+        Assert.InRange(x, x0, x1);
+        Assert.InRange(y, y0 - 0.5, y1);
+        // An old project that holds such a command opens as before.
+        SketchResults.ApplyingEntry.Value = true;
+        Assert.Null(await objects.Session.Read((document, _) => TongueShape.Resized(SectionView.Live(document), set).Code));
     }
 
     // The second look of the review: the tongue has two parts, and the other body ends at the second one or before it.

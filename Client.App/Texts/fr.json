@@ -1135,6 +1135,7 @@
   "reason.tongue-invalid": "Cette languette n’est pas possible. Il faut des arêtes droites d’un même bord, vers l’extérieur, sans arrondi, et une épaisseur d’au moins 0,8 mm. L’autre pièce doit être posée devant la languette, pas dans le mur.",
   "reason.tongue-no-room": "La languette ou sa rainure n’a pas la place : il ne reste pas 0,8 mm de matière à cet endroit, ou une matière est déjà là.",
   "reason.tongue-not-found": "Cette languette n’existe plus, ou sa pièce a été déplacée, jointe ou enlevée après elle. Faites la rainure avant ce changement.",
+  "reason.tongue-not-judged": "Pas vérifié : l’app ne sait pas suivre une étape de cette pièce qui vient après. Mesurez le mur de la languette après cette étape.",
   "reason.transmission-invalid": "Cette transmission n’est pas utilisable. Vérifie les deux liaisons, puis le rapport d’un pivot ou l’avance d’une glissière. Une seule transmission mène une liaison, et jamais en boucle.",
   "reason.transmission-not-found": "Cette transmission n’est pas dans le projet.",
   "reason.truncated": "La fin du fichier était abîmée.",
