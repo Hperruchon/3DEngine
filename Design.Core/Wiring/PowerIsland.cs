@@ -143,6 +143,8 @@ internal sealed class PowerIsland
 
     public Func<PartPin, int> NodeOf { get; }
 
+    public int NetOf(PartPin pin) => _nets.Net(pin.Index);
+
     public bool HasMotor => Loads.Any(load => load.Part.IsMotor);
 
     // The circuit when each number that nobody knows has this value.
@@ -219,6 +221,21 @@ internal sealed class PowerIsland
         return CircuitSolver.Solve(circuit).ConductorAmps[branch] is { } amps ? Math.Abs(amps) : null;
     }
 
+    // The circuit for motors that turn: what the motors take comes later. Careful: each wire is hot, and each other part takes its most. If not, each wire and each other part
+    // takes its least, and a supply has its highest voltage. Charge is the state of the batteries: 0 is empty, and 1 is full.
+    public Circuit ForMotion(bool careful, double charge)
+    {
+        var state = At(0);
+        double Amount(PowerLoad load, int i) => load.Part.IsMotor ? 0
+            : !careful ? (load.Takes is null ? load.Least : 0)
+            : load.Factor * (_throughRegulators.Where(one => one.Load == i).Select(one => state.Careful[one.Branch]).FirstOrDefault() ?? load.Most ?? 0);
+        double Volts(PowerSource source) => source.Part.Kind == "battery" ? source.Volts.Low!.Value + charge * (source.Volts.High!.Value - source.Volts.Low.Value)
+            : careful ? source.Volts.Low!.Value : source.Volts.High!.Value;
+        return new(_nodes.Count, [.. Branches.Select((branch, i) => new Conductor(branch.A, branch.B, careful ? state.HighOhm[i] : LowOhm(branch, state.HighOhm[i])))],
+            [.. Sources.Select(source => new Source(_inner[source], NodeOf(source.Minus), Volts(source), careful ? HighSide(Math.Max(source.LowOhm, source.HighOhm ?? 0)) : LowSide(source.LowOhm)))],
+            [.. Loads.Select((load, i) => new Load(NodeOf(load.Plus), NodeOf(load.Minus), load.Part.IsMotor ? LoadKind.Amps : load.Kind, Amount(load, i)))]);
+    }
+
     public static WireTemperature? Heat(WireRun? run, double? amps, double air)
         => run?.Kind is { } kind && amps is { } known ? WireHeat.Temperature(kind, [new(1, known)], run.Together, air, air) : null;
 
@@ -246,10 +263,12 @@ internal sealed class PowerIsland
         });
     }
 
+    private double LowOhm(Branch branch, double high)
+        => Math.Min(high, LowSide(branch.LowOhm + (branch.Run is { OhmPerMetre.Low: { } perMetre, Metres: { } metres } ? Wire.Ohm(perMetre, metres, _air) : 0)));
+
     // Still: each load can take nothing, for the highest voltage of the others.
     private CircuitLines Lines(double[] ohms, double[] taken, double unknown, bool still)
     {
-        double Low(Branch branch, int i) => Math.Min(ohms[i], LowSide(branch.LowOhm + (branch.Run is { OhmPerMetre.Low: { } perMetre, Metres: { } metres } ? Wire.Ohm(perMetre, metres, _air) : 0)));
         LoadRange Range(PowerLoad load, int i)
         {
             var most = load.Kind == LoadKind.Ohm ? load.Most!.Value : (load.Takes is null ? load.Most ?? unknown : taken[i]) * load.Factor;
@@ -258,7 +277,7 @@ internal sealed class PowerIsland
             return new(Of(least), Of(most), load.Part.IsMotor);
         }
 
-        return new(new(_nodes.Count, [.. Branches.Select((branch, i) => new ConductorRange(branch.A, branch.B, Low(branch, i), ohms[i]))],
+        return new(new(_nodes.Count, [.. Branches.Select((branch, i) => new ConductorRange(branch.A, branch.B, LowOhm(branch, ohms[i]), ohms[i]))],
             [.. Sources.Select(source => new SourceRange(_inner[source], NodeOf(source.Minus), source.Volts.Low!.Value, source.Volts.High!.Value, LowSide(source.LowOhm),
                 HighSide(Math.Max(source.LowOhm, source.HighOhm ?? unknown)), source.Part.Kind == "battery",
                 source.Part.Kind == "supply" ? Math.Min(source.LimitAmps ?? source.HighLimitAmps, source.HighLimitAmps) : source.HighLimitAmps, source.HighLimitAmps))],

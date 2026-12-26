@@ -24,6 +24,34 @@ internal static class ElectricCheck
         var nets = ElectricNets.Of(document);
         var conditions = WiringResults.Conditions(document);
         var orders = ((IDocumentView)document).Records<PinOrderRecord>().ToDictionary(order => (order.OwnerId, order.ConnectorId ?? string.Empty));
+        var wireSheets = WireSheets(document, nets);
+        var ambient = conditions?.AmbientCelsius ?? ElectricNets.UsualAir;
+        ElectricLines lines = new();
+        Sheets(nets, wireSheets, lines);
+        Pins(document, nets, orders, lines);
+        var power = PowerOf(document, nets, wireSheets, lines);
+        power.Check();
+        new SignalCheck(nets, power, lines).Check();
+        return new(Verdicts.Token(lines.Word), lines.Lines, ambient, conditions is null, Key(document, nets, orders, ambient, conditions?.WantedMinutes));
+    }
+
+    // The circuits of the project for the check of a motion, and the key of what they read. Nothing of it reads the document later.
+    public static (PowerCheck Power, string Key) Circuits(Document document)
+    {
+        var nets = ElectricNets.Of(document);
+        var conditions = WiringResults.Conditions(document);
+        return (PowerOf(document, nets, WireSheets(document, nets), new()), Key(document, nets, [], conditions?.AmbientCelsius ?? ElectricNets.UsualAir, null));
+    }
+
+    private static PowerCheck PowerOf(Document document, ElectricNets nets, Dictionary<Guid, ElectricSheet> wireSheets, ElectricLines lines)
+    {
+        var conditions = WiringResults.Conditions(document);
+        var runs = nets.Records.ToDictionary(record => record.Id, record => PowerIsland.RunOf(document, record, wireSheets));
+        return new(nets, lines, record => runs[record.Id], wireSheets, ElectricSheet.Real(conditions?.AmbientCelsius ?? ElectricNets.UsualAir)!.Value, ElectricSheet.Real(conditions?.WantedMinutes));
+    }
+
+    private static Dictionary<Guid, ElectricSheet> WireSheets(Document document, ElectricNets nets)
+    {
         Dictionary<Guid, ElectricSheet> wireSheets = [];
         foreach (var record in nets.Records.Where(record => record.WireSheetId is not null))
         {
@@ -32,14 +60,7 @@ internal static class ElectricCheck
                 wireSheets[id] = new(record.CableId ?? record.Id, DataSheetText.Read(sheet.Text).Sheet!, DataValues.InEffect(sheet));
         }
 
-        var ambient = conditions?.AmbientCelsius ?? ElectricNets.UsualAir;
-        ElectricLines lines = new();
-        Sheets(nets, wireSheets, lines);
-        Pins(document, nets, orders, lines);
-        PowerCheck power = new(nets, lines, record => PowerIsland.RunOf(document, record, wireSheets), wireSheets, ElectricSheet.Real(ambient)!.Value, ElectricSheet.Real(conditions?.WantedMinutes));
-        power.Check();
-        new SignalCheck(nets, power, lines).Check();
-        return new(Verdicts.Token(lines.Word), lines.Lines, ambient, conditions is null, Key(document, nets, orders, ambient, conditions?.WantedMinutes));
+        return wireSheets;
     }
 
     // A connection with no sheet, or with a pin that its sheet does not name now, and the numbers that contradict each other.

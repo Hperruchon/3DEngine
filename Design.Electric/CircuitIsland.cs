@@ -35,9 +35,10 @@ internal sealed class CircuitIsland
     public CircuitIsland(Circuit circuit, int name, int[] islands, bool[] inLoop)
     {
         this.circuit = circuit;
-        wires = [.. Enumerable.Range(0, circuit.Conductors.Count).Where(i => islands[circuit.Conductors[i].A] == name)];
+        // In the order of their nets and not of the input: a sum in another order has other last bits (case ELE-46).
+        wires = [.. Enumerable.Range(0, circuit.Conductors.Count).Where(i => islands[circuit.Conductors[i].A] == name).OrderBy(i => (circuit.Conductors[i].A, circuit.Conductors[i].B, circuit.Conductors[i].Ohm))];
         sources = [.. Enumerable.Range(0, circuit.Sources.Count).Where(i => islands[circuit.Sources[i].Plus] == name)];
-        loads = [.. Enumerable.Range(0, circuit.Loads.Count).Where(i => inLoop[i] && islands[circuit.Loads[i].Plus] == name)];
+        loads = [.. Enumerable.Range(0, circuit.Loads.Count).Where(i => inLoop[i] && islands[circuit.Loads[i].Plus] == name).OrderBy(i => (circuit.Loads[i].Plus, circuit.Loads[i].Minus, circuit.Loads[i].Kind, circuit.Loads[i].Amount, circuit.Loads[i].BackVolts))];
         highest = sources.Sum(i => circuit.Sources[i].Volts) + loads.Sum(i => circuit.Loads[i].BackVolts);
         group = [.. Enumerable.Range(0, circuit.Nets)];
         step = new double[circuit.Nets];

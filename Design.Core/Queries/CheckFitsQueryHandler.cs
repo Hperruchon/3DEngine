@@ -35,6 +35,20 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     // One function with the bodies of its faces, or with the line that says why it cannot be measured.
     private sealed record Job(FitRecord Fit, Guid BodyA, Guid BodyB, FitLine? Stopped);
 
+    // A piece and its box in normal numbers.
+    private sealed record Boxed(NearestPoints.Piece Piece)
+    {
+        private readonly FlatGap.Point _low = FlatGap.Point.Of(Piece.Low), _high = FlatGap.Point.Of(Piece.High);
+
+        // True when one axis alone shows that the two boxes are farther from each other than a length. The exact test then says the same, for each
+        // coordinate below 4e9 mm: above it, a normal number has no more digits for the margin.
+        public bool IsFar(Boxed other, double length)
+        {
+            var (gap, back) = (other._low.Less(_high), _low.Less(other._high));
+            return Math.Max(Math.Max(Math.Max(gap.X, back.X), Math.Max(gap.Y, back.Y)), Math.Max(gap.Z, back.Z)) > length + FitTable.OnLimit;
+        }
+    }
+
     // A body with the round faces of its design. A cut can leave one facet of a round face, which looks flat, so the design says what is round.
     private sealed class Shape(CheckInterferenceQueryHandler.Part part, IReadOnlyDictionary<FaceTag, SideCurve> curves)
     {
@@ -66,6 +80,20 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         private DrawnPieces? _drawn;
 
         public DrawnPieces Drawn => _drawn ??= new DrawnPieces(Body!);
+
+        // Each polygon as a flat face, for all the functions of the body. A big body has thousands of them.
+        private List<FlatGap.Face>? _polygons;
+
+        public IReadOnlyList<FlatGap.Face> Polygons => _polygons ??= [.. Solid.Polygons.Select(polygon => FlatGap.Face.Of([polygon]))];
+
+        private List<FlatGap.Face>? _flats;
+
+        public IReadOnlyList<FlatGap.Face> Flats => _flats ??= [.. Polygons.Where(face => !IsRound(face.Tag))];
+
+        // The pieces of the body, each one with its box in normal numbers.
+        private List<Boxed>? _boxed;
+
+        public IReadOnlyList<Boxed> Boxes => _boxed ??= [.. Body!.Tree.Pieces.Select(piece => new Boxed(piece))];
 
         // More than the depth of the facets under a true surface of the body, and 0 for a body with flat faces only. A file of triangles does
         // not say its true faces, so it has the depth of a round face with no curve.
@@ -620,9 +648,9 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
             // Between flat faces, only the direction of the function counts, as for the flat places of `Nearer`. "never-touch" also has its minimum in each direction.
             var (wayA, wayB) = round is null ? Ways(fit, line, decides) : default;
-            if (RoundNear(first, _b!, false, decides, anywhere, wayA) || RoundNear(second, _a!, false, decides, anywhere, wayB)
+            if (RoundNear(first, false, decides, anywhere, wayA) || RoundNear(second, false, decides, anywhere, wayB)
                 || (round is null && fit.Function == FitRecord.NeverTouch
-                    && (RoundNear(first, _b!, false, fit.Minimum!.Value, true) || RoundNear(second, _a!, false, fit.Minimum!.Value, true))))
+                    && (RoundNear(first, false, fit.Minimum!.Value, true) || RoundNear(second, false, fit.Minimum!.Value, true))))
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.RoundFaceNear);
             if (round is null && Nearer(fit, line))
                 return Unknown(FitReason.NearerPlace);
@@ -710,7 +738,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             // The part of a body between its facets and its true surface is a layer. An overlap that is in two such layers only has a mean depth of at
             // most their two depths, so a deeper one is an overlap of the true bodies.
             var proved = alone && depth > first.Depth + second.Depth;
-            if (!proved && (RoundNear(first, _b, true, 0, false) || RoundNear(second, _a, true, 0, false)))
+            if (!proved && (RoundNear(first, true, 0, false) || RoundNear(second, true, 0, false)))
                 return Unknown(FitReason.RoundFaceNear) with { OverlapPlace = place, OverlapVolume = volume };
             if (declared)
                 return Unknown(FitReason.DeclaredOverlap) with { OverlapPlace = place, OverlapVolume = volume };
@@ -721,11 +749,11 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
         // True when a round face can be nearer to the other body than a length, or when the work passed its limit. With a direction, the lengths count
         // along it only, and beside it the true surface must not go into the other body.
-        private bool RoundNear(Shape body, CheckInterferenceQueryHandler.Body other, bool holes, double length, bool anywhere, TrueRoundSpace.Way? way = null)
+        private bool RoundNear(Shape body, bool holes, double length, bool anywhere, TrueRoundSpace.Way? way = null)
         {
-            var flats = way is null ? [] : body.Solid.Polygons.Where(polygon => !body.IsRound(polygon.Tag)).ToList();
             // The drawn facets of the other body can also be inside its true surface.
-            var beside = way is null ? 0 : (ReferenceEquals(body, first) ? second : first).Outward.Values.DefaultIfEmpty().Max();
+            var others = ReferenceEquals(body, first) ? second : first;
+            var beside = way is null ? 0 : others.Outward.Values.DefaultIfEmpty().Max();
             // Item 8: a round face on the axis of a hole with its shaft has its true radius in the test of this gap.
             var proved = rounds.Where(round => (length <= 0 || round.Total / 2 >= length - FitTable.OnLimit) && round.Clean && !round.Nearer(length, anywhere, _work, ct)).ToList();
             foreach (var face in body.Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => body.IsRound(group.Key) && !proved.Any(round => round.OnAxis(body.Solid, group.Key))))
@@ -740,14 +768,18 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 foreach (var (piece, facet) in pieces.Zip(face))
                 {
                     TrueRoundSpace? space = null;
-                    foreach (var near in other.Tree.Pieces)
+                    Boxed boxed = new(piece);
+                    foreach (var candidate in others.Boxes)
                     {
+                        if (boxed.IsFar(candidate, length + depth))
+                            continue;
+                        var near = candidate.Piece;
                         if (NearestPoints.BoxGap(piece, near) > reach * reach)
                             continue;
                         if (_work.Add((long)piece.Vertices.Count * near.Vertices.Count))
                             return true;
-                        if (NearestPoints.Between(piece, near).Squared <= reach * reach
-                            && (way is not { } along || (space ??= new TrueRoundSpace(facet, depth, flats)).Meets(near.Vertices, along)))
+                        // The exact distance costs much more than the space, so the space goes first.
+                        if ((way is not { } along || (space ??= new TrueRoundSpace(facet, depth, body.Flats)).Meets(near.Vertices, along)) && NearestPoints.Between(piece, near).Squared <= reach * reach)
                             return true;
                     }
                 }
@@ -761,14 +793,14 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         private bool Nearer(FitRecord fit, FitLine line)
         {
             var own = Faces(fit).Select(Tag).ToList();
-            var (solidA, solidB) = first.Solid.Polygons.Any(polygon => polygon.Tag == own[0]) ? (first.Solid, second.Solid) : (second.Solid, first.Solid);
-            var normal = FaceOf(solidA, own[0]).Normal;
+            var (shapeA, shapeB) = first.Solid.Polygons.Any(polygon => polygon.Tag == own[0]) ? (first, second) : (second, first);
+            var normal = FaceOf(shapeA.Solid, own[0]).Normal;
             for (var i = 0; i < line.SideGaps!.Count; i++)
             {
                 var direction = i == 0 ? normal : -normal;
                 var view = new FlatGap(direction);
-                var to = Toward(solidB, -direction);
-                foreach (var p in Toward(solidA, direction))
+                var to = Toward(shapeB, -direction);
+                foreach (var p in Toward(shapeA, direction))
                 {
                     foreach (var q in to)
                     {
@@ -789,7 +821,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         // The polygons whose normal has a part along a direction. A polygon almost along the direction has no area in the view.
-        private static List<FlatGap.Face> Toward(KernelSolid solid, FlatGap.Point direction)
-            => [.. solid.Polygons.Select(polygon => FlatGap.Face.Of([polygon])).Where(face => face.Normal.Dot(direction) > 1e-6)];
+        private static List<FlatGap.Face> Toward(Shape shape, FlatGap.Point direction)
+            => [.. shape.Polygons.Where(face => face.Normal.Dot(direction) > 1e-6)];
     }
 }

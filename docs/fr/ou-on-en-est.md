@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.781.
+Mis à jour le 26 décembre 2026, à la version v0.783.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -62,6 +62,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Vérifier un mouvement | Fait pour l'agent et la ligne de commande : l'app dit si chaque moteur a assez de force et si une pièce en touche une autre en route, avec l'endroit et l'instant. S'il manque une valeur, elle dit « pas vérifié », jamais « bon ». Dans la fenêtre, c'est la tâche S3.7 |
 | Les parois et le fond d'une pièce | Fait, par l'agent : l'app liste les parois, le fond, les ponts et les languettes d'une pièce, avec leurs tailles et leurs bords tenus. Quand une formule sûre existe, elle donne la flexion la plus petite et la plus grande, et la force qui fait plier de côté. Sinon elle dit pourquoi. Pas de chiffre pour une paroi de boîte ouverte. Pas encore dans la fenêtre |
 | Composants électriques de la bibliothèque | 19 vraies pièces ont leur fiche et leurs broches : servos STS3215 et XL330, carte Pico, adaptateurs, fusibles, un fil. Deux agents ont lu chaque notice, chacun de son côté. Le plus souvent, la réponse reste « pas vérifié », car les fabricants ne donnent pas tout. |
+| Courant des moteurs pendant un mouvement | Calculé (agent). La fenêtre attend S6.6 |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

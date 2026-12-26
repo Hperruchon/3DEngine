@@ -43,6 +43,9 @@ public class CircuitLinesTests
         return new(12, wires, [new(1, 0, empty > 0 ? empty : volts, volts, battery, empty > 0 ? 2 * battery : battery, true)], loads);
     }
 
+    // The same circuit with its connections in another order.
+    private static CircuitRange Turned(CircuitRange range, int turn) => range with { Conductors = [.. range.Conductors.Skip(turn), .. range.Conductors.Take(turn)] };
+
     private static ConductorRange Exact(int a, int b, double ohm) => new(a, b, ohm, ohm);
 
     private static Load BlockedServo(int plus, int minus) => new(plus, minus, LoadKind.Ohm, Blocked);
@@ -61,7 +64,7 @@ public class CircuitLinesTests
         return solution.LoadVolts[load]!.Value;
     }
 
-    private static Dictionary<string, object> Results(string name)
+    internal static Dictionary<string, object> Results(string name, int turn = 0)
     {
         switch (name)
         {
@@ -93,7 +96,7 @@ public class CircuitLinesTests
                 sources["24 V supply at its highest"] = 24 * 1.2;
                 return sources;
             case "ELE-12":
-                var own = MachineB(false, 6, 0.125, BlockedServo);
+                var own = Turned(MachineB(false, 6, 0.125, BlockedServo), turn);
                 return new()
                 {
                     ["one blocked: voltage at the main point"] = Volts(own, 1, 0), ["one blocked: voltage at the servo"] = Volts(own, 1, 1),
@@ -101,12 +104,12 @@ public class CircuitLinesTests
                     ["four blocked: current of each servo"] = Volts(own, 4, 1) / Blocked, ["four blocked: current of the battery"] = Solved(own, 4).Solution.SourceAmps[0]!.Value,
                 };
             case "ELE-13":
-                var chain = MachineB(true, 6, 0.125, BlockedServo);
+                var chain = Turned(MachineB(true, 6, 0.125, BlockedServo), turn);
                 return new()
                 {
                     ["current of the battery"] = Solved(chain, 4).Solution.SourceAmps[0]!.Value, ["voltage at servo 1"] = Volts(chain, 4, 1), ["voltage at servo 2"] = Volts(chain, 4, 2),
                     ["voltage at servo 3"] = Volts(chain, 4, 3), ["voltage at servo 4, the last one"] = Volts(chain, 4, 4),
-                    ["current in the first plug"] = new CircuitLines(chain).Current(2, 3).Together!.Value, ["word of the first plug"] = new CircuitLines(chain).Current(2, 3).Word,
+                    ["current in the first plug"] = new CircuitLines(chain).Current((2 + chain.Conductors.Count - turn) % chain.Conductors.Count, 3).Together!.Value, ["word of the first plug"] = new CircuitLines(chain).Current((2 + chain.Conductors.Count - turn) % chain.Conductors.Count, 3).Word,
                 };
             case "ELE-14":
                 var (each, last) = (new CircuitLines(MachineB(false, 5, 0.25, BlockedServo)).Voltage(1, 4, 7.4), new CircuitLines(MachineB(true, 5, 0.25, BlockedServo)).Voltage(4, 4, 7.4));
@@ -183,7 +186,8 @@ public class CircuitLinesTests
     {
         Assert.Equal(Servo.VoltsFor(1, 3), Servo.VoltsFor(-1, -3));
         Assert.Equal(Servo.VoltsFor(0, 3), Servo.VoltsFor(0, -3));
-        Assert.Equal(Servo.AmpsFor(1) * Servo.Ohm - 3 * Servo.VoltsPerSpeed, Servo.VoltsFor(1, -3), 1e-9);
+        // The friction of the motor helps it to brake: the case ELE-41 has this need.
+        Assert.Equal(3 * Servo.VoltsPerSpeed - (1 / Servo.TorquePerAmp - Servo.FreeAmps) * Servo.Ohm, Servo.VoltsFor(1, -3), 1e-9);
         Assert.Equal(Servo.Turning(1, 0, 0.8, 3), Servo.Turning(1, 0, 0.8, -3));
         Assert.Contains("StallAmps", Servo.ToString());
         Assert.Equal(Verdict.Refused, CircuitChecks.SourceVoltage(-48));

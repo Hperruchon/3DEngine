@@ -16,7 +16,7 @@ internal sealed class TrueRoundSpace
 
     private readonly List<(Point Normal, double Limit)> _walls = [];
 
-    public TrueRoundSpace(KernelPolygon facet, double reach, IReadOnlyList<KernelPolygon> flats)
+    public TrueRoundSpace(KernelPolygon facet, double reach, IReadOnlyList<FlatGap.Face> flats)
     {
         var face = FlatGap.Face.Of([facet]);
         var corners = face.Pieces[0];
@@ -32,8 +32,7 @@ internal sealed class TrueRoundSpace
         }
 
         // A flat face that turns away from the facet: each one is behind the plane of the other. An overlap of the last digits is a touch.
-        var beside = flats.Select(flat => FlatGap.Face.Of([flat]))
-            .Where(wall => corners.All(corner => Above(wall, corner) <= Touch) && corners.Any(corner => Above(wall, corner) < -Touch) && wall.Pieces[0].All(corner => Above(face, corner) <= Touch))
+        var beside = flats.Where(wall => corners.All(corner => Above(wall, corner) <= Touch) && corners.Any(corner => Above(wall, corner) < -Touch) && wall.Pieces[0].All(corner => Above(face, corner) <= Touch))
             .ToList();
         for (var i = 0; i < corners.Count; i++)
         {

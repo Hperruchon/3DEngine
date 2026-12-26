@@ -14,7 +14,7 @@ namespace Design.Core.Queries;
 public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 3;
+    private const int Method = 4;
 
     public string QueryName => "CheckMotion";
     public int SchemaVersion => 1;
@@ -58,7 +58,8 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
         var orders = MotionOrders.Of(motion.Orders, reading.Joints);
         var contact = MotionContact.Begin(document, backend, reading, orders, check.IntendedPairs, ct);
         var ground = MotionGround.Begin(document, backend, reading, check.IntendedPairs, ct);
-        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, motion, orders, check, contact, ground, tell, stop));
+        var wiring = MotionWiring.Begin(document);
+        var plan = MotionInputs.Plan(QueryName, Method, reading, (machine, tell, stop) => MotionCheck.Answer(machine, motion, orders, check, contact, ground, wiring, tell, stop));
 
         // MachineReading has no shape and no volts, and the word needs them.
         plan.Inputs.Add(check.Volts);
@@ -75,6 +76,9 @@ public sealed class CheckMotionQueryHandler : IQueryHandler, ICalculationHandler
         }
 
         ground?.AddTo(plan.Inputs);
+        plan.Inputs.Add(wiring?.Key ?? string.Empty);
+        foreach (var (motor, part) in wiring?.PartOf.OrderBy(one => one.Key) ?? Enumerable.Empty<KeyValuePair<Guid, Guid>>())
+            plan.Inputs.Add($"{motor} {part}");
         return new(plan, null);
     }
 }

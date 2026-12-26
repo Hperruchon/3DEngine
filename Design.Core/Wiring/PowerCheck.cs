@@ -35,9 +35,19 @@ internal sealed class PowerCheck
 
     public PowerParts Parts => _parts;
 
+    // The circuits only, with no line: a motion asks other questions than the blocked motors.
+    public IReadOnlyList<SolvedIsland> Circuits()
+    {
+        if (Islands.Count == 0)
+            Check(false);
+        return Islands;
+    }
+
     public bool IsOpaque(int net) => _opaque.Contains(net);
 
-    public void Check()
+    public void Check() => Check(true);
+
+    private void Check(bool withLines)
     {
         foreach (var part in _parts.Opaque.Distinct())
             _lines.OfPart("not-calculated", Verdict.NotVerified, part, null, new(null, Situation: "no-model"));
@@ -57,7 +67,7 @@ internal sealed class PowerCheck
         {
             bool IsHere(PartPin pin) => joined.Root(pin.Index) == island.Key;
             Island([.. _parts.Sources.Where(source => IsHere(source.Plus))], [.. _parts.Loads.Where(load => IsHere(load.Plus))], [.. _parts.Bridges.Where(bridge => IsHere(bridge.Plus))],
-                island.Any(pin => _opaque.Contains(pin.Index)));
+                island.Any(pin => _opaque.Contains(pin.Index)), withLines);
         }
     }
 
@@ -76,7 +86,7 @@ internal sealed class PowerCheck
             yield return source.Part.Sheet.Input(high);
     }
 
-    private void Island(List<PowerSource> sources, List<PowerLoad> loads, List<MotorBridge> bridges, bool isOpaque)
+    private void Island(List<PowerSource> sources, List<PowerLoad> loads, List<MotorBridge> bridges, bool isOpaque, bool withLines)
     {
         var fits = Sources(sources);
         foreach (var load in loads.Where(load => !load.IsSecond && load.Bridge is null))
@@ -98,7 +108,8 @@ internal sealed class PowerCheck
         }
 
         IslandCheck words = new(this, island, state, isOpaque);
-        words.Check();
+        if (withLines)
+            words.Check();
         Islands.Add(new(island, words.Capped));
     }
 

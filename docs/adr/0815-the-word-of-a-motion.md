@@ -1,13 +1,13 @@
 ---
 id: 0815
 title: The word of a motion is the worst of its lines, and a line is good only with each value and each side
-status: Accepted
+status: Amended
 topic: Calculation, queries
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0410']
 enforced-by: Design.Tests/Mechanics/CheckMotionTests.cs
 notes: Row S3.6, TASK-1640. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -66,3 +66,4 @@ Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the oth
 - 2026-12-26 · TASK-1640 · Written.
 - 2026-12-26 · TASK-0823 · No decision changes. The worst line is first, and each late motor has its own runs, as item 3 says (ADR-0408).
 - 2026-12-26 · TASK-1652 · Item 2: the floor has its line, and it is no longer always "not verified" (ADR-0821).
+- 2026-12-26 · TASK-0826 · Item 2: a motor that has a wire has a second line, for its voltage (ADR-0410).

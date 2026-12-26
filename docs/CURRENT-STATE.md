@@ -1753,3 +1753,28 @@ tests fail. The tests of the window run at the size of a computer and of a phone
 What is missing: the sizes on the lid itself (they are typed in the card); « Emboîté » (row B5.13). While a lid is open, the title can say « Refusé » (R-0502). A finger on a real phone was not tried.
 
 New tests: 26. New diagnostic codes: none. Open entries: R-0502. Open findings: none new.
+
+## v0.782 — Each motor of a motion gets its voltage (S6.5, TASK-0826)
+
+`CheckMotion` has a second line for each motor that has a wire (ADR-0410). It gives the voltage of the motor, the voltage that its motion needs, the instant of the worst moment and the
+currents. "Good": the weakest motors together, with hot wires and an empty battery, have enough. "Refused": the strongest motor alone does not. With a battery, the line can give the
+lowest voltage that works. With no wire, no word changes, and the answer says that the voltage of the sheet counts.
+
+Two calculations changed. The free current of a motor is its friction, so it helps a motor that brakes: the code of S5.3 had it against the torque, and the answer ELE-41 showed it. The
+solver takes the wires and the loads in the order of their nets.
+
+Another agent reviewed the calculation. It found a false "good" for a motor that brakes and has no free current in its sheet, and false words when two sources share a wire. A
+second look found two smaller ones: a motor that sends current back, and a full battery. All ten findings are corrected, and no agent read the last correction. A circuit with a loop gives "depends" at best.
+
+Not verified: a motor behind a regulator, a machine on the floor, and the phone. New row S6.9: the fuse, the heat of the wires and the time of the battery with the motion.
+Proofs, on Windows only: ELE-41 to ELE-44, ELE-46, ELE-50, and 400 random machines. New tests: 19. New diagnostic codes: none. Open findings: none.
+
+## v0.783 — CheckFits is fast again, and main can be green (P0.528, TASK-0827)
+
+The run 51932101927 of `main` at v0.781 was red on Windows and on Linux: `ObjectFileTests` ran longer than 2 minutes. Since P0.519, one `CheckFits` of the hinge box took 29 s in place of 4 s,
+because each round face looked at each flat face again, with exact numbers.
+
+Each flat face is now prepared one time for each body. A box test with normal numbers and the space of the true surface go before the exact distance. They only leave out pairs that the
+exact test leaves out too, so no word changes. Measured on the PC: 4.4 s for one check, and 48 s in place of 100 s for the whole test.
+
+New tests: none, because the object files hold each word. New diagnostic codes: none. Open findings: none. The proof on GitHub comes with the next run of `main`.
