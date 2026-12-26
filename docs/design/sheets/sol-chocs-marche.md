@@ -182,7 +182,7 @@ The friction acts on the speed at the end of the step, so its error is in propor
 
 Divide the gap by the largest possible speed: |v| + |w| x farthest radius, for both bodies. Move by this time and repeat. This never jumps over a thin wall. Then bisect to 1e-12 s. Stop the step there, apply the shock, and do the rest of the step. Limits: 200 events for each step, 4,096 gap tests for each pair (ADR-0195). Above a limit: "pas vérifié".
 
-For a corner or a ball and a plane with no edge, the step looks at the gap at the end of the piece, then it finds the instant between the two gaps: the point is then at most 10 nanometres from its plane. The correction of a rim that is almost flat can move it by some micrometres (3.8 were seen). A landing then has no bounce, and the friction and the contacts share its pushes. A run with a landing gives no number before the shocks of S7.9.
+For a corner or a ball and a plane with no edge, the step looks at the gap at the end of the piece, then it finds the instant between the two gaps: the point is then at most 10 nanometres from its plane. The correction of a rim that is almost flat can move it by some micrometres (3.8 were seen). A landing then gets a shock (6.5).
 
 A point that turns can go in and come out in one step. The step walks along the way of the piece, where each speed changes in a straight line (S7.6). The machine gives the largest acceleration A of each gap: from the speeds, their changes and the lengths of the parts. Between two instants a and b, the gap is at least the straight line between its two ends, less A x (t - a) x (b - t) / 2. When this is above the plane, nothing lands there. If not, the walk looks at the middle, then at the two halves. This is the rule of the largest speed above, one order higher: it needs far fewer tests. At most 4,096 tests in a step, then "pas vérifié". A plane that moves by itself gives no limit: three instants of the step give it, times two.
 
@@ -192,15 +192,30 @@ The way itself has an error, and more steps make it smaller. A point that passes
 
 1. **Press.** Solve the contact law without gravity. This gives P1 and u1.
 2. **Return.** Give back e x P1 normal. Friction stays in the disc: friction x e x P1 normal. It removes as much energy as possible.
-3. **Guard.** R holds the normal impulses of the return, e x P1 normal, with the e of each contact. When Rᵀ W R is above P1ᵀ W P1, multiply the whole return by sqrt(P1ᵀ W P1 / Rᵀ W R). The press removes at least half of P1ᵀ W P1, and the return then adds at most as much. Do not compare with P1 normal: with two different e, one shock of 30,000 gained energy (S7.0).
+3. **Guard.** R holds the normal impulses of the return, e x P1 normal, with the e of each contact. When Rᵀ W R is above P1ᵀ W P1, multiply the whole return by sqrt(P1ᵀ W P1 / Rᵀ W R). The press removes at least half of P1ᵀ W P1, and the return then adds at most as much. Do not compare with P1 normal: with two different e, one shock of 30,000 gained energy (S7.0). Make the normal pushes smaller first. Then calculate the friction of step 2 inside the smaller discs (S7.9): it starts at 0, so it only removes energy.
 4. **Check.** Read the normal speeds again. If one contact still closes faster than 1e-9 m/s, solve one more time without bounce. This can only remove energy.
 
 Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact that still closes, at up to 7.9 m/s. With it: 0, and the energy never grows. The common law of one factor for each contact adds energy in 4,338 of these 30,000 shocks.
 
-- A shock slower than 0.01 m/s has no bounce. Such a bounce is 5 micrometres high.
-- Several shocks at one instant have no single answer. Calculate all together, one after the other, and in reverse order. If the word changes: "ça dépend". Example, a flat box 40 x 20 at 1 m/s with bounce 0.5: it goes up at 0.5 m/s with no turn, or at 0.375 m/s with 6.27 rad/s.
+- A shock slower than 0.01 m/s has no bounce. Such a bounce is 5 micrometres high. With no weight that presses, the forgotten bounce grows with time: a block at
+  0.0099 m/s that leaves a wall. When such a shock occurs, `GroundRun` does the motion again with a limit of 1e-6 m/s. When a number moves over its margin, there is no number.
+- A flat round face that hits in a shock has no number. A push that changes no speed by more than 1e-7 m/s is rounding and no hit. The method gives the push to all its places together, and the real face hits with one place
+  first. The turn after the shock is then wrong.
+- Several shocks at one instant have no single answer. Calculate all together, one after the other, and in reverse order. If the word changes: "ça dépend". `GroundRun` does the whole motion in each order. When an order can move a number over its margin, there is no number, and the word is "ça dépend" (`MotionFault.Shock`). An order with no number of its own gives the word of its reason. Two contacts that arrive with a gap above 1e-7 m between them have an order. Example, a flat box 40 x 20 at 1 m/s with bounce 0.5: it goes up at 0.5 m/s with no turn, or at 0.375 m/s with 6.27 rad/s.
 
-**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 507 to 565 N (Hertz: R 6 mm; E 2360 with nu 0.37, and E 2910 with nu 0.43, S7.0). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
+- A point that a shock throws away is open again. It counts as an arrival only when it comes nearer. More than 1,000 shocks at one instant in one order, or more than 200 landings in one step, give no number.
+- With friction, one press can have two answers: 258 of 20,000 random shocks, 24 of them with two contacts. The three orders do not show each one. Thus a press
+  of two or more linked contacts needs a proof that it has one answer (S7.9). Without a proof there is no number, and the word is "ça dépend".
+- The proof has two ways. First: with no bounce, a press with no friction that leaves no slip is the only answer. Second: the matrix of the contacts, with the friction
+  at each corner of an octagon around each disc, is positive definite. The second way takes at most four contacts. 5,000 random shocks were solved from 40 starts
+  each: no shock with a proof had a second answer.
+- The cost of the proof: a rigid part that lands on four corners while it slides has no number. Its load on each corner is not known. The same part has a number when it
+  falls straight with no bounce. On two feet, the largest friction with a proof is 1.36 at a height of 2 cm, and 0.07 at 20 cm (1.5 kg, 10 x 8 cm). Of 263 random
+  machines with a number, 6 lost it.
+- `GroundRun` compares the points of each shock, in their order, between its runs. It leaves out the shocks slower than 0.01 m/s, because slow bounces are never the same in two runs. When they differ, the two runs did not see the same motion, and their numbers do not count as settled.
+- A shock of 1e-6 m/s or more at a contact with no known bounce has no number. A slower shock has no bounce and needs none. `BounceRuns` runs the two ends of the bounce, and the word is then at most "ça dépend" (6.7).
+
+**Shock force.** Give a low and a high value: F = m g + sqrt((m g)² + k m v²), with m = 1 / Wnn. The low k comes from the bending of the parts behind the contact. The high limit is Hertz, a ball on a rigid floor: F⁵ = K² (1.25 m v²)³, with K = 4/3 E' sqrt(R) and E' = E / (1 - nu²). The weight is not counted there. The high end of the module is Hertz + 2.5 m g: the force is 2.5 m g + 2.5 E / d with the energy E of the shock and the depth d, and the weight only makes d larger. For the 1.5 kg of K36 the weight adds about 4 %, and at 0.02 m/s it adds much more. The module calculates the fifth root of a number a with Newton steps, x = (4 x + a / x⁴) / 5. They use only `+ - * /`, so the determinism gate accepts them. Start at the larger of a and 1. Stop when x does not become smaller. For 1.5 kg at 0.2 m/s: 31 N (k = 1e3 N/m), 260 N (1e6), 507 to 565 N (Hertz: R 6 mm; E 2360 with nu 0.37, and E 2910 with nu 0.43, S7.0). Give both ends to the strength check. Text: « Ça dépend de la souplesse de la patte. »
 
 ### 6.6 Shapes
 

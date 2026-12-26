@@ -160,6 +160,7 @@ Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
+Design.Mechanics.Ground.BounceRuns : used by row S7.12
 Design.Mechanics.Ground.ContactSolver : used by row S7.12
 Design.Mechanics.Ground.ContactState : used by row S7.12
 Design.Mechanics.Ground.FrictionRun : used by row S7.12
@@ -175,6 +176,7 @@ Design.Mechanics.Ground.GroundPoint : used by row S7.12
 Design.Mechanics.Ground.GroundPush : used by row S7.12
 Design.Mechanics.Ground.GroundRun : used by row S7.12
 Design.Mechanics.Ground.GroundShapes : used by row S7.12
+Design.Mechanics.Ground.GroundShock : used by row S7.12
 Design.Mechanics.Ground.GroundState : used by row S7.12
 Design.Mechanics.Ground.GroundStep : used by row S7.12
 Design.Mechanics.Ground.GroundWork : used by row S7.12
@@ -186,6 +188,9 @@ Design.Mechanics.Ground.Push : used by row S7.12
 Design.Mechanics.Ground.PushAnswer : used by row S7.12
 Design.Mechanics.Ground.PushKind : used by row S7.12
 Design.Mechanics.Ground.ShapePlace : used by row S7.12
+Design.Mechanics.Ground.ShockForce : used by row S7.12
+Design.Mechanics.Ground.ShockOrder : used by row S7.12
+Design.Mechanics.Ground.ShockPushes : used by row S7.12
 Design.Mechanics.Ground.StandAnswer : used by row S7.12
 Design.Mechanics.Ground.StandLimit : used by row S7.12
 Design.Mechanics.Ground.StandMotor : used by row S7.12

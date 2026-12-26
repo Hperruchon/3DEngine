@@ -20,10 +20,14 @@ public static class FrictionRuns
         List<FrictionRun> runs = [One(frictions[0])];
         if (runs[0].HasSlip)
             runs.AddRange(frictions.Skip(1).Select(One));
-        var words = runs.Select(one => one.Word).Distinct().ToArray();
-        var worst = Verdicts.Worst(words);
-        if (state <= ValueState.Unconfirmed || worst == Verdict.NotVerified)
-            return (Verdict.NotVerified, runs);
-        return (state == ValueState.Supposed || words.Length > 1 || runs[0].HasSlip && worst == Verdict.Good ? Verdict.Depends : worst, runs);
+        return (state <= ValueState.Unconfirmed ? Verdict.NotVerified : Common([.. runs.Select(one => one.Word)], state == ValueState.Supposed, !runs[0].HasSlip), runs);
+    }
+
+    // The word of runs with different values. Supposed: nobody wrote these values, so their word is at most "it depends". CoversAll: there is no value between them.
+    internal static Verdict Common(IReadOnlyList<Verdict> words, bool isSupposed, bool coversAll)
+    {
+        if (words.Contains(Verdict.NotVerified))
+            return Verdict.NotVerified;
+        return isSupposed || words.Distinct().Count() > 1 || !coversAll && words[0] == Verdict.Good ? Verdict.Depends : words[0];
     }
 }

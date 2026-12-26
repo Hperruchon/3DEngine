@@ -19,10 +19,10 @@ internal static class GroundScenes
     public static LinkedParts Alone(BodyMass mass, Vector3D position, UnitQuaternion turn, Vector3D? gravity = null) =>
         new([new(mass, ValueState.Standard)], [], 0, new(position, turn), gravity ?? Weight);
 
-    public static IEnumerable<GroundPoint> Corners(int body, Vector3D size, GroundPlane plane, double friction, double side = -1) =>
+    public static IEnumerable<GroundPoint> Corners(int body, Vector3D size, GroundPlane plane, double friction, double side = -1, double? bounce = 0) =>
         from x in new[] { -1, 1 }
         from y in new[] { -1, 1 }
-        select new GroundPoint($"corner {body} {x} {y}", new(body, 0), new(x * size.X / 2, y * size.Y / 2, side * size.Z / 2), 0, plane, friction, ValueState.Standard);
+        select new GroundPoint($"corner {body} {x} {y}", new(body, 0), new(x * size.X / 2, y * size.Y / 2, side * size.Z / 2), 0, plane, friction, ValueState.Standard, Bounce: bounce);
 
     public static readonly Vector3D BlockSize = new(0.04, 0.04, 0.02);
 
@@ -65,7 +65,7 @@ internal static class GroundScenes
 
     // The two rims of a wheel or of a cylinder.
     public static GroundPoint[] Rims(GroundPart of, Vector3D centre, Vector3D axis, double radius, double width, GroundPlane plane, double friction) =>
-        [.. new[] { -1, 1 }.Select(side => new GroundPoint($"rim {side}", of, centre + axis * (side * width / 2), radius, plane, friction, ValueState.Standard, axis))];
+        [.. new[] { -1, 1 }.Select(side => new GroundPoint($"rim {side}", of, centre + axis * (side * width / 2), radius, plane, friction, ValueState.Standard, axis, 0))];
 
     // The cylinder of GND-10, on its flat end.
     public static GroundStep Cylinder(double degrees, double direction, double friction = 0.6)
@@ -132,7 +132,7 @@ internal static class GroundScenes
             var far = Math.Sqrt(0.04 * 0.04 + down * down);
             Bar(0.05, 1.0 / 30, first, new(new(0.02, 0, 0), NoTurn), new(default, NoTurn), Math.Acos((0.0025 + far * far - 0.0064) / (0.1 * far)) - Math.Atan2(down, 0.04));
             Bar(0.08, 1.6 / 30, first + 1, new(new(0.05, 0, 0), NoTurn), new(default, NoTurn), Math.Acos((0.0025 + 0.0064 - far * far) / 0.008) - Math.PI);
-            feet.Add(new($"foot {feet.Count}", new(0, first + 2), new(0.08, 0, 0), 0.006, Floor, floor, ValueState.Standard));
+            feet.Add(new($"foot {feet.Count}", new(0, first + 2), new(0.08, 0, 0), 0.006, Floor, floor, ValueState.Standard, Bounce: 0));
         }
         var linked = new LinkedParts(parts, joints, 0, new(new(0, 0, 0.08), NoTurn), Weight);
         return (new([new(linked, true)], [.. feet, .. Corners(0, trunk, Floor, floor), .. Corners(0, trunk, Floor, floor, 1)],
