@@ -1,7 +1,7 @@
 ---
 id: 1638
 title: The real faces and edges of a part that touches the floor
-status: Active
+status: Done
 phase: S7.7
 opened: 2026-12-26
 depends-on: [1633]
@@ -68,7 +68,7 @@ A part touches the floor with its real faces, edges and corners, or it has a rea
 - [x] No place of the true part is lower than the shape, with a dense sample of random parts and turns.
 - [x] A face that the method does not know gives no number, with its name.
 - [x] Each planted fault of a calculation makes a test fail.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range, two times.
 
 ## Progress
 
@@ -85,10 +85,10 @@ A part touches the floor with its real faces, edges and corners, or it has a rea
   no ball that overlaps the plate gets a number now.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.750
 
 ## Method
 Mechanical: the cases, the lists, the ledger.
 Judgement:  a pair of faces that the method does not know stops the run at once, also when the pair is only near. This gives fewer numbers, and no false word.
-Weakest:    the judge reads the depth with its own geometry, but it uses the same meshes.
+Weakest:    the judge reads the depth with its own geometry, but it uses the same meshes. No agent read the correction after the second look.
 Self-review: the diff was read before the review. The look at an overlap had no test, and it has one now.
