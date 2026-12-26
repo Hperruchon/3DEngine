@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "wire",
+  "key": "wire-silicone-awg20",
+  "version": 1,
+  "name": "Silicone wire AWG 20, 3.2 mm",
+  "maker": "Letronic",
+  "reference": "UL 3239 AWG 20, 19 x 0.203 mm, 10 kV",
+  "values": [
+    {"key":"coreDiameter","value":"0.97","unit":"mm","state":"sheet","source":"Data sheet of the shop, UL 3239 AWG 20.","date":"2026-12-26"},
+    {"key":"coreMm2","value":"0.615","unit":"mm2","state":"sheet","source":"Data sheet of the shop, UL 3239 AWG 20. Calculated: 19 strands of 0.203 mm.","date":"2026-12-26"},
+    {"key":"insulationCelsius","value":"150","unit":"C","state":"sheet","source":"Data sheet of the shop, UL 3239 AWG 20. The highest temperature.","date":"2026-12-26"},
+    {"key":"ohmPerMetre20","high":"0.03202","unit":"ohm/m","state":"sheet","source":"Data sheet of the shop, UL 3239 AWG 20. Printed 32.02 ohm for 1 km at most, at 20 C.","date":"2026-12-26"},
+    {"key":"outerDiameter","low":"3","value":"3.2","high":"3.43","unit":"mm","state":"sheet","source":"Data sheet of the shop, UL 3239 AWG 20. Printed 3.2 ± 0.2 in the title and 3.22 ± 0.21 in the text. The two outer ends are here.","date":"2026-12-26"}
+  ],
+  "sources": [
+    {"title":"Data sheet of the shop, UL 3239 AWG 20, 19 x 0.203 mm","link":"https://letronic.de/en/produkte/kabel/pdf/1845/silikon-ul-3239-awg-20-1500c-19x0203mm-10kv-od32-02mm.pdf","date":"2026-12-26","sha256":"b63dfad5ba4d91525ad54009b5036ecbc43d61aa05cc241ef27f04b97e345a9c","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

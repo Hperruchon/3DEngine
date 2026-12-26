@@ -33,9 +33,9 @@ internal sealed record MotorBridge(ElectricPart Driver, PartPin Plus, PartPin Mi
 // nothing that touches it is good (ADR-0813 item 9).
 internal sealed class PowerParts
 {
-    // A motor that turns slower than its sheet, or a colder one, takes more current than the sheet says, and a warm one takes less.
-    private const double ColdMotor = 0.9;
-    private const double WarmMotor = 1.1;
+    // The usual spread of a motor (docs/design/sheets/electronique.md, section 4.2): 10 % more or less current than the number of its sheet. It is on the resistance here.
+    private const double LowSpread = 0.9;
+    private const double HighSpread = 1.1;
 
     private readonly ElectricNets _nets;
 
@@ -180,13 +180,16 @@ internal sealed class PowerParts
         if (bridge is not null && _nets.Net(bridge.OutA.Index) != _nets.Net(plus.Index))
             (plus, minus) = (minus, plus);
         var sheet = part.Sheet;
+        // One name can hold several versions with other currents (case DAT-104), so a sheet with no exact model proves nothing.
+        if (!sheet.HasExactModel)
+            Doubts.Add((plus, sheet.Input("reference")));
         var (needed, accepted) = (sheet.Number("voltsLow").High, sheet.Number("voltsHigh").Low);
         List<ElectricInput> missing = [.. needed is null ? new[] { sheet.Input("voltsLow") } : [], .. accepted is null ? new[] { sheet.Input("voltsHigh") } : []];
         // A blocked motor is a resistance. The sheet gives its current at one voltage or more.
         var blocked = sheet.Conditions("stallAmps").Select(condition => (Volts: MechanicsValues.VoltsOf(condition), Amps: sheet.Number("stallAmps", condition))).ToList();
         var isKnown = blocked.Count > 0 && blocked.All(one => one is { Volts: > 0, Amps: { Low: > 0, High: not null } });
-        Loads.Add(new(part, plus, minus, isKnown ? LoadKind.Ohm : LoadKind.Amps, isKnown ? WarmMotor * blocked.Max(one => one.Volts!.Value / one.Amps.Low!.Value) : 0,
-            isKnown ? ColdMotor * blocked.Min(one => one.Volts!.Value / one.Amps.High!.Value) : null, "stallAmps", needed, accepted, missing) { Bridge = bridge });
+        Loads.Add(new(part, plus, minus, isKnown ? LoadKind.Ohm : LoadKind.Amps, isKnown ? HighSpread * blocked.Max(one => one.Volts!.Value / one.Amps.Low!.Value) : 0,
+            isKnown ? LowSpread * blocked.Min(one => one.Volts!.Value / one.Amps.High!.Value) : null, "stallAmps", needed, accepted, missing) { Bridge = bridge });
         return true;
     }
 

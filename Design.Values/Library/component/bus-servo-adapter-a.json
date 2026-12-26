@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "card",
+  "key": "bus-servo-adapter-a",
+  "version": 1,
+  "name": "Bus Servo Adapter (A)",
+  "maker": "Waveshare",
+  "reference": "Bus Servo Adapter (A)",
+  "values": [
+    {"key":"amps","unit":"mA","state":"unknown","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The current of the board itself is not printed.","date":"2026-12-26"}
+  ],
+  "connectors": [
+    {"id":"servo1","name":"Plug of a servo, 1","pinIds":["servo1Data","servo1Volts","servo1Gnd"],"removable":true},
+    {"id":"servo2","name":"Plug of a servo, 2","pinIds":["servo2Data","servo2Volts","servo2Gnd"],"removable":true}
+  ],
+  "pins": [
+    {"id":"dcPlus","name":"DC+","role":"plus","ampsMax":"5","state":"sheet","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). 5 A at most for the board. The drawing prints 6 A, and the smaller number is here. The voltage is 9 V to 12.6 V in one place and 5 V to 8.4 V in another, so it is not known. It must be the voltage of the servos."},
+    {"id":"dcMinus","name":"DC-","role":"minus"},
+    {"id":"servo1Gnd","name":"G of the plug 1","role":"minus"},
+    {"id":"servo1Volts","name":"V of the plug 1","role":"plusOut"},
+    {"id":"servo1Data","name":"D of the plug 1","role":"servoBus","state":"unknown","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The levels are not printed."},
+    {"id":"servo2Gnd","name":"G of the plug 2","role":"minus"},
+    {"id":"servo2Volts","name":"V of the plug 2","role":"plusOut"},
+    {"id":"servo2Data","name":"D of the plug 2","role":"servoBus","state":"unknown","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The levels are not printed."},
+    {"id":"tx","name":"TX","role":"uartRx","state":"unknown","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The maker joins TX of the adapter to TX of the card, so this pin listens. The levels are not printed."},
+    {"id":"rx","name":"RX","role":"uartTx","state":"unknown","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The maker joins RX of the adapter to RX of the card, so this pin speaks. The levels are not printed."},
+    {"id":"uartGnd","name":"GND","role":"minus"}
+  ],
+  "links": [
+    {"fromPin":"dcPlus","toPin":"servo1Volts","ampMax":"5","state":"sheet","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The input goes to the plug with no regulator. The page prints 5 A at most, and the drawing prints 6 A: the smaller number is here. The resistance is not printed."},
+    {"fromPin":"dcPlus","toPin":"servo2Volts","ampMax":"5","state":"sheet","source":"Pages of the maker and circuit drawing, Bus Servo Adapter (A). The input goes to the plug with no regulator. The page prints 5 A at most, and the drawing prints 6 A: the smaller number is here. The resistance is not printed."}
+  ],
+  "sources": [
+    {"title":"Pages of the maker for the Bus Servo Adapter (A), with its questions and its circuit drawing","link":"https://docs.waveshare.com/Bus_Servo_Adapter_A","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

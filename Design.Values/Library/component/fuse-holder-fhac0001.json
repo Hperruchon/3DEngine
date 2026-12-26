@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "connector",
+  "key": "fuse-holder-fhac0001",
+  "version": 1,
+  "name": "Holder for one blade fuse",
+  "maker": "Littelfuse",
+  "reference": "FHAC0001ZXJ",
+  "values": [],
+  "pins": [
+    {"id":"leadA","role":"none"},
+    {"id":"clipA","role":"none"},
+    {"id":"clipB","role":"none"},
+    {"id":"leadB","role":"none"}
+  ],
+  "links": [
+    {"fromPin":"leadA","toPin":"clipA","ampMax":"20","state":"sheet","source":"Page of the maker's catalogue, 2012, FHAC0001. At 32 V. The resistance is not printed."},
+    {"fromPin":"leadB","toPin":"clipB","ampMax":"20","state":"sheet","source":"Page of the maker's catalogue, 2012, FHAC0001. At 32 V. The resistance is not printed."}
+  ],
+  "sources": [
+    {"title":"Catalogue of the maker, 2012, page of the FHAC0001","link":"https://www.mouser.com/datasheet/2/240/Littelfuse_Fuseholder_Inline_ATO-1291120.pdf","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

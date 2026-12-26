@@ -544,4 +544,32 @@ public sealed class CheckElectricTests
         Assert.Equal(["amps", "watts"], (await project.Line("values-disagree", card)).Inputs.Select(input => input.Key));
         Assert.DoesNotContain((await project.Check()).Lines, line => line.Subject == card && line.Kind == "no-return");
     }
+
+    // A sheet can give a number in another unit of the same dimension. 85 % is not 85, and 900 mA is not 900 A (S5.7, TASK-0824).
+    [Fact]
+    public async Task The_unit_of_a_sheet_changes_no_word()
+    {
+        async Task<(string Words, ElectricLine Current)> Check(string battery, string regulator, string motor)
+        {
+            WiringProject project = new();
+            var source = await project.Part("battery", "p plus, m minus", battery);
+            var change = await project.Part("regulator", "i plus voltsMin=5.5 voltsMax=12, o plusOut, m minus", "type switching, " + regulator);
+            var servo = await project.Part("servo", "p plus, m minus", motor);
+            await project.Join(source, "p", change, "i");
+            await project.Join(source, "m", change, "m");
+            await project.Join(change, "o", servo, "p");
+            await project.Join(change, "m", servo, "m");
+            return (await project.Words(), await project.Line("current", source));
+        }
+
+        var usual = await Check("voltsFull 8.4 V, voltsEmpty 6 V, ohmLow 0.02 ohm, ohmHigh 0.05 ohm, ampsLong 0.7 A", "voltsOutLow 4.9 V, voltsOutHigh 5.1 V, ampsOutMax 2 A, efficiencyLow 0.85 1, ownAmps 0.01 A",
+            "voltsLow 4 V, voltsHigh 6 V, freeAmps 0.2 A @5 V, stallAmps 0.9 A @5 V");
+        var other = await Check("voltsFull 8400 mV, voltsEmpty 6000 mV, ohmLow 0.02 ohm, ohmHigh 0.05 ohm, ampsLong 700 mA", "voltsOutLow 4900 mV, voltsOutHigh 5100 mV, ampsOutMax 2000 mA, efficiencyLow 85 %, ownAmps 10 mA",
+            "voltsLow 4000 mV, voltsHigh 6000 mV, freeAmps 200 mA @5 V, stallAmps 900 mA @5 V");
+        Assert.Equal(usual.Words, other.Words);
+        Assert.DoesNotContain("values-disagree", other.Words, StringComparison.Ordinal);
+        // The blocked motor takes 5.1 V / 5 ohm = 1.02 A, so the battery gives 5.1 x 1.02 / 0.85 = 6.12 W at 6 V or less, which is more than 1.02 A.
+        Assert.Equal("depends", other.Current.Verdict);
+        Assert.InRange(other.Current.Value!.Value, 1.03, 1.1);
+    }
 }

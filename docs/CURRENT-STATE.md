@@ -1637,3 +1637,22 @@ TASK-1651 closes R-0500. `ExactSolid.HasExactSolid` answers if a body has an exa
 R-0500 said eighteen files of the engine: the count was not correct. `ExactSolidGateTests` refuses the name of the kind of the import step, and its text,
 outside that step and the member. It failed with one old comparison put back. No behaviour, no word of an answer and no saved form changes. The member
 answers about the record: an instance of a mesh body answers true, as before. Checks: the quick check and the write-set check, local.
+
+## v0.772 — The library has the first real electric parts, and the check reads each number in its unit (S5.7, TASK-0824)
+
+The library had two servos with no pins. It now has 19 parts with their pins: three STS3215, the XL330, the bus servo adapter, the Pico H, a driver of two motors, an angle
+sensor, a limit switch, a battery of 5 cells, adapters of 5 V and 12 V, a regulator, fuses of 2, 3 and 5 A with their holder, a pair of XT30 and a wire AWG 20 (TASK-0824).
+
+- Two agents read the documents of the makers, and neither saw the numbers of the other. Each printed number agrees. `LibraryPartsTests` compares the two readings.
+- A number that the maker calls typical has the state "supposed", so it never gives "good". A number that is not printed is "unknown".
+- `CheckElectric` read 420 mA as 420 A and 85 % as 85. An efficiency in % could give a false "good". Each number now goes into the unit of its key first (ADR-0813 item 9).
+- A motor whose sheet names no exact model keeps its circuit at "not-verified". The STS3215 of 7.4 V is one: other versions with this name take more current.
+- The maker of the STS3215 prints two opposite orders for the three pins of its plug. The plug is "not-verified" until a person looks at it.
+
+Proofs, on Windows only: four planted faults, and small machines made of parts of the library. One of them has its numbers by hand. Another agent found two false "good", and each has a test now.
+Its finding on the spread of the current of a motor counted the spread two times. A comment of the code was wrong, and it is corrected.
+
+What is missing (smaller result, "fewer sheets"): the wires AWG 22 and AWG 28 and the cable of a servo, because no document prints their numbers. Most circuits stay "not-verified", because
+the makers do not print the resistance of the contacts of their plugs. The phone was not tried. The window comes with S5.8.
+
+New tests: 18. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "fuse",
+  "key": "atof-5a",
+  "version": 1,
+  "name": "Blade fuse ATOF, 5 A",
+  "maker": "Littelfuse",
+  "reference": "0287005",
+  "edition": "2024-09-27",
+  "values": [
+    {"key":"amps","value":"5","unit":"A","state":"sheet","source":"Data sheet ATOF, 2024-09-27.","date":"2026-12-26"},
+    {"key":"breakingAmps","value":"1000","unit":"A","state":"sheet","source":"Data sheet ATOF, 2024-09-27. At 32 V.","date":"2026-12-26"},
+    {"key":"ohmCold","low":"0.016065","value":"0.01785","high":"0.02816","unit":"ohm","state":"supposed","source":"Data sheet ATOF, 2024-09-27. Printed 17.85 mohm cold, and 128 mV at 5 A, which is 25.6 mohm when it is warm. The two are typical, so each side has 10 % more. It never gives \"good\".","date":"2026-12-26"},
+    {"key":"voltsAtRating","value":"128","unit":"mV","state":"supposed","source":"Data sheet ATOF, 2024-09-27. A typical number only, so it never gives \"good\".","date":"2026-12-26"},
+    {"key":"voltsMax","value":"32","unit":"V","state":"sheet","source":"Data sheet ATOF, 2024-09-27. Direct current.","date":"2026-12-26"}
+  ],
+  "pins": [
+    {"id":"a","role":"none"},
+    {"id":"b","role":"none"}
+  ],
+  "tables": [
+    {"key":"rows","columns":[{"key":"percent","unit":"%"},{"key":"shortestSeconds","unit":"s"},{"key":"longestSeconds","unit":"s"}],"rows":[["135","0.75","600"],["160","0.25","50"],["200","0.15","5"],["350","0.08","0.5"],["600","","0.1"]],"state":"sheet","source":"Data sheet ATOF, 2024-09-27. At 110 % the fuse holds for 100 hours or more, so this line has no longest time."}
+  ],
+  "sources": [
+    {"title":"Data sheet of the ATOF series, revised 2024-09-27","link":"https://atta.szlcsc.com/upload/public/pdf/source/20241111/91E04417F12BBD778DD48F2D605DED7D.pdf","date":"2026-12-26","sha256":"a99d84714d9f8e825064e82d9b9783c2838d340ac640fe4d6ce3262a6e74d6c7","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "sensor",
+  "key": "as5600-adafruit",
+  "version": 1,
+  "name": "Angle sensor AS5600",
+  "maker": "Adafruit",
+  "reference": "AS5600 Magnetic Angle Sensor",
+  "values": [
+    {"key":"amps","unit":"mA","state":"unknown","source":"Data sheet of the chip AS5600, v1-06: 6.5 mA at most for the chip alone. The board also has a lamp and a regulator, and their current is not printed.","date":"2026-12-26"}
+  ],
+  "pins": [
+    {"id":"vin","number":"1","name":"VIN","role":"plus","voltsMin":"3","voltsMax":"5","state":"sheet","source":"Guide and circuit drawing of the board, Adafruit AS5600. 3 V or 5 V, the same as the card."},
+    {"id":"out3v","number":"2","name":"3Vo","role":"plusOut","ampsMax":"0.1","state":"sheet","source":"Guide and circuit drawing of the board, Adafruit AS5600. Printed 3.3 V with no tolerance."},
+    {"id":"gnd","number":"3","name":"GND","role":"minus"},
+    {"id":"scl","number":"4","name":"SCL","role":"scl","pullUpOhm":"10000","state":"sheet","source":"Guide and circuit drawing of the board, Adafruit AS5600. The levels are 0.3 and 0.7 times the voltage of the chip, so they are not one number."},
+    {"id":"sda","number":"5","name":"SDA","role":"sda","pullUpOhm":"10000","addressDefault":"54","state":"sheet","source":"Guide and circuit drawing of the board, Adafruit AS5600. The levels are 0.3 and 0.7 times the voltage of the chip, so they are not one number."},
+    {"id":"out","number":"6","name":"OUT","role":"none","state":"unknown","source":"Guide and circuit drawing of the board, Adafruit AS5600. The angle as a voltage or as a pulse. This sheet reads the angle on SDA and SCL."}
+  ],
+  "sources": [
+    {"title":"Guide of the maker of the board, with its circuit drawing","link":"https://learn.adafruit.com/adafruit-as5600-magnetic-angle-sensor/pinouts","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"},
+    {"title":"Data sheet of the chip AS5600, v1-06, 2018-06-20","link":"https://www.infineon.com/assets/row/public/documents/24/49/infineon-as5600-datasheet-en.pdf","date":"2026-12-26","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-26","readerB":"second agent, 2026-12-26"}
+  ]
+}

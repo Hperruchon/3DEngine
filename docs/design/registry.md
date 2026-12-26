@@ -212,7 +212,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `process` | `errors[]`, `files[]` | nervures §7.3, autres §4 | nervures, autres | six starting sheets of nervures; later laser, router, water jet, milling, bend | B7.1, then B15.1 |
 | `fastener` | none | vis-montage §4.1 | vis-montage | ISO 4762, 4032, 7089, 273, 7380-1, 10642, 4017, 2936, inserts, bearings, pins, wood screw | B11.2 |
 | `tool` | none | vis-montage §4.1 (keys), §6 | vis-montage | hex keys, screwdrivers, hand | B11.2 |
-| `component` | `connectors[]`, `pins[]`, `links[]`, at most 120 pins | electronique §2.1 | electronique, `five/moteurs.txt` | `sts3215-7v4` and `sts3215-12v`, then the rest of the 15 of S5.7, with `sts3215-c046` and `xl330-m288` | S3.2 for a motor, S5.7 for the rest, S9.5 for the parts of a board |
+| `component` | `connectors[]`, `pins[]`, `links[]`, at most 120 pins | electronique §2.1 | electronique, `five/moteurs.txt` | `sts3215-7v4`, `sts3215-12v`, `sts3215-c046`, `xl330-m288` and 15 other parts (S5.7). A silicone wire AWG 22 and AWG 28 and a servo cable wait for a sheet that prints their numbers | S3.2 for a motor, S5.7 for the rest, S9.5 for the parts of a board |
 | `spring` | none | stiffness, damping, free length, largest force | pieces-reliees | "Autre" | S3.2 |
 | `transmission` | none | eta, etaBack, play | pieces-reliees | "Autre" | S3.2 |
 | `surface-pair` | none | frictionLow..High as one value `friction`, one value `bounce` | sol | PLA on PLA at B5.4, then the pairs of sol §7 | B5.4, then S7.5 |

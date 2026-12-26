@@ -25,6 +25,7 @@ internal sealed class ElectricSheet
     public ElectricSheet(Guid owner, DataSheetText.Content content, IReadOnlyList<DataValue> values)
     {
         (_owner, _values, Kind, Parts) = (owner, values, content.Kind ?? string.Empty, content.Parts);
+        HasExactModel = !string.IsNullOrWhiteSpace(content.Reference);
         foreach (var (small, large) in InOrder)
         {
             if (_values.Where(value => value.Key == small).Any(a => _values.Any(b => b.Key == large && b.Condition == a.Condition && Side(a, high: false) > Side(b, high: true))))
@@ -41,6 +42,8 @@ internal sealed class ElectricSheet
     public string Kind { get; }
 
     public SheetParts Parts { get; }
+
+    public bool HasExactModel { get; }
 
     // The keys of the numbers that contradict each other. A pin is "pin " and its id.
     public IReadOnlyList<ElectricInput> Disagree => [.. _disagree.Order(StringComparer.Ordinal).Select(Input)];
@@ -108,9 +111,10 @@ internal sealed class ElectricSheet
 
     private static bool Usable(string? state) => ValueStates.Read(state ?? string.Empty) is > ValueState.Unconfirmed;
 
-    private static double? Side(DataValue value, bool high)
+    // The number in the unit of its key: a sheet can give 420 mA or 85 %, and the calculation takes amperes and parts of 1.
+    private double? Side(DataValue value, bool high)
     {
-        var numbers = DataValues.Numbers(value, value.Unit);
+        var numbers = DataValues.Numbers(value, DataKeys.Of(DataKeys.ListOf(DataSheetRecord.Component, Kind), value.Key)?.Unit ?? value.Unit);
         return high ? numbers.High ?? numbers.Value : numbers.Low ?? numbers.Value;
     }
 
