@@ -245,6 +245,7 @@ Design.Mechanics.Solid.CutCell : used by row S8.10
 Design.Mechanics.Solid.Element27 : used by row S8.10
 Design.Mechanics.Solid.FirstGrid : used by row S8.10
 Design.Mechanics.Solid.FlatFace : used by row S8.10
+Design.Mechanics.Solid.FlatSides : used by row S8.10
 Design.Mechanics.Solid.Front : used by row S8.10
 Design.Mechanics.Solid.Grid : used by row S8.10
 Design.Mechanics.Solid.GridStudy : used by row S8.10

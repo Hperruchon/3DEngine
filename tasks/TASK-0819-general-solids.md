@@ -83,6 +83,7 @@ Out: the highest stress (S8.6), the forecast and the cancel (S8.9), the first pr
 - 2026-12-26: ADR-0406 and the pages of the limits are written. The review stays to come.
 - 2026-12-26: the stress at one point of a cut solid has the reason `StressAtOnePoint`, the row S8.6 names it, and the tests are smaller. Planted faults so far: 4, each caught.
 - 2026-12-26: a second agent reviewed a1ef7b02 and c596c640. Its high finding is corrected: rounded corners of an imported part make one flat side again (ADR-0406, item 7). Also M1, L1, L2, L3. The fifth planted fault, no join, makes the tube test fail.
+- 2026-12-26: the list of the code that waits for row S8.10 has FlatSides. The reviewer has a second look at the high finding.
 
 ## Outcome
 
