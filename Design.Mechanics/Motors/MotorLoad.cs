@@ -84,25 +84,16 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
             return points;
         }
 
-        double Turns(double from, double to, double inside) =>
-            motors.Sum(motor => motor?.Order is { } order && order.Wanted(from, inside) is { } one && order.Wanted(to, inside) is { } two ? Math.Abs(two.Value - one.Value) : 0) / (2 * Math.PI);
-
-        double[] limits = Limits(motors, outside, end);
-        var parts = new List<(double Inside, List<Point> Points)> { (-end, At(-end, 0)) };
-        for (var i = 1; i < limits.Length && reason is null; i++)
+        var parts = new List<(double Inside, List<Point> Points)>();
+        foreach (var part in Parts(motors, outside, end))
         {
-            var (from, to) = (limits[i - 1], limits[i]);
-            var (inside, little) = ((from + to) / 2, Inside * (to - from));
-            (from, to) = (from + little, to - little);
-            var count = Math.Ceiling(Math.Max(Points, Math.Max(PointsForEachTurn * Turns(from, to, inside), PointsForEachChange * (to - from) / outside.Shortest)));
-            if (count <= MostPoints)
-                parts.Add((inside, At(inside, Between(from, to, (int)count))));
+            if (reason is not null)
+                break;
+            if (part.Count <= MostPoints)
+                parts.Add((part.Inside, At(part.Inside, part.Times)));
             else
                 reason = MotionFault.TooFast;
         }
-        // After a release of all the motors, nothing is held. When only some motors are released, nobody knows where their joints go: the others have no load.
-        if (reason is null && motors.Any(motor => motor?.Order.Wanted(end, end) is not null))
-            parts.Add((2 * end, At(end * (1 + 2 * SameTime), end)));
 
         // A closer look at each top of the effort and of the share. All its points stay.
         int[] driven = [.. Enumerable.Range(0, motors.Count).Where(joint => motors[joint] is not null)];
@@ -191,7 +182,33 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
         })];
     }
 
-    private static IEnumerable<double> Between(double from, double to, int count) => Enumerable.Range(0, count + 1).Select(k => from + (to - from) * k / count);
+    // A part of the motion in which each order and each force changes little by little. Inside is an instant that says which side of a limit counts.
+    internal readonly record struct Part(double Inside, double From, double To, double Count)
+    {
+        public IEnumerable<double> Times => Count == 0 ? [From] : Between(From, To, (int)Count);
+    }
+
+    // The parts from the hold of the first place to the hold of the last one.
+    internal static IEnumerable<Part> Parts(IReadOnlyList<JointMotor?> motors, OutsideTimes outside, double end)
+    {
+        double Turns(double from, double to, double inside) =>
+            motors.Sum(motor => motor?.Order is { } order && order.Wanted(from, inside) is { } one && order.Wanted(to, inside) is { } two ? Math.Abs(two.Value - one.Value) : 0) / (2 * Math.PI);
+
+        yield return new(-end, 0, 0, 0);
+        var limits = Limits(motors, outside, end);
+        for (var i = 1; i < limits.Length; i++)
+        {
+            var (from, to) = (limits[i - 1], limits[i]);
+            var (inside, little) = ((from + to) / 2, Inside * (to - from));
+            (from, to) = (from + little, to - little);
+            yield return new(inside, from, to, Math.Ceiling(Math.Max(Points, Math.Max(PointsForEachTurn * Turns(from, to, inside), PointsForEachChange * (to - from) / outside.Shortest))));
+        }
+        // After a release of all the motors, nothing is held. When only some motors are released, nobody knows where their joints go: the others have no load.
+        if (motors.Any(motor => motor?.Order.Wanted(end, end) is not null))
+            yield return new(end * (1 + 2 * SameTime), end, end, 0);
+    }
+
+    internal static IEnumerable<double> Between(double from, double to, int count) => Enumerable.Range(0, count + 1).Select(k => from + (to - from) * k / count);
 
     // The instants from 0 s to the end when an order or an outside force changes at once.
     internal static double[] Limits(IEnumerable<JointMotor?> motors, OutsideTimes outside, double end)

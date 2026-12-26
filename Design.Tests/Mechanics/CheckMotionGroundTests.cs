@@ -328,7 +328,7 @@ public sealed class CheckMotionGroundTests(ITestOutputHelper output)
         string Answer(int slice, CancellationToken stop = default)
         {
             var count = 0;
-            var answer = MotionCheck.Answer(machine, record, orders, query, contact, ground, (_, _) => count++, stop, slice);
+            var answer = MotionCheck.Answer(machine, record, orders, query, contact, ground, null, (_, _) => count++, stop, slice);
             told.Add(count);
             return JsonSerializer.Serialize(answer);
         }

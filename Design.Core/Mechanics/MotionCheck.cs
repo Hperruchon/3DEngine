@@ -78,6 +78,7 @@ internal sealed class MotionCheck
     private readonly MotionState start;
     private readonly Drive?[] drives;
     private readonly List<SelfCheck> checks = [];
+    private readonly Dictionary<int, (List<MotionStep> Runs, bool IsSure)> steps = [];
     private (HashSet<int> Real, IReadOnlyList<FollowedOrder?>? Joints, MotionFault? Fault)? withRoom;
 
     private MotionCheck(Machine machine, MotionRecord motion, MotionOrders orders, double? volts, CancellationToken stop)
@@ -96,7 +97,7 @@ internal sealed class MotionCheck
     private JointOrder OrderOf(int joint) => orders.Joints.TryGetValue(joint, out var order) ? order : JointOrder.Hold(machine.Joints[joint].Now);
 
     // tell gets the percent and the lines that are ready. The contact is not ready before its check ends.
-    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, MotionGround? ground, CalculationProgress tell, CancellationToken stop, int slice = GroundRun.StepsInSlice)
+    public static CalculationAnswer Answer(Machine machine, MotionRecord motion, MotionOrders orders, CheckMotionQuery query, MotionContact contact, MotionGround? ground, MotionWiring? wiring, CalculationProgress tell, CancellationToken stop, int slice = GroundRun.StepsInSlice)
     {
         List<ResultLine> lines = [.. machine.Findings.Where(finding => finding.Best != Verdict.Good).Select(LineOf)];
         List<string> notCounted = [.. machine.Findings.Where(finding => finding.Best == Verdict.Good).Select(finding => $"{finding.Kind}{Names(finding.Ids)}"),
@@ -117,15 +118,26 @@ internal sealed class MotionCheck
             {
                 lines.AddRange(ground.Judge(machine, orders, check.OnGround(), done => tell(60 * done), stop, slice));
                 notCounted.AddRange(ground.NotCounted);
+                lines.AddRange(machine.Motors.Where(motor => wiring?.PartOf.ContainsKey(motor.Id) == true).Select(motor => new ResultLine(MotorSupplyCheck.NameOf(motor.Id), Verdict.NotVerified, MotorSupplyCheck.OnFloor, [])));
             }
             else
             {
                 var motors = check.Motors(done => tell(60 * done));
                 lines.AddRange(motors);
                 lines.AddRange(check.Springs(motors));
+                if (wiring is not null)
+                {
+                    var supplies = check.Supplies(wiring);
+                    var bad = lines.Any(line => line.Verdict != Verdict.Good);
+                    lines = supplies.Any(line => line.Verdict != Verdict.Good) ? [.. lines.Select(NotAlone)] : lines;
+                    lines.AddRange(bad ? supplies.Select(NotAlone) : supplies);
+                }
                 checks = check.checks;
             }
         }
+
+        notCounted.AddRange(wiring is null || !machine.Motors.Any(motor => wiring.PartOf.ContainsKey(motor.Id)) ? [MotorSupplyCheck.NoWire]
+            : [MotorSupplyCheck.NotInMotion, .. machine.Motors.Where(motor => !wiring.PartOf.ContainsKey(motor.Id)).Select(motor => MotorSupplyCheck.OneNoWire + motor.Id)]);
 
         // The places of the contact are the ones of the orders. A motor that is late or that nobody checked does not have them.
         var follows = lines.Count == 0 ? Verdict.Good : lines.Any(line => line.Verdict is Verdict.NotVerified or Verdict.Refused) ? Verdict.NotVerified : Verdicts.Worst([.. lines.Select(line => line.Verdict)]);
@@ -139,11 +151,21 @@ internal sealed class MotionCheck
         var place = contact.Check(done => tell(60 + 40 * done), stop);
         return Of([.. lines, AsSure(place, "the bodies are free at the places of the orders, and it is not sure that the machine is there")]);
 
+        static ResultLine NotAlone(ResultLine line) => line.Verdict == Verdict.Good ? line with { Verdict = Verdict.Depends, Reason = OthersNotGood } : line;
+
         ResultLine AsSure(ResultLine line, string reason) => line.Verdict == Verdict.Good && follows != Verdict.Good ? line with { Verdict = follows, Reason = reason } : line;
 
         // The worst line is the first one. Lines with the same word keep their order.
         CalculationAnswer Of(IReadOnlyList<ResultLine> all) => new([.. all.OrderBy(line => WorstFirst(line.Verdict))]) { NotCounted = [.. notCounted], SelfChecks = checks };
     }
+
+    // The voltage of each motor that has a wire. The efforts come from the runs of the words of the motors.
+    private List<ResultLine> Supplies(MotionWiring wiring) => new MotorSupplyCheck(wiring, [.. machine.Motors.Select(motor =>
+    {
+        var drive = drives[motor.Joint];
+        var known = steps.GetValueOrDefault(motor.Joint);
+        return new SuppliedMotor(motor.Id, motor.Joint, drive?.Values?.Ratio ?? 1, known.Runs ?? [], drive?.Fault ?? (known.Runs is null ? MotorSupplyCheck.OtherMotor : null), known.IsSure);
+    })], orders.End, stop).Lines();
 
     private static int WorstFirst(Verdict word) => word switch { Verdict.Refused => 0, Verdict.NotVerified => 1, Verdict.Depends => 2, _ => 3 };
 
@@ -213,11 +235,17 @@ internal sealed class MotionCheck
         FollowedOrder? followed = null;
         var (someFail, someFollow, someLate, late, heavy, done) = (false, false, false, false, false, 0);
         var (used, over) = (double.NegativeInfinity, double.PositiveInfinity);
+        var state = numbers.Select(number => number.State).Append(ValueState.Standard).Min();
         // A drive with a missing value gets one run, for the effort that the joint needs.
         var tooMany = numbers.Count > MostNumbers;
         var all = 1 + 2 * numbers.Count + (1 << Math.Min(numbers.Count, MostNumbers));
+        var (machines, hasEach) = (new List<MotionStep>(), true);
         var runs = drive.Values is null || tooMany ? new LowAndHighRuns(Verdict.NotVerified, null, [Run(new double[numbers.Count])])
             : LowAndHighRuns.Of([.. numbers.Select(number => new LowHigh(-1, 0, 1, number.State))], Run);
+
+        // The efforts are for the wires too: only when each run has them, and when a person confirmed each value.
+        if (drive.Values is { } sure && !tooMany && hasEach && machines.Count > 0 && fault is null && state > ValueState.Unconfirmed)
+            steps[joint] = (machines, !sure.IsNotSure && state > ValueState.Supposed);
 
         var (word, reason) = (runs.Word, (string?)null);
         if (word == Verdict.NotVerified)
@@ -280,6 +308,11 @@ internal sealed class MotionCheck
             highest = Math.Max(highest, load.Highest);
             if (isMiddle)
                 middle.Load = load;
+            // The blocked effort and the free speed change no effort of the motion, so one choice of them is enough.
+            hasEach &= load.Share is not null;
+            if (Side(sides, own.Stall) < 0 && Side(sides, own.Free) < 0)
+                machines.Add(step);
+            state = Weakest(state, load.Status);
             if (drive.Values is not { } values || load.Share is not { } share)
                 return new(Verdict.NotVerified, double.NaN);
             var part = Math.Max(share, values.PartOfRated(load));

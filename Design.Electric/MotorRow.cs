@@ -21,13 +21,57 @@ public readonly record struct MotorRow(double Volts, double StallAmps, double St
 
     public double AmpsFor(double torque) => FreeAmps + Math.Abs(torque) / TorquePerAmp;
 
-    // The size of the voltage that the motor needs for this torque at this speed. The two have a sign: a motor that turns against its torque needs
-    // less voltage, and the same work in the other direction needs the same voltage.
+    // The size of the voltage that the motor needs for this torque at this speed. The two have a sign, and the same work in the other direction needs the same voltage. The free current
+    // is the friction of the motor, so it is against the speed: it helps a motor that brakes.
     public double VoltsFor(double torque, double speed)
-        => Math.Abs(AmpsFor(torque) * Ohm + VoltsPerSpeed * (torque < 0 ? -speed : torque > 0 ? speed : Math.Abs(speed)));
+        => speed == 0 ? AmpsFor(torque) * Ohm : Math.Abs((FreeAmps * Math.Sign(speed) + torque / TorquePerAmp) * Ohm + VoltsPerSpeed * speed);
+
+    // The driver switches the voltage on for the part of the time that the motion needs. So the supply gives the current of the motor times this part.
+    public double SupplyAmps(double torque, double speed, double volts) => AmpsFor(torque) * Math.Min(1, VoltsFor(torque, speed) / volts);
+
+    // A motor that brakes with more than its friction, and that turns fast, sends current back. Least and most are the two ends of the size of its torque.
+    public bool GivesBack(double least, double most, double speed)
+        => most / TorquePerAmp > FreeAmps && (least / TorquePerAmp - FreeAmps) * Ohm < VoltsPerSpeed * Math.Abs(speed);
 
     // The motor that turns behind its driver, as the circuit sees it. The driver switches the voltage on for the part "duty" of the time, so the
     // current of the circuit is the current of the motor times duty.
     public Load Turning(int plus, int minus, double duty, double speed)
         => new(plus, minus, LoadKind.Ohm, Ohm / (duty * duty), VoltsPerSpeed * Math.Abs(speed) / duty);
+}
+
+// The rows of one sheet, for each voltage of the motor. Between two rows, each number of the row changes in a straight line (docs/design/sheets/electronique.md,
+// section 4.13). FreeAmps of the rows counts only when the sheet knows it.
+public sealed class MotorRows
+{
+    private readonly MotorRow[] rows;
+    private readonly bool knowsFreeAmps;
+
+    private MotorRows(MotorRow[] rows, bool knowsFreeAmps) => (this.rows, this.knowsFreeAmps) = (rows, knowsFreeAmps);
+
+    // Null: the rows contradict each other. The blocked current is above the free one, and a motor with more voltage is stronger and faster.
+    public static MotorRows? Of(IEnumerable<MotorRow> rows, bool knowsFreeAmps = true)
+    {
+        MotorRow[] all = [.. rows.OrderBy(row => row.Volts)];
+        return all.Length > 0
+            && all.All(row => row is { Volts: > 0, StallTorque: > 0, FreeSpeed: > 0, FreeAmps: >= 0 } && row.StallAmps > row.FreeAmps && double.IsFinite(row.Volts + row.StallAmps + row.StallTorque + row.FreeSpeed))
+            && all.Zip(all.Skip(1)).All(two => two.First.Volts < two.Second.Volts && two.First.StallTorque <= two.Second.StallTorque && two.First.FreeSpeed <= two.Second.FreeSpeed) ? new(all, knowsFreeAmps) : null;
+    }
+
+    // Below the lowest row and above the highest one, the line of the nearest row is only supposed.
+    public bool Knows(double volts) => CircuitChecks.AtMost(rows[0].Volts, volts) && CircuitChecks.AtMost(volts, rows[^1].Volts);
+
+    // FreePart: when the sheet does not know the free current, the part of its limit that it is.
+    public MotorRow At(double volts, double freePart)
+    {
+        var next = Array.FindIndex(rows, row => row.Volts >= volts);
+        var row = next < 0 ? rows[^1] : next == 0 ? rows[0] : Between(rows[next - 1], rows[next], volts);
+        return knowsFreeAmps ? row : row with { FreeAmps = freePart * row.FreeAmpsLimit };
+    }
+
+    private static MotorRow Between(MotorRow low, MotorRow high, double volts)
+    {
+        var part = (volts - low.Volts) / (high.Volts - low.Volts);
+        double Of(double one, double two) => one + part * (two - one);
+        return new(volts, Of(low.StallAmps, high.StallAmps), Of(low.StallTorque, high.StallTorque), Of(low.FreeAmps, high.FreeAmps), Of(low.FreeSpeed, high.FreeSpeed));
+    }
 }

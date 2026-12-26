@@ -57,6 +57,8 @@ Animer has no tool yet.
 
 `CheckMotion` gives no word ("pas vérifié") for a motor that moves another joint, a stepper and a sheet with no rated effort. It does not count the air (S3.11), the heat, the
 friction of the guides and the bending of the parts. Its contact reads at most 400 places, 1 mm apart, so a very thin wall can pass between two places. A motor that is late on a long order can take half a minute on the PC. The phone was not tried.
+The voltage of a motor in its motion is `not-verified` behind a regulator, on a floor, and when another motor of its circuit has no known effort. The fuse, the heat of the wires and the time of the battery do
+not use the motion yet (S6.9).
 Its answer is not in the window yet (S3.7).
 On a floor, it makes one run with the middle of each value, so the best word is "ça dépend" (S7.19). It gives no word for a spring, the losses of a transmission, a joint that passes its stop, a body near
 the machine and a hit with no known bounce. A held machine that comes to the floor gives "pas vérifié". The two bodies of one joint do not touch in this calculation.

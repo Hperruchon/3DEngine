@@ -77,22 +77,20 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
-Design.Electric.MotorRow : used by row S6.5
 Design.Electric.ShortCircuitAmps : used by row S5.10
 Design.Electric.CircuitChecks.PlusNets(Design.Electric.Circuit) : used by row S5.10
 Design.Electric.CircuitExtremes.HasOrder(int) : used by row S5.10
 Design.Electric.CircuitExtremes.LeastAmpsOfFault(int, int) : used by row S5.10
 Design.Electric.CircuitLines.ShortCircuit(int, int, int, int[]) : used by row S5.10
 Design.Electric.CircuitLines.TouchOhm : used by row S5.10
-Design.Electric.CurrentCycle.Mean(System.Collections.Generic.IReadOnlyCollection<Design.Electric.CurrentPart>) : used by row S6.5
 Design.Electric.FuseCheck.DistanceToSource(double, bool) : used by row S5.10
 Design.Electric.FuseCheck.HeatStays : used by row S5.10
 Design.Electric.FuseCheck.LongOverload : used by row S5.10
 Design.Electric.FuseCheck.NearSource : used by row S5.10
 Design.Electric.FuseCheck.NearSourceInABox : used by row S5.10
 Design.Electric.FuseCheck.Opens(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, double, double) : used by row S5.10
-Design.Electric.FuseCheck.Peaks(Design.Electric.CurrentPart[], System.Func<double, bool>) : used by row S6.5
-Design.Electric.FuseCheck.Peaks(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, System.Collections.Generic.IReadOnlyList<Design.Electric.CurrentPart>, double) : used by row S6.5
+Design.Electric.FuseCheck.Peaks(Design.Electric.CurrentPart[], System.Func<double, bool>) : used by row S6.9
+Design.Electric.FuseCheck.Peaks(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, System.Collections.Generic.IReadOnlyList<Design.Electric.CurrentPart>, double) : used by row S6.9
 Design.Electric.FuseCheck.ShortCircuit(System.Collections.Generic.IReadOnlyList<Design.Electric.FuseModel>, double, double, System.Func<double, double>, System.Func<double, Design.Values.Verdict>) : used by row S5.10
 Design.Electric.FuseCheck.StaysCold(Design.Electric.FuseModel, Design.Electric.CurrentPart[], double) : used by row S5.10
 Design.Electric.FuseModel.ForEver : used by row S5.10
@@ -113,17 +111,17 @@ Design.Mechanics.Ground.BounceRuns : used by row S7.19
 Design.Mechanics.Ground.FrictionRun : used by row S7.19
 Design.Mechanics.Ground.ShockForce : used by row S7.19
 Design.Mechanics.IMedium.At(Design.Mechanics.Vector3D, double) : used by row S3.11
-Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.5
+Design.Mechanics.Motors.EffortInTime.StepperWord(Design.Mechanics.Motors.SpeedLine, double, double) : used by row S6.9
 Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.1
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S3.10
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.1
 Design.Mechanics.Motors.LimitSearch : used by row S3.10
-Design.Mechanics.Motors.MotorRow.At(double) : used by row S6.5
-Design.Mechanics.Motors.MotorRow.Resistance : used by row S6.5
-Design.Mechanics.Motors.MotorRow.VoltsForEachSpeed : used by row S6.5
-Design.Mechanics.Motors.MotorSheet : used by row S6.5
-Design.Mechanics.Motors.TimedLimit.PartOfBlocked(Design.Mechanics.Motors.MotorRow, double, double) : used by row S6.5
-Design.Mechanics.Motors.TimedLimit.WithSpread(double) : used by row S6.5
+Design.Mechanics.Motors.MotorRow.At(double) : used by row S6.9
+Design.Mechanics.Motors.MotorRow.Resistance : used by row S6.9
+Design.Mechanics.Motors.MotorRow.VoltsForEachSpeed : used by row S6.9
+Design.Mechanics.Motors.MotorSheet : used by row S6.9
+Design.Mechanics.Motors.TimedLimit.PartOfBlocked(Design.Mechanics.Motors.MotorRow, double, double) : used by row S6.9
+Design.Mechanics.Motors.TimedLimit.WithSpread(double) : used by row S6.9
 Design.Mechanics.Motors.Transmission.Belt(double, double, double, double) : used by row S3.7
 Design.Mechanics.Motors.Transmission.Gear(int, int, double, double) : used by row S3.7
 Design.Mechanics.Motors.Transmission.Rack(double, double, double) : used by row S3.7

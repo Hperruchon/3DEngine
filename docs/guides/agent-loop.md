@@ -242,6 +242,9 @@ refused, or an answer does not have its shape, the test fails.
   the word is `depends` or `not-verified`: say the reason.
   With a floor and no held body, the line `floor` has the largest tilt, the distance at the end and the longest slip, and it is `depends` at most: one run proves nothing about another start
   (ADR-0821). When it is `not-verified`, its reason says what to give: a friction, a bounce, a mass, a contact shape, or a body to move away.
+- **Check the voltage of a motor in its motion.** Give `componentId` to `AddMotor`, connect the wires, then use `CheckMotion`. Each such motor has a line `supply of the motor`, with its voltage, the voltage that it needs and
+  the instant of the worst moment (ADR-0410). `refused`: the strongest motor of this sheet is also late. `depends`: read the reason. With a battery, the line can give the lowest voltage that works. With no wire, `notCounted`
+  says that the voltage of the sheet counts.
 - **Check if a machine stands.** `CheckStance` takes the `bodyId` of one body. The machine is this body and all that joints hold to it, at its present place. Give the floor and the material of
   the feet first. The first line is the answer for the person: it stands, it falls, it depends or not known, then how much more the floor can lean and the push that moves it, then the
   reason. Say this sentence. The other lines have the numbers: the friction that it needs, the load on each place that touches, the hold of each joint, and the range of the risk when a small
