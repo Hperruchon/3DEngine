@@ -1227,7 +1227,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     public void Report(FileOutcome outcome)
     {
         if (outcome.Line is { } line)
-            _line.Text = line;
+            _line.Text = line.Length == 0 ? null : line;
         // P0.502: a failed save has its own notice.
         if (outcome.Refusal is { } refusal && _ui.Pieces.StartSheet.Shown && (refusal.Code != Design.Core.DiagnosticCodes.IoSaveFailed || _document?.Notice is null))
             _ui.Pieces.FileMessages.Show(refusal, outcome.Project);

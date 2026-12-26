@@ -163,7 +163,8 @@ internal sealed class MakingDialogs(ISessionHost host, IFileDialogs dialogs, Pro
         var opened = phone
             ? dialogs.Save(WindowTexts.Say("file.zip-filter"), ZipPattern, DialogPurpose.ExportMake, _made!.Folder + ".zip")
             : dialogs.Folder(DialogPurpose.ExportMake, projects.Project() is { } project ? Path.GetDirectoryName(project) : null);
-        return opened ? default : ProjectFiles.BusyOutcome;
+        // The line « Préparation des fichiers… » goes away when the dialog opens: a person who cancels the dialog waits for nothing.
+        return opened ? new FileOutcome(string.Empty) : ProjectFiles.BusyOutcome;
     }
 
     // The save dialog of the phone names the file, and it asks before it replaces one.

@@ -91,7 +91,7 @@ public sealed class MakingDialogsTests : IDisposable
         var box = await session.Host.Session.Read((document, _) => document.Bodies.Single().Handle.Id);
         Assert.Equal(MadeState.None, State(making));
 
-        Assert.Equal(default, Ready(making, dialogs));
+        Assert.Equal(new FileOutcome(string.Empty), Ready(making, dialogs));
         Assert.Equal((DialogPurpose.ExportMake, true), (dialogs.Asked[^1].Purpose, dialogs.Asked[^1].Folder));
         Assert.Equal(default, making.Take(null, null));
         Assert.NotNull(making.Take(null, "no dialog").Refusal);
@@ -135,7 +135,7 @@ public sealed class MakingDialogsTests : IDisposable
         using var session = Started();
         await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 20, SizeZ = 30 });
         var (making, _, dialogs) = Of(session, phone: true);
-        Assert.Equal(default, Ready(making, dialogs));
+        Assert.Equal(new FileOutcome(string.Empty), Ready(making, dialogs));
         var asked = Assert.Single(dialogs.Asked);
         Assert.Equal((DialogPurpose.ExportMake, false), (asked.Purpose, asked.Folder));
         Assert.EndsWith(".zip", asked.Location, StringComparison.Ordinal);
