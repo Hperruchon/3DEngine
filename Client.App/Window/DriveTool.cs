@@ -447,7 +447,7 @@ internal sealed class DriveTool(WindowTexts texts)
             run?.Invoke();
             return closed;
 
-            float High(Row row) => row.Whole ? ImGui.CalcTextSize(row.Text, text - 20f).Y + 14f : row.Under is null ? least : small ? 54f : 46f;
+            float High(Row row) => row.Whole ? ImGui.CalcTextSize(Theme.Lines(row.Text, text - 20f), text - 20f).Y + 14f : row.Under is null ? least : small ? 54f : 46f;
         }
 
         private bool Line(Row row, Vector2 at, Vector2 size, float text, IDictionary<string, Vector4> items)
@@ -460,7 +460,7 @@ internal sealed class DriveTool(WindowTexts texts)
             {
                 if (row.Word is { } sign)
                     Sign(list, sign, at + new Vector2(8f, 10f));
-                list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(row.Word is null ? 8f : 28f, 7f), row.Word is null ? Theme.BarQuiet : Theme.BarText, row.Text, text - 20f);
+                list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), at + new Vector2(row.Word is null ? 8f : 28f, 7f), row.Word is null ? Theme.BarQuiet : Theme.BarText, Theme.Lines(row.Text, text - 20f), text - 20f);
                 return pressed;
             }
 

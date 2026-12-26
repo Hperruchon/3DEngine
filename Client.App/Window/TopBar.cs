@@ -203,10 +203,11 @@ internal sealed class TopBar(WindowTexts texts)
     // A message of the file, such as a save that failed, under the bar.
     private void Message(BarsState state, bool small, IDictionary<string, Vector4> items)
     {
-        if (state.Document?.Message is not { } text)
+        if (state.Document?.Message is not { } said)
             return;
         ImGui.PushFont(Theme.BarFont);
         var most = MathF.Min(state.Display.X - state.Safe.X - state.Safe.Z - 24f, 640f) - 28f;
+        var text = Theme.Lines(said, most);
         var size = ImGui.CalcTextSize(text, false, most) + new Vector2(28f, 16f);
         var at = new Vector2(MathF.Round((state.Display.X - size.X) / 2f), state.Safe.Y + (small ? SmallRoom + 6f : WideRoom));
         var box = Theme.BeginBar("###Message of the file", at, size, 10f);

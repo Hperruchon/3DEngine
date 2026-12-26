@@ -199,7 +199,7 @@ internal sealed class CheckList(WindowTexts texts)
     {
         var line = ImGui.GetTextLineHeight();
         var wrap = width - line - 22f - ImGui.GetStyle().ScrollbarSize;
-        float Height(Row row) => Math.Max(least, ImGui.CalcTextSize(row.Text, false, wrap).Y + 12f);
+        float Height(Row row) => Math.Max(least, ImGui.CalcTextSize(Theme.Lines(row.Text, wrap), false, wrap).Y + 12f);
         var rows = state.Rows.Count == 0 ? [new Row(Sign.NotVerified, texts.Get("gaps.none"), null)] : state.Rows;
         Texts = [.. rows.Select(row => row.Text)];
         var spacing = ImGui.GetStyle().ItemSpacing.Y;
@@ -224,7 +224,7 @@ internal sealed class CheckList(WindowTexts texts)
             Mark(ImGui.GetWindowDrawList(), row.Sign, at + new Vector2(6f, 8f), line - 4f, colour);
             ImGui.SetCursorScreenPos(at + new Vector2(line + 12f, 6f));
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
-            ImGui.TextUnformatted(row.Text);
+            ImGui.TextUnformatted(Theme.Lines(row.Text, wrap));
             ImGui.PopTextWrapPos();
             Spare = Math.Min(Spare, edge - ImGui.GetItemRectMax().X);
             ImGui.SetCursorPos(next);
