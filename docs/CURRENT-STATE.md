@@ -1150,3 +1150,20 @@ On a phone the list of the live sketches starts closed, because it covered the p
 No reviewer, because no calculation, no gap and no form of a saved project changes (ADR-0614).
 
 Not verified: a finger on a real phone, and the two other systems. New diagnostic codes: none. Open entries: R-0700 stays open. Open findings: none.
+
+## v0.744 — A machine that hits the ground has a number, or a reason with no number (S7.9, TASK-1633)
+
+A shock has a press, a return with the bounce, and a last press (sheet `sol-chocs-marche.md`, 6.5). The energy never rises. `ShockForce` gives a low and a high force.
+Shocks at one instant run in three orders. A press with friction at two or more linked contacts also needs a proof that it has one answer. When an order changes a
+number, or the proof is absent, there is no number, and the word is "ça dépend". `BounceRuns` runs both ends of an unknown bounce, and the word is never "bon".
+The energy at which a lid opens when its box stops at once is also there (GND-44).
+
+Limits. A rigid part that lands on four corners while it slides with friction has no number. A flat round foot that hits has none ("pas vérifié"). A run with many slow
+bounces can take some seconds. No command uses the shocks: S7.12 connects them.
+
+Proofs, on Windows only. The cases GND-14 to GND-21, GND-36, GND-44 and GND-45, and all the shocks of GND-20 in `eng/long-cases`. A second law checked 24,000 random
+machines. 81 numbers agree with a run of small steps. No shock with a proof had a second answer from 40 starts. Five planted faults made a test fail.
+Another agent looked two times. Its three grave findings (a flat rim, the weight in the force, a slow bounce) and its later ones are corrected. No agent read the last
+correction, which holds the proof of one answer.
+
+New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.

@@ -44,6 +44,9 @@ Design.Tests.Mechanics.Ground.ContactSolverTests | Design.Tests/Mechanics/Cases/
 Design.Tests.Mechanics.Ground.GroundStepTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.GroundShapeTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.MachineStandTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
+Design.Tests.Mechanics.Ground.GroundShockTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
+Design.Tests.Mechanics.Ground.ShockWordTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
+Design.Tests.Mechanics.Ground.SlopeWalkerTests | Design.Tests/Mechanics/Cases/Ground/GND-18.json
 Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
 Design.Tests.Import.StlImportTests | testdata/stl
@@ -62,7 +65,7 @@ Design.Tests.Electric.CircuitLinesTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.CircuitSolverTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.ProtectionTests | Design.Tests/Electric/Cases
 Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
-Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json Design.Tests/Mechanics/Cases/DAT-*.json
+Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json Design.Tests/Mechanics/Cases/DAT-*.json Design.Tests/Mechanics/Cases/Ground/GND-44.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Mechanics.SmallMathsTests | Design.Tests/Mechanics/Cases/MOT-15.json
 Design.Tests.Objects.ObjectFileTests | Design.Tests/Objects/Cases Design.Values/Library/material/pla-basic.json docs/design/lane/packages-b.js docs/design/lane/packages-s.js docs/design/lane/done.json

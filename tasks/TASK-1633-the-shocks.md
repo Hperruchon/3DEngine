@@ -1,7 +1,7 @@
 ---
 id: 1633
 title: The shocks of a machine on the ground
-status: Active
+status: Done
 phase: S7.9
 opened: 2026-12-26
 depends-on: [1630]
@@ -39,6 +39,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - eng/long-cases/LongCases.csproj
     - eng/long-cases/Program.cs
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -87,7 +88,7 @@ A machine that hits the ground has a number, or a reason with no number. The ene
   numbers are the same. A box that stands on four corners and leans by 0.00001 rad has no number at a shock elsewhere.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.744
 
 ## Method
 Mechanical: the cases, the lists, the ledger.
