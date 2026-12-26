@@ -680,6 +680,7 @@
   "strength.solid-grids": "A force or a support of this part is between two lines of the calculation grid. The error stays unknown.",
   "strength.solid-lets-go": "This part lifts from a piece of its support. The error of the calculation stays unknown in this case.",
   "strength.solid-lifts": "I do not find how this part stays in place. It can lift, fall over or slide. Choose another face that holds it.",
+  "strength.solid-near-line": "A face of this part is almost on a line of the calculation grid. The calculation cannot cut it.",
   "strength.solid-not-ended": "The calculation did not finish its search of the places where this part rests.",
   "strength.solid-not-held": "Nothing holds this part. Choose a face.",
   "strength.solid-not-steady": "The result still changes too much when the calculation looks closer. It is not certain.",

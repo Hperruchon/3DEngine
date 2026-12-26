@@ -96,9 +96,9 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
                 throw new ArgumentException("A point of the surface has an area above 0 and a direction of length 1.");
 
         var stops = Stops();
-        fault = Grid.IsTooThin ? SolidFault.TooThinForTheGrid
+        fault = Grid.IsLostOnALine ? SolidFault.TooNearALine : Grid.IsTooThin ? SolidFault.TooThinForTheGrid
             : HeldSolid.FreeMovements(Grid, [.. stops.Select(stop => stop.Spring)]) > 0 ? stops.Length == 0 ? SolidFault.NotHeld : SolidFault.CanStillMove
-            : Supports.Select(support => support.Points).Concat(Loads.Select(load => load.Points)).Any(points => IsOnePointOrLine(points, Grid.IsCut)) ? SolidFault.OnOnePoint
+            : Supports.Select(support => support.Points).Concat(Loads.Select(load => load.Points)).Any(points => IsOnePointOrLine(points, Grid.IsCut) || !Grid.HasWholeFaces(points)) ? SolidFault.OnOnePoint
             : Supports.Any(support => support.Kind == SupportKind.Axis && !IsRound(support.Points)) ? SolidFault.NotRound
             : null;
         if (fault is not null)
@@ -206,7 +206,7 @@ public sealed record SolidQuestion(Grid Grid, double StiffnessMPa, double SideCo
         return loads;
     }
 
-    // In a brick that a solid cuts, a face can be a ring or some strips, and then its spread says nothing. The points of such a face come from Grid.Surface.
+    // In a brick that a solid cuts, a face can be a ring or some strips, and then its spread says nothing. Grid.HasWholeFaces looks at it.
     private static bool IsOnePointOrLine(IReadOnlyList<SurfacePoint> points, bool isCut)
     {
         if (points.Count == 0)

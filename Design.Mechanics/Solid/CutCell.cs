@@ -13,8 +13,9 @@ internal sealed record Block(Vector3D[] Corners, BlockFace[] Faces)
 
     public Vector3D[] CornersOf(BlockFace face) => [.. face.Corners.Select(corner => Corners[corner])];
 
-    // The piece of the block where the direction gives less than the limit, or null. A corner nearer than `near` to the plane is on it.
-    public Block? Below(Vector3D direction, double limit, double near)
+    // The piece of the block where the direction gives less than the limit, or null. A corner nearer than `near` to the plane is on it. isLost: the corners on the
+    // plane do not go round one face, thus the piece has no shape. A block that is almost as thin as `near` does this.
+    public Block? Below(Vector3D direction, double limit, double near, ref bool isLost)
     {
         var over = Array.ConvertAll(Corners, corner => corner.Dot(direction) - limit);
         var sides = Array.ConvertAll(over, distance => distance > near ? 1 : distance < -near ? -1 : 0);
@@ -63,8 +64,13 @@ internal sealed record Block(Vector3D[] Corners, BlockFace[] Faces)
                     next[its[(at + 1) % its.Count]] = its[at];
         }
         var around = new List<int>();
-        for (var corner = next.Keys.Min(); around.Count < next.Count; corner = next[corner])
+        for (var corner = next.Keys.DefaultIfEmpty(-1).Min(); around.Count < next.Count && next.ContainsKey(corner); corner = next[corner])
             around.Add(corner);
+        if (around.Count < 3 || around.Count < next.Count)
+        {
+            isLost = true;
+            return null;
+        }
         faces.Add(new([.. around], direction, Cut));
         return new([.. corners], [.. faces]);
 

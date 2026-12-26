@@ -10,9 +10,14 @@ internal sealed record Piece(int Brick, double Filled, double[]? Weights, List<(
     // Material that touches no other brick and that fills less than this part of its brick is left out. The rounding of a corner beside a line of the grid makes such pieces.
     private const double Dust = 1e-9;
 
+    // Of the surface in each direction and of the volume, the cuts can lose or add this part of all the surface or volume (choice). The rounding is far below it.
+    private const double LargestLoss = 1e-6;
+
     // The blocks of a solid, cut by each brick and put together where they touch by an area. Bricks go up, and the pieces of one brick follow each other.
-    public static List<Piece> Of(IEnumerable<Block> blocks, double[][] lines, double near)
+    // isLost: a face of the solid is so near to a line of the grid that the cuts lose it, or count a wall inside the solid as surface.
+    public static List<Piece> Of(IReadOnlyList<Block> blocks, double[][] lines, double near, out bool isLost)
     {
+        var isCutLost = false;
         var directions = new Vector3D[] { new(1, 0, 0), new(0, 1, 0), new(0, 0, 1) };
         var cuts = new SortedDictionary<int, List<Block>>();
         foreach (var block in blocks)
@@ -21,38 +26,9 @@ internal sealed record Piece(int Brick, double Filled, double[]? Weights, List<(
                 throw new ArgumentException("The lines of the grid go around the whole solid.");
             Cut(block, 2, 0);
         }
-        // The walls that the blocks share, in each brick and on each of its sides.
-        var walls = cuts.SelectMany(cut => cut.Value.SelectMany(block => WallsOf(cut.Key, block)).Select(wall => (Brick: cut.Key, wall.Wall, wall.Side))).ToLookup(wall => wall);
-        return [.. cuts.SelectMany(cut => OfBrick(cut.Key, cut.Value))];
-
-        // Side: the side of the brick that the wall lies on, or -1.
-        IEnumerable<(int Wall, int Side)> WallsOf(int brick, Block block)
-        {
-            var (from, to) = Ends(brick);
-            return block.Faces.Where(face => face.Wall >= 0 && block.CornersOf(face) is var corners && CutCell.Area(corners) > SmallestArea(to - from, near))
-                .Select(face => (face.Wall, Enumerable.Range(0, 6).FirstOrDefault(side => IsOnSide(block.CornersOf(face), side, from, to), -1)));
-        }
-
-        // The block on the other side of a shared wall can be so thin in this brick that it left. The wall is then the surface of the solid.
-        bool IsSurface(int brick, Block block, BlockFace face)
-        {
-            if (face.Wall < 0)
-                return face.Wall == Block.Surface;
-            var (from, to) = Ends(brick);
-            var side = Enumerable.Range(0, 6).FirstOrDefault(side => IsOnSide(block.CornersOf(face), side, from, to), -1);
-            int[] steps = [1, lines[0].Length - 1, (lines[0].Length - 1) * (lines[1].Length - 1)];
-            return walls[(brick, face.Wall, side)].Count() < 2 && !(side >= 0 && walls[(brick + (side % 2 == 0 ? -1 : 1) * steps[side / 2], face.Wall, side ^ 1)].Any());
-        }
-
-        bool IsOnSide(Vector3D[] corners, int side, Vector3D from, Vector3D to)
-            => (side % 2 == 0 ? from : to).Dot(directions[side / 2]) is var limit && corners.All(corner => Math.Abs(corner.Dot(directions[side / 2]) - limit) <= 2 * near);
-
-        (Vector3D From, Vector3D To) Ends(int brick)
-        {
-            var (x, y) = (lines[0].Length - 1, lines[1].Length - 1);
-            int[] place = [brick % x, brick / x % y, brick / x / y];
-            return (new(lines[0][place[0]], lines[1][place[1]], lines[2][place[2]]), new(lines[0][place[0] + 1], lines[1][place[1] + 1], lines[2][place[2] + 1]));
-        }
+        List<Piece> pieces = [.. cuts.SelectMany(cut => OfBrick(cut.Key, cut.Value))];
+        isLost = isCutLost || IsLost(blocks, cuts.Values.SelectMany(its => its), [.. pieces.SelectMany(piece => piece.Faces)]);
+        return pieces;
 
         // Between the lines of z first, then of y, then of x.
         void Cut(Block block, int direction, int brick)
@@ -61,7 +37,7 @@ internal sealed record Piece(int Brick, double Filled, double[]? Weights, List<(
             var (low, high) = (block.Corners.Min(corner => corner.Dot(directions[direction])), block.Corners.Max(corner => corner.Dot(directions[direction])));
             for (var strip = 0; strip + 1 < along.Length; strip++)
                 if (along[strip] < high && along[strip + 1] > low
-                    && block.Below(directions[direction], along[strip + 1], near)?.Below(-directions[direction], -along[strip], near) is { } inside)
+                    && block.Below(directions[direction], along[strip + 1], near, ref isCutLost)?.Below(-directions[direction], -along[strip], near, ref isCutLost) is { } inside)
                 {
                     var number = brick * (along.Length - 1) + strip;
                     if (direction > 0)
@@ -75,23 +51,40 @@ internal sealed record Piece(int Brick, double Filled, double[]? Weights, List<(
 
         IEnumerable<Piece> OfBrick(int brick, List<Block> its)
         {
-            var (from, to) = Ends(brick);
+            var (x, y) = (lines[0].Length - 1, lines[1].Length - 1);
+            int[] place = [brick % x, brick / x % y, brick / x / y];
+            var from = new Vector3D(lines[0][place[0]], lines[1][place[1]], lines[2][place[2]]);
+            var to = new Vector3D(lines[0][place[0] + 1], lines[1][place[1] + 1], lines[2][place[2] + 1]);
             var size = to - from;
             var smallest = SmallestArea(size, near);
 
             // Two blocks are one piece where they share a wall by an area.
-            var shared = its.Select(block => WallsOf(brick, block).Select(wall => wall.Wall).ToHashSet()).ToList();
-            foreach (var group in Groups(its.Count, (one, other) => shared[one].Overlaps(shared[other])))
+            var walls = its.Select(block => block.Faces.Where(face => face.Wall >= 0 && CutCell.Area(block.CornersOf(face)) > smallest).Select(face => face.Wall).ToHashSet()).ToList();
+            foreach (var group in Groups(its.Count, (one, other) => walls[one].Overlaps(walls[other])))
             {
                 var blocks = group.ConvertAll(block => its[block]);
-                var filled = blocks.SelectMany(block => block.Pyramids()).Sum(pyramid => pyramid.SixVolumes) / 6 / (size.X * size.Y * size.Z);
-                var faces = blocks.SelectMany(block => block.Faces.Where(face => IsSurface(brick, block, face)).Select(face => (Corners: block.CornersOf(face), face.Outward)))
+                var filled = VolumeOf(blocks) / (size.X * size.Y * size.Z);
+                var faces = blocks.SelectMany(block => block.Faces.Where(face => face.Wall == Block.Surface).Select(face => (Corners: block.CornersOf(face), face.Outward)))
                     .Where(face => CutCell.Area(face.Corners) > smallest).ToList();
-                var onSides = Enumerable.Range(0, 6).Select(side => blocks.SelectMany(block => block.Faces.Select(block.CornersOf)).Where(corners => IsOnSide(corners, side, from, to)).ToList()).ToArray();
+                var onSides = Enumerable.Range(0, 6).Select(side =>
+                {
+                    var (direction, limit) = (directions[side / 2], (side % 2 == 0 ? from : to).Dot(directions[side / 2]));
+                    return blocks.SelectMany(block => block.Faces.Select(block.CornersOf)).Where(corners => corners.All(corner => Math.Abs(corner.Dot(direction) - limit) <= 2 * near)).ToList();
+                }).ToArray();
                 yield return new(brick, filled, filled >= 1 - Whole ? null : CutCell.Weights(blocks, from, size), faces, onSides);
             }
         }
     }
+
+    private static bool IsLost(IReadOnlyList<Block> blocks, IEnumerable<Block> cut, List<(Vector3D[] Corners, Vector3D Outward)> faces)
+    {
+        var before = blocks.SelectMany(block => block.Faces.Where(face => face.Wall == Block.Surface).Select(face => (face.Outward, Area: CutCell.Area(block.CornersOf(face))))).ToList();
+        var left = before.Concat(faces.Select(face => (face.Outward, Area: -CutCell.Area(face.Corners)))).GroupBy(face => face.Outward).Select(its => its.Sum(face => face.Area));
+        var volume = VolumeOf(blocks);
+        return left.Any(area => !(Math.Abs(area) <= LargestLoss * before.Sum(face => face.Area))) || !(Math.Abs(volume - VolumeOf(cut)) <= LargestLoss * volume);
+    }
+
+    private static double VolumeOf(IEnumerable<Block> blocks) => blocks.SelectMany(block => block.Pyramids()).Sum(pyramid => pyramid.SixVolumes) / 6;
 
     // An area below this one is the rounding of an edge that only touches. A layer that is as thick as `near` and as wide as a hundredth of the brick is above it.
     private static double SmallestArea(Vector3D size, double near) => near * Math.Min(size.X, Math.Min(size.Y, size.Z)) / 100;

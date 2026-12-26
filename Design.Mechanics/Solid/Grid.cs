@@ -73,7 +73,8 @@ public sealed class Grid
     {
         (lines, this.solid, this.smallBrick) = (Lines(x, y, z), solid, smallBrick);
         var near = Near * lines.Max(along => Math.Max(Math.Abs(along[0]), Math.Abs(along[^1])));
-        var all = Piece.Of(solid.Blocks(near), lines, near);
+        var all = Piece.Of(solid.Blocks(near), lines, near, out var isLost);
+        IsLostOnALine = isLost;
         var linksOfPieces = Piece.Links(all, lines, near);
         // The first piece of each brick, then the others.
         var others = Enumerable.Range(0, all.Count).Where(piece => piece > 0 && all[piece - 1].Brick == all[piece].Brick).ToList();
@@ -95,6 +96,9 @@ public sealed class Grid
     // A node that is only on bricks that a solid fills too little. Its movement is the one of the root, a fuller copy beside it, that goes on to this place.
     internal List<(int Node, int Root, double[] Parts)> Followers { get; } = [];
 
+    // True when a face of the solid is so near to a line of the grid that a piece of it is lost, or counted where there is no surface.
+    internal bool IsLostOnALine { get; }
+
     // True when a brick that a solid fills too little has no fuller one beside it: a wall is too thin for the bricks.
     internal bool IsTooThin { get; private set; }
 
@@ -114,6 +118,17 @@ public sealed class Grid
     internal int Bricks(int direction) => lines[direction].Length - 1;
 
     private int BrickCount => Bricks(0) * Bricks(1) * Bricks(2);
+
+    // False when a solid cuts the bricks and some points of a face came alone. Each face of the cut solid gives the points of its triangles, and a place has all or none of them.
+    internal bool HasWholeFaces(IReadOnlyList<SurfacePoint> points)
+    {
+        if (solid is null)
+            return true;
+        var its = points.Select(point => (point.Brick, point.PlaceMm, point.Outward, point.AreaMm2)).ToHashSet();
+        var found = Surface((_, _) => true).Chunk(CutCell.Along * CutCell.Along)
+            .Select(triangle => triangle.Count(point => its.Contains((point.Brick, point.PlaceMm, point.Outward, point.AreaMm2)))).ToList();
+        return found.TrueForAll(count => count is 0 or CutCell.Along * CutCell.Along) && found.Sum() == its.Count;
+    }
 
     internal bool IsCut => solid is not null;
 

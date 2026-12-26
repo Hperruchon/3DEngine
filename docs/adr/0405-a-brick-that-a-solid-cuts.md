@@ -1,7 +1,7 @@
 ---
 id: 0405
 title: A brick that a solid cuts has one copy for each piece of its material
-status: Proposed
+status: Accepted
 topic: Calculation, strength
 date: 2026-12-26
 supersedes: []
@@ -47,12 +47,14 @@ A judge compared the limits of a small brick, before the first commit. The bars 
    A corner of a turned part needs more than one link. A longer way lets the polynomial of a thick region decide the bend of a thin wall far from it.
 5. **No root gives no number.** The reason is `TooThinForTheGrid`. Smaller bricks can give an answer. This rule does not find each thin wall: see item 7.
 6. **Two places that are nearer than 1e-12 of the largest coordinate are one place.** A piece that touches nothing and fills less than 1e-9 of a brick is left out.
-7. **The movement on one grid is not an answer for a person.** A detail that is thinner than a brick can be hidden in it, and the movement is then far too small, with no reason. No program shows the
+7. **A cut that loses a face gives no number.** A face that is some 1e-12 of the part away from a line of the grid can be lost, or a wall inside the solid can count as surface. The
+   surface in each direction and the volume are added up before and after the cuts. A difference above 1e-6 of the whole gives the reason `TooNearALine`. Other lines can give an answer.
+8. **The movement on one grid is not an answer for a person.** A detail that is thinner than a brick can be hidden in it, and the movement is then far too small, with no reason. No program shows the
    movement of a cut solid before row S8.5 finds these details. `GridStudy` refuses each cut solid until then.
 
 ## Consequences
 
-- The review measured item 7 on bricks of 5 mm. A fin of 0.5 mm that is 5 mm long moves 85 times too little. A bar with a neck of 0.1 mm between two thin notches moves 6800 times too little.
+- The review measured item 8 on bricks of 5 mm. A fin of 0.5 mm that is 5 mm long moves 85 times too little. A bar with a neck of 0.1 mm between two thin notches moves 6800 times too little.
   Three grids alone cannot find a neck that is thinner than the smallest brick. Row S8.5 must look at the thickness of the material in each brick too.
 - An even stress is exact to 1e-11 in random solids, also with places that are almost on a line of the grid. The few others are too thin for their bricks.
 - Two walls with a gap of 1e-9 mm to 1 mm move as each one does alone, in 149 of 150 random pairs. The last pair is too thin for its bricks.

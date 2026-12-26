@@ -306,15 +306,41 @@ public sealed class CutBricksTests
             }
     }
 
-    // One side leans by less than the rounding of the places across a line of the grid. The review of S8.4 found a half of this side lost.
-    [Fact]
-    public void A_side_that_leans_across_a_line_keeps_its_area()
+    // A side that leans across a line of the grid by some rounding of the places. The cut can lose the side, or count a wall inside the part. The review of S8.4 found the first four.
+    [Theory]
+    [InlineData(4e-12, 4.5e-11, 0, true)]
+    [InlineData(4e-12, 2e-11, 0, false)]
+    [InlineData(-8e-12, 0, 2e-12, null)]
+    [InlineData(0, 0, -4e-12, true)]
+    [InlineData(1e-6, 1e-6, 0, false)]
+    public void A_side_that_leans_across_a_line_keeps_its_area_or_has_no_number(double off, double lean, double turn, bool? isRefused)
     {
-        foreach (var lean in new[] { 2e-11, 4.5e-11, 7e-11 })
+        var (loop, area) = turn == 0 ? ([(3 + off, -4), (30, -4), (30, 4), (3 + off - lean, 4)], 2 * 27 * 8 + 70 * 4) : (new (double, double)[] { (0, 0), (3 + off, 0), (3 + off, -1), (6, -1), (6, 3), (0, 3) }, 102);
+        var solid = new PulledDrawing([loop], turn == 0 ? 4 : 3, None, new(1, -turn, 0), new(turn, 1, 0));
+        var grid = turn == 0 ? new Grid(BrickPart.Lines(30, 10), [-4, 0, 4], [0, 4], solid) : new Grid([-3, 0, 3, 6, 9], [-3, 6], [0, 3], solid);
+        var surface = grid.Surface((_, _) => true);
+        Assert.Null(HeldSolid.Of(grid, [], 1000, 0.3, 1, out var fault));
+        if (fault != SolidFault.TooNearALine)
+            Assert.Equal(area, surface.Sum(point => point.AreaMm2), 1e-4);
+        Assert.True(isRefused is null || isRefused == (fault == SolidFault.TooNearALine), $"{fault}");
+        if (fault == SolidFault.TooNearALine)
         {
-            var solid = new PulledDrawing([[(3 + 4e-12, -4), (30, -4), (30, 4), (3 + 4e-12 - lean, 4)]], 4, None, Axes[0], Axes[1]);
-            var grid = new Grid(BrickPart.Lines(30, 10), [-4, 0, 4], [0, 4], solid);
-            Assert.Equal(32, grid.Surface((_, outward) => outward.X < -0.99).Sum(point => point.AreaMm2), 1e-6);
+            Assert.Null(new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, surface)], []).Answer(1, out fault));
+            Assert.Equal(SolidFault.TooNearALine, fault);
+        }
+    }
+
+    // Some points of a face push without end when the bricks get smaller, also in a drawing.
+    [Fact]
+    public void Three_corners_of_a_drawing_do_not_push_it()
+    {
+        var grid = new Grid([0, 5, 10], [0, 5, 10], [0, 5, 10], new PulledDrawing([Box(0, 10, 0, 10)], 10, None, Axes[0], Axes[1]));
+        var high = grid.Surface((_, outward) => outward.Z > 0.99);
+        SurfacePoint[] corners = [.. new Vector3D[] { new(0, 0, 10), new(10, 0, 10), new(0, 10, 10) }.Select(corner => high.MinBy(point => (point.PlaceMm - corner).Length()))];
+        foreach (var (points, expected) in new[] { (high, (SolidFault?)null), (corners, SolidFault.OnOnePoint), ([.. high[1..]], SolidFault.OnOnePoint), ([.. high, high[0] with { AreaMm2 = 1 }], SolidFault.OnOnePoint) })
+        {
+            _ = new SolidQuestion(grid, 1000, 0.3, [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.Z < -0.99))], [new SpreadLoad(points, new(0, 0, 100), None, new(5, 5, 10))]).Answer(1, out var fault);
+            Assert.Equal(expected, fault);
         }
     }
 

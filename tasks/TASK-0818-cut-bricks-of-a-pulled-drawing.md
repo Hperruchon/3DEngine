@@ -71,7 +71,9 @@ Out: a solid that is not one pulled drawing (S8.5), the bar of case 29 with a tu
 - 2026-12-26: 650 random solids with an even stress, and 150 pairs of walls with a gap. No wrong number, and five are refused because a wall is too thin for its bricks.
 - 2026-12-26: five planted faults: one node for each place, each small brick with its own root, wrong weights, each side linked, and one piece for each brick. Each fails in two tests or more.
 - 2026-12-26: the review found four high faults. Two are corrected: an end face with a hole stopped the calculation, and a side that leans across a line lost its area.
-  The two others are a fin and a neck that are thinner than a brick. ADR-0405 item 7 and `docs/limits.md` say it, and row S8.5 must find them. A false refusal of a ring in one brick is corrected too.
+  The two others are a fin and a neck that are thinner than a brick. ADR-0405 item 8 and `docs/limits.md` say it, and row S8.5 must find them. A false refusal of a ring in one brick is corrected too.
+- 2026-12-26: the second look accepted ADR-0405. It found that the first repair of the lost side could count a wall inside the part as surface. The repair is gone.
+  The calculation now adds up the surface and the volume before and after the cuts, and it gives no number when they differ. Three points alone on a drawing are refused.
 
 ## Outcome
 
