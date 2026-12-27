@@ -80,13 +80,12 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
 
     [Theory]
     [MemberData(nameof(Each), DisableDiscoveryEnumeration = true)]
-    public void Each_Screen_Opens_Closes_And_Answers(string setting, string command) => Assert.Empty(screens.Faults(setting, command));
-
-    [Fact]
-    public void Each_Piece_Of_The_Window_Is_Reached()
+    public void Each_Screen_Opens_Closes_And_Answers(string setting, string command)
     {
-        foreach (var one in Each())
-            screens.Faults((string)one[0], (string)one[1]);
+        Assert.Empty(screens.Faults(setting, command));
+        // The last case also checks that each piece of the window was reached: a test of its own opened all screens again, longer than a slow machine permits.
+        if (screens.Ran < Each().Count)
+            return;
         var folder = Path.Combine(HomeStateCollectionTests.RepositoryRoot(), "Client.App", "Window");
         var files = Directory.GetFiles(folder, "*.cs").Select(file => Path.GetFileNameWithoutExtension(file)!).ToList();
         Assert.Equal(NotReached.Keys.Order(StringComparer.Ordinal), files.Where(file => !screens.Reached.Contains(file)).Order(StringComparer.Ordinal));
@@ -185,6 +184,8 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
         private readonly List<string> _refused = [];
 
         internal HashSet<string> Reached { get; } = new(StringComparer.Ordinal);
+
+        internal int Ran => _faults.Count;
 
         // Two lines can have one text, so the name of a case has the number of its line among them.
         internal static IReadOnlyList<string> Names(string setting) => [.. Lines(Screen(setting)).Keys];

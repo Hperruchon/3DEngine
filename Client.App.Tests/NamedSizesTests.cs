@@ -60,8 +60,8 @@ public class NamedSizesTests
         Press(screen, NamedSizes.RecomputeItem);
         Until(screen, () => tool.Shown!.Main is not null);
         screen.Press(screen.Ui.Pieces.NamedSizes.Column.MainItem);
-        Until(screen, () => Width(screen, cut) > 109);
-        Assert.All(tool.Known!.Info.Links, link => Assert.True(link.Follows));
+        // The part and the page are read at different times.
+        Until(screen, () => Width(screen, cut) > 109 && tool.Known!.Info.Links.All(link => link.Follows));
     });
 
     [VulkanImageFact]
