@@ -1,7 +1,7 @@
 ---
 id: 1746
 title: Named sizes change in one gesture, and the person sees each part before
-status: Active
+status: Done
 phase: B17.15
 opened: 2026-12-27
 depends-on: []
@@ -49,7 +49,7 @@ Only the agent could use the named sizes. A person must change one in the window
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.895
 
 ## Method
 
