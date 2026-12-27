@@ -13,6 +13,7 @@ writes:
   modify:
     - docs/CURRENT-STATE.md
     - docs/fr/ou-on-en-est.md
+    - docs/register.md
     - docs/limits.md
     - docs/fr/ce-que-l-app-sait-faire.md
   delete: []
@@ -52,3 +53,4 @@ at 23, because the other lanes add rows while it runs.
 ## Progress
 
 - 2026-12-27: the row is open.
+- 2026-12-27: two agents read the range by risk, and one ran the case of E309. The record is written.
