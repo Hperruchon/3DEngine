@@ -1,7 +1,7 @@
 ---
 id: 1725
 title: A tap finds each flat face that GetFaces names
-status: Active
+status: Done
 phase: P0.546
 opened: 2026-12-27
 depends-on: []
@@ -43,4 +43,4 @@ Out of scope: a sketch on such a wall. It takes no datum (ADR-0607).
 - Local runs: 1195 tests of the engine and 278 tests of the window pass. No run on the phone.
 Self-review: the diff changes no check that says "good" and no saved form. A joint on such a wall has no test of its own.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.863

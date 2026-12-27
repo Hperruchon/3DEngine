@@ -246,3 +246,12 @@ One step with 72 ribs took 230 to 298 ms in a local Debug run on the PC. The tim
 Task 3 of the mock-up has a new window test, on the PC and on the phone layout. It makes the ribs by hand. Task 4 waits for C9, the making list waits for milestone 7, and no window test corrects a gap.
 The set found one fault: a person could not tap an outside wall of a hollow box to repeat ribs. TASK-1725 (P0.546) corrects it.
 The row changes no product code.
+
+## v0.863 — A tap finds each flat face that GetFaces names (P0.546, TASK-1725)
+
+`GetFaceAt` refused the outside walls of a hollow box, because it asked for a datum after it had found the face. A wall that a hollow makes takes no datum (ADR-0607).
+Now the face keeps its name and has no frame. The correction is in `FaceFinder`, one time, and two workarounds of the window go away.
+A test takes a point on each flat face of a hollow box, then after a lid cut, a hole and a round. A point off each face gives the refusal.
+The repeat tool makes ribs by hand on that wall, at the size of the PC and of the phone (`MockUpTasksTests`). No run on the phone.
+The saved form does not change, and the tests of the old projects pass.
+Limits: a sketch on such a wall stays refused, and a joint on such a wall has no test.
