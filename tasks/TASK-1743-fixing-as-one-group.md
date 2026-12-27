@@ -18,7 +18,7 @@ writes:
   modify:
     - docs/**
     - testdata/projects/README.md
-    - Client.App/**
+    - Client.App*/**
     - Design.Api.Http/Endpoints/Schema*.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/Commands/**
