@@ -48,7 +48,7 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
 - [x] The answers of the two sets were written and committed before the first run.
 - [x] The two sets ran, and the score is written as it is, with zero false "good".
 - [x] The probe of the platforms holds the case MOT-34.
-- [ ] The page lets the owner find alone why the carriage is late.
+- [x] The page lets the owner find alone why the carriage is late.
 
 ## Method
 
@@ -58,3 +58,11 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
   average motor, and mine was for the weakest one. Three are the text for a mass that is not known. Two are the word of "shock on a stop": the program
   refuses the order that passes the stop, and it is stricter than "not-verified". So no case tests the shock itself.
 - The arm of set 2 had the numbers of set 1. The case "arm, good, other numbers" repairs this: its answer is committed before its own run.
+- Second run after the changes: set 1 passes 10 of 10, set 2 passes 18 of 18, with zero "good" on a fault.
+- The probe uses two members that waited for S6.8 and S4.4, so their lines leave `unused-known-cases.txt`.
+- Self-review: the diff changes no calculation. The window test follows the steps of the page at the size of a PC and of a phone, on a copy of the
+  example. No other agent reviewed this task, because no calculation changes.
+
+## Outcome
+
+Ready to merge. The try of the owner, the real phone and the joint of his own project stay open: the page asks for them.
