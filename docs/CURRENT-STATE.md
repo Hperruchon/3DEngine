@@ -365,3 +365,11 @@ COL-11 differs from the sheet: a hole cannot change the box of a box part; the c
 COL-4 reads the rule literally: a blue part united with a part with no colour gives no colour and I-LOOK-DROPPED.
 COL-6: the planted fault with no rounding stops at exactly 0.10, so floating noise can hide it in a B18.2 test.
 No test reads these files yet. No second agent calculated the numbers again.
+
+## v0.874 — The record of a look, its command and its query (B18.1, TASK-1734)
+
+A part has a colour and a texture in the project: `SetBodyLook` changes them, `GetLooks` reads them (ADR-0874).
+The record is only added. A project with no look keeps its bytes, the schema stays 1, and no key of a result reads a look.
+A union or an intersection keeps a value only if the two parts had the same value, and `I-LOOK-DROPPED` names what is lost.
+Limits: the window has no card for the look (B18.3), and no row draws the texture now (B18.4).
+Proofs: COL-1 to COL-4 and COL-10 in `LookTests`. The kept result, 0 out of date, is in `CalculationRunnerTests`.

@@ -1,7 +1,7 @@
 ---
 id: 1734
 title: The record of a look, its command and its query
-status: Active
+status: Done
 phase: B18.1
 opened: 2026-12-27
 depends-on: []
@@ -47,4 +47,4 @@ The case of the kept result, 0 out of date, is in `CalculationRunnerTests`.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.875
