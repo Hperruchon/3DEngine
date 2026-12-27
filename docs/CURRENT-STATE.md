@@ -528,3 +528,12 @@ A tap on a space closes the card of a tool. Before, each frame of the window too
 A review found two false words « Bon » of the smallest gap: a body that is not printed did not count, and an estimated limit was accepted. Each is corrected with its case. A typed limit replaces only a limit that was typed in « Fabriquer ».
 Limits: the text of the smallest gap tells which limit it is. The errors of the printer have no field. Only undo empties a typed value.
 Proofs: the tests of the catch, the page, the walls and box 1, the governance tests, the window tests, and the write-set check.
+
+## v0.892 — Box 1 is drawn by hand and gives each word of the sheet (B8.1, TASK-1722)
+
+A window test draws box 1 from an empty project at the size of the PC and of the phone. Both give the kept project Design.Tests/Scenarios/box-1.3de.
+The test presses the real buttons for the new box, the hollow, the lid, the catch and the save. A person can thus reach them.
+The volumes, travel, order, walls, plate and catch agree with the sheet. Five lines say « Bon » and none says « Refusé ». The smallest gap says « Pas vérifié », as the sheet expects.
+P0.547 repaired the lacks 1, 3, 4, 5 and 6 of the table in the task file. The lack 2 stays open.
+Limit: the process is given after the check of the catch. An unmeasured printer gives « Ça dépend » for the catch, and the sheet names no printer.
+Proofs: the test at the two sizes, the governance tests, and the write-set check.

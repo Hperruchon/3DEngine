@@ -1,7 +1,7 @@
 ---
 id: 1722
 title: Box 1 is drawn by hand, and each lack has its name
-status: Active
+status: Done
 phase: B8.1
 opened: 2026-12-27
 depends-on: []
@@ -53,7 +53,7 @@ P0.547 (TASK-1726) repaired the lacks 1, 3, 4, 5 and 6. The lack 2 stays. The ta
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.892
 
 ## Method
 
