@@ -22,8 +22,8 @@ internal sealed class MotionCourse
     private readonly Dictionary<int, string> _refused = [];
     private readonly List<Mark> _marks = [];
 
-    // One part of the way of a joint. Free is the row of a turn with no end.
-    private sealed record Piece(double Begin, double End, Func<double, double> Place, double Speed = 0, int? Free = null);
+    // One part of the way of a joint. Free is the row of a turn with no end. A turn and its stop have their joint, and they show no place past its limits.
+    private sealed record Piece(double Begin, double End, Func<double, double> Place, double Speed = 0, int? Free = null, OrderJoint? Joint = null);
 
     public sealed record Mark(double Time, int Row);
 
@@ -49,6 +49,8 @@ internal sealed class MotionCourse
                 row[line[0]!] = index;
         }
 
+        // The last wait for a sensor. It can end earlier than the window shows, so only the calculation knows if a turn before it passes a limit (S6.11).
+        var sensor = double.NegativeInfinity;
         var count = 0;
         var end = List(orders, 0);
         foreach (var (id, pieces) in course._pieces)
@@ -56,7 +58,7 @@ internal sealed class MotionCourse
             if (pieces is not [.., { Free: { } free } last])
                 continue;
             end = Math.Max(end, last.End + FreeTurn);
-            Limits(joints.First(joint => joint.Id == id), last.Place(end - last.Begin), free);
+            FreeLimits(joints.First(joint => joint.Id == id), last, end, free);
         }
 
         course.End = end;
@@ -84,6 +86,8 @@ internal sealed class MotionCourse
                 case "wait":
                     course._marks.Add(new(time, at));
                     // The window does not know when a sensor touches, so it shows the longest wait.
+                    if (Number(order, "for") is null)
+                        sensor = Math.Max(sensor, time);
                     return time + (Number(order, "for") ?? Number(order, "atMost"))!.Value;
                 case "switch":
                     course._marks.Add(new(time, at));
@@ -125,20 +129,20 @@ internal sealed class MotionCourse
             var from = course.At(joint.Id, time) ?? joint.Now;
             var before = pieces.LastOrDefault();
             if (before is { Free: { } free })
-                Limits(joint, from, free);
+                FreeLimits(joint, before, time, free);
             var duration = Number(order, "in");
             if (what == "stop")
             {
                 var (speed, slows) = (before is { Free: not null } ? before.Speed : 0, duration ?? 0);
                 if (speed != 0)
-                    pieces.Add(new(time, time + slows, gone => slows > 0 ? from + (speed * (gone - (gone * gone / (2 * slows)))) : from));
+                    pieces.Add(new(time, time + slows, gone => slows > 0 ? from + (speed * (gone - (gone * gone / (2 * slows)))) : from, Joint: joint));
                 return time + (speed != 0 ? slows : 0);
             }
 
             if (what == "turnAt")
             {
                 var (speed, rise) = (Speed(order), duration ?? 0);
-                pieces.Add(new(time, time + rise, gone => from + (gone < rise ? speed * gone * gone / (2 * rise) : speed * (gone - (rise / 2))), speed, at));
+                pieces.Add(new(time, time + rise, gone => from + (gone < rise ? speed * gone * gone / (2 * rise) : speed * (gone - (rise / 2))), speed, at, joint));
                 return time + rise;
             }
 
@@ -154,6 +158,12 @@ internal sealed class MotionCourse
             return time + takes;
         }
 
+        void FreeLimits(OrderJoint joint, Piece turn, double time, int at)
+        {
+            if (sensor < turn.Begin)
+                Limits(joint, turn.Place(time - turn.Begin), at);
+        }
+
         void Limits(OrderJoint joint, double place, int at)
         {
             if ((joint.Low is { } low && place < low - SamePlace) || (joint.High is { } high && place > high + SamePlace))
@@ -166,7 +176,7 @@ internal sealed class MotionCourse
     // The place of a joint, or null for a joint that the motion does not move.
     public double? At(Guid joint, double time)
         => !_pieces.TryGetValue(joint, out var pieces) || pieces.FindLast(piece => piece.Begin <= time) is not { } piece ? null
-            : piece.Place(piece.Free is null ? Math.Min(time, piece.End) - piece.Begin : time - piece.Begin);
+            : Math.Clamp(piece.Place(piece.Free is null ? Math.Min(time, piece.End) - piece.Begin : time - piece.Begin), piece.Joint?.Low ?? double.NegativeInfinity, piece.Joint?.High ?? double.PositiveInfinity);
 
     // A third of the time faster and faster, a third at one speed, and a third slower and slower.
     private static double Thirds(double part) => part < 1.0 / 3 ? 2.25 * part * part : part < 2.0 / 3 ? 0.25 + (1.5 * (part - (1.0 / 3))) : 1 - (2.25 * (1 - part) * (1 - part));

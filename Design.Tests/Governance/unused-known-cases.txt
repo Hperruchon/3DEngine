@@ -74,7 +74,6 @@ Client.Vulkan.FileDialogState.Waiting
 Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.ShaderLibrary.Names
-Design.Mechanics.Motors.JointOrder.Times(double) : used by row S6.8
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.8
 Design.Mechanics.Solid.Buckling : used by row S8.14
 Design.Mechanics.Solid.SidePush : used by row S8.14

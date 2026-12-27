@@ -847,6 +847,8 @@
   "motion.why-no-motor": "No motor moves {0}.",
   "motion.why-no-result": "The calculation of the motion does not reach a result.",
   "motion.why-no-screw": "The motor of {0} turns, and nothing changes its turns into a travel.",
+  "motion.why-no-stop": "{0} turns with no stop after it, moves before it stops, or its motor is released. The calculation does not do it yet.",
+  "motion.why-no-time": "An order of {0} has no time and no speed. Add for example \"in 0.2 s\".",
   "motion.why-no-touch-time": "The order waits for {0}. Nothing says when this sensor touches.",
   "motion.why-not-calculated": "A motor, a spring or a transmission acts on a joint that is not calculated.",
   "motion.why-not-wired": "The order waits for {0}. This sensor is not connected.",

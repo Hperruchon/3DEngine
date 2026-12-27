@@ -23,7 +23,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
     public const string TooMany = "the motion has more orders than the calculation reads";
     public const string Twice = "two lines that start together give orders to one joint";
     public const string NoTime = "an order has no time and no speed";
-    public const string FreeTurn = "an order asks for a speed with no end, or releases the motor, and the calculation does not do it yet";
+    public const string FreeTurn = "a joint turns with no stop after it, moves before it stops, or its motor is released, and the calculation does not do it yet";
     public const string Waits = "the list waits for a sensor, and nothing says when it touches";
     public const string NotWired = "the list waits for a sensor that is not connected";
     public const string NeverTouched = "the sensor does not touch before the longest time of the wait, and the list stops";
@@ -56,8 +56,9 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
     }
 
     // A sensor that never touches: the whole list stops at this second.
-    private sealed class StopException(double time) : Exception
+    private sealed class StopException(double time, Guid part) : Exception
     {
+        public Guid Part => part;
         public double Time => time;
     }
 
@@ -76,12 +77,17 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
             try
             {
                 end = List(parsed.RootElement, 0);
+                if (found.Where(item => item.Value.Order.Turns).Select(item => (int?)item.Key).FirstOrDefault() is { } still)
+                    throw new FaultException(FreeTurn, joints[still].JointId);
             }
             catch (StopException stop)
             {
                 end = stop.Time;
                 // A wait of another line that starts later does not come.
                 notes.RemoveAll(note => note.Start >= end);
+                // A joint that still turns goes on until then. Past its stop, there is no motion to calculate.
+                if (found.Any(item => item.Value.Order.Turns && IsOut(item.Value.Order.Wanted(end, end)!.Value.Value, joints[item.Key])))
+                    throw new FaultException(NeverTouched, null, Verdict.Refused, stop.Part);
             }
 
             return new(found.ToDictionary(item => item.Key, item => item.Value.Order), end > 0 ? end : 1, Switches: switches)
@@ -151,7 +157,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
                         }
                     }
 
-                    return first is null ? last : throw new StopException(first.Time);
+                    return first is null ? last : throw new StopException(first.Time, first.Part);
             }
 
             var jointId = OrderText.Joints($"[{order.GetRawText()}]").Single();
@@ -167,8 +173,21 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
             }
 
             var (now, until, from) = found.TryGetValue(index, out var before) ? before : (JointOrder.Hold(joint.Now), 0, joint.Now);
+            if (time - until > SameTime * Math.Max(1, time))
+                now = now.Wait(time - until);
             switch (Text(order, "do"))
             {
+                case "turnAt":
+                case "stop" when now.Turns && Text(order, "then") is null:
+                    var seconds = Number(order, "in") ?? throw new FaultException(NoTime, jointId);
+                    now = now.TurnTo(Text(order, "do") == "stop" ? 0 : Number(order, "speed")!.Value * SpeedUnit(Text(order, "speedUnit")!), seconds);
+                    // The joint goes one way between two instants, so its farthest places are there.
+                    if (now.Instants.Any(instant => IsOut(now.Wanted(instant, instant)!.Value.Value, joint)))
+                        throw new FaultException(OutOfStops, jointId, Verdict.Refused);
+                    found[index] = (now, time + seconds, now.Wanted(time + seconds, time + seconds)!.Value.Value);
+                    return time + seconds;
+                case "moveTo" or "moveBy" when now.Turns:
+                    throw new FaultException(FreeTurn, jointId);
                 case "moveTo":
                 case "moveBy":
                     var to = Place(Number(order, "to") ?? Number(order, "by")!.Value + (from / Unit(joint)), joint);
@@ -178,8 +197,6 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
                         ?? (Number(order, "speed") is { } speed && speed != 0 ? TopOfMean * way / Math.Abs(speed * SpeedUnit(Text(order, "speedUnit")!)) : throw new FaultException(NoTime, jointId));
                     if (!(duration > 0))
                         return way == 0 ? time : throw new FaultException(NoTime, jointId);
-                    if (time - until > SameTime * Math.Max(1, time))
-                        now = now.Wait(time - until);
                     found[index] = (way == 0 ? now.Wait(duration) : now.GoTo(to, duration), time + duration, way == 0 ? from : to);
                     return time + duration;
                 // Each move ends at rest, so a joint that did not turn freely is stopped already.
@@ -218,7 +235,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
 
             touch = touch < limit - SureTime ? touch : null;
             notes.Add(touch is null ? (start, id, Verdict.Refused, NeverTouched) : (start, id, word, reason));
-            return touch ?? throw new StopException(limit);
+            return touch ?? throw new StopException(limit, id);
         }
     }
 
@@ -257,11 +274,13 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
         _ => 0.001,
     };
 
+    private static bool IsOut(double place, MachineJoint joint) => place < joint.Low - SamePlace || place > joint.High + SamePlace;
+
     // The place at the joint. A rounding past a stop is the stop.
     private static double Place(double value, MachineJoint joint)
     {
         var place = value * Unit(joint);
-        if (place < joint.Low - SamePlace || place > joint.High + SamePlace)
+        if (IsOut(place, joint))
             throw new FaultException(OutOfStops, joint.JointId, Verdict.Refused);
         return Math.Clamp(place, joint.Low, joint.High);
     }

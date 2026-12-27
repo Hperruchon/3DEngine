@@ -78,6 +78,8 @@ internal static partial class MotionCard
         ("the sensor touches at a place", "motion.why-sensor-joint"),
         ("the sensor touches a body", "motion.why-sensor-body"),
         ("the sensor watches a joint", "motion.why-sensor-place"),
+        ("an order has no time", "motion.why-no-time"),
+        ("a joint turns with no stop", "motion.why-no-stop"),
         ("a body of the machine has no mass", "motion.why-mass"),
         ("the fuse opens", "motion.why-fuse"),
         ("a peak or the mean current of the motion can open the fuse", "motion.why-fuse-near"),
@@ -299,7 +301,7 @@ internal static partial class MotionCard
         if (sheet is { Reason: { } absent } && IsOfSheet(sheet)
             && Missing(absent, texts).ToList() is { Count: > 0 } missing)
             return BendingCard.With(texts.Get("motion.why-missing"), Who(line, partOf, texts), string.Join(", ", missing).ToLowerInvariant());
-        string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? "motion.why-orders"
+        string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? Known(Reasons, reason) ?? "motion.why-orders"
             : reason.Contains("the numbers are too near to a limit", StringComparison.Ordinal) ? "motion.why-near"
             : Known(Reasons, reason) ?? Known(Reasons, line.Name) ?? "motion.why-other";
         if (text is "motion.why-supply" or "motion.why-other" && Known(Names, line.Name) is "motion.of-fuse" or "motion.of-wire" or "motion.of-battery")

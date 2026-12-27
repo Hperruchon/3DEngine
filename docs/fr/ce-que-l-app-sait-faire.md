@@ -82,6 +82,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Liaison « en attente » pour une bielle | Agent |
 | Mouvement gardé dans le projet : la liste des ordres, les pièces tenues et le sens du poids | Agent |
 | Programmer un mouvement : grouper des ordres, les répéter, attendre avec un maximum, allumer ou éteindre une sortie. Sous la liste, quatre lignes pliées : Scène, Capteurs, Conditions (poids et frottement) et Essais. Un ordre qui attend un capteur s'arrête quand il touche, à l'instant que tu donnes ; s'il ne touche pas à temps, toute la liste s'arrête et la réponse est « Refusé » | Fenêtre et agent |
+| Arrêter une pièce qui tourne quand son capteur touche : « tourne à 90 °/s en 0,2 s », « attends Butée, au plus 2 s », « arrête en 0,2 s ». Pour une pièce qui glisse, ce n'est pas encore possible | Fenêtre et agent |
 | Écrire les ordres d'un mouvement (taper une ligne, tirer une pièce, attendre, répéter), les changer dans une seule liste, et les jouer à l'écran. Une carte dit si les moteurs suivent, si des pièces se touchent et ce qui n'est pas compté. Si ça ne va pas, « Voir » montre l'instant, et « Corriger » propose de bouger plus lentement ou de changer le moteur, seulement si le nouveau calcul dit « bon » | Fenêtre |
 | Vérifier un mouvement : si chaque moteur est assez fort, et si une pièce en traverse une autre sur le chemin. Le moteur le plus faible vient en premier, avec son pire instant | Agent |
 | Dire si un moteur pas à pas garde sa place pendant un mouvement, avec la courbe de sa fiche | Agent |

@@ -93,6 +93,19 @@ public sealed class OrderWordsTests
         Assert.Equal((end, watching, place), (Math.Round(course.End, 9), course.Watching, Math.Round(course.At(Carriage.Id, time)!.Value, 9)));
     }
 
+    // Row S6.11: the sensor can end the wait before the limit, so only the calculation refuses this turn. The bar shows the longest wait, and no place past the limit of 380 degrees.
+    [Theory]
+    [InlineData("Attends Butée, au plus 2 s", true)]
+    [InlineData("Attends 2 s", false)]
+    public void A_Turn_That_A_Sensor_Stops_Can_Play(string wait, bool plays) => TestLanguage.In("fr", () =>
+    {
+        var read = OrderWords.Read($"Roue 2 tourne à 60 °/s en 0,2 s\n{wait}\nArrête Roue 2 en 0,2 s", Joints, [new(Guid.NewGuid(), "Butée")]);
+        Assert.Empty(read.Faults);
+        var course = MotionCourse.Of(read.Orders, OrderWords.Rows(read.Orders, Joints), Joints);
+        Assert.Equal((plays, 2.4), (course.Refused.Count == 0, Math.Round(course.End, 9)));
+        Assert.Equal([356, 380, 380], new[] { 0.2, 2, 2.4 }.Select(time => Math.Round(course.At(Right.Id, time)!.Value, 9)));
+    });
+
     // The place of a pull: one decimal, inside the limits, and the way nearest to the last place.
     [Theory]
     [InlineData(0, 12.34, 0, 12.3)]
