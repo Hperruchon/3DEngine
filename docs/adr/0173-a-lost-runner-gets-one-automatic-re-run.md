@@ -55,7 +55,7 @@ a red run with no fault of the code stops the work until the owner sees it.
    a slow runner only makes the test slower. A limit of 60 seconds stops a test that waits for ever. The same rule holds in
    `HttpConcurrencyTests` (finding T183, Q8 A of the owner, 2026-11-20): the test of a deadlock fails only when no operation
    ends for 60 seconds, so the time of the work is not a result. A request of the class stops only after 90 seconds, after
-   that limit, so a deadlock fails with its own text and not as a cancel, and before the hang limit of 2 minutes of the step
+   that limit, so a deadlock fails with its own text and not as a cancel, and before the hang limit of 5 minutes of the step
    "Test" (finding T185 of the codebase review of 2026-11-21).
    The rule holds for each test (TASK-0435). A test that protects a cost compares a count of the work, not a time: the
    analysis of `FixedLengthsTests` computes at most six times the products of two numbers of the status
@@ -96,9 +96,9 @@ a red run with no fault of the code stops the work until the owner sees it.
   "No sequence file: the crashed test is not known." or "No sequence file names a running test: the crashed test is not
   known." Since TASK-0449 (finding T191) each running test comes first in the list of the failures, so with ten failures or
   more its message keeps an annotation and does not go into "N more" as a bare name.
-- A test that runs longer than the hang limit of 2 minutes of the step "Test" stops the test host, and the test platform
+- A test that runs longer than the hang limit of 5 minutes of the step "Test" stops the test host, and the test platform
   reports "Test host process crashed" with no dump. Since TASK-0441 the message says "A test ran longer than the hang limit
-  of 2 minutes, so the test platform stopped the test host: a hang, not a crash." from the message of the blame data
+  of 5 minutes, so the test platform stopped the test host: a hang, not a crash." from the message of the blame data
   collector in the .trx file. Each test holds its work below that limit by a count, as item 4 says: one test of
   `ResponsiveLayoutTests` checks at most 1,000 layouts (runs 44758589835 and 44908442870).
 - The choice of a fault of the service depends on the names of the steps of `ci.yml` on the default branch. A branch that
@@ -137,3 +137,4 @@ a red run with no fault of the code stops the work until the owner sees it.
   its output holds "Now listening on", also when the test sees the exit first; the item states the limit of the rule of 60
   seconds for a host that waits and uses processor time. Item 4 with no change of an item (T195): the count of the work of the
   path patterns is also bounded by the distinct patterns that the gate gives to PathPattern in the same run (phase P0.187).
+- 2026-12-27 · TASK-1758 · Consequences: the hang limit is 5 minutes. A run on macOS stopped at 2 minutes with no known hang (phase P0.563).
