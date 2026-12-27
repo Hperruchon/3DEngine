@@ -449,6 +449,13 @@ public static class DiagnosticCodes
     public const string LidNoRoom = "E-LID-NO-ROOM";
     public const string LidNotFound = "E-LID-NOT-FOUND";
 
+    // The sheet plus-de-formes, E5 (row B17.18, TASK-1738): why a formula of a named size has no value.
+    public const string NamedSizeFormula = Design.Values.SizeFormula.Unreadable;
+    public const string NamedSizeUnit = Design.Values.SizeFormula.WrongUnit;
+    public const string NamedSizeCircle = Design.Values.SizeFormula.Circle;
+    public const string NamedSizeLimit = Design.Values.SizeFormula.OverLimit;
+    public const string NamedSizeCount = Design.Values.SizeFormula.NotWhole;
+
     // ADR-0315 (row B5.12, TASK-0693): the refusals of a tongue and of its groove.
     public const string TongueInvalid = "E-TONGUE-INVALID";
     public const string TongueNoRoom = "E-TONGUE-NO-ROOM";

@@ -209,6 +209,11 @@ internal static class ReasonTexts
         Codes.MirrorPlane => "reason.mirror-plane",
         Codes.MirrorEmpty => "reason.mirror-empty",
         Codes.MirrorApart => "reason.mirror-apart",
+        Codes.NamedSizeFormula => "reason.namedsize-formula",
+        Codes.NamedSizeUnit => "reason.namedsize-unit",
+        Codes.NamedSizeCircle => "reason.namedsize-circle",
+        Codes.NamedSizeLimit => "reason.namedsize-limit",
+        Codes.NamedSizeCount => "reason.namedsize-count",
         _ => null,
     };
 }

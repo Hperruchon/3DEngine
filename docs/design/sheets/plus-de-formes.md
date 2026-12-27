@@ -683,6 +683,7 @@ The formula in a command holds names or `{id}`. The handler stores ids.
 | `E-NAMEDSIZE-FORMULA` | cannot be read, unknown name, division by zero. Gives the position |
 | `E-NAMEDSIZE-UNIT` | mm x mm in a length, a length in a count |
 | `E-NAMEDSIZE-CIRCLE` | gives the chain « a → b → c → a » |
+| `E-NAMEDSIZE-COUNT` | a count that is not whole, such as 7/2. Gives the number, 3.5 (row B17.18 chose the code) |
 | `E-NAMEDSIZE-USED` | removal of a used size. Gives the users |
 | `E-NAMEDSIZE-FIELD` | this field cannot have a formula |
 | `E-NAMEDSIZE-LINKED` | a direct change of a linked field, with a number that is not the value of its formula |
