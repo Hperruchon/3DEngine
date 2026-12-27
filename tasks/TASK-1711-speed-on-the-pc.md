@@ -1,7 +1,7 @@
 ---
 id: 1711
 title: One run on the floor has the same bits on each system, and its time on the PC is measured
-status: Active
+status: Done
 phase: S7.16
 opened: 2026-12-27
 depends-on: []
@@ -10,6 +10,9 @@ writes:
   create:
     - tasks/TASK-1711-speed-on-the-pc.md
   modify:
+    - docs/design/lane/done.json
+    - eng/test-floor.txt
+    - docs/fr/ou-on-en-est.md
     - Design.Tests/Mechanics/SameBitsTests.cs
     - Design.Tests/Mechanics/Ground/WalkRobot.cs
     - docs/design/sheets/sol-chocs-marche.md
@@ -36,6 +39,10 @@ Row S7.16, source S14 of `docs/design/sheets/sol-chocs-marche.md`. The real phon
 - 2026-12-27 · The orders of the test robot used the angle functions of the system. They now use `PlaneAngle`. GND-27 keeps its numbers.
 - 2026-12-27 · `eng/long-cases -- GND-27` in Release, five times: 2.6, 2.2, 2.3, 2.3, 2.3 s. The goal of 10 s holds.
 - 2026-12-27 · The emulator did not run: this PC has none. The phone was not measured.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.856
 
 ## Method
 

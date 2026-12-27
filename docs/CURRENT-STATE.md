@@ -184,3 +184,11 @@ Open fault, not corrected: the good wall of 1.8 mm of fault 2-F is "not-verified
 Limit: with `--commands`, six numbers follow the shape of the tool and have no hand calculation. Fault 1-C does not exist there, because the tool makes its own notch.
 Limit: the phone was not tried, nothing was printed. R-0201 stays open for question 3 of the owner and for item 3.
 Proofs: 15 runs of set 3, the 2 good objects again after the corrections, SecondSetTests 10, governance 1024. No product code changed, so no review.
+
+## v0.856 — One run on the floor has the same bits on each system, and its time on the PC is measured (S7.16, TASK-1711)
+
+`SameBitsTests` hashes a walk of 1 s of the robot with six legs: each place, speed, contact force and motor effort. It has one expected hash.
+The orders of the test robot used the angle functions of the system, which can give other bits on another system. They now use `PlaneAngle`. The app does not change.
+The walk of 4 s at 1000 steps each second (GND-27) takes 2.3 s on the PC, the median of five runs (2.2 to 2.6 s). The goal of 10 s holds, so the run does not go to the background.
+Local result on Windows, the same hash in Debug and in Release. The run of GitHub after the merge is the proof on macOS and Linux.
+The emulator did not run, because this PC has none. The speed on the phone is not measured: the probe and the phone wait for S7.17.
