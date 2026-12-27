@@ -19,7 +19,6 @@ Design.Core.Exact.LengthTolerance.Planes
 Design.Core.Exact.LengthTolerance.Relation((double X, double Y, double Z), double, (double X, double Y, double Z), double)
 Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, Design.Kernel.Brep Brep)>)
 Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, string Name, Design.Kernel.Brep Brep)>)
-Design.Core.Features.FeatureList.InEffect
 Design.Core.Features.KernelProjection.BooleanStore.Contains((System.Guid Document, System.Guid Step))
 Design.Core.Features.KernelProjection.BooleansKept
 Design.Core.Features.KernelProjection.ForksOpen

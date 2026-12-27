@@ -11,6 +11,7 @@ public sealed class SizeFieldsTests
     {
         ["SetCageCrease"] = "The crease of a free form is a number of rounds of the calculation, and not a size of a part.",
         ["SetContactShape"] = "The points of a rough shape for a motion are not sizes of a part.",
+        ["SetFastening"] = "The lengths of a fixing are the lengths of the sheets of its pieces, and its holes take a formula by SetHole.",
         ["SetFit"] = "The wanted play between two parts is a wish of a check. It moves no shape.",
         ["SetFloor"] = "The height of the floor is a place for a motion, not a size of a part.",
         ["SetHardware"] = "The length of a bought piece is one of the lengths of its sheet, and its offset is its place.",

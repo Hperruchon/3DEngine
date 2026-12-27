@@ -93,6 +93,9 @@ internal abstract class ShapeStep(Command command)
     // Row B5.3 (TASK-0685): the command of a hollow, or null for each other step.
     public HollowBodyCommand? Hollow => (this as HollowStep)?.Values;
 
+    // ADR-0881 item 5: the sizes in effect of a hole, or null for each other step. GetFeatures does not give them, so its old answers stay.
+    public (Guid Id, double Diameter, double? Depth)? Hole => (this as HoleStep)?.Values;
+
     // ADR-0618 item 6: the cut that a lid closes, or null for each other step.
     public Guid? CutOfLid => (this as LidStep)?.Cut;
 

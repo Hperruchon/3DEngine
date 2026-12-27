@@ -42,6 +42,7 @@ internal sealed class RecordKinds
         new NamedSizeKind(),
         new SizeLinkKind(),
         new LookKind(),
+        new FasteningKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

@@ -90,11 +90,11 @@ public sealed class RemoveBodyCommandHandler : ICommandHandler, ICommandEncoder
         }
 
         var outputs = new Outputs(new Dictionary<string, object?> { ["bodyId"] = body.Handle.Id });
-        return Task.FromResult(CommandHandlerResult.Success(
+        return Task.FromResult(FasteningResults.Warned(CommandHandlerResult.Success(
             outputs,
             diagnostics: warnings,
             consumedBodies: [body.Handle],
             changedSketches: sketches,
-            changedDatums: datums));
+            changedDatums: datums), document, fixing => GroupResults.Identity(body) is var id && (fixing.HeadBodyId == id || fixing.HoldBodyId == id)));
     }
 }

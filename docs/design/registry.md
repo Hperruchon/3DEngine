@@ -356,7 +356,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `DeformBase`, `SetDeform` | forme-libre §8 | B10.5 |
 | `AddHardware`, `SetHardware`, `RemoveHardware` | fields of `HardwareRecord`; sheet? only when the document does not hold it | B11.4 |
 | `SetBodyRole` [REPO] | accepts `bought` | B11.4 |
-| `CutForHardware`, `SetCutForHardware` | vis-montage §5 | B11.6, hexagon B11.7 |
+| `CutForHardware`, `SetCutForHardware` | vis-montage §5 | B11.7. B11.6 uses `Hole` and adds `SetHole` (ADR-0881) |
 | `AddFastening`, `SetFastening`, `RemoveFastening` | fields of `FasteningRecord` | B11.6 |
 | `AddAssemblyPlan`, `SetAssemblyPlan` | baseBodyId, baseBy, steps (JSON text); `Set` takes planId | B11.17 |
 | `SetAssemblyStep` | planId, stepId, step (JSON text) | B11.17 |
@@ -559,7 +559,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `EXPORT` [REPO] | `E-EXPORT-FACET-LIMIT` (B9.8), `E-EXPORT-NOT-FLAT`, `E-EXPORT-FLAT-OVERLAP` (B15.4), `E-EXPORT-BOARD-REFUSED` (S9.19) | see cell |
 | `HARDWARE` | `E-HARDWARE-ID-IN-USE`, `E-HARDWARE-NOT-FOUND`, `E-HARDWARE-INVALID` | B11.4 |
 | `CUT` | `E-CUT-INVALID`, `E-CUT-NOT-FOUND` | B11.6 |
-| `FASTENING` | `E-FASTENING-ID-IN-USE`, `E-FASTENING-NOT-FOUND`, `E-FASTENING-INVALID` | B11.6 |
+| `FASTENING` | `E-FASTENING-ID-IN-USE`, `E-FASTENING-NOT-FOUND`, `E-FASTENING-INVALID`, `W-FASTENING-NOT-JUDGED` | B11.6 |
 | `CHECK` [REPO] | `E-CHECK-FORCE-INVALID` (S4.1), `E-CHECK-TOOL-INVALID` (B11.14) | see cell |
 | `PLAN` | `E-PLAN-ID-IN-USE`, `E-PLAN-NOT-FOUND`, `E-PLAN-INVALID` | B11.17 |
 | `STOCK` | `E-STOCK-INVALID`, `E-STOCK-NOT-FOUND`, `E-STOCK-IN-USE` | B15.7 |

@@ -65,7 +65,7 @@ public sealed class OldProjectTests : IDisposable
         [typeof(BodyRecord)] = "Bodies", [typeof(SketchRecord)] = "Sketches", [typeof(ImageRecord)] = "Images", [typeof(DatumRecord)] = "Datums",
         [typeof(PartReference)] = "References", [typeof(SheetRecord)] = "Sheets", [typeof(JointRecord)] = "Joints",
         [typeof(RequirementRecord)] = "Requirements", [typeof(GroupRecord)] = "Groups", [typeof(IntendedContactRecord)] = "IntendedContacts",
-        [typeof(ScrewRecord)] = "Screws", [typeof(HardwareRecord)] = "Hardware", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
+        [typeof(ScrewRecord)] = "Screws", [typeof(HardwareRecord)] = "Hardware", [typeof(FasteningRecord)] = "Fastenings", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
         [typeof(MotorRecord)] = "Motors", [typeof(SpringRecord)] = "Springs", [typeof(TransmissionRecord)] = "Transmissions",
         [typeof(MotionRecord)] = "Motions", [typeof(FloorRecord)] = "Floor", [typeof(MotionConditionsRecord)] = "MotionConditions",
         [typeof(NamedSizeRecord)] = "NamedSizes", [typeof(SizeLinkRecord)] = "SizeLinks", [typeof(LookRecord)] = "Looks",

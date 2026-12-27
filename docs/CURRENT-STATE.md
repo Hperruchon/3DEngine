@@ -509,3 +509,12 @@ E308, V266 and T226 are fixed. Open at v0.881: 8 medium and 18 low.
 Two pages counted the commands of the window wrong. It sends 110 of the 149 commands and 51 of the 73 queries. The head of the register has the highest used numbers of today.
 Limits: the review read by risk. It started no app and no phone, and it did not read the calculation of the free forms.
 The job of the write set on `main` is red for `5dd9ce4a` only, a commit with no task (`docs/design/order.md`, section 2, step 14).
+
+## v0.890 — A screw, its nut, its washers and its holes are one fixing (B11.6, TASK-1743)
+
+`FasteningRecord` names the pieces and the holes of a fixing, because `GroupRecord` holds bodies only and a group of commands leaves no link (ADR-0881).
+`SetHole` changes a hole and the body follows. A screw that no longer fits its holes is refused with the reason.
+A head or a nut on the inner side, a turned screw and a thread hole closed toward the screw are refused. `SetHole` and `RemoveBody` alone warn with `W-FASTENING-NOT-JUDGED`.
+Limits: the common axis, the thread length, the free length, the offset, the side of a washer and the strength are not judged. A sheet with no smallest head (ISO 10642, 7380-1, 4017) is refused.
+Proofs: C34, the cases of `FasteningTests` and the kept old projects. A review and a second look found faults. They are corrected; no review read the last correction.
+Open: the window comes with B11.18, and the pocket of a nut with B11.7.

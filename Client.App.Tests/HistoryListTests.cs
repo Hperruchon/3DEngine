@@ -125,7 +125,9 @@ public sealed class HistoryListTests : IDisposable
             foreach (var property in type.GetProperties().Where(property => property.DeclaringType == type && property.CanWrite))
             {
                 var id = Guid.NewGuid();
-                if (property.PropertyType == typeof(Guid) || property.PropertyType == typeof(Guid?))
+                if (property.PropertyType == typeof(Design.Contracts.Fasteners.FasteningRecord))
+                    property.SetValue(command, new Design.Contracts.Fasteners.FasteningRecord(Guid.NewGuid(), "through", id, Guid.NewGuid(), [Guid.NewGuid()], [Guid.NewGuid()]));
+                else if (property.PropertyType == typeof(Guid) || property.PropertyType == typeof(Guid?))
                     property.SetValue(command, id);
                 else if (property.PropertyType == typeof(Design.Contracts.View.SavedViewRecord))
                     property.SetValue(command, new Design.Contracts.View.SavedViewRecord(id, "V", new(0, 0, 200), new(0, 0, 0), new(0, 1, 0), 50, null, new(0, 0, 1), 1, 1));

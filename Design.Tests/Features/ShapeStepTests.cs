@@ -169,7 +169,7 @@ public class ShapeStepTests
         // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes or of the choices.
         Assert.All(pairs, pair =>
         {
-            Assert.Equal(pair.Second.SizeCommand is not null, (pair.First.Sizes ?? (object?)pair.First.Choices) is not null);
+            Assert.Equal(pair.Second.SizeCommand is not null, (pair.First.Sizes ?? pair.First.Choices ?? (object?)pair.First.Hole) is not null);
             Assert.Equal(pair.First.Chain == ChainPart.Moves, pair.First.Move is not null);
         });
 

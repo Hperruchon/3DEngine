@@ -39,6 +39,8 @@ public sealed class RemoveHardwareCommandHandler : ICommandHandler, ICommandEnco
 
     private static CommandHandlerResult Result(RemoveHardwareCommand remove, Document document)
     {
+        if (FasteningResults.Owner(document, remove.HardwareId) is { } fastening)
+            return FasteningResults.Invalid($"The piece is in the fixing '{fastening.Id}'. Remove the fixing first (ADR-0881 item 5).");
         return document.FindRecord(typeof(HardwareRecord), remove.HardwareId) is null
             ? HardwareResults.NotFound(remove.HardwareId)
             : MechanicsResults.Success("hardwareId", RecordChange.Removed<HardwareRecord>(remove.HardwareId));
