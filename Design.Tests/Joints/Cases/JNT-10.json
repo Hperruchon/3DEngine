@@ -1,0 +1,30 @@
+{
+  "case": "JNT-10",
+  "title": "Direction of the frame of a ball and of a cup",
+  "source": "step-couleur-liaisons, JNT-10; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "cup", "value": "open to +x of its part, radius 5.2, mouth 1.5 past the centre" },
+    { "name": "ball", "value": "radius 5, its neck of radius 2 goes to -z of its part" },
+    { "name": "shallow cup", "value": "open to +x, radius 5.2, mouth 1.5 before the centre: less than half of a sphere" },
+    { "name": "half cup", "value": "open to +x, the circle of the mouth goes through the centre" },
+    { "name": "whole", "value": "a whole sphere with no circle" }
+  ],
+  "answers": [
+    { "name": "cup, direction", "property": "+x", "how": "out of the mouth" },
+    { "name": "ball, direction", "property": "-z", "how": "out of the neck" },
+    { "name": "alignment that is not given", "property": "same", "how": "section 3.3" },
+    { "name": "neck after the command", "property": "along +x of the parent", "how": "the direction of the ball goes on the direction of the cup" },
+    { "name": "shallow cup, direction", "property": "+x", "how": "out of the mouth: from the circle, away from the face. The centre is on the other side of this circle" },
+    { "name": "half cup, direction", "property": "+x", "how": "the normal of the circle, out of the material" },
+    { "name": "whole, direction", "property": "+z of the part", "how": "section 3.4" }
+  ],
+  "plantedErrors": [
+    { "error": "The default is opposite.", "name": "neck after the command", "property": "along -x of the parent, into the cup" },
+    { "error": "The direction always goes from the centre to the centre of the circle.", "name": "shallow cup, direction", "property": "-x" }
+  ],
+  "readings": [
+    "The rule of the sheet, from the centre to the centre of the circle, is true only for more than half of a sphere. For a shallow cup it goes into the material. The direction that is always right goes away from the face. For more than half of a sphere the two are the same."
+  ]
+}

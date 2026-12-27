@@ -1,0 +1,30 @@
+{
+  "case": "JNT-06",
+  "title": "The lean is not the whole turn",
+  "source": "step-couleur-liaisons, JNT-6; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "limit", "value": "lean at most 30 degrees, own turn free" },
+    { "name": "a", "value": "lean 25 degrees, own turn 90 degrees" },
+    { "name": "b", "value": "20 degrees about x, then 20 degrees about the y that does not turn" },
+    { "name": "c", "value": "the same with 30 and 30 degrees" }
+  ],
+  "answers": [
+    { "name": "a, whole turn", "unit": "deg", "value": 92.6850668884, "tolerance": 0.000001, "sheet": "92.685", "how": "2 acos(w)" },
+    { "name": "b, lean", "unit": "deg", "value": 27.9908907178, "tolerance": 0.000001, "sheet": "27.990891", "how": "cos(lean) = cos 20 x cos 20" },
+    { "name": "c, lean", "unit": "deg", "value": 41.4096221093, "tolerance": 0.000001, "sheet": "41.409622", "how": "cos(lean) = cos 30 x cos 30" },
+    { "name": "c, own turn", "unit": "deg", "value": -8.21321070174, "tolerance": 0.000001, "sheet": "-8.213211", "how": "2 atan2(z, w), with z = -sin^2(15) and w = cos^2(15)" },
+    { "name": "a", "property": "accepted", "how": "lean 25 is within 30" },
+    { "name": "b", "property": "accepted", "how": "lean 27.99 is within 30" },
+    { "name": "c", "property": "E-JOINT-LIMIT", "how": "lean 41.41 is above 30" }
+  ],
+  "plantedErrors": [
+    { "error": "The whole turn is compared with 30.", "name": "a", "property": "E-JOINT-LIMIT" },
+    { "error": "Each angle is compared alone with 30.", "name": "c", "property": "accepted" },
+    { "error": "The second turn is about the y that turns with the ball.", "name": "c, own turn", "unit": "deg", "value": 8.21321070174 }
+  ],
+  "readings": [
+    "The sheet does not say if the second axis turns with the ball. The sign of its own turn, -8.213211, holds only for an axis that does not turn."
+  ]
+}

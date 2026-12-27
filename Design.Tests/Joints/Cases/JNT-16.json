@@ -1,0 +1,36 @@
+{
+  "case": "JNT-16",
+  "title": "Path of a bayonet",
+  "source": "step-couleur-liaisons, JNT-16; section 3.5",
+  "rows": ["S11.5"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "finger and washer", "value": "the ones of JNT-13" },
+    { "name": "a", "value": "the path 0:1:0|0:1:20|-1:0:20: travel 0 to 20 at 90 degrees, then the turn 90 to 180 at travel 20" },
+    { "name": "b", "value": "the path 0:1:0|0:1:10|-1:0:10" },
+    { "name": "c", "value": "the path a, with a thin wall: 1 mm thick, its middle plane at 135 degrees, from radius 10 to 30, height 14 to 26" },
+    { "name": "d", "value": "a step that changes the turn and the travel" },
+    { "name": "e", "value": "a step of an exact half turn" }
+  ],
+  "answers": [
+    { "name": "whole range", "verdict": "refused", "how": "turn 90 to 180, travel 0 to 20" },
+    { "name": "a", "verdict": "good", "how": "the path passes" },
+    { "name": "a, smallest gap", "unit": "mm", "value": 3.10424171991, "tolerance": 0.05, "sheet": "3.104", "how": "12 sin 20 - 1, in the slot" },
+    { "name": "a, text", "property": "Ce chemin passe. Les autres positions ne sont pas vérifiées.", "how": "section 3.5" },
+    { "name": "b", "verdict": "refused", "how": "the finger touches the side of the slot" },
+    { "name": "b, turn at the contact", "unit": "deg", "value": 105.219808153, "tolerance": 0.1, "how": "110 - asin(1 / 12)" },
+    { "name": "c", "verdict": "refused", "how": "the finger touches the wall between two points" },
+    { "name": "c, turn at the contact", "unit": "deg", "value": 126.437657999, "tolerance": 0.1, "how": "10 sin d - cos d = 0.5, turn = 135 - d" },
+    { "name": "d", "property": "E-CHECK-TRAVEL-INVALID", "how": "section 3.5" },
+    { "name": "e", "property": "E-CHECK-TRAVEL-INVALID", "how": "two short ways" }
+  ],
+  "plantedErrors": [
+    { "error": "The answer of the range is given to the path.", "name": "a", "verdict": "refused" },
+    { "error": "Only the points of the path are tested. Each one is more than 5.8 from the wall.", "name": "c", "verdict": "good" },
+    { "error": "The answer does not say what is not verified.", "name": "a, text", "property": "Rien ne touche, dans toute la plage." }
+  ],
+  "readings": [
+    "A check stops at a gap of 0.01, about 0.06 degree before the contact.",
+    "The wall of c and the two turns at the contact are not in the sheet, which only names a thin wall."
+  ]
+}

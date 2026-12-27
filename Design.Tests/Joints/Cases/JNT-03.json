@@ -1,0 +1,33 @@
+{
+  "case": "JNT-03",
+  "title": "Ball with a lean and an own turn",
+  "source": "step-couleur-liaisons, JNT-3; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "value", "value": "lean 30 degrees towards 90, own turn 45 degrees" },
+    { "name": "points", "value": "(0, 0, 50) and (10, 0, 50) of the child connector" }
+  ],
+  "answers": [
+    { "name": "quaternion, w", "unit": "1", "value": 0.892399100833, "tolerance": 1e-12, "how": "the formula of 3.4" },
+    { "name": "quaternion, x", "unit": "1", "value": -0.239117618394, "tolerance": 1e-12, "how": "the formula of 3.4" },
+    { "name": "quaternion, y", "unit": "1", "value": 0.0990457605413, "tolerance": 1e-12, "how": "the formula of 3.4" },
+    { "name": "quaternion, z", "unit": "1", "value": 0.369643810614, "tolerance": 1e-12, "how": "the formula of 3.4" },
+    { "name": "first point, x", "unit": "mm", "value": 0, "tolerance": 1e-9, "how": "the own turn does not move a point of the axis" },
+    { "name": "first point, y", "unit": "mm", "value": 25, "tolerance": 1e-9, "how": "the own turn does not move a point of the axis" },
+    { "name": "first point, z", "unit": "mm", "value": 43.3012701892, "tolerance": 1e-9, "how": "the own turn does not move a point of the axis" },
+    { "name": "second point, x", "unit": "mm", "value": 7.07106781187, "tolerance": 1e-9, "how": "own turn first, then the lean" },
+    { "name": "second point, y", "unit": "mm", "value": 31.123724357, "tolerance": 1e-9, "how": "own turn first, then the lean" },
+    { "name": "second point, z", "unit": "mm", "value": 39.7657362833, "tolerance": 1e-9, "how": "own turn first, then the lean" },
+    { "name": "cosine of the lean", "unit": "1", "value": 0.866025403784, "tolerance": 1e-12, "sheet": "0.866025404", "how": "1 - 2 (x^2 + y^2) / n" },
+    { "name": "own turn, cosine", "unit": "1", "value": 0.707106781187, "tolerance": 1e-12, "sheet": "0.707106781", "how": "(w^2 - z^2) / (w^2 + z^2)" },
+    { "name": "own turn, sine", "unit": "1", "value": 0.707106781187, "tolerance": 1e-12, "sheet": "0.707106781", "how": "2 w z / (w^2 + z^2)" }
+  ],
+  "plantedErrors": [
+    { "error": "The own turn is made around z of the parent.", "name": "first point, x", "unit": "mm", "value": -17.6776695297 },
+    { "error": "The own turn is made around z of the parent.", "name": "first point, y", "unit": "mm", "value": 17.6776695297 }
+  ],
+  "readings": [
+    "The sheet gives (0.892399101, -0.239117618, 0.099045761, 0.369643811), (0, 25, 43.301270) and (7.071068, 31.123724, 39.765736)."
+  ]
+}

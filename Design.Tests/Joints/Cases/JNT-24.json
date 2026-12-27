@@ -1,0 +1,26 @@
+{
+  "case": "JNT-24",
+  "title": "Old projects and the URDF file",
+  "source": "step-couleur-liaisons, JNT-24; section 3.3",
+  "rows": ["S11.2"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "old", "value": "each test project with pivots, sliders and planar joints" },
+    { "name": "ball", "value": "a project with a ball" },
+    { "name": "slide", "value": "a project with a turning slide" }
+  ],
+  "answers": [
+    { "name": "old, bytes", "property": "the same", "how": "an empty field is not written, schema version 1" },
+    { "name": "old, places", "property": "the same", "how": "no rule of an old kind changes" },
+    { "name": "old, hash", "property": "the same", "how": "the same bytes" },
+    { "name": "ball, URDF", "property": "E-JOINT-KIND-UNSUPPORTED, with the name of the joint", "how": "section 3.2, part 7" },
+    { "name": "slide, URDF", "property": "E-JOINT-KIND-UNSUPPORTED, with the name of the joint", "how": "the same" }
+  ],
+  "plantedErrors": [
+    { "error": "The ball is written as a fixed joint.", "name": "ball, URDF", "property": "a file with a fixed joint" },
+    { "error": "The new fields are written empty.", "name": "old, bytes", "property": "changed" }
+  ],
+  "readings": [
+    "The answer of the turning slide comes from section 3.2, part 7. The case of the sheet names the ball only."
+  ]
+}

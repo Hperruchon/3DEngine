@@ -1,0 +1,27 @@
+{
+  "case": "JNT-09",
+  "title": "Free motions, and a kind that nobody knows",
+  "source": "step-couleur-liaisons, JNT-9; section 3.4",
+  "rows": ["S11.1", "S11.2"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "a", "value": "a part on one turning slide, with no limit" },
+    { "name": "b", "value": "a part on one ball" },
+    { "name": "c", "value": "a kind that does not exist, \"nothing\", at each place that decides on a kind" },
+    { "name": "d", "value": "each kind of JointRecord.Kinds at each of these places" }
+  ],
+  "answers": [
+    { "name": "a", "property": "1 turn and 1 move, on the same axis", "how": "section 3.4" },
+    { "name": "b", "property": "3 turns at the centre of the ball, no move", "how": "section 3.4" },
+    { "name": "c", "property": "throws at each place", "how": "no silent default" },
+    { "name": "d", "property": "each place has an answer of its own or a clear refusal", "how": "section 3.4" }
+  ],
+  "plantedErrors": [
+    { "error": "A new kind gives an empty list, so the part looks held.", "name": "b", "property": "no motion" },
+    { "error": "The default is a slider.", "name": "c", "property": "gives the answer of a slider" },
+    { "error": "The default says that the value is inside the limits.", "name": "c", "property": "returns true" }
+  ],
+  "readings": [
+    "The places are the ones that a search finds on the day of the row S11.1, and not only the list of the sheet: the list is older than the motion and the window of today."
+  ]
+}

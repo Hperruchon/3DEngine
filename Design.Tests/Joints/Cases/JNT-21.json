@@ -1,0 +1,27 @@
+{
+  "case": "JNT-21",
+  "title": "Turning slide in motion, free and as a screw",
+  "source": "step-couleur-liaisons, JNT-21; section 3.6",
+  "rows": ["S11.6"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "part", "value": "0.5 kg, inertia 1e-5 kg.m2 about the axis, vertical axis, gravity 9.81" },
+    { "name": "a", "value": "free, it starts with a turn of 3 rad/s and no move" },
+    { "name": "b", "value": "as a screw, lead 2 mm, efficiency 1, it starts at rest" },
+    { "name": "time", "value": "0.5 s" }
+  ],
+  "answers": [
+    { "name": "a, fall", "unit": "m", "value": 1.22625, "tolerance": 0.00001, "sheet": "1.22625", "how": "g t^2 / 2" },
+    { "name": "a, turn", "unit": "rad", "value": 1.5, "tolerance": 0.000001, "sheet": "1.5", "how": "3 t" },
+    { "name": "b, acceleration", "unit": "m/s2", "value": 0.0494475364306, "tolerance": 1e-7, "sheet": "0.049447536", "how": "g / (1 + J (2 pi / lead)^2 / m)" },
+    { "name": "b, move", "unit": "mm", "value": 6.18094205382, "tolerance": 0.0062, "sheet": "6.180942", "how": "a t^2 / 2" },
+    { "name": "b, turns", "unit": "turn", "value": 3.09047102691, "tolerance": 0.0031, "sheet": "3.090471", "how": "move / lead" }
+  ],
+  "plantedErrors": [
+    { "error": "The inertia of the turn is forgotten.", "name": "b, move", "unit": "mm", "value": 1226.25 },
+    { "error": "The lead is read for one radian.", "name": "b, move", "unit": "mm", "value": 204.375 }
+  ],
+  "readings": [
+    "The move of b is accepted within 0.1 %, because a calculation with steps is not exact."
+  ]
+}

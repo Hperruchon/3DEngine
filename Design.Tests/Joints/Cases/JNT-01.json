@@ -1,0 +1,24 @@
+{
+  "case": "JNT-01",
+  "title": "Place of a turning slide",
+  "source": "step-couleur-liaisons, JNT-1; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "value", "value": "turn 30 degrees, given as its cosine and its sine; travel 12 mm" },
+    { "name": "point", "value": "(10, 0, 0) of the child connector" },
+    { "name": "frame", "value": "the parent connector, before the flip" }
+  ],
+  "answers": [
+    { "name": "point, x", "unit": "mm", "value": 8.66025403784, "tolerance": 1e-9, "how": "turn about z, then 12 along z. The order does not matter" },
+    { "name": "point, y", "unit": "mm", "value": 5, "tolerance": 1e-9, "how": "turn about z, then 12 along z. The order does not matter" },
+    { "name": "point, z", "unit": "mm", "value": 12, "tolerance": 1e-9, "how": "turn about z, then 12 along z. The order does not matter" }
+  ],
+  "plantedErrors": [
+    { "error": "The kind falls in the default of a slider.", "name": "point, y", "unit": "mm", "value": 0 },
+    { "error": "The travel is forgotten, as in a pivot.", "name": "point, z", "unit": "mm", "value": 0 }
+  ],
+  "readings": [
+    "The sheet gives (8.660254, 5, 12)."
+  ]
+}

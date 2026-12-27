@@ -1,0 +1,35 @@
+{
+  "case": "JNT-12",
+  "title": "Ball that is held, and forced in",
+  "source": "step-couleur-liaisons, JNT-12; section 3.5",
+  "rows": ["S11.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "ball", "value": "radius 5" },
+    { "name": "cup", "value": "radius 5.2, mouth 1.5 past the centre, one full circle with no slot" },
+    { "name": "material", "value": "PLA, strain at break 3.127 %, high value" },
+    { "name": "shallow cup", "value": "the same, but the mouth is 1.5 before the centre" }
+  ],
+  "answers": [
+    { "name": "radius of the opening", "unit": "mm", "value": 4.9789557138, "tolerance": 0.000001, "sheet": "4.978956", "how": "sqrt(5.2^2 - 1.5^2)" },
+    { "name": "diameter of the opening", "unit": "mm", "value": 9.9579114276, "tolerance": 0.000001, "sheet": "9.957911", "how": "two times" },
+    { "name": "opening that the window shows", "property": "9,95 mm", "how": "rounded down" },
+    { "name": "held", "property": "yes", "how": "4.978956 is below 5" },
+    { "name": "goes in with no force", "verdict": "refused", "how": "the ball is larger than the opening" },
+    { "name": "stretch of the lip", "unit": "%", "value": 0.422664659174, "tolerance": 0.0001, "sheet": "0.4227", "how": "5 / 4.978956 - 1" },
+    { "name": "smallest ball at break", "unit": "mm", "value": 4.84365, "tolerance": 1e-9, "sheet": "4.8437", "how": "5 (1 - e)" },
+    { "name": "largest lip at break", "unit": "mm", "value": 5.13464765897, "tolerance": 0.000001, "sheet": "5.1346", "how": "4.978956 (1 + e)" },
+    { "name": "forced in", "verdict": "depends", "how": "4.8437 is below 5.1346, and the bending of the lip is not calculated" },
+    { "name": "shallow cup, held", "property": "no", "how": "the opening is before the centre, so nothing is over the ball" },
+    { "name": "shallow cup, goes in with no force", "verdict": "good", "how": "the ball lies in the cup" }
+  ],
+  "plantedErrors": [
+    { "error": "Good, because the stretch is below the strain at break.", "name": "forced in", "verdict": "good" },
+    { "error": "Only the radius of the opening is compared, 4.978956 below 5.", "name": "shallow cup, held", "property": "yes" },
+    { "error": "Only the radius of the opening is compared.", "name": "shallow cup, goes in with no force", "verdict": "refused" },
+    { "error": "The opening is rounded to the nearest.", "name": "opening that the window shows", "property": "9,96 mm" }
+  ],
+  "readings": [
+    "The formula of the opening gives the same radius for a mouth before the centre. So \"held\" and \"goes in\" also ask if the mouth is past the centre."
+  ]
+}

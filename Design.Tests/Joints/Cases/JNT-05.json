@@ -1,0 +1,20 @@
+{
+  "case": "JNT-05",
+  "title": "The centre of the ball stays",
+  "source": "step-couleur-liaisons, JNT-5; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "values", "value": "the four values of JNT-02 to JNT-04" },
+    { "name": "ball", "value": "its centre is at (7, -3, 11) of its own part, and the centre of the cup is at (2, 5, -4) of its part" }
+  ],
+  "answers": [
+    { "name": "distance from the centre of the ball to the centre of the cup", "unit": "mm", "atMost": 1e-12, "how": "the turn is made around the two connectors" }
+  ],
+  "plantedErrors": [
+    { "error": "The turn is made around the origin of the part: lean of 30 degrees towards 0.", "name": "distance from the centre of the ball to the centre of the cup", "unit": "mm", "value": 6.74917496538 }
+  ],
+  "readings": [
+    "The two places are not in the sheet. A centre at the origin of its part cannot show the planted error."
+  ]
+}

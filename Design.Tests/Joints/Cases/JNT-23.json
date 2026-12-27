@@ -1,0 +1,28 @@
+{
+  "case": "JNT-23",
+  "title": "A rod with a ball at each end",
+  "source": "step-couleur-liaisons, JNT-23; section 3.6",
+  "rows": ["S11.7"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "rod", "value": "between two held parts, the first ball is its parent joint" },
+    { "name": "a", "value": "the second ball, as a normal joint" },
+    { "name": "b", "value": "the second ball, with the state waiting" },
+    { "name": "c", "value": "a joint whose child is above its parent" }
+  ],
+  "answers": [
+    { "name": "a", "property": "E-JOINT-PARENT-IN-USE", "how": "the rod already has a parent" },
+    { "name": "b", "property": "accepted, and it places nothing", "how": "the state waiting of S3.2" },
+    { "name": "b, motion", "verdict": "not-verified", "how": "the loop is not calculated" },
+    { "name": "b, reason", "property": "names the second ball", "how": "section 3.6" },
+    { "name": "c", "property": "E-JOINT-LOOP", "how": "the tree has no loop" }
+  ],
+  "plantedErrors": [
+    { "error": "The waiting ball is ignored in silence.", "name": "b, motion", "verdict": "good" },
+    { "error": "The reason is general.", "name": "b, reason", "property": "names no joint" }
+  ],
+  "readings": [
+    "The answers a and b are two different commands, not a choice of the programmer.",
+    "A later parent of a body is planar (ADR-0237). A ball that is not waiting gets E-JOINT-PARENT-IN-USE, as each other kind today."
+  ]
+}

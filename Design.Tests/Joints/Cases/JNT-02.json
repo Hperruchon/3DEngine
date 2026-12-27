@@ -1,0 +1,35 @@
+{
+  "case": "JNT-02",
+  "title": "Place of a ball that leans",
+  "source": "step-couleur-liaisons, JNT-2; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "a", "value": "lean 30 degrees towards 0" },
+    { "name": "b", "value": "lean 30 degrees towards 90" },
+    { "name": "point", "value": "(0, 0, 50) of the child connector" }
+  ],
+  "answers": [
+    { "name": "a, quaternion, w", "unit": "1", "value": 0.965925826289, "tolerance": 1e-12, "how": "the formula of 3.4 with no own turn" },
+    { "name": "a, quaternion, x", "unit": "1", "value": 0, "tolerance": 1e-12, "how": "the formula of 3.4 with no own turn" },
+    { "name": "a, quaternion, y", "unit": "1", "value": 0.258819045103, "tolerance": 1e-12, "how": "the formula of 3.4 with no own turn" },
+    { "name": "a, quaternion, z", "unit": "1", "value": 0, "tolerance": 1e-12, "how": "the formula of 3.4 with no own turn" },
+    { "name": "a, point, x", "unit": "mm", "value": 25, "tolerance": 1e-9, "how": "the quaternion on the point" },
+    { "name": "a, point, y", "unit": "mm", "value": 0, "tolerance": 1e-9, "how": "the quaternion on the point" },
+    { "name": "a, point, z", "unit": "mm", "value": 43.3012701892, "tolerance": 1e-9, "how": "the quaternion on the point" },
+    { "name": "b, quaternion, w", "unit": "1", "value": 0.965925826289, "tolerance": 1e-12, "how": "the same" },
+    { "name": "b, quaternion, x", "unit": "1", "value": -0.258819045103, "tolerance": 1e-12, "how": "the same" },
+    { "name": "b, quaternion, y", "unit": "1", "value": 0, "tolerance": 1e-12, "how": "the same" },
+    { "name": "b, quaternion, z", "unit": "1", "value": 0, "tolerance": 1e-12, "how": "the same" },
+    { "name": "b, point, x", "unit": "mm", "value": 0, "tolerance": 1e-9, "how": "the same" },
+    { "name": "b, point, y", "unit": "mm", "value": 25, "tolerance": 1e-9, "how": "the same" },
+    { "name": "b, point, z", "unit": "mm", "value": 43.3012701892, "tolerance": 1e-9, "how": "the same" }
+  ],
+  "plantedErrors": [
+    { "error": "The direction is mirrored.", "name": "b, point, y", "unit": "mm", "value": -25 },
+    { "error": "Half of the angle is forgotten.", "name": "a, point, x", "unit": "mm", "value": 43.3012701892 }
+  ],
+  "readings": [
+    "The sheet gives (0.965925826, 0, 0.258819045, 0) and (25, 0, 43.301270), then (0.965925826, -0.258819045, 0, 0) and (0, 25, 43.301270)."
+  ]
+}

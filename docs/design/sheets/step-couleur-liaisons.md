@@ -406,7 +406,7 @@ The client calculates it. The command records the four numbers.
 
 **Connectors.**
 - `GetConnectors` gains the kind `Sphere`: centre and radius. Today a sphere face is `Curved` with no frame [REPO].
-- Direction of the frame: if a circle ends the sphere face (mouth of the cup, neck of the ball), from the centre to the centre of the largest circle. If no circle: z of the part. If the circle is through the centre: its normal, out of the material. The card « Direction » lets him touch a face or an axis instead.
+- Direction of the frame: if a circle ends the sphere face (mouth of the cup, neck of the ball), the normal of the plane of the largest circle, away from the sphere face. For more than half of a sphere this is from the centre to the centre of the circle; for a shallow cup it is the opposite (JNT-10). If no circle: z of the part. If the circle is through the centre: its normal, out of the material. The card « Direction » lets him touch a face or an axis instead.
 - With `same`, the neck of the ball comes out of the mouth of the cup.
 - By frame and nine numbers, by reference point, and `asPlaced`: as the other kinds.
 - Turning slide: the connectors of a pivot (plane, side of a cylinder).
@@ -416,6 +416,7 @@ The client calculates it. The command records the four numbers.
 2. `JointResults.Value`: the default is a slider.
 3. `JointResults.Limits` and `OutsideLimits`: the default is a slider.
 4. `GetFreeMotionsQueryHandler.Motions`: `_ => []`, no freedom, so the part looks held.
+On 2026-12-27 `JointTree.InLimits` and `GetFreeMotions` still have their silent default. The code has more places than the list below, for example in `Design.Core/Mechanics/`, `LidPlan`, `ConstraintCard`, `SessionDrives`, `DriveTool`, `JointControls` and `PlaceControls`. The three files `WindowUi.*` left. So S11.1 first searches for the names of the kinds and takes that list.
 First row of the block (S11.1): these defaults throw, and one test reads each kind of `JointRecord.Kinds` at each place. Places in `Design.Core`: `AddJointCommandHandler`, `AddGroupCommandHandler`, `PlaceByConnectorsCommandHandler`, `JointFollow`, `JointResults`, `JointTree` (Motion, InLimits), `ParentPass`, `SetJointLimitsCommandHandler`, `SetJointValueCommandHandler`, `UrdfExport`, `CheckEnvelope`, `CheckPoses`, `CheckTravel`, `GetFreeMotions`. In the app: `BodyActions`, `ConstraintMarks`, `ConstraintTree`, `JointArm`, `JointGizmo`, `TurnHandle`, `WindowUi.Joint`, `WindowUi.Place`, `WindowUi.Preview`.
 
 **Free motions**: turning slide = 1 turn + 1 move on the axis. Ball = 3 turns at the centre. `GetFreeMotions` and the parts tree say « tourne et glisse » and « tourne dans tous les sens ».
@@ -427,7 +428,8 @@ First row of the block (S11.1): these defaults throw, and one test reads each ki
 **True gap of a ball.** R(cup) − R(ball) − distance of the centres. Measured on facets, a ball 5 in a cup 5.2 gives 0.1875 to 0.1995 when it turns, not 0.2. So the true radii of `SideCurve` must be used (rule of B1.3). A ball in a cup of the same joint is an intended contact.
 
 **Does the ball stay in, does it go in?** Cup of radius Rs, lip at height h past the centre: opening radius a = √(Rs² − h²).
-- a < Rb: the ball is held. a ≥ Rb: it falls out.
+- a < Rb and h > 0: the ball is held. a ≥ Rb, or a mouth that is not past the centre (h ≤ 0): it falls out.
+- A mouth that is not past the centre (h ≤ 0): the ball goes in with no force, and the next rules do not apply.
 - To go in by force, the lip must stretch by Rb/a − 1, if the ball stays hard.
 - Let e = the high value of the strain at break of the material (B5.4, `strainBreak`; PLA 3.127 %). **« refusé »** only when the lip is one full circle with no slot and Rb(1 − e) > a(1 + e): then even the smallest ball does not pass the largest lip. Each other case: **« ça dépend »**, with the number, because the bending of the lip is not calculated. Never « bon ».
 - No force wanted: the order check refuses and names the size, and the assistant offers a cup in two parts.
@@ -446,18 +448,18 @@ First row of the block (S11.1): these defaults throw, and one test reads each ki
 0. Join the triangles of each flat face into tiles. Keep a pair of tiles only when they can meet. Turning slide: the two rings around the axis, one made longer by the travel, come nearer than the tolerance. Ball: the two ranges of distance to the centre do.
 1. Start with one cell: the whole range of the limits. A turn with no limit = one full turn. A travel with no limit: refused as today for a slider; the card asks for a limit. A ball with no lean limit: the same.
 2. At the centre of the cell, look for an overlap and measure the smallest gap g. If the centre is outside the limits, take the nearest value inside. So a contact that is found is always inside the range.
-3. Safe gap = g − d, d = facet distances of the round faces of the two parts (0.0012045 R for each). Reason: a shaft on 64 facets is smaller than the true shaft.
+3. Safe gap = g − d, d = facet distances of the round faces of the two parts (0.0012046 R for a cylinder and a cone, 0.002408 R for a ball, as `RoundGap.cs`; each one is rounded up). Reason: a shaft on 64 facets is smaller than the true shaft.
 4. Largest move of any point in the cell: turning slide: chord 2ρ·sin(Δturn/4) + Δtravel/2 (ρ = largest distance to the axis; Δturn at most 360°). Ball: ρ·(half diagonal of the lean cell, in radians) + ρ₂·Δown turn/2 (ρ from the centre, ρ₂ from the axis of the ball). If the centre was moved in step 2: the whole diagonal.
 5. Contact: g + d_in ≤ tolerance (0.01). An overlap is a negative g. d_in = facet distances of the **hollow** round faces only. Reason: a hole on 64 facets is smaller than the true hole, and an outside round face is smaller than the true one. So only this is a proof. Stop. Give the place.
-   - Safe gap ≤ tolerance, but no contact by this rule: if the two faces are round on parallel axes, or one is round and the other is flat and parallel to its axis, take the gap of the true radii (S11.4) and d = 0. At most the tolerance: contact. Above it: go to step 6 with this gap.
+   - Safe gap ≤ tolerance, but no contact by this rule: if the two faces are round on parallel axes, or one is round and the other is flat and parallel to its axis, or one is a ball and the other is flat (distance from the centre less R), take the gap of the true radii (S11.4) and d = 0. At most the tolerance: contact. Above it: go to step 6 with this gap.
    - Else this cell is « trop proche pour ce calcul ». Keep its place and go on with the other cells, because a contact can still be found. With no contact at the end the answer is « ça dépend » with this place. Never bon, and never refusé.
-6. Move < safe gap: the whole cell is free. Else cut its largest side in two (lean: in four).
+6. Move < safe gap − tolerance: the whole cell is free (with no tolerance here, a check at 1.5 mm calls a true gap of 1 mm free: JNT-13). A move of at most 1/16 of the tolerance is also enough, as in ADR-0619 item 4: "free" then means a gap above 15/16 of the tolerance. Else cut its largest side in two (lean: in four).
 7. Limit of 100,000 cells. It is a count and not a time, so each device gives the same answer. Reached: « pas vérifié », with the part of the range that is done. The second limit of B5.11, 1,000,000 distances, holds here too. S11.5 measures JNT-14 on the phone. If it takes more than 60 s, lower the count. The check runs in the background with « Arrêter ».
 
 **The two parts of the joint itself** (ADR-0239: their contact is not a fault, their overlap thicker than 0.01 mm is):
 - **A round outside face that does not change its place is left out of the cells, against each face of the other part.** It is the sphere of a ball whose centre is the centre of the joint, or the round side of a shaft on the axis of a turning slide. Take the sphere whole and the side endless: the real face is a part of it, so the real gap is never smaller. This gap is the same for each value. Measure it one time, with the true radii. If it shows an overlap (a shaft in a blind hole, for example), keep this pair in the cells.
 - Each other pair of faces of the two parts is tested, for example the neck of the ball and the lip of the cup.
-- For the two parts of the joint a cell is free when the move ≤ safe gap + 0.01. With a gap of 0 and an overlap of at most 0.01, the move must be ≤ 0.01. An overlap thicker than 0.01 + d_in: contact, stop.
+- For the two parts of the joint a cell is free when the move ≤ safe gap + 0.01. With a gap of 0 and an overlap of at most 0.01, the move must be ≤ 0.01. An overlap thicker than 0.01 + d_in: contact, stop. The number 0.01 stays here when he asks for a larger tolerance.
 - Two flat faces that stay in contact during the whole movement can pass the limit of cells. Then « pas vérifié ». Never a shortcut.
 
 - Lean cells use the turn vector (lean × direction). The angle between two turns is at most the distance between their vectors, so step 4 is a true upper bound (known property, general knowledge). The sine and cosine of a cell centre come from `SineCosine`.
@@ -516,7 +518,7 @@ Assistant\: same commands. The guide `docs/guides/agent-loop.md` gets the two ki
 
 - One false « bon » in a travel with two movements: stop.
 - If the check of a ball passes 100,000 cells for the rod and plate of JNT-14, keep « pas vérifié » and the check of one path.
-- Motion of the ball: if the error is not divided by about 4 when the step is halved, stop, and keep the ball as `waiting` in the motion.
+- Motion of the ball: if the error of JNT-18 is not divided by about 4 when the step is halved, stop, and keep the ball as `waiting` in the motion.
 
 ---
 
@@ -608,11 +610,11 @@ Colour: look inside the key of a result; colour of the instance written on its s
 - JNT-4. Not a unit quaternion. (1,2,3,4): (0,0,50) goes to (36.666667, 33.333333, 6.666667), cos(lean) = 2/15 = 0.133333, own turn (-0.882353, 0.470588). (0,0,0,0) is E-JOINT-INVALID. Planted error: no division by 30.
 - JNT-5. The centre stays. For the values of JNT-2 to JNT-4 the centre of the ball is on the centre of the cup within 1e-12 mm. Planted error: the turn is made around the origin of the part.
 - JNT-6. Lean is not whole turn. Lean limit 30, own turn free. Lean 25 with own turn 90 is accepted, although the whole turn is 92.685 degrees. Turn 20 about x then 20 about y: lean 27.990891, accepted. Turn 30 and 30: lean 41.409622, own turn -8.213211, refused with E-JOINT-LIMIT. Planted error: the whole turn is compared with 30.
-- JNT-7. On the limit. For each whole lean from 1 to 179 degrees and four directions (0, 37, 90, 213), the value typed exactly at its limit is accepted: 716 of 716. Lean 30.01 and 30.0001 with limit 30: refused with E-JOINT-LIMIT. Own turn limits -45 to 45: 45 and -45 accepted, 46 refused. An own turn limit with no lean limit: E-JOINT-INVALID. Planted errors: exact comparison with no margin, which refuses 343 of 716 good values; a margin of 0.01 degree, which lets 30.01 pass.
+- JNT-7. On the limit. For each whole lean from 1 to 179 degrees and four directions (0, 37, 90, 213), the value typed exactly at its limit is accepted: 716 of 716. Lean 30.01 and 30.0001 with limit 30: refused with E-JOINT-LIMIT. Own turn limits -45 to 45: 45 and -45 accepted, 46 refused. An own turn limit with no lean limit: E-JOINT-INVALID. Planted errors: exact comparison with no margin, which refuses 343 of 716 good values; a margin of 0.02 degree, which lets 30.01 pass.
 - JNT-8. Turning slide limits are independent. Only the travel is limited, 0 to 20: Free is turn, each turn is accepted, travel 20.001 is refused with E-JOINT-LIMIT. Then only the turn: Free is travel. A pivot and a slider keep the bytes of their records. Planted errors: a missing half is read as 0 to 0; InLimits returns true for a kind that it does not know, so 20.001 passes.
 - JNT-9. Free motions. Turning slide: 1 turn and 1 move on the same axis. Ball: 3 turns at the centre. A test reads each kind of JointRecord.Kinds at each place of section 3.4, and a kind that does not exist throws at each one. Planted error: a new kind gives an empty list, so the part looks held.
 - JNT-10. Direction of the frame. A cup open to +x and a ball with its neck to -z: with same, the neck comes out along +x of the parent. A whole sphere with no circle takes z of the part. Planted error: opposite as default, the neck goes into the cup.
-- JNT-11. True gap. Ball 5 in cup 5.2, centres together: 0.2 for each value. On facets the gap is 0.1995 at rest and 0.1875 at 2.8125 degrees. Limit 0.19. Answer: bon. Planted error: facets give a false refusé.
+- JNT-11. True gap. Ball 5 in cup 5.2, centres together: 0.2 for each value. On facets the gap is 0.1995 at rest and 0.1875 at a lean and an own turn of 2.8125 degrees together. Limit 0.19. Answer: bon. Planted error: facets give a false refusé.
 - JNT-12. Held and forced, small lip. Cup 5.2, lip 1.5 past the centre, full circle, PLA with a strain at break of 3.127 %. Opening radius 4.978956, diameter 9.957911, shown 9,95 mm. Ball 5 is held and does not pass without force: refused. The lip must stretch by 0.4227 %. Forced ball: 5 x 0.96873 = 4.8437 is below 4.978956 x 1.03127 = 5.1346, so ça dépend with 0,42 %. Planted error: bon because the stretch is below the strain at break.
 - JNT-13. Two movements together. Finger of radius 1, its axis across the joint from radius 10 to 15, at height = travel. Washer: inner radius 12, outer 30, height 8 to 12, slot of 40 degrees centred on 90. Turn full, travel 0 to 6: free, smallest gap 1. Turn full, travel 0 to 20: contact, for example at 180 degrees and 10 mm. Turn 80 to 100, travel 0 to 20: free, smallest gap 1.083778. Planted error: the turn is checked at travel 0 (gap 7) and the travel at 90 degrees (gap 3.104); both are free, so a false bon.
 - JNT-14. Rod and plate. Rod of radius 4, length 60 from the centre. Plate from height 20 to 24 with a hole of radius 12, not the parent of the joint. Largest lean 17.991946 degrees. Limit 15: free, true smallest gap 12 cos 15 - 24 sin 15 - 4 = 1.379453. The hole has 64 facets: the measured gap at this place is 1.3655 and the safe gap 1.346. The app shows the smallest safe gap that it measured, rounded down: from 1,34 to 1,37 mm. Limit 18: contact, the overlap is 0.0037 mm. Planted error: the plate is measured at its lower side; the largest lean becomes 21.09 and a limit of 20 gives a false bon.
