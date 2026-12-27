@@ -1,7 +1,9 @@
 using System.Text;
 using Design.Contracts;
+using Design.Contracts.Fasteners;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Geometry;
@@ -107,6 +109,9 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveIntendedContact"] = new RemoveIntendedContactCommand { ContactId = Guid.NewGuid() }, // ADR-0254 item 2, TASK-0570
         ["AddScrew"] = new AddScrewCommand { BodyId = Guid.NewGuid(), HoleFeatureId = Guid.NewGuid(), HoleElement = "side", HoleItemId = Guid.NewGuid(), SeatFeatureId = Guid.NewGuid(), SeatElement = "+z", SeatItemId = Guid.NewGuid(), Size = "M2.5", Length = 0.1 + 0.2, Head = "ISO 4762" }, // ADR-0255 item 2, TASK-0571
         ["RemoveScrew"] = new RemoveScrewCommand { ScrewId = Guid.NewGuid() }, // ADR-0255 item 2, TASK-0571
+        ["AddHardware"] = new AddHardwareCommand { CommandId = new Guid("7f0c8a52-11d4-4c39-9a57-0b6f2d1e7a76"), Hardware = new HardwareRecord(new Guid("7f0c8a52-11d4-4c39-9a57-0b6f2d1e7a76"), "nut", Guid.NewGuid(), "M2.5", 0.1 + 0.2, Guid.NewGuid(), new DatumReference(Guid.NewGuid(), "side", Guid.NewGuid()), new DatumReference(Guid.NewGuid(), "+z", Guid.NewGuid()), -0.7, new DatumAxis(0.1, 0.2, 0.3), true) }, // ADR-0876 item 2, TASK-1737
+        ["SetHardware"] = new SetHardwareCommand { Hardware = new HardwareRecord(Guid.NewGuid(), "nut", Guid.NewGuid(), "M2.5", null, Guid.NewGuid(), new DatumReference(Guid.NewGuid(), "side", null), new DatumReference(Guid.NewGuid(), "+z", null)) }, // ADR-0876 item 2, TASK-1737
+        ["RemoveHardware"] = new RemoveHardwareCommand { HardwareId = Guid.NewGuid() }, // ADR-0876 item 2, TASK-1737
         // ADR-0298 item 2 (TASK-0659).
         ["AddFit"] = new AddFitCommand { Function = "press", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}", Minimum = -0.1 - 0.2, Maximum = 0.1 + 0.2, Source = "a \"sheet\" é 𝄞" },
         ["SetFit"] = new SetFitCommand { FitId = Guid.NewGuid(), Function = "slide-wide", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:-x", Minimum = 0.14, Maximum = 0.52, Source = "s" },

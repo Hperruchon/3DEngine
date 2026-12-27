@@ -55,7 +55,7 @@ internal static class SchemaEventsEndpoint
             ["fault"] = new FieldSchema("object", Required: false),
             // ADR-0191 item 8 (phase P11.0, TASK-0474): the seven numbers of the placement, null at the identity.
             ["placement"] = new FieldSchema("object", Required: false),
-            // ADR-0197 item 2 (phase P14, TASK-0494): print, context or excluded.
+            // ADR-0197 item 2 (phase P14, TASK-0494): print, context, excluded or bought.
             ["role"] = new FieldSchema("string", Required: true),
         };
         return result;
@@ -263,6 +263,9 @@ internal static class SchemaEventsEndpoint
         new("contact.removed", Fields(("contactId", "guid"))), // ADR-0254 item 3, TASK-0570
         new("screw.created", Fields(("screwId", "guid"), ("size", "string"), ("length", "number"), ("head", "string"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"))), // ADR-0255 item 2, TASK-0571
         new("screw.removed", Fields(("screwId", "guid"))), // ADR-0255 item 2, TASK-0571
+        new("hardware.created", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
+        new("hardware.changed", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
+        new("hardware.removed", Fields(("hardwareId", "guid"))), // ADR-0876 item 2, TASK-1737
         new("fit.created", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.changed", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.removed", Fields(("fitId", "guid"))), // ADR-0298 item 1, TASK-0659

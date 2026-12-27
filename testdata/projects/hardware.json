@@ -1,0 +1,1354 @@
+{
+  "Version": 15,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "fc7cd351-b86e-4466-9971-a4add0047fda"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": "bought",
+      "Origin": {
+        "Id": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "fc7cd351-b86e-4466-9971-a4add0047fda"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Hardware": [
+    {
+      "Id": "1b774a1f-5097-4867-b8a7-16409faa6996",
+      "Kind": "screw",
+      "SheetId": "3cca5db5-5de7-4251-8500-230da833d5be",
+      "Size": "M5",
+      "Length": 16,
+      "BodyId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+      "Hole": {
+        "FeatureId": "fc7cd351-b86e-4466-9971-a4add0047fda",
+        "Element": "wall",
+        "ItemId": null
+      },
+      "Seat": {
+        "FeatureId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+        "Element": "-z",
+        "ItemId": null
+      },
+      "Offset": 0,
+      "Turn": null,
+      "Flip": false
+    },
+    {
+      "Id": "897f4f75-dede-43e3-a3d9-b63eb1cffff9",
+      "Kind": "washer",
+      "SheetId": "77ac0164-6335-404c-820c-2b8d03f9479a",
+      "Size": "M5",
+      "Length": null,
+      "BodyId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+      "Hole": {
+        "FeatureId": "fc7cd351-b86e-4466-9971-a4add0047fda",
+        "Element": "wall",
+        "ItemId": null
+      },
+      "Seat": {
+        "FeatureId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+        "Element": "\u002Bz",
+        "ItemId": null
+      },
+      "Offset": 0,
+      "Turn": null,
+      "Flip": false
+    },
+    {
+      "Id": "f0a82295-3909-4255-a9f9-1153f68a8bf1",
+      "Kind": "nut",
+      "SheetId": "c6518e94-d3b4-47a6-b736-5cb790d2fe19",
+      "Size": "M5",
+      "Length": null,
+      "BodyId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+      "Hole": {
+        "FeatureId": "fc7cd351-b86e-4466-9971-a4add0047fda",
+        "Element": "wall",
+        "ItemId": null
+      },
+      "Seat": {
+        "FeatureId": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+        "Element": "\u002Bz",
+        "ItemId": null
+      },
+      "Offset": 2,
+      "Turn": {
+        "X": 0,
+        "Y": 3,
+        "Z": 1
+      },
+      "Flip": true
+    }
+  ],
+  "Fits": [],
+  "DataSheets": [
+    {
+      "Id": "2ef8e10b-4380-4dd8-8919-edaf5267e5a9",
+      "Family": "fastener",
+      "Key": "insert-ruthex-rx",
+      "Version": 1,
+      "Name": "Threaded insert ruthex RX, long model",
+      "Hash": "b0861aff2c626fc817c2a877c404009608a66fd4e802fecf915b5da02280804f",
+      "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022insert\u0022,\r\n  \u0022key\u0022: \u0022insert-ruthex-rx\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Threaded insert ruthex RX, long model\u0022,\r\n  \u0022maker\u0022: \u0022ruthex\u0022,\r\n  \u0022reference\u0022: \u0022RX, long model (M4: RX-M4x8.1)\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00224.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00225.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00226.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00228.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00221.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00222.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00222.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00223.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00225.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00228.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00229.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u002212.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022Shop page of the insert RX-M4x8.1, with the table of the maker\u0022,\u0022link\u0022:\u0022https://www.3djake.uk/ruthex/threaded-inserts-m4-50-pieces\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+      "Changes": []
+    },
+    {
+      "Id": "3cca5db5-5de7-4251-8500-230da833d5be",
+      "Family": "fastener",
+      "Key": "iso-4762",
+      "Version": 1,
+      "Name": "Socket head cap screw ISO 4762",
+      "Hash": "f187fb7bbffe39258a7289a4e869ed3908632c68c7f37322084bb51092836385",
+      "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022screw\u0022,\r\n  \u0022key\u0022: \u0022iso-4762\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Socket head cap screw ISO 4762\u0022,\r\n  \u0022standard\u0022: \u0022ISO 4762\u0022,\r\n  \u0022edition\u0022: \u00222004\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00226\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00225.32\u0022,\u0022value\u0022:\u00225.50\u0022,\u0022high\u0022:\u00225.68\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00226.78\u0022,\u0022value\u0022:\u00227.00\u0022,\u0022high\u0022:\u00227.22\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00228.28\u0022,\u0022value\u0022:\u00228.50\u0022,\u0022high\u0022:\u00228.72\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00229.78\u0022,\u0022value\u0022:\u002210.00\u0022,\u0022high\u0022:\u002210.22\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00225.07\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00226.53\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00228.03\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00229.38\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00226\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00222.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00221.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00222\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00222.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.8\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00221\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00225.76\u0022,\u0022high\u0022:\u00226.24\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u00226\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00227.71\u0022,\u0022high\u0022:\u00228.29\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u00228\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00229.71\u0022,\u0022high\u0022:\u002210.29\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002210\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002211.65\u0022,\u0022high\u0022:\u002212.35\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002212\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002215.65\u0022,\u0022high\u0022:\u002216.35\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002216\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002219.58\u0022,\u0022high\u0022:\u002220.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002220\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002224.58\u0022,\u0022high\u0022:\u002225.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002225\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002229.58\u0022,\u0022high\u0022:\u002230.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002230\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002234.5\u0022,\u0022high\u0022:\u002235.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002235\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002239.5\u0022,\u0022high\u0022:\u002240.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002240\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002244.5\u0022,\u0022high\u0022:\u002245.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002245\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002249.5\u0022,\u0022high\u0022:\u002250.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002250\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002254.4\u0022,\u0022high\u0022:\u002255.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002255\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002259.4\u0022,\u0022high\u0022:\u002260.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002260\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022ISO 4762:2004, public sample\u0022,\u0022link\u0022:\u0022https://cdn.standards.iteh.ai/samples/34460/06335046afaf46fb8e84d91a3eda001d/ISO-4762-2004.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+      "Changes": []
+    },
+    {
+      "Id": "77ac0164-6335-404c-820c-2b8d03f9479a",
+      "Family": "fastener",
+      "Key": "iso-7089",
+      "Version": 1,
+      "Name": "Plain washer ISO 7089",
+      "Hash": "ec9b99faf551397998c86cbd5a5e8a01053c772e642ed456481aa8496ecdd384",
+      "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022washer\u0022,\r\n  \u0022key\u0022: \u0022iso-7089\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Plain washer ISO 7089\u0022,\r\n  \u0022standard\u0022: \u0022ISO 7089\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00223.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00224.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00225.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00226.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u00227\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u00229\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u002210\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u002212\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00226.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00228.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00229.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u002211.57\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00220.55\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00220.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00221.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00221.8\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022bd_warehouse, open tables (Apache-2.0), compared with a second table\u0022,\u0022link\u0022:\u0022https://github.com/gumyr/bd_warehouse\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+      "Changes": []
+    },
+    {
+      "Id": "c6518e94-d3b4-47a6-b736-5cb790d2fe19",
+      "Family": "fastener",
+      "Key": "iso-4032",
+      "Version": 1,
+      "Name": "Hexagon nut ISO 4032",
+      "Hash": "77373f48dca9a4c99e19b883a44ae20a68db76d2afce858212c6cf85742969dc",
+      "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022nut\u0022,\r\n  \u0022key\u0022: \u0022iso-4032\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Hexagon nut ISO 4032\u0022,\r\n  \u0022standard\u0022: \u0022ISO 4032\u0022,\r\n  \u0022edition\u0022: \u00221999\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00225.32\u0022,\u0022high\u0022:\u00225.50\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00226.78\u0022,\u0022high\u0022:\u00227.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00227.78\u0022,\u0022high\u0022:\u00228.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00229.78\u0022,\u0022high\u0022:\u002210.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00226.01\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00227.66\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00228.79\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u002211.05\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00222.15\u0022,\u0022high\u0022:\u00222.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00222.9\u0022,\u0022high\u0022:\u00223.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.4\u0022,\u0022high\u0022:\u00224.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.9\u0022,\u0022high\u0022:\u00225.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.7\u0022,\u0022high\u0022:\u00225.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6, edition 2013\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022One table only, fasten.it, 2013. A pocket uses 5.2, and the thread in contact uses 4.7.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00224.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00225.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00226.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00228.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022ISO 4032:1999, public sample\u0022,\u0022link\u0022:\u0022https://cdn.standards.iteh.ai/samples/26382/0f8d850e82f741f5b13e5ed78b236426/ISO-4032-1999.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022title\u0022:\u0022ISO 4032, table of fasten.it, 2013\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+      "Changes": []
+    }
+  ],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "MotionConditions": null,
+  "MotionTrials": [],
+  "ContactShapes": [],
+  "Components": [],
+  "Connections": [],
+  "WirePaths": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "SavedViews": [],
+  "Makings": [],
+  "Shapes": {
+    "fc7cd351-b86e-4466-9971-a4add0047fda": {
+      "Box": {
+        "MinX": -20,
+        "MinY": -20,
+        "MinZ": -5,
+        "MaxX": 20,
+        "MaxY": 20,
+        "MaxZ": 5
+      },
+      "Mass": {
+        "Volume": 15717.256661176918,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "bb3311529558f7b91c2242fc6bdf4ddc9bce79f897542537f1371100f8a59aa2"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "fc7cd351-b86e-4466-9971-a4add0047fda",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "bought",
+        "Source": null,
+        "Origin": {
+          "Id": "5cbc0858-6f76-497c-b7a5-e553399757a5",
+          "Kind": "Box"
+        },
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": [
+      {
+        "Sheet": {
+          "Id": "c6518e94-d3b4-47a6-b736-5cb790d2fe19",
+          "Family": "fastener",
+          "Key": "iso-4032",
+          "Version": 1,
+          "Name": "Hexagon nut ISO 4032",
+          "Hash": "77373f48dca9a4c99e19b883a44ae20a68db76d2afce858212c6cf85742969dc",
+          "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022nut\u0022,\r\n  \u0022key\u0022: \u0022iso-4032\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Hexagon nut ISO 4032\u0022,\r\n  \u0022standard\u0022: \u0022ISO 4032\u0022,\r\n  \u0022edition\u0022: \u00221999\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00225.32\u0022,\u0022high\u0022:\u00225.50\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00226.78\u0022,\u0022high\u0022:\u00227.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00227.78\u0022,\u0022high\u0022:\u00228.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022flats\u0022,\u0022low\u0022:\u00229.78\u0022,\u0022high\u0022:\u002210.00\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00226.01\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00227.66\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u00228.79\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022corners\u0022,\u0022low\u0022:\u002211.05\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00222.15\u0022,\u0022high\u0022:\u00222.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00222.9\u0022,\u0022high\u0022:\u00223.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.4\u0022,\u0022high\u0022:\u00224.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.9\u0022,\u0022high\u0022:\u00225.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022low\u0022:\u00224.7\u0022,\u0022high\u0022:\u00225.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6, edition 2013\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022One table only, fasten.it, 2013. A pocket uses 5.2, and the thread in contact uses 4.7.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00224.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00225.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00226.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00228.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4032:1999, public sample.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022ISO 4032:1999, public sample\u0022,\u0022link\u0022:\u0022https://cdn.standards.iteh.ai/samples/26382/0f8d850e82f741f5b13e5ed78b236426/ISO-4032-1999.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022title\u0022:\u0022ISO 4032, table of fasten.it, 2013\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "4.6",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "5.9",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "6.9",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "8.9",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "corners",
+            "Value": null,
+            "Low": "6.01",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "corners",
+            "Value": null,
+            "Low": "7.66",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "corners",
+            "Value": null,
+            "Low": "8.79",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "corners",
+            "Value": null,
+            "Low": "11.05",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "flats",
+            "Value": null,
+            "Low": "5.32",
+            "High": "5.50",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "flats",
+            "Value": null,
+            "Low": "6.78",
+            "High": "7.00",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "flats",
+            "Value": null,
+            "Low": "7.78",
+            "High": "8.00",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "flats",
+            "Value": null,
+            "Low": "9.78",
+            "High": "10.00",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": "2.15",
+            "High": "2.4",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": "2.9",
+            "High": "3.2",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": "4.4",
+            "High": "4.7",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": "4.9",
+            "High": "5.2",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4032:1999, public sample.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": "4.7",
+            "High": "5.0",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6, edition 2013",
+            "State": "unconfirmed",
+            "Source": "One table only, fasten.it, 2013. A pocket uses 5.2, and the thread in contact uses 4.7.",
+            "Date": "2026-12-24"
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "3cca5db5-5de7-4251-8500-230da833d5be",
+          "Family": "fastener",
+          "Key": "iso-4762",
+          "Version": 1,
+          "Name": "Socket head cap screw ISO 4762",
+          "Hash": "f187fb7bbffe39258a7289a4e869ed3908632c68c7f37322084bb51092836385",
+          "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022screw\u0022,\r\n  \u0022key\u0022: \u0022iso-4762\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Socket head cap screw ISO 4762\u0022,\r\n  \u0022standard\u0022: \u0022ISO 4762\u0022,\r\n  \u0022edition\u0022: \u00222004\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022diameter\u0022,\u0022value\u0022:\u00226\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00225.32\u0022,\u0022value\u0022:\u00225.50\u0022,\u0022high\u0022:\u00225.68\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00226.78\u0022,\u0022value\u0022:\u00227.00\u0022,\u0022high\u0022:\u00227.22\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00228.28\u0022,\u0022value\u0022:\u00228.50\u0022,\u0022high\u0022:\u00228.72\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022head\u0022,\u0022low\u0022:\u00229.78\u0022,\u0022value\u0022:\u002210.00\u0022,\u0022high\u0022:\u002210.22\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00225.07\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00226.53\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00228.03\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022bearingFace\u0022,\u0022low\u0022:\u00229.38\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022height\u0022,\u0022high\u0022:\u00226\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00222.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00224\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022key\u0022,\u0022value\u0022:\u00225\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00221.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00222\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00222.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022keyDepth\u0022,\u0022low\u0022:\u00223\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00220.8\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022pitch\u0022,\u0022value\u0022:\u00221\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00225.76\u0022,\u0022high\u0022:\u00226.24\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u00226\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00227.71\u0022,\u0022high\u0022:\u00228.29\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u00228\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u00229.71\u0022,\u0022high\u0022:\u002210.29\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002210\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002211.65\u0022,\u0022high\u0022:\u002212.35\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002212\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002215.65\u0022,\u0022high\u0022:\u002216.35\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002216\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002219.58\u0022,\u0022high\u0022:\u002220.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002220\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002224.58\u0022,\u0022high\u0022:\u002225.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002225\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002229.58\u0022,\u0022high\u0022:\u002230.42\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002230\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002234.5\u0022,\u0022high\u0022:\u002235.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002235\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002239.5\u0022,\u0022high\u0022:\u002240.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002240\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002244.5\u0022,\u0022high\u0022:\u002245.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002245\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002249.5\u0022,\u0022high\u0022:\u002250.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002250\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002254.4\u0022,\u0022high\u0022:\u002255.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002255\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022low\u0022:\u002259.4\u0022,\u0022high\u0022:\u002260.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u002260\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022ISO 4762:2004, public sample, table 1.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022ISO 4762:2004, public sample\u0022,\u0022link\u0022:\u0022https://cdn.standards.iteh.ai/samples/34460/06335046afaf46fb8e84d91a3eda001d/ISO-4762-2004.pdf\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "5.07",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "6.53",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "8.03",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "bearingFace",
+            "Value": null,
+            "Low": "9.38",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "diameter",
+            "Value": "3",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "diameter",
+            "Value": "4",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "diameter",
+            "Value": "5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "diameter",
+            "Value": "6",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "head",
+            "Value": "5.50",
+            "Low": "5.32",
+            "High": "5.68",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "head",
+            "Value": "7.00",
+            "Low": "6.78",
+            "High": "7.22",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "head",
+            "Value": "8.50",
+            "Low": "8.28",
+            "High": "8.72",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "head",
+            "Value": "10.00",
+            "Low": "9.78",
+            "High": "10.22",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1. The value is the largest smooth head, and the high side is the largest knurled head.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": null,
+            "High": "3",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": null,
+            "High": "4",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": null,
+            "High": "5",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "height",
+            "Value": null,
+            "Low": null,
+            "High": "6",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "key",
+            "Value": "2.5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "key",
+            "Value": "3",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "key",
+            "Value": "4",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "key",
+            "Value": "5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "keyDepth",
+            "Value": null,
+            "Low": "1.3",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "keyDepth",
+            "Value": null,
+            "Low": "2",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "keyDepth",
+            "Value": null,
+            "Low": "2.5",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "keyDepth",
+            "Value": null,
+            "Low": "3",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "9.71",
+            "High": "10.29",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "10",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "11.65",
+            "High": "12.35",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "12",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "15.65",
+            "High": "16.35",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "16",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "19.58",
+            "High": "20.42",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "20",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "24.58",
+            "High": "25.42",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "25",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "29.58",
+            "High": "30.42",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "30",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "34.5",
+            "High": "35.5",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "35",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "39.5",
+            "High": "40.5",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "40",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "44.5",
+            "High": "45.5",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "45",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "49.5",
+            "High": "50.5",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "50",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "54.4",
+            "High": "55.6",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "55",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "5.76",
+            "High": "6.24",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "59.4",
+            "High": "60.6",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "60",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": null,
+            "Low": "7.71",
+            "High": "8.29",
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "8",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "pitch",
+            "Value": "0.5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "pitch",
+            "Value": "0.7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "pitch",
+            "Value": "0.8",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "pitch",
+            "Value": "1",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "ISO 4762:2004, public sample, table 1.",
+            "Date": "2026-12-24"
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "77ac0164-6335-404c-820c-2b8d03f9479a",
+          "Family": "fastener",
+          "Key": "iso-7089",
+          "Version": 1,
+          "Name": "Plain washer ISO 7089",
+          "Hash": "ec9b99faf551397998c86cbd5a5e8a01053c772e642ed456481aa8496ecdd384",
+          "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022washer\u0022,\r\n  \u0022key\u0022: \u0022iso-7089\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Plain washer ISO 7089\u0022,\r\n  \u0022standard\u0022: \u0022ISO 7089\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00223.2\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00224.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00225.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00226.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u00227\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u00229\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u002210\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022value\u0022:\u002212\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00226.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00228.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u00229.64\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022outside\u0022,\u0022low\u0022:\u002211.57\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6, smallest\u0022,\u0022state\u0022:\u0022unconfirmed\u0022,\u0022source\u0022:\u0022Calculated with IT14. The class h14 was not read in ISO 7089.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00220.55\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00220.9\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00221.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022thickness\u0022,\u0022value\u0022:\u00221.8\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022standard\u0022,\u0022source\u0022:\u0022Two tables that agree.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022bd_warehouse, open tables (Apache-2.0), compared with a second table\u0022,\u0022link\u0022:\u0022https://github.com/gumyr/bd_warehouse\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "hole",
+            "Value": "3.2",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "4.3",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "5.3",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "6.4",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": "7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": null,
+            "Low": "6.64",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3, smallest",
+            "State": "unconfirmed",
+            "Source": "Calculated with IT14. The class h14 was not read in ISO 7089.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": "9",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": null,
+            "Low": "8.64",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4, smallest",
+            "State": "unconfirmed",
+            "Source": "Calculated with IT14. The class h14 was not read in ISO 7089.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": "10",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": null,
+            "Low": "9.64",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5, smallest",
+            "State": "unconfirmed",
+            "Source": "Calculated with IT14. The class h14 was not read in ISO 7089.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": "12",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "outside",
+            "Value": null,
+            "Low": "11.57",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6, smallest",
+            "State": "unconfirmed",
+            "Source": "Calculated with IT14. The class h14 was not read in ISO 7089.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "thickness",
+            "Value": "0.55",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "thickness",
+            "Value": "0.9",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "thickness",
+            "Value": "1.1",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "thickness",
+            "Value": "1.8",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "standard",
+            "Source": "Two tables that agree.",
+            "Date": "2026-12-24"
+          }
+        ]
+      },
+      {
+        "Sheet": {
+          "Id": "2ef8e10b-4380-4dd8-8919-edaf5267e5a9",
+          "Family": "fastener",
+          "Key": "insert-ruthex-rx",
+          "Version": 1,
+          "Name": "Threaded insert ruthex RX, long model",
+          "Hash": "b0861aff2c626fc817c2a877c404009608a66fd4e802fecf915b5da02280804f",
+          "Text": "{\r\n  \u0022format\u0022: 1,\r\n  \u0022family\u0022: \u0022fastener\u0022,\r\n  \u0022kind\u0022: \u0022insert\u0022,\r\n  \u0022key\u0022: \u0022insert-ruthex-rx\u0022,\r\n  \u0022version\u0022: 1,\r\n  \u0022name\u0022: \u0022Threaded insert ruthex RX, long model\u0022,\r\n  \u0022maker\u0022: \u0022ruthex\u0022,\r\n  \u0022reference\u0022: \u0022RX, long model (M4: RX-M4x8.1)\u0022,\r\n  \u0022values\u0022: [\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00224.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00225.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00226.4\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022hole\u0022,\u0022value\u0022:\u00228.0\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00221.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00222.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00222.6\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022wall\u0022,\u0022low\u0022:\u00223.3\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00225.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M3\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00228.1\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M4\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u00229.5\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M5\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022},\r\n    {\u0022key\u0022:\u0022length\u0022,\u0022value\u0022:\u002212.7\u0022,\u0022unit\u0022:\u0022mm\u0022,\u0022condition\u0022:\u0022M6\u0022,\u0022state\u0022:\u0022sheet\u0022,\u0022source\u0022:\u0022Table of the maker on a shop page. The hole is the column D3.\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ],\r\n  \u0022sources\u0022: [\r\n    {\u0022title\u0022:\u0022Shop page of the insert RX-M4x8.1, with the table of the maker\u0022,\u0022link\u0022:\u0022https://www.3djake.uk/ruthex/threaded-inserts-m4-50-pieces\u0022,\u0022date\u0022:\u00222026-12-24\u0022}\r\n  ]\r\n}\r\n",
+          "Changes": []
+        },
+        "Values": [
+          {
+            "Key": "hole",
+            "Value": "4.0",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "5.6",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "6.4",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "hole",
+            "Value": "8.0",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": "5.7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": "8.1",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": "9.5",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "length",
+            "Value": "12.7",
+            "Low": null,
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "wall",
+            "Value": null,
+            "Low": "1.6",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M3",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "wall",
+            "Value": null,
+            "Low": "2.1",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M4",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "wall",
+            "Value": null,
+            "Low": "2.6",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M5",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          },
+          {
+            "Key": "wall",
+            "Value": null,
+            "Low": "3.3",
+            "High": null,
+            "Text": null,
+            "Unit": "mm",
+            "Condition": "M6",
+            "State": "sheet",
+            "Source": "Table of the maker on a shop page. The hole is the column D3.",
+            "Date": "2026-12-24"
+          }
+        ]
+      }
+    ]
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "fc7cd351-b86e-4466-9971-a4add0047fda",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

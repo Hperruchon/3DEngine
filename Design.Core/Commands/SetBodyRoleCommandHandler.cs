@@ -49,7 +49,7 @@ public sealed class SetBodyRoleCommandHandler : ICommandHandler, ICommandEncoder
     {
         var set = (SetBodyRoleCommand)command;
         if (!BodyRecord.Roles.Contains(set.Role))
-            return Failure(DiagnosticCodes.ValBodyRoleInvalid, $"The role '{set.Role}' is not a role of a body: print, context or excluded (ADR-0197 item 1).");
+            return Failure(DiagnosticCodes.ValBodyRoleInvalid, $"The role '{set.Role}' is not a role of a body: print, context, excluded or bought (ADR-0197 item 1, ADR-0876 item 5).");
         if (document.Bodies.FirstOrDefault(body => body.Handle.Id == set.BodyId) is not { } body)
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{set.BodyId}' exists in the Document.");
 

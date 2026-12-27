@@ -137,6 +137,9 @@ public static class HandlerCatalog
         new AddSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
         new SetSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
         new RemoveSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
+        new AddHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
+        new SetHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
+        new RemoveHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
         new AddTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new SetTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new RemoveTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
@@ -219,6 +222,7 @@ public static class HandlerCatalog
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
         new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
+        new GetHardwareQueryHandler(), // ADR-0876 item 4, TASK-1737
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
         new GetMotionConditionsQueryHandler(), // ADR-0854 item 1, TASK-1700

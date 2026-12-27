@@ -82,7 +82,7 @@ public static class DiagnosticCodes
     // ADR-0028 item 3: a name of a body that breaks the rules of a name.
     public const string ValBodyNameInvalid = "E-VAL-BODY-NAME-INVALID";
 
-    // ADR-0197 item 2 (phase P14, TASK-0494): a role that is not print, context or excluded.
+    // ADR-0197 item 2 (phase P14, TASK-0494): a role that is not print, context, excluded or bought.
     public const string ValBodyRoleInvalid = "E-VAL-BODY-ROLE-INVALID";
 
     // ADR-0015 item 6: a log entry of another backend than the backend of the replay.
@@ -318,6 +318,11 @@ public static class DiagnosticCodes
     public const string ScrewIdInUse = "E-SCREW-ID-IN-USE";
     public const string ScrewNotFound = "E-SCREW-NOT-FOUND";
     public const string ScrewInvalid = "E-SCREW-INVALID";
+
+    // ADR-0876 items 2 and 3 (row B11.4, TASK-1737): the hardware.
+    public const string HardwareIdInUse = "E-HARDWARE-ID-IN-USE";
+    public const string HardwareNotFound = "E-HARDWARE-NOT-FOUND";
+    public const string HardwareInvalid = "E-HARDWARE-INVALID";
 
     // ADR-0298 item 2 (row B1.1, TASK-0659): the commands of the function of a gap.
     public const string FitIdInUse = "E-FIT-ID-IN-USE";
