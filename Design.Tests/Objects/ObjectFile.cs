@@ -24,14 +24,17 @@ internal sealed class ObjectFile : IDisposable
     private readonly Dictionary<string, double> _volumes = [];
     private readonly Dictionary<string, object> _answers = [];
     private readonly bool _family;
+    private readonly bool _exact;
+    private readonly List<string> _differences = [];
 
-    private ObjectFile(string name, string? fault)
+    private ObjectFile(string name, string? fault, bool commands)
     {
+        _exact = !commands;
         _good = Read(name);
         _fault = fault is null ? null : _good.GetProperty("faults").EnumerateArray().Single(entry => entry.GetProperty("fault").GetString() == fault);
         foreach (var step in Lines("steps").Values)
             _steps.Add(step.GetProperty("name").GetString()!, step);
-        _family = name == "box-1" && Texts(_steps["lid"], "less").Contains("near slit")
+        _family = (name == "box-1" || commands) && Texts(_steps["lid"], "less").Contains("near slit")
             && !(_fault is { } entry && entry.TryGetProperty("steps", out var changed) && changed.EnumerateArray().Any(step => step.GetProperty("name").GetString() is "outside" or "free room" or "groove" or "plate"));
     }
 
@@ -47,13 +50,22 @@ internal sealed class ObjectFile : IDisposable
 
     public Guid Joint { get; private set; }
 
+    // Row B5.9: the lid commands put the bump and the finger notch at their own place, so a drawn set can differ from them.
+    public IReadOnlyList<string> Differences => _differences;
+
+    public static bool ByCommands(string name, string? fault)
+    {
+        using var file = new ObjectFile(name, fault, commands: true);
+        return file._family;
+    }
+
     public void Dispose() => _objects.Dispose();
 
     public static JsonElement Read(string name) => JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Objects", "Cases", name + ".json")).RootElement;
 
-    public static async Task<ObjectFile> Made(string name, string? fault = null)
+    public static async Task<ObjectFile> Made(string name, string? fault = null, bool commands = false)
     {
-        var file = new ObjectFile(name, fault);
+        var file = new ObjectFile(name, fault, commands);
         var parts = file._good.GetProperty("parts").EnumerateObject().ToArray();
         foreach (var part in parts)
             await file.Step(part.Name);
@@ -175,7 +187,13 @@ internal sealed class ObjectFile : IDisposable
 
         var (made, asked) = (await _objects.Solid(body), await _objects.Solid(drawn));
         foreach (var more in new[] { PlanarBoolean.Subtract(made, asked), PlanarBoolean.Subtract(asked, made) })
-            Assert.InRange(more?.Volume().ToDouble() ?? 0, 0, 1e-6);
+        {
+            var volume = more?.Volume().ToDouble() ?? 0;
+            Assert.InRange(volume, 0, _exact ? 1e-6 : double.MaxValue);
+            if (!_exact)
+                _differences.Add(FormattableString.Invariant($"{name} of the commands and drawn {name}: {volume:0.###} mm3 are in one of them only"));
+        }
+
         Assert.Null((await _objects.Session.Apply(new RemoveBodyCommand { CommandId = Guid.NewGuid(), BodyId = drawn })).Error);
         return body;
     }

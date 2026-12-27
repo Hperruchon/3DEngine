@@ -1,0 +1,59 @@
+{
+  "about": "Row B5.9, big stop 1. The second set of box 1: the same kinds as the first set, other numbers. A fresh agent wrote each answer from docs/design/objects.md, sections 3 and 4, and from its own calculation, before it read the calculation code and before the run. Nobody changes an answer here after the run.",
+  "form": {"frame":"mm. Back outer face x 0, front x 106.4, y 0 to 66.4, floor z 0. The lid opens to +x.","steps":"Each step makes the body of its name. block: [x0, x1, y0, y1, z0, z1]. bar: [diameter, x, y, z0, z1], along z. prism: corners [x, y], with z: [z0, z1]. from, plus, less: the body from, then the union with each of plus, then the cut of each of less.","faces":"[body, x, y, z, nx, ny, nz]: the face of the body at the point, with its normal outside the body.","faults":"The steps, the functions and the material of a fault take the place of the ones with the same name. A step with a new name is a new step."},
+  "parts": {"box":"Boîte","lid":"Couvercle"},
+  "material": {"sheet":"pla-basic","filling":"full"},
+  "steps": [
+    {"name":"outside","block":[0,126.8,0,54.8,0,29.12]},
+    {"name":"free room","block":[3.4,123.4,3.4,51.4,2,32]},
+    {"name":"groove","block":[1.7,130,1.7,53.1,24,26.72]},
+    {"name":"opening","block":[120,130,3.4,51.4,24,32]},
+    {"name":"near bump","prism":[[4.4,1.4],[7,1.4],[7,1.7],[5.9,2.8],[5.5,2.8],[4.4,1.7]],"z":[23.8,26.72]},
+    {"name":"far bump","prism":[[4.4,53.4],[4.4,53.1],[5.5,52],[5.9,52],[7,53.1],[7,53.4]],"z":[23.8,26.72]},
+    {"name":"box with no bumps","from":"outside","less":["free room","groove","opening"]},
+    {"name":"box","from":"box with no bumps","plus":["near bump","far bump"]},
+    {"name":"plate","block":[1.7,126.8,1.865,52.935,24,26.6]},
+    {"name":"near slit","block":[0,59.9,7.065,8.865,22,30]},
+    {"name":"near round","bar":[5.2,59.9,9.665,22,30]},
+    {"name":"near notch","block":[3.9,7.3,-1,3.365,22,30]},
+    {"name":"far slit","block":[0,59.9,45.935,47.735,22,30]},
+    {"name":"far round","bar":[5.2,59.9,45.135,22,30]},
+    {"name":"far notch","block":[3.9,7.3,51.435,60,22,30]},
+    {"name":"finger notch","block":[98,110,18.4,36.4,25.5,30]},
+    {"name":"lid","from":"plate","less":["near slit","near round","near notch","far slit","far round","far notch","finger notch"]}
+  ],
+  "functions": [
+    {"name":"sides","function":"slide-wide","faces":[["lid",90,1.865,25.3,0,-1,0],["box",90,1.7,25.3,0,1,0],["lid",90,52.935,25.3,0,1,0],["box",90,53.1,25.3,0,-1,0]]},
+    {"name":"height","function":"slide-wide","faces":[["lid",90,2.6,26.6,0,0,1],["box",90,2.6,26.72,0,0,-1],["lid",90,2.6,24,0,0,-1],["box",90,2.6,24,0,0,1]]},
+    {"name":"back end","function":"rest","faces":[["lid",1.7,27.4,25.3,-1,0,0],["box",1.7,27.4,25.3,1,0,0]]}
+  ],
+  "joint": {"name":"slide","kind":"slider","parent":["box",126.8,27.4,10,1,0,0],"child":"lid","lower":0,"upper":125.1},
+  "limits": {"wall":1.2,"gap":0.07},
+  "answers": [
+    {"name":"box: volume","unit":"mm3","value":43927.712,"tolerance":0.001,"how":"126.8 x 54.8 x 29.12 - 120 x 48 x 22 - 125.1 x 51.4 x 2.72 - 123.4 x 48 x 2.4 + 2 x 1.65 x 2.72"},
+    {"name":"lid: volume","unit":"mm3","value":15708.688428,"tolerance":0.2,"how":"2.6 x (125.1 x 51.07 - 2 x (122.734572 + 5.1)) - 12 x 18 x 1.1. The facets of a round change it by at most the tolerance"},
+    {"name":"lid: weight","unit":"N","value":0.191087,"tolerance":0.0000024,"how":"volume x 1.24 g/cm3 x 9.81"},
+    {"name":"box: thinnest wall","unit":"mm","value":1.7,"tolerance":0.000001,"how":"behind the groove"},
+    {"name":"lid: thinnest wall","unit":"mm","value":1.5,"tolerance":0.000001,"how":"under the finger notch"},
+    {"name":"sides: total gap","unit":"mm","value":0.33,"tolerance":1e-9,"range":[0.14,0.52],"verdict":"good","how":"51.4 - 51.07"},
+    {"name":"height: total gap","unit":"mm","value":0.12,"tolerance":1e-9,"range":[0.06,0.18],"sides":[0,0.12],"verdict":"good","how":"2.72 - 2.6. The lower faces touch at z 24"},
+    {"name":"back end: gap","unit":"mm","value":0,"tolerance":1e-9,"verdict":"good","how":"both faces are at x 1.7"},
+    {"name":"both parts on a plate of 256 x 256","verdict":"good","how":"126.8 x 54.8 and 125.1 x 51.07"},
+    {"name":"slide: way out","drawn":"not-verified","unit":"mm","value":125.1,"tolerance":1e-9,"how":"126.8 - 1.7"},
+    {"name":"slide: overlap of a hook and its bump","drawn":"not-verified","unit":"mm","value":0.935,"tolerance":1e-9,"how":"2.8 - 1.865"},
+    {"name":"slide: way before a hook touches","drawn":"not-verified","unit":"mm","value":0.665,"tolerance":1e-9,"how":"4.4 + 0.165 - 3.9"},
+    {"name":"order","verdict":"good","drawn":"not-verified","how":"first the box, then the lid along -x"},
+    {"name":"catch, falls","verdict":"good","how":"section 3.3 with t 5.2, L 56, o 1.1, b 2.6, printed full: 0.5115 N is 2.68 times the weight"},
+    {"name":"catch, opens","verdict":"good","how":"11.20 N, below 22.2 N"},
+    {"name":"catch, breaks","verdict":"good","how":"0.4393 %, below 0.465 %"},
+    {"name":"sag of the lips","verdict":"not-verified","how":"the only line \"pas vérifié\" of the sheet of the good box"}
+  ],
+  "faults": [
+    {"fault":"1-A","title":"The lid is 51.34 wide","verdict":"refused","steps":[{"name":"plate","block":[1.7,126.8,1.73,53.07,24,26.6]}],"functions":[{"name":"sides","function":"slide-wide","faces":[["lid",90,1.73,25.3,0,-1,0],["box",90,1.7,25.3,0,1,0],["lid",90,53.07,25.3,0,1,0],["box",90,53.1,25.3,0,-1,0]]}],"answers":[{"name":"sides: total gap","unit":"mm","value":0.06,"tolerance":1e-9,"range":[0.14,0.52],"verdict":"refused","how":"51.4 - 51.34, too tight by 0.08"}]},
+    {"fault":"1-B","title":"The lid is 50.72 wide","verdict":"refused","steps":[{"name":"plate","block":[1.7,126.8,2.04,52.76,24,26.6]}],"functions":[{"name":"sides","function":"slide-wide","faces":[["lid",90,2.04,25.3,0,-1,0],["box",90,1.7,25.3,0,1,0],["lid",90,52.76,25.3,0,1,0],["box",90,53.1,25.3,0,-1,0]]}],"answers":[{"name":"sides: total gap","unit":"mm","value":0.68,"tolerance":1e-9,"range":[0.14,0.52],"verdict":"refused","how":"51.4 - 50.72, too wide by 0.16"}]},
+    {"fault":"1-C","title":"The front wall goes up to the top, and the lid is enclosed","verdict":"refused","steps":[{"name":"groove","block":[1.7,123.4,1.7,53.1,24,26.72]},{"name":"opening","block":[120,123.4,3.4,51.4,24,32]},{"name":"plate","block":[1.7,123.4,1.865,52.935,24,26.6]}],"answers":[{"name":"order","verdict":"refused","how":"the front wall, the back, the two sides, the floor of the groove and the lips close each straight way. The answer names the front wall"}]},
+    {"fault":"1-D","title":"The groove is 2.5 deep and the lid is 52.67 wide","verdict":"refused","steps":[{"name":"groove","block":[1.7,130,0.9,53.9,24,26.72]},{"name":"near bump","prism":[[4.4,0.6],[7,0.6],[7,0.9],[5.9,2],[5.5,2],[4.4,0.9]],"z":[23.8,26.72]},{"name":"far bump","prism":[[4.4,54.2],[4.4,53.9],[5.5,52.8],[5.9,52.8],[7,53.9],[7,54.2]],"z":[23.8,26.72]},{"name":"plate","block":[1.7,126.8,1.065,53.735,24,26.6]},{"name":"near slit","block":[0,59.9,6.265,8.065,22,30]},{"name":"near round","bar":[5.2,59.9,8.865,22,30]},{"name":"near notch","block":[3.9,7.3,-1,2.565,22,30]},{"name":"far slit","block":[0,59.9,46.735,48.535,22,30]},{"name":"far round","bar":[5.2,59.9,45.935,22,30]},{"name":"far notch","block":[3.9,7.3,52.235,60,22,30]}],"functions":[{"name":"sides","function":"slide-wide","faces":[["lid",90,1.065,25.3,0,-1,0],["box",90,0.9,25.3,0,1,0],["lid",90,53.735,25.3,0,1,0],["box",90,53.9,25.3,0,-1,0]]}],"answers":[{"name":"sides: total gap","unit":"mm","value":0.33,"tolerance":1e-9,"range":[0.14,0.52],"verdict":"good","how":"53 - 52.67. Only the wall is wrong"},{"name":"box: thinnest wall","unit":"mm","value":0.9,"tolerance":0.000001,"verdict":"refused","how":"3.4 - 2.5, for at least 1.2"}]},
+    {"fault":"1-E","title":"A rib under the lid","verdict":"refused","steps":[{"name":"rib","block":[40,41.4,13.4,41.4,21,24.2]},{"name":"lid","from":"plate","plus":["rib"],"less":["near slit","near round","near notch","far slit","far round","far notch","finger notch"]}],"answers":[{"name":"slide: way before the lid stops","unit":"mm","value":82,"tolerance":0.011,"verdict":"refused","how":"123.4 - 41.4, the rib against the front wall. The check stops at a gap of at most 0.01"}]},
+    {"fault":"1-F","title":"The free width goes from 48 to 62, and the lid does not follow","verdict":"refused","steps":[{"name":"outside","block":[0,126.8,0,68.8,0,29.12]},{"name":"free room","block":[3.4,123.4,3.4,65.4,2,32]},{"name":"groove","block":[1.7,130,1.7,67.1,24,26.72]},{"name":"opening","block":[120,130,3.4,65.4,24,32]},{"name":"far bump","prism":[[4.4,67.4],[4.4,67.1],[5.5,66],[5.9,66],[7,67.1],[7,67.4]],"z":[23.8,26.72]}],"functions":[{"name":"sides","function":"slide-wide","faces":[["lid",90,1.865,25.3,0,-1,0],["box",90,1.7,25.3,0,1,0],["lid",90,52.935,25.3,0,1,0],["box",90,67.1,25.3,0,-1,0]]}],"answers":[{"name":"sides: total gap","unit":"mm","value":14.33,"tolerance":1e-9,"verdict":"refused","how":"65.4 - 51.07"}]}
+  ]
+}

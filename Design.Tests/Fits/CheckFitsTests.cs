@@ -274,14 +274,19 @@ public sealed class CheckFitsTests
     // A pin of 4 has 0.1 at its two ends. Its round side does not go past its ends, so it does not change this gap (TASK-1650). Beside a wall at 0.001,
     // the true surface can be in the wall.
     [NativeManifoldTheory]
-    [InlineData(0.05, 0.1, "good", null)]
-    [InlineData(0.05, 0.05, "good", null)]
-    [InlineData(0.05, 0.155, "good", null)]
-    [InlineData(0.001, 0.1, "not-verified", FitReason.RoundFaceNear)]
-    public async Task The_Round_Side_Of_A_Pin_Does_Not_Stop_The_Gap_Of_Its_Ends(double beside, double under, string verdict, string? reason)
+    // A round post of 14.4 in the block counts only when its own true surface can come to the pin (P0.536, ADR-0859 item 7).
+    [InlineData(0.05, 0.1, null, "good", null)]
+    [InlineData(0.05, 0.05, null, "good", null)]
+    [InlineData(0.05, 0.155, null, "good", null)]
+    [InlineData(0.001, 0.1, null, "not-verified", FitReason.RoundFaceNear)]
+    [InlineData(0.05, 0.1, 2.0, "good", null)]
+    [InlineData(0.05, 0.1, 0.001, "not-verified", FitReason.RoundFaceNear)]
+    public async Task The_Round_Side_Of_A_Pin_Does_Not_Stop_The_Gap_Of_Its_Ends(double beside, double under, double? post, string verdict, string? reason)
     {
         using var objects = new PlantedObjects();
         var block = await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 20), await objects.Block(10 - beside, 21, -1, 21, 5, 15));
+        if (post is { } far)
+            block = await objects.Joined(block, await objects.Bar(14.4, 12 + 2 + 7.2 + far, 10, 0, 20));
         var pin = await objects.Bar(4, 12, 10, 5 + under, 14.8 + under);
         await Fit(objects, FitRecord.SlideWide, await Face(objects, pin, 'z', -1, 5 + under), await Face(objects, block, 'z', 1, 5), await Face(objects, pin, 'z', 1, 14.8 + under), await Face(objects, block, 'z', -1, 15));
 

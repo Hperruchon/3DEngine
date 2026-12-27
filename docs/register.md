@@ -199,25 +199,6 @@ friction of 0.2. Our run gives it. MuJoCo gives 1.547 to 1.895 m/s, and its soft
 The second way of S7.9 (`GroundShockJudgeTests`) holds our shocks with friction.
 Exit: a judge that is not MuJoCo compares the box that bounces with a friction of 0.2, or the owner accepts the second way of S7.9.
 
-### R-0709 · Four corners of one face that slide and turn have no single load
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: P0.530, TASK-1677, `Design.Mechanics/Ground/ContactSolver.cs`, `docs/design/sheets/sol-chocs-marche.md` (section 6.5)
-A rigid face slides on four corners and turns at the same time. Three equations give four loads, so the friction that brakes the turn has many answers, 5 % apart. The solver takes another
-split from step to step, and the runs end with `NotSettled`: "not verified". Two cases show it: a high box that rocks with the friction 0.8, and a flat foot that lands with a small turn.
-Exit: the step takes one rule for the split, and the runs look at the two ends of the splits, or `docs/limits.md` names the case.
-
-### R-0711 · A machine that walks with its motors has no "good"
-- class: debt
-- opened: 2026-12-26
-- due: 2027-06-24
-- extended: no
-- refs: S7.23, ADR-0849, TASK-1692, `Design.Core/Mechanics/GroundScene.cs`
-Nobody calculates the effort of a motor in a machine that moves on the floor: its slips and its shocks change it. A motor that is too weak changes the motion. So a walk with legs stays "it depends".
-Exit: `CheckMotion` compares the effort of each motor on the floor with its sheet, for each friction, bounce and order of the shocks, or `docs/limits.md` keeps the limit.
-
 ### R-0714 · A field of the pad for the floor or for a drive cannot be emptied
 - class: debt
 - opened: 2026-12-26
@@ -244,6 +225,16 @@ Exit: the runs on the floor have the high estimate of the air too, or `docs/limi
 - refs: P0.534, ADR-0856, TASK-1699, `.github/workflows/ci.yml`
 The two jobs stopped at 20 minutes before their last test, so nothing proved these systems. Their limit is 30 minutes now. The tests are faster on the PC, but the time on GitHub is not measured.
 Exit: three complete runs of `main` need less than 15 minutes on each system, and the limit is 20 minutes again, or an ADR keeps 30 minutes.
+
+### R-0201 · The stop of the two boxes needs a new second set
+- class: risk
+- opened: 2026-12-26
+- due: 2027-01-25
+- extended: no
+- refs: B5.9, P0.536, TASK-1702, TASK-1705, ADR-0618, ADR-0859
+1. TASK-1705 corrected the two causes on the numbers that showed them. A new second set with new numbers did not run.
+2. The app does not understand a drawn catch: its way is « pas vérifié » (ADR-0859, item 1). The owner did not say yet if this is enough.
+Exit: a new second set of the two boxes passes, and the owner answers question 3 of `docs/fr/arret-boites-1.md`.
 
 ## Accepted compromises
 
@@ -462,3 +453,9 @@ only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and pa
 
 The cleanings of TASK-0653, TASK-1218 and TASK-1708 deleted the closed entries. `git show e4ded768:docs/register.md`,
 `git show c22b41cf:docs/register.md` and `git show 19c18f5a:docs/register.md` give them.
+
+### R-0709 · Four corners of one face that slide and turn have no single load
+Closed 2026-12-27 (Resolve): `docs/limits.md` names the case, as the exit asks. The answer stays "not verified".
+
+### R-0711 · A machine that walks with its motors has no "good"
+Closed 2026-12-27 (Resolve): `docs/limits.md` keeps the limit, as the exit asks. The answer stays "it depends".

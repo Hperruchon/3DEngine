@@ -348,6 +348,8 @@ internal static class TurnHandle
         {
             Travel.Reading => WindowTexts.Say("travel.reading"),
             Travel.Free => WindowTexts.Say("travel.free"),
+            // ADR-0859 item 1: two parts pass over each other, as a catch that the check does not know can do.
+            Travel.NotVerified when travel is { Shallow: [var touch, ..], WaitingJoints: null, Transmissions: null } => WindowTexts.Say("travel.shallow", Name(touch.MovingBodyId), Name(touch.FixedBodyId)),
             // ADR-0619 item 7: a limit of the calculation stopped the travel, and no part was left out.
             Travel.NotVerified when travel is { VerifiedTo: { } end, WaitingJoints: null, Transmissions: null } => WindowTexts.Say("travel.verified-to", WindowTexts.Number(Text(travel.Lower)), WindowTexts.Number(Text(end))),
             Travel.NotVerified => WindowTexts.Say("travel.not-verified"),

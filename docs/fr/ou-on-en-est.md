@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.851.
+Mis à jour le 26 décembre 2026, à la version v0.853.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -72,6 +72,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Programmer un mouvement dans la fenêtre | Fait : dans « Animer », on écrit un ordre, on attend ou on tire une pièce, et tout va dans la même liste « Ordres », comme les ordres de l'agent. La barre de lecture montre le mouvement sans rien changer au projet. Une carte dit si le mouvement est bon |
 | Un fil qui passe par une articulation : assez long, pas trop plié, et libre sur toute la course | Fait, dans la page « Dessiner le chemin » |
 | Une machine qui marche, dans la fenêtre | Fait, sur le PC et à la taille du téléphone : pour une machine posée sur le sol, « Jouer » montre le mouvement calculé, avec un rond sous chaque pied (plein : il touche, vide : en l'air, flèche et mm : il glisse). La carte donne la distance, la glissade, l'angle, l'effort du moteur le plus chargé et les 60 essais. Tu gardes deux essais pour les comparer. Une marche reste « ça dépend », jamais « bon ». Pas essayé sur le vrai téléphone |
+| Arrêt « boîtes 1 » | Pas encore réussi. Les 12 défauts sont refusés, avec le bon mot et les bonnes pièces. Mais une bonne boîte est refusée à tort, et l'autre a un « pas vérifié » de trop. [La page de l'arrêt](arret-boites-1.md) |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

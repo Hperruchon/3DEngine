@@ -77,6 +77,32 @@ internal sealed class LidCatch
         return catches;
     }
 
+    // ADR-0859 item 6: true for two bodies that both come from one cut of a lid with a catch, through each kind of step. Their overlap keeps the word of
+    // ADR-0618, also when a later step stops the arms.
+    public static Func<Guid, Guid, bool> SameCut(Document document, IEnumerable<Guid> bodies)
+    {
+        var graph = FeatureGraph.Of(document);
+        var cuts = bodies.Distinct().ToDictionary(body => body, body =>
+        {
+            var (found, seen, next) = (new HashSet<Guid>(), new HashSet<Guid>(), new Stack<Guid>([body]));
+            while (next.TryPop(out var handle))
+            {
+                if (!seen.Add(handle) || graph.Step(handle) is not { } step)
+                    continue;
+                if (step.LidCut is { } cut && LidShape.Of(cut, graph).Shape is { Arms: not null })
+                    found.Add(cut.CommandId);
+                foreach (var before in (Guid?[])[step.Skips, step.CutOfLid, .. step.Operands])
+                {
+                    if (before is { } one)
+                        next.Push(one);
+                }
+            }
+
+            return found;
+        });
+        return (a, b) => cuts[a].Overlaps(cuts[b]);
+    }
+
     // The way back from a body to the cut, through moves and through steps that keep the frame of the body, or null.
     private static Origin? Follow(FeatureGraph graph, Guid handle) => DeepWalk.Step((graph, handle), static at => Back(at.graph, at.handle));
 

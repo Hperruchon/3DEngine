@@ -147,3 +147,24 @@ The owner ordered on 2026-12-26: a file with a historic use only leaves the repo
 157 closed tasks, seven codebase reviews, 154 ledger entries (v0.682 to v0.835), the closed entries of the register and the run sheet of 2026-12-16 left. `docs/INDEX.md`, section "The old documents", gives the commit `19c18f5a`.
 The last review, the ledger from v0.836 and the tasks of these entries stay, because the gates read them. Each decision stays: a search found no decision that another one replaces in full.
 The task also puts one test of the current of a machine in the list of the slow tests, because it takes 5 to 12 seconds.
+
+## v0.852 — The boxes stop 1 ran, and it does not pass (B5.9, TASK-1702)
+
+A fresh agent wrote a second set for box 1 and the hinge box: one good version and six faults each, before the first run on the code of v0.844.
+Faults: 12 of 12 are "refusé" with the right word and parts, and no fault is "bon". The number is right for 11 of 12 as drawn, and for 12 of 12 with the lid commands.
+Good objects: box 1 as drawn is "refusé", because a drawn catch is a rigid bump. The hinge box has one "pas vérifié" too many. The stop asks for a correction, then a new second set. `done.json` does not hold B5.9.
+`eng/scenario-run box-1-set-2 [--commands]` and `hinge-box-set-2` give the lists. The judge changed after the first run: it rounds to 6 decimals and names only the parts that block.
+The kept old projects open with the same design. `CrossPlatformProbe.cs` did not change. The page is `docs/fr/arret-boites-1.md`.
+Android : pas encore vérifié. Local result on Windows. New diagnostic codes: none. Open entries: R-0201.
+
+## v0.853 — The two good boxes of the stop have no wrong answer (P0.536, TASK-1705)
+
+A drawn catch is "pas vérifié" in `CheckTravel` and `CheckAssemblyOrder`, never "bon", and the reason names « Tenu par un cran » (ADR-0859).
+The overlap must be free at rest, at most 1.125 mm deep and 10 mm long, and free again after it. Each other overlap stays "refusé". Fault 1-E gives 82 mm.
+A far round face raises no doubt on the gap of a pocket. The gap of the bits of the hinge box is "bon".
+Four expected lines of the drawn good box 1 changed to "pas vérifié". The two boxes of set 2 have 0 wrong answers. With the lid commands, box 1 keeps its four old differences.
+The review found a false "good" of the order, before the merge: a sweep past its limit opened a way. It is corrected, and a second look found nothing.
+Local result on Windows. New diagnostic codes: none. Open entries: R-0201, which waits for a new second set.
+R-0709 and R-0711 closed: `docs/limits.md` names both cases, as their exits ask.
+The run of GitHub of `1eebb81d` (v0.851) is green on Windows, macOS and Linux. Its job of the write set is red for `5dd9ce4a` only, a commit with no task (`docs/design/order.md`, section 2, step 14).
+`done.json` now holds S6.6, which its own closing left out.

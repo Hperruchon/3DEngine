@@ -33,7 +33,8 @@ public sealed record StuckPart(IReadOnlyList<Guid> BodyIds, IReadOnlyList<OrderB
 // order, each part entering against its direction. Else Steps holds the parts that leave first, and Stuck each part that stays,
 // which no move of this family takes out.
 // ADR-0305 item 5: Outcome is pass (Complete is true), fail (Stuck names a part) or undecided. An undecided order gives the steps of the bodies, and Fault
-// says why nobody knows if they are possible: a step slides between two sides with no gap, or a screw has no straight way out.
+// says why nobody knows if they are possible: a step slides between two sides with no gap, a screw has no straight way out,
+// or two bodies pass over each other as a catch can do (ADR-0859).
 public sealed record AssemblyOrderInfo(string Outcome, bool Complete, IReadOnlyList<OrderStep> Steps, IReadOnlyList<StuckPart> Stuck, string? Fault)
 {
     // ADR-0618 item 6 (row B5.5, TASK-1229): the hooks of a lid that bend past their bumps in a step. The two bodies overlap there on purpose. The order
