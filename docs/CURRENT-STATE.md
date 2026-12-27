@@ -546,3 +546,14 @@ Limits: a body with no material counts as plastic for the room under the tip, so
 Proofs: the cases C16 to C19 and C33; two planted faults caught; a second calculation outside the repository on 300,000 random screws, 0 differences, before the review (the calculation of the hold did not change after it).
 A review by another agent found a false "pass" (material under the tip in a second hole or in another body) and two other faults. All three are corrected, each with a test. A second look found three more: another screw under the tip, an own sheet with the key of the metal (both a false "pass"), and a plate in the slot of a lid. They are corrected, each with a test that fails on the old code. No review followed this last correction.
 Not checked: a cone at the bottom of the hole, the making tolerance of the hole, two close screws side by side, a truly rotated screw, other platforms.
+
+## v0.894 — A pivot turns until its sensor touches, then it stops, and the motion gets its word (S6.11, TASK-0839)
+
+`CheckMotion` follows « tourne à 90 °/s en 0,2 s », « attends Butée, au plus 2 s » and « arrête en 0,2 s » (ADR-0415). Before, such a list had no word.
+The row is cut from S6.8. The stop of the machines 2 promises « Arrête quand le capteur touche », and it needs a frozen commit that has the function.
+The turn is a place in time, so the lag, the contacts and the limits of the joint are judged as those of a move. The saved orders do not change.
+A turn past a limit, a sensor that does not touch in time and a motor that is too weak are "refused". With no stop or no time, the word is "not verified", and the card says what to add.
+The window plays such a turn with the longest wait, and it shows no place past the limit. `JointOrder.Times` left, because nobody used it.
+The methods of `CheckMotion` (10) and `CheckStrength` (3) have a new number: each kept result is out of date one time.
+Limits: a slider cannot stop at its sensor, and a released motor has no word. A late motor can still take half a minute. Not tried on the real phone.
+A fresh agent reviewed the calculation and found no false "good". Its five findings are corrected: three wrong refusals of the window before the calculation, and two faults in a change of direction.

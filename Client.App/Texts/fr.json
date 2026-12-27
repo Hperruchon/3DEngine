@@ -857,6 +857,8 @@
   "motion.why-no-motor": "Aucun moteur ne fait bouger {0}.",
   "motion.why-no-result": "Le calcul du mouvement n’arrive pas à un résultat.",
   "motion.why-no-screw": "Le moteur de {0} tourne, et rien ne change ses tours en avance.",
+  "motion.why-no-stop": "{0} tourne sans « arrête » après, repart avant de s’arrêter, ou son moteur est relâché. Le calcul ne le fait pas encore.",
+  "motion.why-no-time": "Un ordre de {0} n’a ni durée ni vitesse. Ajoute par exemple « en 0,2 s ».",
   "motion.why-no-touch-time": "L’ordre attend {0}. Rien ne dit quand ce capteur touche.",
   "motion.why-not-calculated": "Un moteur, un ressort ou une transmission agit sur une liaison qui n’est pas calculée.",
   "motion.why-not-wired": "L’ordre attend {0}. Ce capteur n’est pas branché.",

@@ -7,7 +7,7 @@ date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0410', '0412']
+amended-by: ['0410', '0412', '0415']
 enforced-by: Design.Tests/Mechanics/CheckMotionTests.cs
 notes: Row S3.6, TASK-1640. Another agent reviews it, because it changes a calculation (ADR-0614).
 ---
@@ -68,3 +68,4 @@ Next: S3.7 shows the answer in the window. S3.11 adds the air. S6.1 adds the oth
 - 2026-12-26 · TASK-1652 · Item 2: the floor has its line, and it is no longer always "not verified" (ADR-0821).
 - 2026-12-26 · TASK-0826 · Item 2: a motor that has a wire has a second line, for its voltage (ADR-0410).
 - 2026-12-26 · TASK-0829 · Item 4: a stepper with a curve has its word (ADR-0412).
+- 2026-12-27 · TASK-0839 · A turn at a speed until a stop gets a word (ADR-0415).

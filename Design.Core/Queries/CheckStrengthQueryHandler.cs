@@ -22,7 +22,7 @@ namespace Design.Core.Queries;
 public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandler, ICalculationHandler
 {
     // Another number makes each kept result out of date.
-    private const int Method = 2;
+    private const int Method = 3;
 
     // The memory that one calculation may take here (docs/design/sheets/resistance.md, section B7). It is not in the key: it changes if there is an answer, and not the answer.
     internal long MostBytes { get; set; } = OperatingSystem.IsAndroid() ? GridStudy.MostBytesOnPhone : GridStudy.MostBytesOnPc;

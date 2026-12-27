@@ -114,6 +114,100 @@ public sealed class MotionSensorTests
         }
     }
 
+    private const string TurnOn = "{'do':'turnAt','axis':'joint:@','speed':'90','speedUnit':'deg/s','in':'0.2'}";
+    private const string TurnOff = "{'do':'stop','axis':'joint:@','in':'0.2'}";
+
+    // Row S6.11, by hand: 90 deg/s is there after 0.2 s and 9 degrees, and the stop takes 0.2 s and 9 degrees too. With a touch at 0.8 s, the arm goes 9 + 54 + 9 = 72 degrees in 1 s.
+    // end is the second when the list ends, place the place of the arm then, in degrees. The arm can turn from -30 to 80 degrees.
+    [Fact]
+    public async Task A_Pivot_Turns_Until_Its_Sensor_Touches()
+    {
+        var (project, pivot, motion, stop) = await Arm("[]");
+        var joint = (await project.Session.Read((view, _) => MachineReader.Begin(
+            SectionView.Live(view), new InProcessMeshBackend(), view.Records<MotionRecord>().Single(item => item.Id == motion), CancellationToken.None))).Joints.Single(item => item.JointId == pivot);
+        MachineSensor Touch(double at) => new(stop, true, null, double.NegativeInfinity, double.PositiveInfinity, false, at, double.PositiveInfinity);
+        MachineSensor From(double degrees) => new(stop, true, pivot, degrees * SineCosine.Degree, double.PositiveInfinity, false, null, null);
+        const string Rest = "{'do':'wait','for':'0.3'}";
+        var other = TurnOn.Replace("'90'", "'-90'").Replace("'0.2'", "'0.4'");
+        (string Case, string Orders, MachineSensor Sensor, Verdict Word, string Reason, double End, double Place)[] cases =
+        [
+            ("touches at 0.8 s", $"{TurnOn},{Wait},{TurnOff}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 1, 72),
+            ("then it comes back", $"{TurnOn},{Wait},{TurnOff},{Rest},{{'do':'moveTo','axis':'joint:@','to':'0','unit':'deg','in':'1'}}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 2.3, 0),
+            ("a wait more before the stop", $"{TurnOn},{Wait},{{'do':'wait','for':'0.05'}},{TurnOff}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 1.05, 76.5),
+            ("the other way: 9 + 27, then 9 - 9 in 0.4 s, 0.3 s back, and 9 to stop", $"{TurnOn},{Wait},{other},{Rest},{TurnOff}", Touch(0.5), Verdict.Good, MotionOrders.TouchesInTime, 1.4, 0),
+            ("a speed that is almost zero is still a turn", $"{TurnOn},{Wait},{TurnOn.Replace("'90'", "'-0.000000000000000001'")},{TurnOff}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 1.2, 72),
+            ("its own place, at 45 degrees", $"{TurnOn},{Wait},{TurnOff}", From(45), Verdict.Depends, MotionOrders.OnJoint, 0.8, 54),
+            ("past the limit of the joint", $"{TurnOn},{Wait},{TurnOff}", Touch(0.9), Verdict.Refused, MotionOrders.OutOfStops, 0, 0),
+            ("past the limit, and back before the end", $"{TurnOn},{Wait},{other},{Rest},{TurnOff}", Touch(0.95), Verdict.Refused, MotionOrders.OutOfStops, 0, 0),
+            ("a sensor past the limit", $"{TurnOn},{Wait},{TurnOff}", From(85), Verdict.Refused, MotionOrders.OutOfStops, 0, 0),
+            ("no touch, and the arm passes its limit", $"{TurnOn},{Wait},{TurnOff}", Touch(5), Verdict.Refused, MotionOrders.NeverTouched, 0, 0),
+            ("no touch before the arm is at its limit", $"{TurnOn},{Wait.Replace("'2'", "'0.5'")},{TurnOff}", Touch(5), Verdict.Refused, MotionOrders.NeverTouched, 0.7, 54),
+            ("no stop", $"{TurnOn},{Wait}", Touch(0.8), Verdict.NotVerified, MotionOrders.FreeTurn, 0, 0),
+            ("a move before the stop", $"{TurnOn},{Wait},{{'do':'moveTo','axis':'joint:@','to':'0','unit':'deg','in':'1'}}", Touch(0.8), Verdict.NotVerified, MotionOrders.FreeTurn, 0, 0),
+            ("a released motor", $"{TurnOn},{Wait},{TurnOff.Replace("}", ",'then':'release'}")}", Touch(0.8), Verdict.NotVerified, MotionOrders.FreeTurn, 0, 0),
+            ("a turn with no time", $"{TurnOn.Replace(",'in':'0.2'", "")},{Wait},{TurnOff}", Touch(0.8), Verdict.NotVerified, MotionOrders.NoTime, 0, 0),
+            ("a stop with no time", $"{TurnOn},{Wait},{TurnOff.Replace(",'in':'0.2'", "")}", Touch(0.8), Verdict.NotVerified, MotionOrders.NoTime, 0, 0),
+        ];
+        foreach (var one in cases)
+        {
+            var orders = MotionOrders.Of($"[{one.Orders}]".Replace("@", pivot.ToString()).Replace("#", stop.ToString()).Replace('\'', '"'), [joint], [one.Sensor]);
+            var (word, reason) = orders.Fault is { } fault ? (orders.FaultWord, fault) : (Assert.Single(orders.Notes).Word, orders.Notes[0].Reason);
+            Assert.Equal((one.Case, one.Word, one.Reason), (one.Case, word, reason));
+            if (one.End == 0)
+                continue;
+            Assert.True(Math.Abs(one.End - orders.End) < 1e-6, $"{one.Case}: {orders.End}");
+            var order = orders.Joints.Values.Single();
+            Assert.True(Math.Abs(one.Place - (order.Wanted(orders.End, orders.End)!.Value.Value / SineCosine.Degree)) < 1e-4, one.Case);
+            // Each planned end is the end of an order: the rest inside a change of direction is not one.
+            Assert.Equal(one.Word == Verdict.Refused ? 0 : one.Case.StartsWith("then it", StringComparison.Ordinal) ? 2 : 1, order.Ends.Count());
+            // The second way: the sum of the speeds of many short steps is the place, so the place has no jump.
+            const int Steps = 20_000;
+            var sum = Enumerable.Range(0, Steps).Sum(step => order.Wanted((step + 0.5) * orders.End / Steps, (step + 0.5) * orders.End / Steps)!.Value.Speed) * orders.End / Steps;
+            Assert.True(Math.Abs(one.Place - (sum / SineCosine.Degree)) < 0.01, $"{one.Case}: {sum / SineCosine.Degree}");
+        }
+    }
+
+    // The arm has 50 g x ((60 x 60 + 10 x 10) / 12 + 25 x 25) mm2 = 0.0000467 kg.m2 about its pivot, so 90 deg/s in 0.2 s needs 0.00037 N.m. A motor of 0.0001 N.m is too weak.
+    [Theory]
+    [InlineData("0.4", "360", "0.8", "good", null)]
+    [InlineData("0.4", "360", "5", "refused", MotionOrders.NeverTouched)]
+    [InlineData("0.0001", "360", "0.8", "refused", MotionCheck.DoesNotFollow)]
+    public async Task An_Arm_That_Stops_At_Its_Sensor_Has_Its_Word(string stall, string speed, string touch, string word, string? reason)
+    {
+        var (project, _, motion, _) = await Arm($"[{TurnOn},{Wait},{TurnOff}]", stall, speed, touch);
+        var answer = (await project.Session.Query<CalculationAnswer>(new CheckMotionQuery { MotionId = motion })).Result!;
+        Assert.True(word == Verdicts.Token(answer.Verdict), string.Join('\n', answer.Lines.Select(line => $"{line.Name}: {Verdicts.Token(line.Verdict)} {line.Reason}")));
+        if (reason is not null)
+            Assert.Contains(answer.Lines, line => line.Verdict == Verdict.Refused && line.Reason!.StartsWith(reason, StringComparison.Ordinal));
+    }
+
+    // An arm of 60 mm and 50 g on a pivot along the weight, from -30 to 80 degrees, with a sensor that is connected.
+    private static async Task<(MachineReaderTests.Project Project, Guid Pivot, Guid Motion, Guid Sensor)> Arm(string orders, string stall = "0.4", string speed = "360", string touch = "0.8")
+    {
+        var project = new MachineReaderTests.Project();
+        var foot = await project.Box((0, 0, 0), (20, 20, 20));
+        var pivot = await project.Join(JointRecord.Pivot, foot, "+y", await project.Box((5, 21, 5), (60, 10, 10), "50"));
+        await project.Do(new SetJointLimitsCommand
+        {
+            JointId = pivot, LowerCos = Math.Cos(30 * SineCosine.Degree), LowerSin = -Math.Sin(30 * SineCosine.Degree), UpperCos = Math.Cos(80 * SineCosine.Degree), UpperSin = Math.Sin(80 * SineCosine.Degree),
+        });
+        await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", CheckMotionTests.Motor(stall, speed, "deg/s", stall == "0.4" ? "0.2" : stall)), JointId = pivot }, "motorId");
+        async Task<Guid> Part(string kind) => await project.Do(new AddComponentCommand
+        {
+            ComponentName = kind, SheetId = await project.Do(new AddDataSheetCommand { Sheet = WiringProject.Text(kind, "p plus, m minus") }, "sheetId"),
+        }, "componentId");
+        var (stop, battery) = (await Part("sensor"), await Part("battery"));
+        foreach (var pin in new[] { "p", "m" })
+            await project.Do(new ConnectPinsCommand { ComponentA = battery, PinA = pin, ComponentB = stop, PinB = pin }, "connectionId");
+        await project.Do(new SetComponentSettingCommand { ComponentId = stop, Key = "touchAt", Value = touch }, "componentId");
+        var motion = await project.Do(new AddMotionCommand
+        {
+            MotionName = "Swing", HeldBodyIds = foot.ToString(), WeightX = 0, WeightY = -1, WeightZ = 0, AllowedGap = 0.1, AllowedTurn = "1",
+            Orders = orders.Replace("@", pivot.ToString()).Replace("#", stop.ToString()).Replace('\'', '"'),
+        }, "motionId");
+        return (project, pivot, motion, stop);
+    }
+
     // The settings of a sensor are read when they are set. The empty reason is a value that is accepted.
     [Fact]
     public async Task A_Setting_That_Says_Nothing_Is_Refused()

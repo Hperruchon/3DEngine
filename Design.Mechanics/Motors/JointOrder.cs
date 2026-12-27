@@ -4,7 +4,8 @@ namespace Design.Mechanics.Motors;
 
 // What the program wants from one motor, part after part (docs/design/sheets/pieces-reliees.md, section 3.11). A move has three equal parts of time: it
 // speeds up, it goes at one speed, it brakes. The last part has no end: the motor holds the place, keeps the speed or stays released.
-// A program that waits for a late part, or for a sensor, is not here: each instant is known before the calculation.
+// Each instant is known before the calculation. A program that waits for a sensor gives the instant of the touch (ADR-0415), and one that waits for a late
+// part is not here.
 public sealed class JointOrder
 {
     private enum Kind
@@ -14,8 +15,9 @@ public sealed class JointOrder
         Released,
     }
 
-    // From and To are places. For a speed, To is the speed.
-    private sealed record Part(double Start, double End, Kind Kind, double From, double To);
+    // From and To are places. For a speed, To is the speed. Enters and Leaves are the speeds at the two ends of a part that turns with its place known: the
+    // speed changes evenly between them. Reverses: the joint rests at the end only to change its direction, and no order ends there.
+    private sealed record Part(double Start, double End, Kind Kind, double From, double To, double Enters = 0, double Leaves = 0, bool Reverses = false);
 
     private readonly Part[] parts;
 
@@ -26,14 +28,41 @@ public sealed class JointOrder
     // "Va à".
     public JointOrder GoTo(double place, double duration)
     {
-        if (parts[^1].Kind != Kind.Place)
+        if (parts[^1].Kind != Kind.Place || Turns)
             throw new InvalidOperationException("After a speed or a release, nobody knows the place where the move starts.");
         return Then(duration, Kind.Place, parts[^1].To, place);
     }
 
-    public JointOrder Wait(double duration) => GoTo(parts[^1].To, duration);
+    // A joint that turns goes on.
+    public JointOrder Wait(double duration) => Turns ? TurnTo(parts[^1].Leaves, duration) : GoTo(parts[^1].To, duration);
 
-    // "Tourne à". The speed 0 is "arrête".
+    // The joint turns at the end of the last part, and it goes on after it.
+    public bool Turns => parts[^1].Leaves != 0;
+
+    // "Tourne à", then "arrête" with the speed 0. The motor follows a place in time, so its lag is known (ADR-0415). A change of direction is cut where the joint
+    // rests: between two instants, a joint goes one way.
+    public JointOrder TurnTo(double speed, double duration)
+    {
+        var last = parts[^1];
+        if (last.Kind != Kind.Place)
+            throw new InvalidOperationException("After a speed or a release, nobody knows the place where the turn starts.");
+        var toRest = last.Leaves * speed < 0 ? duration * (last.Leaves / (last.Leaves - speed)) : 0;
+        // A rest that has the same double as an end of the order is not cut.
+        if (last.End + toRest > last.End && last.End + toRest < last.End + duration)
+        {
+            var rests = TurnTo(0, toRest);
+            rests.parts[^1] = rests.parts[^1] with { Reverses = true };
+            return rests.TurnTo(speed, duration - toRest);
+        }
+
+        if (last.Leaves == 0 && speed == 0)
+            return GoTo(last.To, duration);
+        var next = Then(duration, Kind.Place, last.To, last.To + (last.Leaves + speed) / 2 * duration);
+        next.parts[^1] = next.parts[^1] with { Enters = last.Leaves, Leaves = speed };
+        return next;
+    }
+
+    // The motor keeps a speed, and nobody knows the place.
     public JointOrder Turn(double speed, double duration) => Then(duration, Kind.Speed, 0, speed);
 
     // "Relâche": the motor gives nothing, and its friction and its rotor stay.
@@ -46,22 +75,20 @@ public sealed class JointOrder
         return new([.. parts, new(parts[^1].End, parts[^1].End + duration, kind, from, to)]);
     }
 
-    // The same order, slower or faster.
-    public JointOrder Times(double times) =>
-        new([.. parts.Select(part => part with { Start = part.Start * times, End = part.End * times, To = part.Kind == Kind.Speed ? part.To / times : part.To })]);
-
     // The instants when the order changes at once. Each one must be the limit of a step.
     public IEnumerable<double> Instants => parts.SelectMany(part => Moves(part)
         ? new[] { part.Start + (part.End - part.Start) / 3, part.Start + (part.End - part.Start) / 3 * 2, part.End } : [part.End]).Where(time => time > 0);
 
-    // The planned ends of the moves.
-    public IEnumerable<double> Ends => parts.Where(Moves).Select(part => part.End);
+    // The planned ends of the moves and of the turns: the joint comes to rest.
+    public IEnumerable<double> Ends => parts.Where(part => Moves(part) || (Runs(part) && part.Leaves == 0 && !part.Reverses)).Select(part => part.End);
 
-    public double LargestAcceleration => parts.Where(Moves).Select(part => Math.Abs(AccelerationOf(part))).DefaultIfEmpty(0).Max();
+    public double LargestAcceleration => parts.Where(part => Moves(part) || Runs(part)).Select(part => Math.Abs(AccelerationOf(part))).DefaultIfEmpty(0).Max();
 
-    private static bool Moves(Part part) => part.Kind == Kind.Place && part.From != part.To;
+    private static bool Runs(Part part) => part.Enters != 0 || part.Leaves != 0;
 
-    private static double AccelerationOf(Part part) => 4.5 * (part.To - part.From) / ((part.End - part.Start) * (part.End - part.Start));
+    private static bool Moves(Part part) => part.Kind == Kind.Place && part.From != part.To && !Runs(part);
+
+    private static double AccelerationOf(Part part) => Runs(part) ? (part.Leaves - part.Enters) / (part.End - part.Start) : 4.5 * (part.To - part.From) / ((part.End - part.Start) * (part.End - part.Start));
 
     // The place, the speed and the acceleration that the order wants, with the part of the order that has the instant inside. So the caller can read each
     // side of a corner. Null: the order gives no place then.
@@ -70,6 +97,13 @@ public sealed class JointOrder
         var part = PartWith(inside);
         if (part.Kind != Kind.Place)
             return null;
+        if (Runs(part))
+        {
+            var (change, gone) = (AccelerationOf(part), time - part.Start);
+            // After the last part, a joint that turns goes on.
+            return inside >= part.End ? new(part.To + part.Leaves * (time - part.End), part.Leaves, 0) : new(part.From + gone * (part.Enters + change * gone / 2), part.Enters + change * gone, change);
+        }
+
         if (!Moves(part) || inside >= part.End)
             return new(part.To, 0, 0);
         var (acceleration, third) = (AccelerationOf(part), (part.End - part.Start) / 3);
