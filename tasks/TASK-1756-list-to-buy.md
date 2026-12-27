@@ -1,7 +1,7 @@
 ---
 id: 1756
 title: The list to buy, with its one CSV writer, on the PC and on the phone
-status: Active
+status: Done
 phase: B11.8
 opened: 2026-12-27
 depends-on: []
@@ -65,7 +65,7 @@ A person sees which screws, nuts and bought parts the design needs, with the cop
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.904
 
 ## Method
 
