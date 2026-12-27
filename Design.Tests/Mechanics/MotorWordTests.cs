@@ -304,25 +304,15 @@ public class MotorWordTests
     public void A_Rounding_Is_Not_A_Lag() =>
         Assert.Equal((Verdict.Good, Verdict.Depends), (new FollowedOrder(6.7e-16, 6.7e-16, 0, 0, 0.5, ValueState.Sheet).Word(null, null), new FollowedOrder(2e-9, 0, 0, 0, 0.5, ValueState.Sheet).Word(null, null)));
 
-    // Two stages: the losses multiply. A last stage that holds alone holds the whole, and the first stage must then be driven down too. The sign says which way
-    // the joint goes: a screw, a worm and a gear turn the motion, a rack and a belt do not.
+    // The sign says which way the joint goes: a screw, a worm and a gear turn the motion, a rack and a belt do not. A transmission with a negative Back holds the load alone.
     [Fact]
-    public void Two_Stages_Multiply_Their_Ratios_And_Their_Losses()
+    public void Each_Transmission_Has_Its_Ratio_And_Its_Losses()
     {
-        static void Equal(Transmission expected, Transmission found)
-        {
-            Assert.Equal(expected.Ratio, found.Ratio, 1e-15);
-            Assert.Equal(expected.Forward, found.Forward, 1e-15);
-            Assert.Equal(expected.Back, found.Back, 1e-15);
-        }
-
-        var belt = Transmission.Belt(10, 40, 0.8, 0.7);
-        Equal(new(0.25, 0.8, 0.7), belt);
-        Equal(new(-0.125, 0.72, 0.42), belt.Then(Transmission.Gear(10, 20, 0.9, 0.6)));
-        Equal(new(-0.25 / 40, 0.8 * 0.4, -0.5 / 0.8), belt.Then(Transmission.Worm(1, 40, 0.4, -0.5)));
-        Equal(new(0.5 / 40, 0.9 * 0.4, 0.6 * 0.5), Transmission.Gear(10, 20, 0.9, 0.6).Then(Transmission.Worm(1, 40, 0.4, 0.5)));
-        Equal(new(-0.25 * 0.002 / (2 * Math.PI), 0.4, 0.21), belt.Then(Transmission.Screw(0.002, 0.5, 0.3)));
-        Equal(new(0.25 * 0.006, 0.72, 0.42), belt.Then(Transmission.Rack(0.012, 0.9, 0.6)));
+        Assert.Equal(new(0.25, 0.8, 0.7), Transmission.Belt(10, 40, 0.8, 0.7));
+        Assert.Equal(new(-0.5, 0.9, 0.6), Transmission.Gear(10, 20, 0.9, 0.6));
+        Assert.Equal(new(-1.0 / 40, 0.4, -0.5), Transmission.Worm(1, 40, 0.4, -0.5));
+        Assert.Equal(new(-0.002 / (2 * Math.PI), 0.5, 0.3), Transmission.Screw(0.002, 0.5, 0.3));
+        Assert.Equal(new(0.006, 0.9, 0.6), Transmission.Rack(0.012, 0.9, 0.6));
     }
 
     // A number that is good at each limit alone and bad when all are at their bad side: only the run with all of them finds it.

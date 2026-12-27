@@ -43,6 +43,31 @@ public sealed class MotionCardTests
             Assert.StartsWith(row, card.Rows[0].Text);
     });
 
+    // A held machine with no floor says it. With a line of the floor, this line says what the floor does.
+    [Theory]
+    [InlineData("motor J", true, true)]
+    [InlineData("motor J", false, false)]
+    [InlineData("floor", true, false)]
+    public void The_Card_Says_What_Holds_The_Machine(string line, bool isHeld, bool says) => TestLanguage.In("fr", () =>
+    {
+        var card = MotionCard.Of("Mouvement", Verdict.Good, new([new(line.Replace("J", Joint), Verdict.Good, null, [])]), _ => "Roue", WindowTexts.Of(CultureInfo.GetCultureInfo("fr")), null, isHeld);
+        Assert.Equal(says, card.Rows[^1].Text.StartsWith("Tenu par son socle, sans toucher le sol. " + NotCounted, StringComparison.Ordinal));
+    });
+
+    // Two parts have the same name, and only the second motor has an inertia: the first line never gets it (review of S4.4). The part of a sheet names its motor.
+    [Theory]
+    [InlineData("motor J", false)]
+    [InlineData("motor K", true)]
+    public void The_Inertia_Belongs_To_The_Motor_Of_The_Sentence(string first, bool says) => TestLanguage.In("fr", () =>
+    {
+        string Id(string line) => line.Replace("J", Joint).Replace("K", Joint[..^1] + "2");
+        string[] names = [first, first == "motor J" ? "motor K" : "motor J"];
+        var answer = new CalculationAnswer([.. names.Select(name => new ResultLine(Id(name), Verdict.NotVerified, "the inertia of the rotor",
+            name == "motor K" ? [new("largest inertia of the rotor with which the weakest motor follows", 0.0279129, "kg.m2")] : []))]);
+        var card = MotionCard.Of("Mouvement", Verdict.NotVerified, answer, _ => "Roue", WindowTexts.Of(CultureInfo.GetCultureInfo("fr")));
+        Assert.Equal(says, card.Sentence.Contains("Le plus faible de la série suit encore", StringComparison.Ordinal));
+    });
+
     // The four sizes. The project does not change, the card stays in the window, and it hides neither a part on its way nor the bar.
     [Theory]
     [MemberData(nameof(Sizes))]

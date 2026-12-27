@@ -263,3 +263,15 @@ Each such reason of `CheckMotion` now has a text in French and in English. Four 
 No calculation and no word changes.
 Limits: the new test reads `MachineWords` only; a new reason written elsewhere can still have no text. The folded card cuts long sentences on a phone, as before.
 Proofs: window test of the typed motor with 0.00005 N·m, test of the words of the machine, governance tests, window tests (local).
+
+## v0.865 — A leg and a robot of 28 bodies get their word in the window (S4.4, TASK-0835)
+
+- The card of a motion that a body holds says « Tenu par son socle, sans toucher le sol » when the answer has no line of the floor.
+- The leg of cases MOT-25, 26, 27 and 50 has its words in the window: refused in 2.4 s, "depends" in 4.5 s and 5.7 s, good at rest, and the knee is first.
+- A motor with no inertia of the rotor stays "not verified". Its line now has the largest inertia with which the weakest motor follows: 0.0279 kg.m2 for the knee in 4.5 s (MOT-50).
+- A machine with 6 motors took more than 60 s, and the robot with 18 motors now takes about 20 s. A load run reads one motor and keeps the efforts of the parts for the next run (`KeptEfforts`).
+- The method of `CheckMotion` has the number 9: a kept result is out of date one time. The words of the present tests did not change.
+- `Transmission.Then` left, because no project puts two transmissions in line.
+- Review by a fresh agent: no false "good". Three medium findings on the largest inertia are corrected, each with a case: the two sides of the efficiency, the limits that act at once, and two parts with one name.
+- Limits: a motor that is too weak with each rotor has no sentence of its own, and a joint with more than three masses that have a range gets no number. MOT-28 gives an energy that the window does not show; its test stays in `MotorTests`. The test robot has its legs 10 mm farther out than the page, so no servo is in the trunk.
+- "pas essayé sur son robot": `ENGINE_ROBOT_FILES` is not set. No run on a real phone, and the time there is not measured.

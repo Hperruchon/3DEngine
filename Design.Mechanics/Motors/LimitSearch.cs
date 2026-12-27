@@ -7,7 +7,7 @@ public static class LimitSearch
     private const int MostDoublings = 40;
 
     // The smallest number that fits, near the first one, when a larger one fits better. The answer is always a number that fits. Null: none fits.
-    public static double? Smallest(double first, Func<double, bool> fits)
+    public static double? Smallest(double first, Func<double, bool> fits, double error = Error)
     {
         var good = first;
         for (var i = 0; !fits(good); i++, good *= 2)
@@ -22,7 +22,7 @@ public static class LimitSearch
                 return bad;
             good = bad;
         }
-        while (good - bad > Error * good)
+        while (good - bad > error * good)
         {
             var middle = (good + bad) / 2;
             (good, bad) = fits(middle) ? (middle, bad) : (good, middle);
@@ -31,7 +31,7 @@ public static class LimitSearch
     }
 
     // The largest number that fits, when a smaller one fits better.
-    public static double? Largest(double first, Func<double, bool> fits) => 1 / Smallest(1 / first, number => fits(1 / number));
+    public static double? Largest(double first, Func<double, bool> fits, double error = Error) => 1 / Smallest(1 / first, number => fits(1 / number), error);
 
     // The time that the app writes: it goes up to 0.1 s, never down.
     public static double WrittenTime(double seconds) => Math.Ceiling(seconds * 10 * (1 - Error)) / 10;

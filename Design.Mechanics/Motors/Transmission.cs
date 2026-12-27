@@ -33,9 +33,6 @@ public readonly record struct Transmission(double Ratio, double Forward = 1, dou
 
     public static Transmission Belt(double motorDiameter, double drivenDiameter, double forward = 1, double back = 1) => new(motorDiameter / drivenDiameter, forward, back);
 
-    // This one, and then a next one that is nearer to the load. When the next one holds the load alone, the motor must drive this one, also down.
-    public Transmission Then(Transmission next) => new(Ratio * next.Ratio, Forward * next.Forward, next.Back >= 0 ? Back * next.Back : next.Back / Forward);
-
     // The inertia of the rotor, the friction and the line of the motor, as the joint feels them.
     public (MotorAtJoint Side, SpeedLine Line) AtJoint(SpeedLine line, double rotorInertia, double friction)
     {
