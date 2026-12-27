@@ -29,7 +29,7 @@ internal static class ReasonTexts
         Codes.CommandKindRefused or Codes.ExportKindRefused => "reason.kind-refused",
         Codes.CommandFieldMissing => "reason.field-missing",
         Codes.AssemblyIdInUse or Codes.ContactIdInUse or Codes.DataIdInUse or Codes.DatumIdInUse or Codes.FeatureIdInUse
-            or Codes.FeatureSizeIdInUse or Codes.FitIdInUse or Codes.GroupIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RepeatIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
+            or Codes.FeatureSizeIdInUse or Codes.FitIdInUse or Codes.GroupIdInUse or Codes.HardwareIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RepeatIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
             or Codes.SheetIdInUse or Codes.SketchIdInUse => "reason.id-in-use",
         Codes.GeomCapMissing => "reason.cap-missing",
         Codes.GeomInvalidParam or Codes.GeomQuaternionTooSmall => "reason.value-invalid",
@@ -123,6 +123,8 @@ internal static class ReasonTexts
         Codes.GroupMemberHeld => "reason.group-held",
         Codes.ContactNotFound => "reason.contact-not-found",
         Codes.ContactInvalid => "reason.contact-invalid",
+        Codes.HardwareNotFound => "reason.hardware-not-found",
+        Codes.HardwareInvalid => "reason.hardware-invalid",
         Codes.ScrewNotFound => "reason.screw-not-found",
         Codes.ScrewInvalid => "reason.screw-invalid",
         Codes.FitNotFound => "reason.fit-not-found",

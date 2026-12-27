@@ -1086,6 +1086,8 @@
   "reason.group-invalid": "{0}",
   "reason.group-move": "{0}",
   "reason.group-not-found": "{0}",
+  "reason.hardware-invalid": "{0}",
+  "reason.hardware-not-found": "{0}",
   "reason.hole-curved": "{0}",
   "reason.hole-face": "{0}",
   "reason.hole-point": "{0}",

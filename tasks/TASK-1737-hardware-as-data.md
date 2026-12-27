@@ -19,6 +19,7 @@ writes:
     - tasks/TASK-1737-hardware-as-data.md
     - testdata/projects/README.md
     - Client.App/StepTexts.cs
+    - Client.App.Tests/HistoryListTests.cs
     - Client.App/Texts/**
     - Design.Api.Http/Endpoints/Schema*.cs
     - Design.Contracts/BodyRecord.cs
@@ -44,6 +45,7 @@ Out of scope: each check of the hardware, the window, and `ScrewTable` (row B11.
 - The two longer tests take 0.9 s and 1.8 s when they run alone. Their steps show the start of the program, and no long step.
 - The new kept project `hardware` was made by the program of this task. No older kept project changes.
 - The review found a false corner after `Rotate` and after `Translate` of a placed body. Its three inputs are test steps.
+- The full check found three codes with no sentence in the window. They have one now, and the test of the steps makes a piece of hardware.
 Self-review: the row gives no word "good". No contract field of an old record changes.
 ## Outcome
 Status: Active

@@ -1086,6 +1086,8 @@
   "reason.group-invalid": "Ce groupe n’est pas possible.",
   "reason.group-move": "Une annulation ne peut pas faire partie d’un groupe d’étapes.",
   "reason.group-not-found": "Ce groupe n’existe plus.",
+  "reason.hardware-invalid": "Cette pièce achetée n’est pas possible ici.",
+  "reason.hardware-not-found": "Cette pièce achetée n’existe plus.",
   "reason.hole-curved": "Un trou commence sur une face plane.",
   "reason.hole-face": "Il n’y a pas de face pour ce trou.",
   "reason.hole-point": "Le centre du trou n’est pas sur la face.",
