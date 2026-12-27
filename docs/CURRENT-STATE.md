@@ -202,3 +202,14 @@ The emulator did not run, because this PC has none. The speed on the phone is no
 - Limits: no real phone, no joint of the owner's project, no shock on a stop, about 9 s of calculation for 0.5 s of motion.
 - The card gives the share of the average motor, and a weak motor of the same box uses more. The page asks the owner about it.
 - Open: this stop is the last one of its group, so the reading of section 7 of `docs/design/order.md` is due in its own task.
+
+## v0.858 — Ten faults of the making by a fresh agent, and the margins of box 1 (B7.11) (B7.11, TASK-1718)
+
+A fresh agent wrote 19 cases for the check of the making and committed them before the first run (`MakingFaultsTests`).
+First run: 10 of 13 faults and 2 of 3 good parts. The other gaps had no material, and the app correctly said "not-verified".
+The inputs were corrected, and "no material" became a case. Now 14 of 14 faults and 3 of 3 good parts. No expected answer of the 19 changed.
+No false "good" was found. An overhang, a bridge and a small foot are information (section 7.7): the word stays "good".
+Smallest margins of box 1: sides of the lid 0, height of the lid 0 (both at errors of class IT11), stretch of the catch 2.6 %.
+With the desktop printer of the library, the two gaps are "depends".
+Older tests already prove the five other faults of M7-11 (layer 0.20, new name, old file, pocket 6.74, mirrored part); the task file names them.
+The owner said yes on 2026-12-27: a hook drawn by hand stays "not-verified" (R-0201, item 2).

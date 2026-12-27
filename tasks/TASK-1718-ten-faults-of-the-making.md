@@ -1,7 +1,7 @@
 ---
 id: 1718
 title: Ten faults of the making by a fresh agent, and the margins of box 1
-status: Active
+status: Done
 phase: B7.11
 opened: 2026-12-27
 depends-on: []
@@ -12,6 +12,7 @@ writes:
     - Design.Tests/Scenarios/MakingFaultsTests.cs
   modify:
     - docs/**
+    - eng/test-floor.txt
     - docs/fr/arret-boites-1.md
     - docs/register.md
     - tasks/TASK-1718-ten-faults-of-the-making.md
@@ -54,4 +55,4 @@ No correction of the engine. No printed part.
 Self-review: the diff has one test file, one place in the sheet, the page of the stop, R-0201 and this file. The temporary probe of the margins is deleted.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.858
