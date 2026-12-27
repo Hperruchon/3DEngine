@@ -1,7 +1,7 @@
 ---
 id: 1758
 title: A long test that works is not stopped on a slow machine
-status: Active
+status: Done
 phase: P0.563
 opened: 2026-12-27
 depends-on: []
@@ -41,3 +41,12 @@ The macOS job of v0.905 stopped a test after 2 minutes. No file names the test. 
 
 - 2026-12-27 · Limit: the cause is probable and not proved. The macOS run after the merge decides.
 - 2026-12-27 · No common test has a case above 12 seconds on the PC of the owner.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.906
+
+
+## Method
+
+Self-review: each place that gives the limit was searched, and each one agrees.
