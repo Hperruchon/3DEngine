@@ -27,7 +27,7 @@ round face made the gap of the bits "not-verified" (R-0201).
    c. Each piece of it has one direction across the way, with all its faces on one side from one body and on the other side from the other.
    d. Its extent in that direction is at most 1.125 mm, the deepest catch that the lid tool makes.
    e. Two pieces that press one body from two opposite sides find air in that body, on the line between them, for the two extents together.
-3. Each other overlap is a true obstacle: "refused". So is an overlap whose work passes its limit.
+3. Each other overlap is a true obstacle: "refused". So is an overlap whose work passes its limit. The order keeps a stop that it knows when no sweep finds one as near.
 4. After a passage the way goes on, so a later obstacle gives its own distance. The search starts one clear sample before the overlap.
 5. Proof of 2c: a line across the way enters the overlap by one body and leaves it by the other, so a bend by the extent parts them.
    A pin that hits a wall, or a ring in a tight hole, has the two sides of one body: no bend helps. Proof of 2d: between two events of the

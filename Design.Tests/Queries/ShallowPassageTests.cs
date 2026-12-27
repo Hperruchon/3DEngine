@@ -1,4 +1,6 @@
+using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Geometry;
 using Design.Core.Queries;
 using Design.Tests.Geometry;
 using Design.Tests.Queries.PlantedFaults;
@@ -53,5 +55,25 @@ public sealed class ShallowPassageTests
             Assert.Equal((plate, distance, depth), (Assert.Single(travel.Shallow!).MovingBodyId, Math.Round(travel.Shallow![0].From, 3), Math.Round(travel.Shallow[0].Depth, 3)));
         if (word == "stop")
             Assert.Equal(distance, travel.Contact!.Distance, 0.02);
+    }
+
+    // The rule of the prisms knows these stops at 0 with no sweep. A sweep that passes its limit, or that has no work left, opens no way.
+    [NativeManifoldTheory]
+    [InlineData(false, 200_000, 100_000)]
+    [InlineData(false, 200_000, 1)]
+    [InlineData(false, 1, 100_000)]
+    [InlineData(true, 200_000, 100_000)]
+    [InlineData(true, 200_000, 1)]
+    [InlineData(true, 0, 0)]
+    public async Task A_Limit_Of_The_Sweeps_Never_Opens_A_Way(bool pin, long sweeps, long shares)
+    {
+        using var objects = new PlantedObjects();
+        var first = await objects.Block(0, 20, 0, 20, 0, 20);
+        if (pin)
+            await objects.Cut(first, await objects.Bar(6, 10, 10, -1, 21));
+        await (pin ? objects.Bar(6.004, 10, 10, 0, 20) : objects.Block(5, 25, 5, 25, 5, 25));
+        var handler = new CheckAssemblyOrderQueryHandler { Limits = (100_000, sweeps, shares) };
+        var result = await objects.Session.Read((document, _) => handler.Handle(new CheckAssemblyOrderQuery(), SectionView.Live(document), null!, CancellationToken.None)).Unwrap();
+        Assert.Equal("fail", ((AssemblyOrderInfo)result.Result!).Outcome);
     }
 }

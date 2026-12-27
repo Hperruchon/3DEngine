@@ -328,11 +328,15 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                     var (way, walls, found) = (Directions[d], new Dictionary<int, Rational>(), new List<string>());
                     foreach (var q in stops[u, d].Keys.Where(bodies.Contains).Order())
                     {
+                        // The known stop can come from the rule of the prisms, with no sweep. Only a sweep that finds a stop as near can open the way.
+                        Rational? first = null;
                         foreach (var a in units[u])
                         {
                             ct.ThrowIfCancellationRequested();
                             if (StopOf(a, q, d).Distance is not { } stop)
                                 continue;
+                            if (first is not { } least || stop < least)
+                                first = stop;
                             if (Instead(a, q, d) is null && !sameCut(ids[a], ids[q]) && Reach(parts[a], parts[q], way.Axis, way.Sign) is { } span
                                 && ShallowPassage.Walk(parts[a], parts[q], Axis(way.Axis, way.Sign), span + Rational.One, LengthTolerance.IsRounding, budget, ct) is { Passed.Count: > 0 } walk)
                             {
@@ -345,6 +349,9 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                             if (!walls.TryGetValue(q, out var known) || stop < known)
                                 walls[q] = stop;
                         }
+
+                        if (first is not { } nearest || stops[u, d][q] < nearest)
+                            walls[q] = stops[u, d][q];
                     }
 
                     if (walls.Count == 0)

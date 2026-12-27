@@ -40,6 +40,6 @@ Correct the two wrong answers on good boxes that R-0201 gives. A drawn catch is 
 - A slow judge of cells and 1,100 random sliding boxes: the order agrees each time. The travel missed two overlaps shorter than 1 mm. True circles and 660 pockets: no false "good".
 - A lid pressed from two sides became "not-verified" in set 1 (K-B). Item 2e of ADR-0859 corrects it.
 - Planted faults: no need of air for a squeezed body, and no depth for the round face. Three cases failed.
-Self-review: the first form of the rule changed catches from the lid tool. `SameCut` keeps them on ADR-0618.
+Self-review: the first form of the rule changed catches from the lid tool. `SameCut` keeps them on ADR-0618. The reviewer found a false "good" of the order: a sweep past its limit opened a way. The known stop now stays (`A_Limit_Of_The_Sweeps_Never_Opens_A_Way`).
 ## Outcome
 Status: Active
