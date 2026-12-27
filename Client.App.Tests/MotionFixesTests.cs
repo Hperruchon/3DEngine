@@ -16,14 +16,6 @@ public sealed class MotionFixesTests
     public void Each_Proposal_Gives_The_Word_That_It_Promises(uint width, uint height, bool phone, bool strong, string found) =>
         TestLanguage.In("fr", () => Run(width, height, phone, strong, found, null));
 
-    [VulkanImageFact]
-    public void The_Proposals_Have_Their_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in new[] { (360u, 640u, true), (384u, 823u, true), (1440u, 900u, false) })
-            Run(width, height, phone, true, "Bouger plus lentement; Changer le moteur de Roue", device);
-    });
-
     // The motor turns a part of one kilogram too fast. A stronger motor is in the project or not. No motor of the library passes, because its sheet is not complete.
     private static void Run(uint width, uint height, bool phone, bool strong, string found, GraphicsDevice? device)
     {

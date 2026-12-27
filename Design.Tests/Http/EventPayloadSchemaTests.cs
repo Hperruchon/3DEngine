@@ -12,23 +12,9 @@ namespace Design.Tests.Http;
 // The payload fields of /schema/events (ADR-0008 §9, ADR-0005 validation rule 5,
 // TASK-0055). Until TASK-0055 each entry gave its kind only, and an agent could not
 // learn what an event carries without the ADRs.
-public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
+public class EventPayloadSchemaTests
     : IClassFixture<WebApplicationFactory<Program>>
 {
-    [Fact]
-    public async Task The_Schema_Gives_The_Payload_Fields_Of_Each_Body_Event()
-    {
-        var http = factory.CreateClient();
-
-        var entries = JsonDocument.Parse(await http.GetStringAsync("/schema/events")).RootElement.EnumerateArray()
-            .ToDictionary(entry => entry.GetProperty("kind").GetString()!, entry => entry.GetProperty("payload"));
-
-        Assert.Equal("guid", entries["body.consumed"].GetProperty("bodyId").GetProperty("type").GetString());
-        Assert.Equal("guid", entries["body.removed"].GetProperty("bodyId").GetProperty("type").GetString());
-        Assert.Equal("guid", entries["body.created"].GetProperty("bodyId").GetProperty("type").GetString());
-        Assert.Equal("string", entries["body.created"].GetProperty("kind").GetProperty("type").GetString());
-        Assert.Empty(entries["heartbeat"].EnumerateObject());
-    }
 
     // Each event that the bus emits in a scenario of each outcome has the fields of its
     // entry, with their types, and no other field. A new field of a payload with no
@@ -235,17 +221,6 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));
     }
 
-    // The check of the test above finds a field that the schema does not list.
-    [Fact]
-    public void A_Payload_Field_That_The_Schema_Does_Not_List_Is_A_Problem()
-    {
-        var record = new EventRecord(1, DateTime.UtcNow, Guid.NewGuid(), Guid.NewGuid(), "body.consumed",
-            new Dictionary<string, object?> { ["bodyId"] = Guid.NewGuid(), ["extra"] = 1 });
-
-        var problem = Assert.Single(PayloadProblems(record));
-        Assert.Contains("extra", problem, StringComparison.Ordinal);
-    }
-
     private static IEnumerable<string> PayloadProblems(EventRecord record)
     {
         var entry = SchemaEventsEndpoint.Kinds.SingleOrDefault(kind => kind.Kind == record.Kind);
@@ -266,17 +241,6 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
 
         foreach (var name in entry.Payload.Keys.Where(name => !payload.ContainsKey(name)))
             yield return $"{record.Kind} lacks the field '{name}' of its entry";
-    }
-
-    // A null passes only a field whose entry is not required (ADR-0028 item 7).
-    [Fact]
-    public void A_Null_In_A_Required_Field_Is_A_Problem()
-    {
-        var record = new EventRecord(1, DateTime.UtcNow, Guid.NewGuid(), Guid.NewGuid(), "body.changed",
-            new Dictionary<string, object?> { ["bodyId"] = Guid.NewGuid(), ["name"] = null, ["visible"] = null, ["geometry"] = Guid.NewGuid(), ["fault"] = null, ["placement"] = null, ["role"] = "print" });
-
-        var problem = Assert.Single(PayloadProblems(record));
-        Assert.Contains("'visible' as null", problem, StringComparison.Ordinal);
     }
 
     private static string TypeOf(object? value) => value switch

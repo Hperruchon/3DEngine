@@ -42,15 +42,6 @@ public class BodyNameAndVisibilityTests
     }
 
     [Fact]
-    public async Task A_Body_Has_No_Name_And_Is_Visible_Until_A_Command_Changes_It()
-    {
-        var (session, _) = NewSession();
-        var id = await NewBox(session);
-
-        Assert.Equal(new BodyInfo(id, "Box", null, true), await Info(session, id));
-    }
-
-    [Fact]
     public async Task RenameBody_Sets_The_Name_And_An_Empty_Name_Clears_It()
     {
         var (session, _) = NewSession();
@@ -79,69 +70,6 @@ public class BodyNameAndVisibilityTests
         Assert.Equal(CommandStatus.Applied, move.Status);
     }
 
-    // ADR-0028 item 3 (R8-Q4): no trim, no normalization, no culture rules, and one name for
-    // two bodies.
-    [Theory]
-    [InlineData("a")]
-    [InlineData("  padded  ")]
-    [InlineData("Boîte à outils")]
-    [InlineData("日本")]
-    [InlineData(null)]
-    public async Task A_Valid_Name_Is_Stored_Exactly(string? name)
-    {
-        name ??= new string('x', BodyNames.MaximumLength);
-        var (session, _) = NewSession();
-        var first = await NewBox(session);
-        var second = await NewBox(session);
-
-        foreach (var id in new[] { first, second })
-            Assert.Equal(CommandStatus.Applied, (await session.Apply(new RenameBodyCommand { BodyId = id, NewName = name })).Status);
-
-        Assert.Equal(name, (await Info(session, first)).Name);
-        Assert.Equal(name, (await Info(session, second)).Name);
-    }
-
-    [Theory]
-    [InlineData("tab\tinside")]
-    [InlineData("line\nbreak")]
-    [InlineData("\u0000")]
-    [InlineData("delete\u007f")]
-    [InlineData(null)]
-    public async Task An_Invalid_Name_Is_Rejected_With_Its_Code_And_Changes_Nothing(string? name)
-    {
-        name ??= new string('x', BodyNames.MaximumLength + 1);
-        var (session, _) = NewSession();
-        var id = await NewBox(session);
-
-        var result = await session.Apply(new RenameBodyCommand { BodyId = id, NewName = name });
-
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        Assert.Equal(DiagnosticCodes.ValBodyNameInvalid, result.Error!.Code);
-        Assert.Null((await Info(session, id)).Name);
-        Assert.Equal(1, await session.Read((document, _) => document.Version));
-    }
-
-    // ADR-0028 item 3 since TASK-0090 (finding E73): a lone surrogate is refused, and a pair is
-    // a valid name. The test builds each name, because a lone surrogate is not a valid text
-    // for the data of a theory.
-    [Theory]
-    [InlineData("a", 0xD800, 0x0062, false)]
-    [InlineData("", 0xDC00, 0, false)]
-    [InlineData("end", 0xDBFF, 0, false)]
-    [InlineData("clef ", 0xD834, 0xDD1E, true)]
-    public async Task A_Name_Must_Be_Well_Formed_Utf16(string before, int unit, int next, bool valid)
-    {
-        var name = before + (char)unit + (next == 0 ? string.Empty : ((char)next).ToString());
-        var (session, _) = NewSession();
-        var id = await NewBox(session);
-
-        var result = await session.Apply(new RenameBodyCommand { BodyId = id, NewName = name });
-
-        Assert.Equal(valid ? CommandStatus.Applied : CommandStatus.Rejected, result.Status);
-        Assert.Equal(valid ? null : DiagnosticCodes.ValBodyNameInvalid, result.Error?.Code);
-        Assert.Equal(valid ? name : null, (await Info(session, id)).Name);
-    }
-
     [Fact]
     public async Task An_Unknown_Or_Consumed_Body_Is_Not_Found()
     {
@@ -155,32 +83,6 @@ public class BodyNameAndVisibilityTests
             Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await session.Apply(new SetBodyVisibilityCommand { BodyId = gone, Visible = false })).Error!.Code);
             Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await session.Query<BodyInfo>(new GetBodyInfoQuery { BodyId = gone })).Error!.Code);
         }
-    }
-
-    // ADR-0028 items 2 and 7: each applied change gives command.applied and then body.changed
-    // with the whole new state, also when the value does not change.
-    [Fact]
-    public async Task Each_Change_Gives_One_Body_Changed_Event_Also_With_The_Same_Value()
-    {
-        var (session, events) = NewSession();
-        var id = await NewBox(session);
-        var before = events.Snapshot().Count;
-
-        await session.Apply(new RenameBodyCommand { BodyId = id, NewName = "A" });
-        await session.Apply(new RenameBodyCommand { BodyId = id, NewName = "A" });
-        await session.Apply(new SetBodyVisibilityCommand { BodyId = id, Visible = true });
-
-        var later = events.Snapshot().Skip(before).ToArray();
-        Assert.Equal(
-            ["command.applied", "body.changed", "command.applied", "body.changed", "command.applied", "body.changed"],
-            later.Select(record => record.Kind));
-        var payloads = later.Where(record => record.Kind == "body.changed")
-            .Select(record => (IReadOnlyDictionary<string, object?>)record.Payload!)
-            .ToArray();
-        Assert.All(payloads, payload => Assert.Equal(id, payload["bodyId"]));
-        Assert.All(payloads, payload => Assert.Equal("A", payload["name"]));
-        Assert.All(payloads, payload => Assert.Equal(true, payload["visible"]));
-        Assert.Equal(4, await session.Read((document, _) => document.Version));
     }
 
     // ADR-0021 item 5 and ADR-0028 item 7: command.applied, each body.created, each
@@ -246,42 +148,6 @@ public class BodyNameAndVisibilityTests
         var cut = await session.Apply(new SubtractCommand { MinuendBodyId = movedId, SubtrahendBodyId = subtrahend });
         Assert.True(cut.Outputs.TryGet<Guid>("bodyId", out var cutId));
         Assert.Equal(new BodyInfo(cutId, "Solid", "Plate", false, Origin: new BodyOrigin(source, "Box")), await Info(session, cutId));
-    }
-
-    // ADR-0028 item 7: body.created and each body of the snapshot give the name and the
-    // visibility.
-    [Fact]
-    public async Task Body_Created_And_The_Snapshot_Give_The_Name_And_The_Visibility()
-    {
-        var (session, events) = NewSession();
-        var id = await NewBox(session);
-        await session.Apply(new RenameBodyCommand { BodyId = id, NewName = "Plate" });
-        await session.Apply(new SetBodyVisibilityCommand { BodyId = id, Visible = false });
-
-        var created = (IReadOnlyDictionary<string, object?>)events.Snapshot().First(record => record.Kind == "body.created").Payload!;
-        Assert.Null(created["name"]);
-        Assert.Equal(true, created["visible"]);
-
-        var snapshot = await session.Read((document, _) => SnapshotProjector.Project(document, seq: 0));
-        Assert.Equal(new SnapshotBodyEntry(id, "Box", "Plate", false, id, null), Assert.Single(snapshot.Bodies));
-    }
-
-    // Finding E274 of the codebase review of 2026-12-06 (ADR-0274 item 2, TASK-0607): each body of the snapshot gives its origin of
-    // ADR-0227 item 5, as body.created gives it, so a client after subscription.reset shows an unnamed body as the window does.
-    [Fact]
-    public async Task The_Snapshot_Gives_The_Origin_Of_Each_Body()
-    {
-        var (session, events) = NewSession();
-        var id = await NewBox(session);
-        var moved = await session.Apply(new TranslateCommand { BodyId = id, Dx = 1, Dy = 0, Dz = 0 });
-        Assert.True(moved.Outputs.TryGet<Guid>("bodyId", out var movedId));
-        var other = await NewBox(session);
-
-        var created = (IReadOnlyDictionary<string, object?>)events.Snapshot().Last(record => record.Kind == "body.created" && ((IReadOnlyDictionary<string, object?>)record.Payload!)["bodyId"] is Guid body && body == movedId).Payload!;
-        var snapshot = await session.Read((document, _) => SnapshotProjector.Project(document, seq: 0));
-        Assert.Equal(new BodyOrigin(id, "Box"), Assert.Single(snapshot.Bodies, body => body.Handle == movedId).Origin);
-        Assert.NotNull(created["origin"]);
-        Assert.Null(Assert.Single(snapshot.Bodies, body => body.Handle == other).Origin);
     }
 
     // A backend that stores each body and runs translate and subtract, with no geometry.

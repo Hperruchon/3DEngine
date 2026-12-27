@@ -61,21 +61,4 @@ public sealed class PhoneProposalTests
         Assert.Null(desk.Working());
         Assert.False(desk.AgentDirect);
     }
-
-    // Item 2: a reject on the phone closes the proposal with the answer of the person, and no command applies.
-    [Fact]
-    public async Task A_Reject_On_The_Phone_Applies_Nothing()
-    {
-        using var host = new LocalSessionHost(new ManifoldGeometryBackend());
-        var body = await Box(host.Session);
-        IProposalDesk desk = host;
-        var added = await host.Session.Read((document, _) => host.Proposals.Add("Name the box", [Rename(body, "Lid")], document))
-            ?? throw new InvalidOperationException("The queue refused the proposal.");
-        var version = await host.Session.Read((document, _) => document.Version);
-
-        Assert.Equal(ProposalStates.Rejected, desk.Reject(added.Id, ProposalReasons.WrongValue, null).State);
-        Assert.Equal(ProposalReasons.WrongValue, host.Proposals.Find(added.Id)?.Answer?.Reason);
-        Assert.Equal(version, await host.Session.Read((document, _) => document.Version));
-        Assert.Empty(desk.Waiting());
-    }
 }

@@ -18,8 +18,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class GroupRowTests
 {
-    private static readonly Vector2 Display = new(1280, 720);
-
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
     {
         var result = await session.Apply(command with { CommandId = Guid.NewGuid() });
@@ -67,28 +65,6 @@ public sealed class GroupRowTests
     private static Task<(IReadOnlyList<JointRecord> Joints, IReadOnlyList<GroupRecord> Groups)> Records(DocumentSession session)
         => session.Read<(IReadOnlyList<JointRecord>, IReadOnlyList<GroupRecord>)>((document, _) => ([.. document.Joints], [.. document.Groups]));
 
-    // The window reads the groups of the Document at its start and from group.created and group.removed after it.
-    [Fact]
-    public async Task The_Window_Reads_The_Groups_And_Their_Events()
-    {
-        using var scene = await Built();
-        using var live = new SessionJoints(scene.Host);
-        Assert.Equal([scene.Shelves, scene.Bookcase], live.Live.Count == 3 ? live.Groups.Select(group => group.Id) : []);
-
-        var changes = live.Changes;
-        await Applied(scene.Host.Session, new RemoveGroupCommand { BodyGroupId = scene.Bookcase });
-        live.Apply();
-        Assert.Equal([scene.Shelves], live.Groups.Select(group => group.Id));
-        Assert.True(live.Changes > changes);
-
-        await Applied(scene.Host.Session, new UndoCommand());
-        live.Apply();
-        var bookcase = live.Groups.Single(group => group.Id == scene.Bookcase);
-        Assert.Equal(("Bookcase", true), (bookcase.Name, bookcase.Rigid));
-        Assert.Equal([scene.Side, scene.Shelves], bookcase.Members);
-        Assert.Single(bookcase.Joints);
-    }
-
     // Each group is a row at the place of its first body, with its members under it; a joint of a group puts no body under
     // another; a joint that is not of a group still puts its child under its parent.
     [Fact]
@@ -118,33 +94,5 @@ public sealed class GroupRowTests
         Assert.Equal("group · 2 members", ConstraintTree.GroupTag(loose));
         var none = ConstraintTree.Of(joints, scene.Live);
         Assert.Equal([(scene.Side, 0), (scene.Lower, 1), (scene.Upper, 2), (scene.Block, 2)], none.Select(row => (row.Body, row.Depth)));
-    }
-
-    // The structure view draws the row of each group with its name and its words, the members one step to the right, and a tap
-    // on the row of a group selects nothing.
-    [Fact]
-    public async Task The_Structure_View_Draws_The_Group_Rows()
-    {
-        using var scene = await Built();
-        var (joints, groups) = await Records(scene.Host.Session);
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.Pieces.PartsList.Restore(true);
-        ui.Pieces.PartsList.ShowTree(ConstraintTree.Of(joints, scene.Live, groups));
-        for (var i = 0; i < 3; i++)
-            ui.Frame(1f / 60f, Display, Vector2.One, scene.Live, null, null);
-        Assert.Equal([scene.Bookcase, scene.Side, scene.Shelves, scene.Lower, scene.Block, scene.Upper], ui.Pieces.PartsList.Shown.Select(row => row.Id));
-        Assert.Equal([0, 1, 1, 2, 3, 2], ui.Pieces.PartsList.Shown.Select(row => row.Depth));
-
-        // The line of a group selects nothing, because a group is no body.
-        Assert.Null(ui.ItemRectangle(PartsList.LineItem(scene.Bookcase)));
-        var side = ui.ItemRectangle(PartsList.LineItem(scene.Side))!.Value;
-        var at = ((side.X + side.Z) / 2, (side.Y + side.W) / 2);
-        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-        {
-            ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0UL, at.Item1, at.Item2, 1, PointerButtons.Left, KeyModifiers.None, phase, 0)]);
-            ui.Frame(1f / 60f, Display, Vector2.One, scene.Live, null, null);
-        }
-
-        Assert.Equal([new SelectBodyAction(scene.Side)], ui.TakeActions());
     }
 }

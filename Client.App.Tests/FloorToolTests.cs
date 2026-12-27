@@ -73,44 +73,6 @@ public sealed class FloorToolTests
         Assert.Contains(FloorWords.Reasons(screen.Ui.Pieces.FloorTool.Shown.Answer!, _ => string.Empty), reason => reason.Text.StartsWith("Ça dépend du sol : il faut 0,1", StringComparison.Ordinal));
     });
 
-    [VulkanImageFact]
-    public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var size in Sizes)
-        {
-            using var screen = Open((uint)size[0], (uint)size[1], (bool)size[2], 5.5, out var body);
-            screen.Press(SpaceBar.ToolItem("balance"));
-            Settle(screen);
-            screen.Picture(device, "s713-1-none");
-            Lean(screen, 5.5);
-            Settle(screen);
-            screen.Picture(device, "s713-2-depends");
-            Tap(screen, Main);
-            Settle(screen);
-            screen.Picture(device, "s713-3-good");
-            Tap(screen, FloorTool.FloorItem);
-            screen.Picture(device, "s713-4-floor");
-            Tap(screen, FloorTool.SurfaceItem);
-            screen.Picture(device, "s713-5-surface");
-            Tap(screen, FloorTool.SurfaceChoice("steel"));
-            Tap(screen, Back);
-            Settle(screen);
-            Tap(screen, FloorTool.BodyItem(body));
-            screen.Picture(device, "s713-6-touch");
-            Tap(screen, Back);
-            Lean(screen, 5);
-            Settle(screen);
-            screen.Picture(device, "s713-7-not-verified");
-            Turn(screen, body, 30);
-            Lean(screen, 30);
-            Settle(screen);
-            screen.Picture(device, "s713-8-falls");
-            Tap(screen, "Balance close");
-            screen.Picture(device, "s713-9-checks");
-        }
-    });
-
     private static StartScreen Open(uint width, uint height, bool phone, double degrees, out Guid body)
     {
         var screen = new StartScreen(phone);

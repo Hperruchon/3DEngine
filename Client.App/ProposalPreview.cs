@@ -97,9 +97,6 @@ internal sealed class PreviewMeshes
 
     public static string MeshId(Guid body) => $"preview:{body}";
 
-    // The bodies of the shown shapes, in the order of the shapes.
-    public IReadOnlyList<Guid> Shown => _shown?.Select(shape => shape.BodyId).ToList() ?? [];
-
     // The box of the shown shapes, or null with no shape.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds
         => Client.Core.Measuring.Dimensions.Union(_boxes);

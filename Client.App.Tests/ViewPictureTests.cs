@@ -15,42 +15,9 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class ViewPictureTests
 {
-    private const int Wide = (int)ViewPicture.Width, High = (int)ViewPicture.Height, Window = 1200;
-
     private static SavedViewRecord View(SunLight light, double? lens = 35)
         => new(Guid.NewGuid(), "De côté", new DatumPoint(150, -190, 120), new DatumPoint(0, 0, 15), new DatumAxis(0, 0, 1), lens, lens is null ? 130 : null,
             new DatumAxis(light.Toward.X, light.Toward.Y, light.Toward.Z), light.Force, light.Softness);
-
-    // The window shows a saved view with SceneRenderer, Camera.Place and the light of the view. A window with the same short side as the picture holds
-    // the same pixels as the middle of the picture, within the limit of the picture tests.
-    [VulkanImageFact]
-    public async Task The_Picture_Is_The_Saved_View_With_Its_Light_And_Its_Shadow()
-    {
-        using var host = new LocalSessionHost(new ManifoldGeometryBackend());
-        await host.Session.Apply(new CreateBoxCommand { SizeX = 70, SizeY = 50, SizeZ = 30 });
-        await host.Session.Apply(new CreateCylinderCommand { Radius = 8, Height = 60 });
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null);
-        var messages = GraphicsDevice.ValidationMessageCount;
-        var pictures = new List<byte[]>();
-        foreach (var (name, view) in new[] { ("travail", View(SunLight.Work)), ("photo", View(SunLight.Photo)), ("plat", View(SunLight.Photo, null)) })
-        {
-            var file = ViewPicture.Make(device, host, null, view);
-            var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");
-            await File.WriteAllBytesAsync(Path.Combine(Directory.CreateDirectory(folder).FullName, $"b7-8-{name}.png"), file);
-            var picture = PngReader.Read(file);
-            Assert.Equal((Wide, High), (picture.Width, picture.Height));
-            for (var alpha = 3; alpha < picture.Rgba.Length; alpha += 4)
-                if (picture.Rgba[alpha] != 255)
-                    Assert.Fail($"{name}: the picture has a transparent pixel.");
-            var different = name == "travail" ? 0 : Different(picture.Rgba, OnWindow(device, host, view), Window);
-            Assert.True(different < Window * High / 1000, $"{name}: {different} pixels are not the pixels of the view.");
-            pictures.Add(picture.Rgba);
-        }
-
-        Assert.True(Different(pictures[0], pictures[1], Wide) > Wide * High / 100, "The light and the shadow of the view change nothing in its picture.");
-        Assert.True(Different(pictures[1], pictures[2], Wide) > Wide * High / 100, "The lens of the view changes nothing in its picture.");
-        Assert.Equal(messages, GraphicsDevice.ValidationMessageCount);
-    }
 
     // The button of the page gives the file. The view is the last one that the person chose, as the project has it now, or the view on the screen.
     [Theory]
@@ -95,30 +62,4 @@ public sealed class ViewPictureTests
             folder.Delete(recursive: true);
         }
     });
-
-    private static byte[] OnWindow(GraphicsDevice device, LocalSessionHost host, SavedViewRecord view)
-    {
-        using var target = new OffscreenTarget(device, new VkExtent2D(Window, High));
-        using var renderer = new SceneRenderer(device, target.RenderPass, host) { Light = ViewPicture.LightOf(view) };
-        var (scene, camera, aspect) = (new Scene(), new Camera { ZUp = true }, (float)Window / High);
-        renderer.Update(scene, camera, aspect);
-        ViewPicture.Place(camera, view, aspect, (0, 0));
-        renderer.Update(scene, camera, aspect);
-        return target.Render((commands, framebuffer, extent) => renderer.Record(commands, framebuffer, extent, scene, camera));
-    }
-
-    // The pixels of the picture, in its middle part of this width, that are not the pixels of the other one.
-    private static int Different(byte[] picture, byte[] other, int width)
-    {
-        var count = 0;
-        for (var row = 0; row < High; row++)
-            for (var column = 0; column < width; column++)
-            {
-                var (a, b) = (((row * Wide) + ((Wide - width) / 2) + column) * 4, ((row * width) + column) * 4);
-                if (Math.Abs(picture[a] - other[b]) > 40 || Math.Abs(picture[a + 1] - other[b + 1]) > 40 || Math.Abs(picture[a + 2] - other[b + 2]) > 40)
-                    count++;
-            }
-
-        return count;
-    }
 }

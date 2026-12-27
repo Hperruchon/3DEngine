@@ -95,9 +95,6 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     internal int MostTrianglesAtUpload { get; set; } = EdgeLines.MostTrianglesAtUpload;
     internal Func<Func<float[]?>, Task<float[]?>> RunSearch { get; init; } = search => Task.Run(search);
 
-    // Complete when each search of edges that is in progress is complete.
-    internal Task Searches => Task.WhenAll(_searches.Values.Select(search => search.Lines));
-
     // Row B18.2: the shown colour of each body that has one, by the identifier of its mesh. A look or a material can change it
     // with an event that names no body, so each event asks for one read in the next frame.
     private Dictionary<string, System.Numerics.Vector4> _fills = new(StringComparer.Ordinal);
@@ -171,9 +168,6 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
             && p.GetValueOrDefault("dz") is double dz
             ? new BodyPlacement(qw, qx, qy, qz, dx, dy, dz)
             : null;
-
-    // The count of meshes that Apply uploaded, for a test of V48 (TASK-0118).
-    public int Meshes { get; private set; }
 
     // Each live body, as the last call of Apply left them.
     public IReadOnlyList<LiveBody> Live => _live;
@@ -416,7 +410,6 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
         meshes[meshId] = new GpuMesh(device, narrowed, tessellation.Indices, edges);
         if (onThreadPool)
             Note(FormattableString.Invariant($"3DEngine: the mesh of body {change.BodyId} with {tessellation.TriangleCount} triangles went up in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms with no edge lines; the search of its edges runs on the thread pool."));
-        Meshes++;
         _entities[meshId] = new Entity { Name = $"Body {change.BodyId}", MeshId = meshId, Origin = centre };
         _boxes[meshId] = Box(tessellation.Positions);
         _triangles[change.BodyId] = (tessellation.Positions, tessellation.Indices);
@@ -509,20 +502,17 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     // null when none has one.
     // Finding V81 of the codebase review of 2026-11-05 (TASK-0181): the overlay made the union of each box in each frame.
     // The two unions are kept until a change of the bodies or of a preview, so the far plane of each frame (V78) and the
-    // dimensions read them at no cost. UnionsMade counts each new pair, for a test.
+    // dimensions read them at no cost.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Union(bool hiddenToo)
     {
         if (_unions is not { } unions)
         {
             unions = (Dimensions.Union(_boxes.Keys.Where(IsVisible).Select(Shifted)), Dimensions.Union(_boxes.Keys.Select(Shifted)));
             _unions = unions;
-            UnionsMade++;
         }
 
         return hiddenToo ? unions.All : unions.Visible;
     }
-
-    internal int UnionsMade { get; private set; }
 
     private (((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Visible, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? All)? _unions;
 

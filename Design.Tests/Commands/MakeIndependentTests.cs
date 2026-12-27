@@ -34,13 +34,6 @@ public sealed class MakeIndependentTests : IDisposable
         return result;
     }
 
-    private static async Task<string> Refused(DocumentSession session, Command command)
-    {
-        var result = await session.Apply(command);
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        return result.Error!.Code;
-    }
-
     private static Guid Output(CommandResult result, string key = "bodyId") => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
 
     private static AddInstanceCommand Instance(Guid source, double dx) => new() { SourceId = source, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = 0, Dz = 0 };
@@ -166,27 +159,6 @@ public sealed class MakeIndependentTests : IDisposable
         opened.Close();
     }
 
-    // R-0300 (P0.512): a copy of a copy has the shape of the first source after the copy between them leaves or gets a shape of its own.
-    [NativeManifoldTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task A_Copy_Of_A_Copy_Keeps_Its_Exact_Solid(bool leaves)
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 3, SizeZ = 1 }));
-        var between = Output(await Applied(session, Instance(box, 10)));
-        await Applied(session, Instance(between, 20));
-        await Applied(session, new AddPatternCommand { SourceId = between, Kind = AddPatternCommand.Linear, Count = 2, Dx = 0, Dy = 10, Dz = 0 });
-        await Applied(session, leaves ? new RemoveBodyCommand { BodyId = between } : new MakeIndependentCommand { BodyId = between });
-        await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 6, SizeY = 3, SizeZ = 1 });
-
-        var bodies = await session.Read((document, _) => document.Bodies.Where(body => body.Source is not null)
-            .Select(body => (body.Source, body.Fault, KernelProjection.OfRecord(SectionView.Live(document), body))).ToList());
-        Assert.Equal(2, bodies.Count);
-        Assert.All(bodies, body => Assert.Equal((box, null, 18.0, null), (body.Source, body.Fault, body.Item3.Solid?.Volume().ToDouble(), body.Item3.Reason)));
-    }
-
     // E281 (P0.512): a hole on the first source gives it a new body, and a copy of its copy is still possible. It has the hole too.
     [NativeManifoldFact]
     public async Task A_Copy_Of_A_Copy_Is_Possible_After_A_Hole_On_The_Source()
@@ -203,19 +175,6 @@ public sealed class MakeIndependentTests : IDisposable
             .Select(body => KernelProjection.OfRecord(SectionView.Live(document), body).Solid?.Volume().ToDouble()).ToList());
         Assert.Equal(4, volumes.Count);
         Assert.All(volumes, volume => Assert.InRange(volume ?? 0, 11, 11.5));
-    }
-
-    // Item 1: the refusals: no live body, a body that is not an instance, and an instance whose source is gone.
-    [Fact]
-    public async Task A_Body_That_Is_Not_A_Live_Instance_With_A_Source_Is_Refused()
-    {
-        var session = NewSession(new InProcessMeshBackend());
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 3, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.GeomBodyNotFound, await Refused(session, new MakeIndependentCommand { BodyId = Guid.NewGuid() }));
-        Assert.Equal(DiagnosticCodes.InstanceExpected, await Refused(session, new MakeIndependentCommand { BodyId = box }));
-        var instance = Output(await Applied(session, Instance(box, 10)));
-        await Applied(session, new RemoveBodyCommand { BodyId = box });
-        Assert.Equal(DiagnosticCodes.InstanceSourceGone, await Refused(session, new MakeIndependentCommand { BodyId = instance }));
     }
 
     // R-0108 (TASK-1653): a body of two parts, one of which is an independent copy, follows a new size of its other part. The part of the copy

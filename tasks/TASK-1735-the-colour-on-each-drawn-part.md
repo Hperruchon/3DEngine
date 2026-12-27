@@ -9,8 +9,6 @@ governed-by: [0289, 0614, 0824, 0838, 0874]
 writes:
   create:
     - Client.App/Look/ShownColour.cs
-    - Client.App.Tests/LookImageTests.cs
-    - Client.App.Tests/ShownColourTests.cs
     - tasks/TASK-1735-the-colour-on-each-drawn-part.md
   modify:
     - docs/CURRENT-STATE.md

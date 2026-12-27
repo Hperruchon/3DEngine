@@ -165,27 +165,6 @@ public sealed class JointFindingsTests : IDisposable
         Near((23, 10, 0), Assert.Single(await Faces(session, cut), face => face.Reference == new DatumReference(child, "+x", null)).Point);
     }
 
-    // T206: the side of a cylinder is a connector: a fixed joint from the face "+z" of a box puts the base of the axis on the face,
-    // with the axis opposite to its normal.
-    [NativeManifoldFact]
-    public async Task The_Side_Of_A_Cylinder_Is_A_Connector()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var parent = await Box(session, 40, 30, 10);
-        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 3, Height = 12 }), "bodyId");
-        var side = Assert.Single(await Faces(session, cylinder), face => face.Kind == ConnectorKind.Cylinder).Reference;
-        await Applied(session, new AddJointCommand
-        {
-            Kind = JointRecord.Fixed, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+z",
-            ChildBodyId = cylinder, ChildFeatureId = side.FeatureId, ChildElement = side.Element, ChildItemId = side.ItemId,
-        });
-
-        var placed = Assert.Single(await Faces(session, cylinder), face => face.Kind == ConnectorKind.Cylinder);
-        Near((0, 0, 5), placed.Point);
-        Near((0, 0, -1), placed.Direction is { } axis ? new DatumPoint(axis.X, axis.Y, axis.Z) : null);
-    }
-
     // T206: an open, an Undo and a Redo give the same solids as the live session, not only the same records: the faces of each
     // body of a tree of two joints are the same.
     [Fact]

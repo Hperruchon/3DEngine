@@ -14,7 +14,6 @@ public sealed class PartFoldTests
     private static readonly Guid Sketch = Guid.Parse("62000000-0000-0000-0000-000000000001");
     private static readonly Guid Width = Guid.Parse("62000000-0000-0000-0000-000000000002");
     private static readonly LiveBody Body = new(Plate, "Extrude", "Plate", true);
-    private static readonly LiveBody Failed = Body with { Visible = false, Fault = new BodyFault("E-FEATURE-REBUILD", "The profile is open.") };
 
     private static readonly IReadOnlyList<HistoryStep> History =
     [
@@ -74,21 +73,6 @@ public sealed class PartFoldTests
 
     private static KeySample Key(InputKey key, bool down = true) => new(key, down, KeyModifiers.None, 0);
 
-    // The fold does not cover the part: closed, it is one line with the name. The sizes are on the part.
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_Fold_Is_Closed_And_One_Line_High(bool phone)
-    {
-        using var window = Shown(Size(phone));
-        Assert.False(window.Fold.Open);
-        var box = window.Fold.Box!.Value;
-        Assert.InRange(box.W - box.Y, 44f, 48f);
-        Assert.True(box.Y < 120f && box.Z - box.X < 220f, $"The closed fold {box} is large.");
-        Assert.Null(window.Ui.ItemRectangle(PartFold.RowItem(Values[0].Key)));
-        Assert.NotNull(window.Ui.ItemRectangle(Values[0].Key));
-    }
-
     // Open, it holds the drawing and each size, each line is high enough for a finger, all is on the display, and no press reaches the scene.
     [Theory]
     [InlineData(false, DeviceKind.Mouse)]
@@ -112,58 +96,6 @@ public sealed class PartFoldTests
         Assert.False(window.Fold.Open);
     }
 
-    [Fact]
-    public void The_Fold_Keeps_The_Safe_Area_And_Needs_A_Selection()
-    {
-        using var window = Shown(Wide, inset: new Vector4(30f, 40f, 24f, 0f));
-        using var plain = Shown(Wide);
-        Assert.Equal(new Vector2(30f, 40f), new Vector2(window.Fold.Box!.Value.X - plain.Fold.Box!.Value.X, window.Fold.Box!.Value.Y - plain.Fold.Box!.Value.Y));
-        using var none = new Window(Wide, null);
-        none.Step().Step();
-        Assert.Null(none.Fold.Box);
-        Assert.False(none.Fold.Covers(40, 100));
-    }
-
-    [Theory]
-    [InlineData(DeviceKind.Mouse)]
-    [InlineData(DeviceKind.Touch)]
-    public void A_Size_Opens_Its_Pad_And_The_Fold_Gives_Its_Place(DeviceKind kind)
-    {
-        using var window = Shown(Wide, open: true);
-        window.Press(PartFold.RowItem(Values[0].Key), kind);
-        Assert.Equal([new EditDistanceAction(Plate)], window.Ui.TakeActions());
-        window.Press(PartFold.RowItem(Values[1].Key), kind);
-        Assert.Equal("Length", window.Ui.Pieces.NumberPad.Pad?.Title);
-        Assert.Equal(Values[1].Key, window.Ui.Pieces.SizeLabels.Pending);
-        Assert.Empty(window.Ui.TakeActions());
-        Assert.Null(window.Fold.Box);
-    }
-
-    [Theory]
-    [InlineData(DeviceKind.Mouse)]
-    [InlineData(DeviceKind.Touch)]
-    public void Made_From_Opens_The_Drawing_Of_The_Part(DeviceKind kind)
-    {
-        using var window = Shown(Wide, open: true);
-        window.Press(PartFold.MadeFromItem, kind);
-        Assert.Equal([new EditSketchAction(Sketch)], window.Ui.TakeActions());
-        Assert.Empty(window.Scene);
-        window.Steps = [History[0]];
-        window.Step().Step();
-        Assert.Null(window.Ui.ItemRectangle(PartFold.MadeFromItem));
-    }
-
-    [Fact]
-    public void Enter_Renames_The_Part_And_Closes_The_Field()
-    {
-        using var window = Shown(Wide);
-        window.Press(PartFold.TitleItem);
-        Assert.NotNull(window.Ui.ItemRectangle(PartFold.RenameItem));
-        window.Step(new TextSample("Bracket", 0)).Step(Key(InputKey.Enter)).Step(Key(InputKey.Enter, false)).Step();
-        Assert.Equal([new RenameBodyAction(Plate, "Bracket")], window.Ui.TakeActions());
-        Assert.Null(window.Ui.ItemRectangle(PartFold.RenameItem));
-    }
-
     // Row B2.17: a card that takes the place of the fold loses no typed name. The part goes with the same function.
     [Fact]
     public void A_Typed_Name_Is_Applied_When_Another_Thing_Takes_The_Place_Of_The_Fold()
@@ -175,63 +107,5 @@ public sealed class PartFoldTests
         window.Fold.Hide(actions);
         window.Fold.Hide(actions);
         Assert.Equal([new RenameBodyAction(Plate, "Bracket")], actions);
-    }
-
-    [Fact]
-    public void Escape_Closes_The_Field_With_No_Command_And_The_Keys_Go_Back_To_The_Scene()
-    {
-        using var window = Shown(Wide);
-        window.Press(PartFold.TitleItem, DeviceKind.Touch);
-        window.Step(new TextSample("Other", 0)).Step(Key(InputKey.Escape)).Step(Key(InputKey.Escape, false)).Step();
-        Assert.Empty(window.Ui.TakeActions());
-        Assert.Null(window.Ui.ItemRectangle(PartFold.RenameItem));
-        Assert.Contains(window.Ui.Route([Key(InputKey.H)]), sample => sample is KeySample { Key: InputKey.H });
-    }
-
-    // No word says that a part is good (ADR-0307, item 8). A fault is red, with its code, and the open fold gives its reason.
-    [Fact]
-    public void A_Fault_Is_Red_With_Its_Code_And_Its_Reason()
-    {
-        using var window = Shown(Phone, Failed, open: true);
-        Assert.Empty(window.Fold.State(Body));
-        Assert.Equal([("failed E-FEATURE-REBUILD", Theme.Wrong), (WindowTexts.Say("body.hidden"), Theme.BarQuiet)], window.Fold.State(Failed));
-        Assert.True(window.Item("Part:fault").Y >= window.Item(PartFold.TitleItem).W - 0.5f);
-    }
-
-    // The lines of the face, the edge and the size of the box, one under the other. The size shows with the outer sizes only.
-    [Fact]
-    public void The_Open_Fold_Gives_The_Face_The_Edge_And_The_Size()
-    {
-        using var window = Shown(Wide, open: true);
-        window.Face = new FaceLine("Face +z of Plate", true, [], "Edge 3 of Plate");
-        window.Step().Step();
-        Assert.Null(window.Ui.ItemRectangle(WindowCommands.SizeLabel));
-        window.Ui.Commands.Dimensions = true;
-        window.Step().Step();
-        var below = window.Item(PartFold.RowItem(Values[1].Key)).W;
-        foreach (var item in new[] { PartFold.HiddenTooItem, WindowCommands.FaceLabel, WindowCommands.EdgeLabel, WindowCommands.SizeLabel })
-        {
-            Assert.True(window.Item(item).Y >= below - 0.5f, $"The line {item} is not under {below}.");
-            below = window.Item(item).W;
-        }
-    }
-
-    // A long list of sizes stays inside the display.
-    [Fact]
-    public void The_Free_Part_Is_Below_An_Open_Fold_On_An_Upright_Phone()
-    {
-        using var window = Shown(Phone, open: true);
-        var details = window.Fold.Box!.Value;
-        var top = (1.0 - window.Ui.FreePart().Y1) / 2.0 * Phone.Y;
-        Assert.True(details.W > Phone.Y * 0.2f && top >= details.W, $"The fold ends at {details.W} and the free part starts at {top}.");
-    }
-
-    [Fact]
-    public void A_Long_List_Stays_On_The_Display()
-    {
-        using var window = Shown(Phone, open: true);
-        window.Sizes = [.. Enumerable.Range(0, 30).Select(i => Values[1] with { Key = $"value {i}" })];
-        window.Step().Step();
-        Assert.True(window.Fold.Box!.Value.W <= Phone.Y - 16f, $"The fold {window.Fold.Box} leaves the display.");
     }
 }

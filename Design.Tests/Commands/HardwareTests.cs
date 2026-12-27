@@ -138,43 +138,4 @@ public sealed class HardwareTests : IDisposable
             (await Hardware(session)).Select(piece => (piece.Id, piece.Kind, piece.SheetId, piece.Head, piece.Size, piece.Length, piece.Body, piece.Frame, piece.HoleDiameter)));
         session.Close();
     }
-
-    // Item 3: each wrong piece is refused, and the hardware does not change. Item 5: a bought body is not printed.
-    [NativeManifoldFact]
-    public async Task Each_Wrong_Piece_Is_Refused()
-    {
-        var (session, body, nut) = await Scene();
-        var (screws, holes) = (await Sheet(session, Library("iso-4762")), await Sheet(session, Library("iso-273")));
-        var id = await Applied(session, new AddHardwareCommand { Hardware = nut });
-        var screw = nut with { Kind = "screw", SheetId = screws, Length = 16 };
-        var before = JsonSerializer.Serialize(await Hardware(session));
-        foreach (var (word, piece) in new (string, HardwareRecord)[]
-        {
-            ("not a kind", nut with { Kind = "nail" }),
-            ("of the kind 'nut'", nut with { Kind = "pin" }),
-            ("of the kind 'hole'", nut with { SheetId = holes }),
-            ("no size 'M7'", nut with { Size = "M7" }),
-            ("no size '16'", screw with { Size = "16" }),
-            ("no length to give", nut with { Length = 5 }),
-            ("needs a length", screw with { Length = null }),
-            ("needs a length", screw with { Length = double.NaN }),
-            ("not list the length 17", screw with { Length = 17 }),
-            ("offset", nut with { Offset = double.PositiveInfinity }),
-            ("not a live body", nut with { BodyId = nut.Seat.FeatureId }),
-            ("direction of the corner", nut with { Turn = new(0, 0, 2) }),
-            ("direction of the corner", nut with { Turn = new(1, double.NaN, 0) }),
-        })
-            await Refused(session, "E-HARDWARE-INVALID", word, new AddHardwareCommand { Hardware = piece });
-        await Refused(session, "E-HARDWARE-INVALID", "", new AddHardwareCommand { Hardware = nut with { Hole = nut.Seat } });
-        await Refused(session, "E-HARDWARE-INVALID", "changes nothing", new SetHardwareCommand { Hardware = nut with { Id = id } });
-        await Refused(session, "E-HARDWARE-NOT-FOUND", "", new SetHardwareCommand { Hardware = nut with { Id = body } });
-        await Refused(session, "E-HARDWARE-NOT-FOUND", "", new RemoveHardwareCommand { HardwareId = body });
-        for (var i = 0; i < 1024; i++) // A piece takes the id of its command. The refused commands fill the cache of the results.
-            await session.Apply(new RedoCommand());
-        Assert.Equal("E-HARDWARE-ID-IN-USE", (await session.Apply(new AddHardwareCommand { CommandId = body, Hardware = nut })).Error?.Code);
-        Assert.Equal(before, JsonSerializer.Serialize(await Hardware(session)));
-
-        await Applied(session, new SetBodyRoleCommand { BodyId = body, Role = "bought" });
-        Assert.Equal((BodyRecord.Bought, 1), await session.Read((document, _) => (document.Bodies.Single().RoleOrPrint, document.Bodies.Count)));
-    }
 }

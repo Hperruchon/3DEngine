@@ -165,41 +165,11 @@ public sealed partial class Proposals
     private static long Covered(Entry entry)
         => Math.Max(entry.Preview?.DocumentVersion ?? -1, Math.Max(entry.Pending?.Version ?? -1, entry.Computing ? entry.ComputingVersion : -1));
 
-    // TASK-0461: true while a version came after the last copy of the log, and the count of the callers that wait for the
-    // preview of a proposal, for a test.
-    internal bool Behind
-    {
-        get
-        {
-            lock (_lock)
-                return _behind;
-        }
-    }
-
+    // TASK-0461: the count of the callers that wait for the preview of a proposal, for a test.
     internal int WaitersOf(Guid id)
     {
         lock (_lock)
             return Of(id)?.Waiters.Count ?? 0;
-    }
-
-    // Item 7: true after the stop of the host started, for a test that holds a fork until the stop waits for it (TASK-0461).
-    internal bool Stopped
-    {
-        get
-        {
-            lock (_lock)
-                return _stopped;
-        }
-    }
-
-    // Item 5: the count of the previews that the queue keeps, for the tests.
-    internal int KeptPreviews
-    {
-        get
-        {
-            lock (_lock)
-                return _open.Concat(_closed).Count(entry => entry.Preview is not null);
-        }
     }
 
     // Item 3: the post. The queue keeps the copy of the log for the first preview; the caller holds the serial lock.

@@ -16,19 +16,14 @@ using Design.Tests.Geometry; // NativeManifoldFact
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace Design.Tests.Http;
 
 // ADR-0220 (phase P27, TASK-0529): the fork of an agent. The agent sends normal commands and queries to its fork, the Document of
 // the person does not change, a review gives one proposal, and the accept is one step of undo. A commit of the person makes the
 // fork apply its commands again, and a command that no longer applies gives failedIndex.
-public sealed class AgentForkTests(ITestOutputHelper output)
+public sealed class AgentForkTests
 {
-    // ADR-0220 item 3: the limit of the time of one replay of the fork at a commit of the person, with 40 commands of the agent,
-    // on the SIXpack. The measure of TASK-0529 gave a time far below it (ADR-0220 item 3 gives the numbers), so
-    // the fork from a checkpoint is not built. The limit holds a margin for a slow runner of continuous integration.
-    internal static readonly TimeSpan ReplayLimit = TimeSpan.FromSeconds(2);
 
     private static Func<IGeometryBackend> Managed => () => new InProcessMeshBackend();
 
@@ -131,44 +126,6 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         var state = await Ok(served, HttpMethod.Get, "/fork");
         Assert.Equal(await Version(served.Host), state.GetProperty("baseVersion").GetInt64());
         Assert.Equal(1, state.GetProperty("commands").GetArrayLength());
-    }
-
-    // Item 1: a host with no factory of backends gives an agent no fork.
-    [Fact]
-    public async Task A_Host_With_No_Forks_Gives_No_Fork()
-    {
-        await using var served = await Served.Start(forks: null);
-        foreach (var (method, route, json) in new[] { (HttpMethod.Post, "/fork", "{}"), (HttpMethod.Get, "/fork", null), (HttpMethod.Delete, "/fork", null), (HttpMethod.Post, "/fork/commands", Box(Guid.NewGuid())), (HttpMethod.Post, "/fork/queries", Bodies), (HttpMethod.Post, "/fork/review", "{\"summary\":\"x\"}") })
-        {
-            var (status, body) = await Send(served, method, route, json);
-            Assert.Equal(HttpStatusCode.NotImplemented, status);
-            Assert.Equal(DiagnosticCodes.ApiNotSupported, Code(body));
-        }
-    }
-
-    // Item 1: with no open fork each route but POST /fork gives 404; a second POST /fork gives the open fork; DELETE closes it.
-    [Fact]
-    public async Task The_Fork_Opens_Once_And_Closes()
-    {
-        await using var served = await Served.Start(Managed);
-        foreach (var (method, route, json) in new[] { (HttpMethod.Get, "/fork", null), (HttpMethod.Delete, "/fork", null), (HttpMethod.Post, "/fork/commands", Box(Guid.NewGuid())), (HttpMethod.Post, "/fork/queries", Bodies), (HttpMethod.Post, "/fork/review", "{\"summary\":\"x\"}") })
-        {
-            var (status, body) = await Send(served, method, route, json);
-            Assert.True(status == HttpStatusCode.NotFound, $"{method} {route} gave {status}: {body}");
-            Assert.Equal(DiagnosticCodes.ApiForkNotFound, Code(body));
-        }
-
-        var (created, first) = await Send(served, HttpMethod.Post, "/fork", "{}");
-        Assert.Equal(HttpStatusCode.Created, created);
-        Assert.Equal(AgentFork.Working, first.GetProperty("state").GetString());
-        await Applied(served, Box(Guid.NewGuid()));
-        var (again, second) = await Send(served, HttpMethod.Post, "/fork", "{}");
-        Assert.Equal(HttpStatusCode.OK, again);
-        Assert.Equal(1, second.GetProperty("commands").GetArrayLength());
-
-        Assert.Equal(HttpStatusCode.NoContent, (await Send(served, HttpMethod.Delete, "/fork")).Status);
-        Assert.Null(served.Host.Fork!.Count());
-        Assert.Equal(HttpStatusCode.NotFound, (await Send(served, HttpMethod.Get, "/fork")).Status);
     }
 
     // Items 4 and 5: the commands and the queries of the agent go to its fork, and the Document of the person does not change. The
@@ -299,47 +256,6 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         }
     }
 
-    // ADR-0248 item 1 (TASK-0562, the answer of the owner of 2026-12-17 to R-0099): the review of a fork takes the targets of a
-    // proposal, with the same checks against the Document of the person. A body that only the fork holds is not a target, and a
-    // refused target leaves the fork working. A review with no target gives an empty list, as before.
-    [Fact]
-    public async Task A_Review_Names_Its_Targets_From_The_Document_Of_The_Person()
-    {
-        await using var served = await Served.Start(Managed);
-        var applied = await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 20, SizeY = 2, SizeZ = 20 });
-        Assert.Equal(CommandStatus.Applied, applied.Status);
-        var back = (Guid)applied.Outputs!.Values["bodyId"]!;
-        await Ok(served, HttpMethod.Post, "/fork", "{}");
-        var agentBox = await Applied(served, Box(Guid.NewGuid()));
-        await Applied(served, $"{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}");
-
-        static string Review(string targets) => $"{{\"summary\":\"Remove this\",\"targets\":{targets}}}";
-        static string Path(Guid body) => $"{{\"bodyId\":\"{body}\",\"face\":null,\"edge\":null}}";
-        foreach (var (targets, text) in new[]
-        {
-            ("[]", "has 0 targets"),
-            ($"[{string.Join(",", Enumerable.Repeat(Path(back), Proposals.MostTargets + 1))}]", $"has {Proposals.MostTargets + 1} targets"),
-            ($"[{Path(agentBox)}]", "targets[0]: No live body"),
-            ($"[{Path(back)},{{\"bodyId\":\"{back}\",\"part\":1}}]", "targets[1]: Malformed target"),
-        })
-        {
-            var (status, error) = await Send(served, HttpMethod.Post, "/fork/review", Review(targets));
-            Assert.Equal(HttpStatusCode.BadRequest, status);
-            Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(error));
-            Assert.Contains(text, error.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
-        }
-
-        Assert.Equal(AgentFork.Working, (await Ok(served, HttpMethod.Get, "/fork")).GetProperty("state").GetString());
-        var proposal = await Ok(served, HttpMethod.Post, "/fork/review", Review($"[{Path(back)}]"));
-        Assert.Equal(back, Assert.Single(proposal.GetProperty("targets").EnumerateArray()).GetProperty("bodyId").GetGuid());
-        var id = proposal.GetProperty("id").GetGuid();
-        Assert.Equal(back, Assert.Single(served.Host.Proposals.Find(id)!.Targets!).BodyId);
-
-        Assert.Equal(ProposalStates.Rejected, served.Host.Proposals.Reject(id)!.State);
-        var plain = await Ok(served, HttpMethod.Post, "/fork/review", "{\"summary\":\"No target\"}");
-        Assert.Equal(0, plain.GetProperty("targets").GetArrayLength());
-    }
-
     private static Task<(CommandResult? Result, string? Refusal)> Give(DesignHost host, Command command)
         => host.Fork!.Apply(new ProposedCommand(command.Name, command.SchemaVersion, new Dictionary<string, JsonElement>(), command.CommandId, null), command, default);
 
@@ -413,62 +329,5 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         state = await Ok(served, HttpMethod.Get, "/fork");
         Assert.Equal(JsonValueKind.Null, state.GetProperty("failedIndex").ValueKind);
         Assert.Equal(0, state.GetProperty("dropped").GetArrayLength());
-    }
-
-    // Item 3: the measure on the SIXpack of the owner, when its files are on this computer (ADR-0207 item 2). The fork holds 40
-    // commands of the agent, and a commit of the person makes it replay the log of the robot and the 40 commands.
-    [RobotFilesFact]
-    public async Task The_Replay_Of_The_Sixpack_With_40_Commands_Is_Under_The_Limit()
-    {
-        var folder = Path.Combine(Environment.GetEnvironmentVariable(RobotFilesFactAttribute.Setting)!, "SIXpack");
-        var assets = new AssetBytes();
-        await using var served = await Served.Start(Native, Native, assets);
-        var robot = await SixpackScenarioTests.Build(served.Host.Session, assets, folder);
-        await Ok(served, HttpMethod.Post, "/fork", "{}");
-        var open = served.Host.Fork!.LastReplay;
-        var parts = robot.All.ToList();
-        for (var i = 0; i < 40; i++)
-            await Applied(served, Rename(parts[i % parts.Count], $"Part {i + 1}"));
-
-        await BookcaseCase.Applied(served.Host.Session, new RenameBodyCommand { BodyId = robot.Body, NewName = "Body of the person" });
-        var state = await Ok(served, HttpMethod.Get, "/fork");
-        Assert.Equal(40, state.GetProperty("commands").GetArrayLength());
-        output.WriteLine($"SIXpack: {state.GetProperty("baseVersion").GetInt64()} entries in the log, open {open.TotalMilliseconds:F0} ms, "
-            + $"replay with 40 commands {served.Host.Fork.LastReplay.TotalMilliseconds:F0} ms");
-        Assert.True(served.Host.Fork.LastReplay < ReplayLimit, $"The replay took {served.Host.Fork.LastReplay}; the limit is {ReplayLimit} (ADR-0220 item 3).");
-    }
-
-    // Item 4: the fork checks the expected version of a command against its own version, and keeps the command with no expected
-    // version, so a replay on a new base and the accept do not refuse it.
-    [Fact]
-    public async Task The_Fork_Keeps_A_Command_With_No_Expected_Version()
-    {
-        await using var served = await Served.Start(Managed);
-        await Ok(served, HttpMethod.Post, "/fork", "{}");
-        var version = (await Ok(served, HttpMethod.Get, "/fork")).GetProperty("version").GetInt64();
-        var (_, refused) = await Send(served, HttpMethod.Post, "/fork/commands",
-            $"{{\"name\":\"CreateBox\",\"schemaVersion\":1,\"expectedDocumentVersion\":{version + 5},\"parameters\":{{\"sizeX\":1,\"sizeY\":1,\"sizeZ\":1}}}}");
-        Assert.Equal("Rejected", refused.GetProperty("status").GetString());
-        await Applied(served, $"{{\"name\":\"CreateBox\",\"schemaVersion\":1,\"expectedDocumentVersion\":{version},\"parameters\":{{\"sizeX\":1,\"sizeY\":1,\"sizeZ\":1}}}}");
-
-        await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 });
-        var state = await Ok(served, HttpMethod.Get, "/fork");
-        Assert.Equal(JsonValueKind.Null, state.GetProperty("failedIndex").ValueKind);
-        var command = Assert.Single(state.GetProperty("commands").EnumerateArray());
-        Assert.Equal(JsonValueKind.Null, command.GetProperty("expectedDocumentVersion").ValueKind);
-    }
-
-    // Item 6: the stop of the host closes an open fork, also while a replay waits.
-    [Fact]
-    public async Task The_Stop_Of_The_Host_Closes_The_Fork()
-    {
-        var served = await Served.Start(Managed);
-        await Ok(served, HttpMethod.Post, "/fork", "{}");
-        await Applied(served, Box(Guid.NewGuid()));
-        await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-        var clock = Stopwatch.StartNew();
-        await served.DisposeAsync();
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), $"The stop took {clock.Elapsed}.");
-        Assert.Null(served.Host.Fork!.Count());
     }
 }

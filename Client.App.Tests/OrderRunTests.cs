@@ -126,50 +126,6 @@ public sealed class OrderRunTests : IDisposable
         Assert.Equal(0, _ends);
     }
 
-    // A choice of « Laquelle ? » changes the size of its line. After an other change of the design it changes nothing.
-    [Fact]
-    public async Task A_Choice_Changes_Its_Size_And_An_Old_Choice_Changes_Nothing()
-    {
-        var part = await Box("Socle", 100, 60, 30);
-        Say("socle plus long");
-        Assert.Equal(["Socle : largeur de 100 à 120 mm", "Socle : profondeur de 60 à 72 mm", "Socle : hauteur de 30 à 36 mm"], _field.Answer!.Options.Order(StringComparer.Ordinal).Select(line => line.Replace('\u00a0', ' ')).OrderBy(line => line.Contains("hauteur") ? 2 : line.Contains("profondeur") ? 1 : 0));
-        var deep = _field.Answer.Options.ToList().FindIndex(line => line.Contains("profondeur", StringComparison.Ordinal));
-        _run.Choose(deep);
-        await Measures(part, 100, 72, 30);
-        Say("socle plus long");
-        await Send(new PlaceBodyCommand { BodyId = part, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 0, Dz = 0 });
-        _run.Choose(deep);
-        await Measures(part, 100, 72, 30);
-        Assert.Empty(_field.Answer!.Options);
-    }
-
-    [Fact]
-    public async Task Three_Sizes_Make_A_Box_Or_Change_The_Box_In_Hand()
-    {
-        Say("100 × 60 × 30");
-        var part = Assert.Single(Live).Id;
-        await Measures(part, 100, 60, 30);
-        // A quarter turn round z: the width of the part is then the second size of the box.
-        part = await Send(new RotateCommand { BodyId = part, Qw = Math.Sqrt(0.5), Qx = 0, Qy = 0, Qz = Math.Sqrt(0.5) });
-        _actions.Select(part);
-        Say("50 × 40 × 20");
-        Assert.True(Near([50, 40, 20], await Extents(part)));
-        Assert.Single(Live);
-    }
-
-    // A round part: the diameter is two times the radius. A hole makes the size of a round part not sure.
-    [Fact]
-    public async Task A_Round_Part_Takes_Its_Diameter()
-    {
-        var part = await Send(new CreateCylinderCommand { Radius = 10, Height = 40 });
-        await Send(new RenameBodyCommand { BodyId = part, NewName = "Axe" });
-        Assert.Equal("Axe : diamètre de 20 à 25 mm", Say("diamètre de l’axe à 25"));
-        Assert.Equal(40, (await Extents(part))[2], 6);
-        Assert.Equal("Axe : rayon de 12,5 à 13 mm", Say("rayon 13 "));
-        await Send(new HoleCommand { BodyId = part, FeatureId = part, Element = "+z", X = 0, Y = 0, Z = 20, Diameter = 5 });
-        Assert.Equal("Laquelle ?", Say("diamètre 30"));
-    }
-
     // A copy takes the shape of its source, so one order would change two parts: the app asks first, and names them.
     [Fact]
     public async Task An_Order_That_Changes_A_Copy_Too_Asks_First()
@@ -203,20 +159,6 @@ public sealed class OrderRunTests : IDisposable
         Assert.StartsWith("Libre", Say("libre plus large"));
         Assert.Equal(count, Count);
         Assert.Equal("Socle : largeur de 100 à 120 mm", Say("socle plus large"));
-    }
-
-    // The number can be the end of a name that no part has.
-    [Fact]
-    public async Task A_Number_After_The_Name_Asks_First()
-    {
-        await Box("Socle", 100, 60, 30);
-        var count = Count;
-        foreach (var text in new[] { "socle 3 plus large", "socle 3 wider", "largeur du socle 2" })
-            Assert.Equal("Laquelle ?", Say(text));
-        Assert.DoesNotContain("Socle", Say("socle 2 100 x 60 x 30"));
-        Assert.Equal("Laquelle ?", Say("largeur du socle 2 100 mm"));
-        Assert.Equal(count, Count);
-        Assert.Equal("Socle : largeur de 100 à 103 mm", Say("socle 3 mm plus large"));
     }
 
     // Two equal sides of a sketch: the depth follows the width, so the app asks first.

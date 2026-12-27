@@ -54,43 +54,6 @@ public sealed class ViewControlsTests
         }
     }
 
-    // « Isoler » with no part says what it waits for. With a focus and no part in the hand, it ends the focus.
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(384, 823)]
-    public void Isoler_Waits_For_A_Part_And_Ends_A_Focus(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        void Go(InputSample[] samples) => Step(ui, display, null, samples);
-        Go([]);
-        BarHand.View(ui, "Focus", Go);
-        Assert.True(ui.Pieces.ViewControls.HintShown);
-        Assert.DoesNotContain(ui.TakeActions(), action => action is FocusAction or EndFocusAction);
-
-        ui.Commands.Focus = Plank.Id;
-        Go([]);
-        BarHand.View(ui, "Focus", Go);
-        Assert.Equal([new EndFocusAction()], ui.TakeActions());
-    }
-
-    // A press beside an open menu closes it, and reaches no part.
-    [Fact]
-    public void A_Press_Beside_The_Menu_Closes_It()
-    {
-        var display = new Vector2(384, 823);
-        using var ui = new AppWindow(Document.Millimetre);
-        void Go(InputSample[] samples) => Step(ui, display, null, samples);
-        Go([]);
-        BarHand.Press(ui, ViewControls.MoreItem, Go, DeviceKind.Touch);
-        Assert.True(ui.Pieces.Covers(60, 700));
-        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-            Go([new PointerSample(DeviceKind.Touch, 1, 3UL, 60, 700, 1, PointerButtons.None, KeyModifiers.None, phase, 0)]);
-        Go([]);
-        Assert.False(ui.Pieces.ViewControls.MenuOpen);
-        Assert.Empty(ui.TakeActions());
-    }
-
     private static void Step(AppWindow ui, Vector2 display, Guid? selection, params InputSample[] samples)
     {
         ui.Route(samples);

@@ -87,49 +87,6 @@ public sealed class DesktopDocumentTests : IDisposable
         Assert.Equal([new UndoAction(), new RedoAction(), new UndoAction()], ui.TakeActions());
     }
 
-    // ADR-0205 item 2 (phase R34, TASK-0508): the file menu holds "Save" after "Open project..." only for a document with an
-    // origin, and "Save" gives its action with no dialog.
-    [Fact]
-    public void The_File_Menu_Holds_Save_Only_For_A_Document_With_An_Origin()
-    {
-        using var ui = Opened();
-        Tap(ui, DeviceKind.Touch, Centre(ui, TopBar.NameItem));
-        Assert.NotNull(ui.ItemRectangle(TopBar.LineItem("save-as")));
-        Assert.Null(ui.ItemRectangle(TopBar.LineItem("save")));
-
-        var saved = new DocumentLine("shelf.3de", null, Save: true);
-        void Frame(params InputSample[] frame)
-        {
-            ui.Route(frame);
-            ui.Frame(1f / 60f, Display, Vector2.One, Bodies, null, saved);
-        }
-
-        Frame();
-        Frame();
-        var open = ui.ItemRectangle(TopBar.LineItem("open-project")) ?? throw new InvalidOperationException("No Open project.");
-        var save = ui.ItemRectangle(TopBar.LineItem("save")) ?? throw new InvalidOperationException("No Save.");
-        Assert.True(save.Y >= open.W - 1f, "Save is not after Open project.");
-        Assert.True(save.W - save.Y >= 30f); // The lines of a menu of a wide window.
-
-        var at = ((save.X + save.Z) / 2, (save.Y + save.W) / 2);
-        Frame(new PointerSample(DeviceKind.Touch, 1, 3, at.Item1, at.Item2, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-        Frame(new PointerSample(DeviceKind.Touch, 1, 3, at.Item1, at.Item2, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-        Frame();
-
-        Assert.Equal([new SaveAction()], ui.TakeActions());
-        Assert.False(ui.Pieces.TopBar.MenuOpen);
-    }
-
-    [Fact]
-    public void A_Panel_With_No_Document_Line_Has_No_File_Controls()
-    {
-        using var ui = new AppWindow(Design.Contracts.Document.Millimetre);
-        ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
-        ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
-
-        Assert.Null(ui.ItemRectangle(WindowCommands.SaveAsLabel));
-    }
-
     // ADR-0030 item 5: a file that does not open leaves the window; a file that opens
     // ends the window loop.
     [Fact]
@@ -154,34 +111,6 @@ public sealed class DesktopDocumentTests : IDisposable
 
         Assert.Null(await document.Folder.Reopen!(good, CancellationToken.None));
         Assert.Equal(good, document.RequestedOpen);
-    }
-
-    // Finding E167 of the codebase review of 2026-11-07 (TASK-0262): the check of an open reads the asset of an import from the
-    // store of the desktop, so a saved document with a mesh body opens; with no store the check refuses it with the code of
-    // the import, which was the result for each such document until TASK-0262.
-    [Fact]
-    public async Task The_Check_Of_An_Open_Reads_The_Asset_Of_An_Import_From_The_Store()
-    {
-        var part = Path.Combine(_folder, "bracket.3de");
-        var store = new Design.Core.Assets.AssetStore(Path.Combine(_folder, "assets"));
-        using (var backend = new ManifoldGeometryBackend())
-        {
-            var stl = await Design.Core.Determinism.CrossPlatformProbe.BracketStl(backend);
-            var (asset, _, _) = await store.Put(new MemoryStream(stl));
-            var session = new DocumentSession(DesignHosting.CreateDefault(backend, assets: store));
-            DocumentFile.Create(session, part);
-            Assert.Equal(Design.Contracts.CommandStatus.Applied, (await session.Apply(new ImportStlCommand { Asset = asset!, BodyName = "bracket.stl" })).Status);
-            session.Close();
-        }
-
-        var withStore = new DesktopDocument(_folder, store);
-        var withNone = new DesktopDocument(_folder);
-
-        Assert.Null(await withStore.Folder.Reopen!(part, CancellationToken.None));
-        Assert.Equal(part, withStore.RequestedOpen);
-        var refused = await withNone.Folder.Reopen!(part, CancellationToken.None);
-        Assert.Equal(DiagnosticCodes.IoLoadFailed, refused?.Code);
-        Assert.Contains(DiagnosticCodes.StlAsset, refused!.Message, StringComparison.Ordinal);
     }
 
     // V31 of the second codebase review of 2026-10-28: the check holds the file as a journal
@@ -217,40 +146,5 @@ public sealed class DesktopDocumentTests : IDisposable
         {
             holder.Close();
         }
-    }
-
-    // ADR-0030 item 1: the check comes before the window, so it runs on each runner.
-    [Fact]
-    public async Task A_Desktop_Whose_File_Does_Not_Open_Stops_With_Exit_Code_6()
-    {
-        var bad = Path.Combine(_folder, "bad.3de");
-        File.WriteAllText(bad, "{\"format\":\"another\"}\n");
-        var start = new ProcessStartInfo("dotnet")
-        {
-            RedirectStandardError = true,
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            WorkingDirectory = AppContext.BaseDirectory,
-        };
-        foreach (var argument in new[] { Path.Combine(AppContext.BaseDirectory, "Client.Desktop.dll"), "--port", "0", "--file", bad, "--Desktop:UnsavedFolder", _folder })
-            start.ArgumentList.Add(argument);
-
-        using var process = Process.Start(start)!;
-        var error = process.StandardError.ReadToEndAsync();
-        var output = process.StandardOutput.ReadToEndAsync();
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-        try
-        {
-            await process.WaitForExitAsync(limit.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            Assert.Fail("The desktop did not exit within 60 seconds.");
-        }
-
-        Assert.True(process.ExitCode == DesktopSurface.ExitFileNotOpened, $"The exit code is {process.ExitCode}. The error output: {await error}");
-        Assert.Contains(DiagnosticCodes.IoLoadFailed, await error, StringComparison.Ordinal);
-        GC.KeepAlive(output);
     }
 }

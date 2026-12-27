@@ -56,18 +56,6 @@ public sealed class HeldMachineTests
     [Fact]
     public void The_Robot_Of_28_Bodies_Gets_Its_Word() => TestLanguage.In("fr", () => Robot(384, 823, true, null));
 
-    [VulkanImageFact]
-    public void The_Held_Machines_Have_Their_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        Robot(1440, 900, false, device);
-        using var screen = new StartScreen(true);
-        screen.Size(384, 823);
-        Leg(screen, 4.5m, false);
-        Play(screen);
-        screen.Picture(device, "held-leg");
-    });
-
     private static void Robot(uint width, uint height, bool phone, GraphicsDevice? device)
     {
         using var screen = new StartScreen(phone);

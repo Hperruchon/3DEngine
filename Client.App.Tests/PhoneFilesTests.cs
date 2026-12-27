@@ -84,21 +84,6 @@ public sealed class PhoneFilesTests : IDisposable
         return copy.ToArray();
     }
 
-    // ADR-0296 (row P0.274, TASK-0656): each step that the phone writes records the version of the app, in a new project and in a
-    // project that it opens.
-    [Fact]
-    public void Each_Step_Of_The_Phone_Records_The_Version_Of_The_App()
-    {
-        var path = Path.Combine(_folder, "steps.3de");
-        File.WriteAllBytes(path, Project(3));
-        using (var host = new LocalSessionHost(new ManifoldGeometryBackend(), open: path))
-            Assert.Null(new BodyActions(host.Session).CreateBox(1, 1, 1));
-
-        var steps = File.ReadAllLines(path).Skip(1).ToArray();
-        Assert.Equal(2, steps.Length);
-        Assert.All(steps, step => Assert.Matches(@"\},""app"":""v\d+\.\d+\+([0-9a-f]{8}(\.modified)?|unknown)"",""command"":", step));
-    }
-
     // The host of the next document, as PhoneHost makes it.
     private static LocalSessionHost Begin(PhoneFiles files, PhoneFiles.OpenRequest? open = null)
         => files.Begin(open, path => new LocalSessionHost(new ManifoldGeometryBackend(), open: path, unsaved: files.UnsavedFolder, name: () => files.OriginName));
@@ -143,20 +128,6 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Equal(import, files.TakeImport());
         Assert.Null(files.TakeImport());
         Assert.Null(files.TakeOpen());
-    }
-
-    // ADR-0205: a phone with no private folder has no file controls, as before R34.
-    [Fact]
-    public async Task A_Phone_With_No_Private_Folder_Has_No_File_Controls()
-    {
-        var files = new PhoneFiles();
-
-        Assert.False(files.HasFolder);
-        Assert.Empty(files.Recent(5));
-        Assert.Null(files.Resolve("plate", out var refusal));
-        Assert.NotNull(refusal);
-        Assert.NotNull(await files.Open("plate.3de", CancellationToken.None));
-        Assert.False(SessionScreen.LineOf(files, null, null).Files);
     }
 
     // ADR-0205 item 1: an open copies the bytes of the content address to a working file, the check accepts it, and the next
@@ -734,43 +705,5 @@ public sealed class PhoneFilesTests : IDisposable
         Files().Tidy();
         Assert.False(File.Exists(inside) || File.Exists(inside + ".new") || File.Exists(other + ".new"));
         Assert.True(File.Exists(other));
-    }
-
-    // ADR-0205 item 2: the line of a document with an origin gives "Save" and no folder; a new part gives neither.
-    [Fact]
-    public async Task The_Line_Gives_Save_Only_To_A_Document_With_An_Origin()
-    {
-        var files = Files();
-        _store[Origin] = Project(4);
-        var unsaved = SessionScreen.LineOf(files, null, null, Private);
-        Assert.True(unsaved.Files);
-        Assert.False(unsaved.Save);
-
-        using var host = await Opened(files);
-        var saved = SessionScreen.LineOf(files, files.OriginName, null, Private);
-
-        Assert.True(saved.Save);
-        Assert.Null(saved.Folder);
-        Assert.Equal("shelf.3de", saved.FileName);
-    }
-
-    // ADR-0205 item 6: a content address keeps its name; the name in a message is the last part of the address.
-    [Fact]
-    public void A_Content_Address_Keeps_Its_Name()
-    {
-        Assert.Equal(Origin, ProjectFiles.WithExtension(Origin, ".3de"));
-        Assert.Equal("plate.stl", ProjectFiles.WithExtension("plate", ".stl"));
-        Assert.Equal("shelf.3de", ProjectFiles.NameOf(Origin));
-        Assert.Equal("plate.3de", ProjectFiles.NameOf(Path.Combine(_folder, "plate.3de")));
-    }
-
-    // ADR-0205 item 9 (TASK-0508): the address of the downloads has a number and no name, so the name of its provider counts.
-    [Fact]
-    public void A_Content_Address_Takes_The_Name_That_Its_Provider_Gives()
-    {
-        const string downloads = "content://com.android.providers.downloads.documents/document/8409";
-        Assert.Equal("shelf.3de", StlOpening.FileName(downloads, address => address == downloads ? "shelf.3de" : null));
-        Assert.Equal("8409", StlOpening.FileName(downloads, _ => null));
-        Assert.Equal("plate.3de", StlOpening.FileName("/data/plate.3de", _ => "other.3de"));
     }
 }

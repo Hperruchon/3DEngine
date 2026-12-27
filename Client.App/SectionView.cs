@@ -298,9 +298,6 @@ internal sealed class SectionView
         return (entry.Kept ? KeptId(body) : null, entry.Cap ? CapId(body) : null);
     }
 
-    // The side of the cut of a body that the GPU shows, or null, for a test.
-    internal SectionMesh.Side? ShownOf(Guid body) => _entries.TryGetValue(body, out var entry) ? entry.Shown : null;
-
     private bool Clear(IDictionary<string, GpuMesh> meshes, GraphicsDevice device)
     {
         var changed = false;

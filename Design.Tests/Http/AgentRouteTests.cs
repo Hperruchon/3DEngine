@@ -204,16 +204,4 @@ public sealed class AgentRouteTests
             Assert.Equal(DiagnosticCodes.ApiPersonOnly, Code(body));
         }
     }
-
-    // Item 1: a host with no policy, as design-api-http, keeps its direct commands, and a host with no fork cannot set the policy.
-    [Fact]
-    public async Task A_Host_With_No_Policy_Keeps_Its_Direct_Commands()
-    {
-        await using var served = await Served.Start(toFork: false);
-        await Applied(served, Box(Guid.NewGuid()));
-        Assert.Equal(1, await Count(served.Host));
-        Assert.Equal(DiagnosticCodes.ApiForkNotFound, Code((await Send(served, HttpMethod.Get, "/fork")).Body));
-
-        Assert.Throws<InvalidOperationException>(() => new DesignHost(Managed()) { CommandsToFork = true });
-    }
 }

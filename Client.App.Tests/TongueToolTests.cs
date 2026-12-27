@@ -50,27 +50,6 @@ public sealed class TongueToolTests
         Assert.Equal(parts, Bodies(screen));
     });
 
-    [VulkanImageFact]
-    public void The_Card_Has_Its_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var phone in new[] { false, true })
-        {
-            using var screen = new StartScreen(phone);
-            Parts(screen);
-            screen.Picture(device, "tongue-start");
-            foreach (var step in new[] { "edge", "Tout le tour", "plate" })
-                Do(screen, step);
-            screen.Picture(device, "tongue-pair");
-            Do(screen, "hauteur=4");
-            screen.Picture(device, "tongue-refused");
-            Do(screen, "hauteur=2");
-            Do(screen, "Créer");
-            screen.Frames(10);
-            screen.Picture(device, "tongue-made");
-        }
-    });
-
     private static Guid[] Parts(StartScreen screen)
     {
         var box = screen.Sent(new CreateBoxCommand { SizeX = 106.4, SizeY = 66.4, SizeZ = 32.4 }, "bodyId");

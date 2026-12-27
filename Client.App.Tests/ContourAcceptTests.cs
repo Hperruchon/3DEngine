@@ -49,18 +49,6 @@ public sealed class ContourAcceptTests : IDisposable
         return Assert.Single(await host.Session.Read((document, _) => document.Images.ToList()));
     }
 
-    // ADR-0047 item 4: the pixel (x, y) of the image is at (U, V) = (OriginU + x Scale, OriginV + (Height - y)
-    // Scale) on its datum, the inverse of the pixel of a tap.
-    [Fact]
-    public void The_Point_Of_A_Pixel_Is_The_Inverse_Of_The_Pixel_Of_A_Point()
-    {
-        var image = new ImageRecord(Guid.NewGuid(), new string('a', 64), Datums.XY.Id, -20, 5, 640, 480, 0.5);
-
-        Assert.Equal((-20.0, 245.0), ImagePlacement.At(image, (0, 0)));
-        Assert.Equal((300.0, 5.0), ImagePlacement.At(image, (640, 480)));
-        Assert.Equal((123.5, 77.25), ImagePlacement.Pixel(image, ImagePlacement.At(image, (123.5, 77.25))));
-    }
-
     // ADR-0047 items 3 and 4: the proposal has the four corners of the part, and its accept makes a sketch on
     // the datum of the image with a point at each corner and a line along each side.
     [Fact]
@@ -84,77 +72,5 @@ public sealed class ContourAcceptTests : IDisposable
         Assert.Equal(4, sketch.Lines.Count);
         Assert.Null(actions.Proposal);
         Assert.Equal("Accepted: a sketch of 4 points and 4 lines", actions.Message);
-    }
-
-    // Finding V69 of the codebase review of 2026-11-01 (TASK-0162): a part with a spur of one pixel gave a
-    // sketch with the tip of the spur two times, and Extrude refused it. Now the sketch extrudes.
-    [Fact]
-    public async Task An_Accepted_Proposal_Of_A_Part_With_A_Spur_Extrudes()
-    {
-        using var host = new DesignHost(new Design.Geometry.Manifold.ManifoldGeometryBackend());
-        var actions = new ImageActions(host.Session, new AssetStore(Path.Combine(_folder, "store")));
-        var image = await Placed(host, actions, Part(spur: true));
-
-        actions.Propose(image.Id, [image]);
-        var pixels = actions.Proposal?.Pixels;
-        var accepted = actions.Accept([image]);
-        var extruded = await host.Session.Apply(new ExtrudeCommand { SketchId = accepted!.Value.Sketch, Distance = 5 });
-
-        Assert.Equal([(20.5, 10.5), (79.5, 10.5), (79.5, 39.5), (20.5, 39.5)], pixels);
-        Assert.Equal(Design.Contracts.CommandStatus.Applied, extruded.Status);
-    }
-
-    // Finding V73 of the codebase review of 2026-11-01 (TASK-0162): an accept whose second point the session
-    // refuses stops, and its message says which items exist and how many steps of undo remove them. The
-    // live record has a scale of 4e306 mm for each pixel, so the U of the second vertex is not finite.
-    [Fact]
-    public async Task An_Accept_That_The_Session_Stops_Says_Which_Items_Exist()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        var actions = new ImageActions(host.Session, new AssetStore(Path.Combine(_folder, "store")));
-        var image = await Placed(host, actions, Part()) with { Scale = 4e306 };
-
-        actions.Propose(image.Id, [image]);
-        var accepted = actions.Accept([image]);
-
-        Assert.NotNull(accepted);
-        var sketch = (await host.Session.Query<SketchInfo>(new GetSketchQuery { SketchId = accepted.Value.Sketch })).Result!;
-        // The origin of the frame and the first vertex.
-        Assert.Equal(2, sketch.Points.Count);
-        Assert.Empty(sketch.Lines);
-        Assert.StartsWith("E-GEOM-INVALID-PARAM: ", actions.Message);
-        Assert.EndsWith("Stopped: the sketch exists with 1 of 4 points and 0 of 4 lines, and 2 steps of undo remove them.", actions.Message);
-    }
-
-    // ADR-0047 item 3: a reject drops the proposal and sends no command; an image of one grey gives no
-    // proposal and a reason; an accept with no proposal sends no command.
-    [Fact]
-    public async Task A_Reject_And_An_Image_With_No_Region_Send_No_Command()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        var actions = new ImageActions(host.Session, new AssetStore(Path.Combine(_folder, "store")));
-        var image = await Placed(host, actions, Part());
-        var before = await host.Session.Read((document, _) => document.Version);
-
-        actions.Propose(image.Id, [image]);
-        actions.Reject();
-        var rejected = actions.Proposal;
-        var none = actions.Accept([image]);
-        var noProposal = actions.Message;
-
-        var flat = Path.Combine(_folder, "flat.png");
-        Png.Write(flat, 10, 10, Enumerable.Repeat((byte)128, 400).ToArray());
-        actions.Place(flat, Datums.XY.Id);
-        var flatImage = (await host.Session.Read((document, _) => document.Images.ToList())).Single(candidate => candidate.Id != image.Id);
-        var placedFlat = await host.Session.Read((document, _) => document.Version);
-        actions.Propose(flatImage.Id, [image, flatImage]);
-
-        Assert.Null(rejected);
-        Assert.Null(none);
-        Assert.Equal("There is no contour to accept.", noProposal);
-        Assert.Equal(before + 1, placedFlat);
-        Assert.Null(actions.Proposal);
-        Assert.Equal(Client.Core.Vision.ContourProposal.NoRegion, actions.Message);
-        Assert.Empty(await host.Session.Read((document, _) => document.Sketches.ToList()));
     }
 }

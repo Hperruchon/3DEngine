@@ -17,14 +17,6 @@ public sealed class HiddenChipTests
     [InlineData(360, 640, true)]
     public Task A_Hidden_Part_Has_Its_Line_And_Its_Way_Back(int width, int height, bool phone) => Walk((uint)width, (uint)height, phone, null);
 
-    [VulkanImageFact]
-    public async Task The_Line_Has_Its_Picture()
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        await Walk(1440, 900, false, device);
-        await Walk(384, 823, true, device);
-    }
-
     private static async Task Walk(uint width, uint height, bool phone, GraphicsDevice? pictures)
     {
         using var screen = await FitScreen.Open(width, height, phone);

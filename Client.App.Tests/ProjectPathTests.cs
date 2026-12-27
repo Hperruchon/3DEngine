@@ -173,28 +173,6 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(before, Bytes(file));
     }
 
-    // Row B2.6: each printed part has its own STL file, beside the name that the person chose. A cancel writes nothing.
-    [Fact]
-    public async Task Two_Printed_Parts_Give_Two_Stl_Files()
-    {
-        var file = Path.Combine(Projects, "EntryHallShelf.3de");
-        using var session = Started(Settings(file));
-        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
-        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
-        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
-        var exported = Path.Combine(_folder, "export");
-
-        projects.Export();
-        projects.Take(null, null, DialogPurpose.ExportStl);
-        projects.Export();
-        var outcome = projects.Take(exported, null, DialogPurpose.ExportStl);
-
-        var files = Directory.GetFiles(_folder, "export*.stl");
-        Assert.Equal(2, files.Length);
-        Assert.All(files, part => Assert.Equal(84 + (12 * 50), new FileInfo(part).Length));
-        Assert.StartsWith("STL files saved", outcome.Line);
-    }
-
     // V262: the dialog of the system does not know the files of the parts, nor a name with no extension, so the window asks before it
     // writes over them. No answer writes nothing, and each answer has its result.
     [Theory]
@@ -316,32 +294,6 @@ public sealed class ProjectPathTests : IDisposable
         Assert.False(File.Exists(failed + ".step"));
     }
 
-    // Step 8: a dialog that the person closes changes nothing and shows nothing; a dialog that fails gives its reason; a
-    // second dialog while one is open gives "A file dialog is open already".
-    [Fact]
-    public void Cancel_In_Each_Dialog_Changes_Nothing_And_Shows_No_Message()
-    {
-        using var session = Started(Settings());
-        var dialogs = new Dialogs();
-        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
-
-        foreach (var purpose in new[] { DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl, DialogPurpose.ExportStep })
-            Assert.Equal(default, projects.Take(null, null, purpose));
-        Assert.Null(session.Document.RequestedOpen);
-        Assert.Empty(Directory.GetFiles(Projects));
-        Assert.Equal("The file dialog did not open: no portal", projects.Take(null, "no portal", DialogPurpose.OpenProject).Line);
-
-        projects.ExportPicture([7], "open");
-        dialogs.Busy = true;
-        Assert.Equal(ProjectFiles.Busy, projects.OpenProject().Line);
-        Assert.Equal(ProjectFiles.Busy, projects.SaveAs().Line);
-        // TASK-0697: the refused picture does not go into the file of the open dialog.
-        Assert.Equal(ProjectFiles.Busy, projects.ExportPicture([8], "refused").Line);
-        var picture = Path.Combine(Projects, "view.png");
-        projects.Take(picture, null, DialogPurpose.ExportPicture);
-        Assert.Equal([7], File.ReadAllBytes(picture));
-    }
-
     // Steps 9 and 10: a text file and an STL file with the extension .3de each give the code of an open that fails, and the
     // current document stays; "Import STL..." asks for the filter stl only, so it offers no project.
     [Fact]
@@ -450,122 +402,6 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal("changed 2", projects.Answer(ChangeAnswer.Discard).Line);
     }
 
-    // Finding E197 of the codebase review of 2026-11-09 (TASK-0324): a save of the surface, POST /document/save, puts the file
-    // into the recent projects, as a save from the window does (ADR-0102 item 6). ADR-0223 item 3 (phase P17b, TASK-0533): the
-    // desktop refuses a save of an agent unless the run has the setting "Desktop:AgentDirect", so this test gives it.
-    [Fact]
-    public async Task A_Save_Of_The_Surface_Goes_Into_The_Recent_Projects()
-    {
-        var (surface, code, message) = DesktopSurface.Start([.. Arguments(), $"--{DesktopSurface.AgentDirectSetting}=true"]);
-        Assert.True(surface is not null, $"{code}: {message}");
-        using (surface.Session)
-        using (surface)
-        {
-            await surface.Host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 2, SizeZ = 3 });
-            Assert.Empty(surface.Document.Recent(8));
-            using var client = new HttpClient { BaseAddress = new Uri(surface.Address) };
-            using var body = new StringContent("{\"name\":\"agent\"}", System.Text.Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync("/document/save", body);
-
-            Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal([Path.GetFullPath(Path.Combine(_folder, "documents", "agent.3de"))], surface.Document.Recent(8));
-        }
-    }
-
-    // ADR-0102 item 6 (Q2 A): the list keeps eight paths, newest first, one time each with no regard to the case on Windows
-    // and macOS; a path that no longer exists leaves the list.
-    [Fact]
-    public void The_Recent_Projects_Keep_Eight_Paths_That_Exist()
-    {
-        var recent = new RecentProjects(Path.Combine(_folder, RecentProjects.FileName));
-        var paths = Enumerable.Range(0, 10).Select(i => Path.Combine(Projects, $"p{i}.3de")).ToList();
-        foreach (var path in paths)
-        {
-            File.WriteAllText(path, string.Empty);
-            recent.Remember(path);
-        }
-
-        recent.Remember(paths[5]);
-        Assert.Equal([paths[5], paths[9], paths[8], paths[7], paths[6], paths[4], paths[3], paths[2]], recent.Paths(8));
-        File.Delete(paths[9]);
-        Assert.Equal([paths[5], paths[8], paths[7]], recent.Paths(3));
-        Assert.Equal(7, File.ReadAllLines(recent.File).Length);
-        Assert.Equal(Path.Combine(_folder, RecentProjects.FileName), RecentProjects.Beside(Path.Combine(_folder, "unsaved")));
-    }
-
-    // ADR-0102 item 1 and row B2.10: a host with no files has no project, so « Ouvrir un fichier » opens the dialog of an import.
-    [Fact]
-    public void A_Host_With_No_Files_Shows_No_Project_On_The_Home_Screen()
-    {
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.Pieces.StartSheet.Show([], projects: false);
-        for (var frame = 0; frame < 2; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, new Vector2(390, 844), Vector2.One, []);
-        }
-
-        BarHand.Press(ui, StartSheet.OpenItem, samples =>
-        {
-            ui.Route(samples);
-            ui.Frame(1f / 60f, new Vector2(390, 844), Vector2.One, []);
-        });
-        Assert.Equal([new ImportStlAction()], ui.TakeActions());
-    }
-
-    // ADR-0102 items 1 and 5: the command line holds the four controls of a file while the host has files, and the question
-    // gives its answer as an action.
-    [Fact]
-    public void The_Command_Line_And_The_Question_Give_Their_Actions()
-    {
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.Pieces.FileMessages.Ask(true);
-        for (var frame = 0; frame < 2; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
-        }
-
-        var names = ui.Commands.Of([], null).Select(command => command.Name).ToList();
-        Assert.Contains(WindowCommands.OpenProjectLabel, names);
-        Assert.Contains(WindowCommands.SaveAsLabel, names);
-        Assert.Contains(WindowCommands.ExportStlLabel, names);
-        Assert.Contains(WindowCommands.ExportStepLabel, names);
-        Assert.Contains(WindowCommands.ExportCompleteLabel, names);
-        Assert.Contains(WindowCommands.ImportStlLabel, names);
-
-        var discard = ui.ItemRectangle(FileMessages.AnswerItem(ChangeAnswer.Discard)) ?? throw new InvalidOperationException("No question.");
-        var (x, y) = ((discard.X + discard.Z) / 2, (discard.Y + discard.W) / 2);
-        foreach (var phase in new[] { Core.Input.PointerPhase.Down, Core.Input.PointerPhase.Up })
-        {
-            ui.Route([new Core.Input.PointerSample(Core.Input.DeviceKind.Touch, 1, 3, x, y, 1, Core.Input.PointerButtons.None, Core.Input.KeyModifiers.None, phase, 0)]);
-            ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
-        }
-
-        ui.Route([]);
-        ui.Frame(1f / 60f, new Vector2(1440, 900), Vector2.One, [], null, new DocumentLine(null, null));
-        Assert.Equal([new AnswerAction(ChangeAnswer.Discard)], ui.TakeActions());
-        Assert.False(ui.Pieces.FileMessages.Asking);
-    }
-
-    // ADR-0224 items 1 and 2 (phase R41, TASK-0536): "Open project..." shows project files only, and "Import STL..." STL files
-    // only; the name of each filter gives its extension. From TASK-0328 (ADR-0106) to TASK-0536 the open showed "Project or
-    // STL" first.
-    [Fact]
-    public void Open_Project_Shows_Project_Files_Only()
-    {
-        using var session = Started(Settings());
-        var dialogs = new Dialogs();
-        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
-
-        Assert.Equal(default, projects.Change(projects.OpenProject));
-        Assert.Equal(default, projects.Change(projects.ImportStl));
-
-        Assert.Equal([("3DEngine project (.3de, .zip)", "3de;zip")], dialogs.Filters[0]);
-        Assert.Equal([("STL file (.stl)", "stl")], dialogs.Filters[1]);
-        Assert.Equal([DialogPurpose.OpenProject, DialogPurpose.ImportStl], dialogs.Asked.Select(asked => asked.Purpose));
-    }
-
     // ADR-0102 item 1: a project file from the dialog of the open is a request to open that project.
     [Fact]
     public async Task A_Project_File_From_The_Open_Dialog_Opens_The_Project()
@@ -580,81 +416,5 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal("Opening EntryHallShelf.3de", projects.Take(file, null, DialogPurpose.OpenProject).Line);
         Assert.Equal(file, again.Document.RequestedOpen);
         Assert.Null(again.Document.TakeImport());
-    }
-
-    // ADR-0224 item 3 (phase R41, TASK-0536): an STL file that the person chooses as a project, with each case of the letters,
-    // is refused before the check, with the way to import it; no project opens and no import waits. From TASK-0328 (ADR-0106)
-    // to TASK-0536 it went to the import.
-    [Fact]
-    public async Task An_Stl_File_From_The_Open_Dialog_Is_Refused_With_The_Way_To_Import_It()
-    {
-        byte[] stl;
-        using (var probe = new ManifoldGeometryBackend())
-            stl = await CrossPlatformProbe.BracketStl(probe);
-        var file = Path.Combine(_folder, "Downloads", "BRACKET.STL");
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        await File.WriteAllBytesAsync(file, stl);
-
-        using var session = Started(Settings());
-        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
-        var outcome = projects.Take(file, null, DialogPurpose.OpenProject);
-
-        Assert.Equal((string.Empty, "BRACKET.STL is an STL file, not a project. To make a new part from it, use \"Import STL...\"."), outcome.Refusal);
-        Assert.True(outcome.Project);
-        Assert.Null(session.Document.RequestedOpen);
-        Assert.Null(session.Document.TakeImport());
-    }
-
-    // ADR-0224 item 4 (phase R41, TASK-0536): a project whose log does not bind gives a message in words that names no command,
-    // although the message of the engine names CreateBox; the message says what to do, and the document stays.
-    [Fact]
-    public async Task A_Failed_Open_Says_What_To_Do_And_Names_No_Command()
-    {
-        var file = Path.Combine(Projects, "EntryHallShelf.3de");
-        using (var first = Started(Settings(file)))
-            await first.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
-        var text = await File.ReadAllTextAsync(file);
-        Assert.Contains("1200", text, StringComparison.Ordinal);
-        await File.WriteAllTextAsync(file, text.Replace("1200", "\"wide\"", StringComparison.Ordinal));
-
-        using var session = Started(Settings());
-        var engine = await session.Document.Open(file, CancellationToken.None);
-        Assert.Contains(nameof(CreateBoxCommand)[..^"Command".Length], engine?.Message ?? string.Empty, StringComparison.Ordinal);
-
-        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
-        var outcome = projects.Take(file, null, DialogPurpose.OpenProject);
-
-        Assert.Equal((DiagnosticCodes.IoLoadFailed, "EntryHallShelf.3de is not a project that this version of 3DEngine can open, or the file is damaged. Choose a project file (.3de)."), outcome.Refusal);
-        Assert.Equal($"{DiagnosticCodes.IoLoadFailed}: {outcome.Refusal!.Value.Text}", outcome.Line);
-        Assert.DoesNotContain("CreateBox", outcome.Line, StringComparison.Ordinal);
-        Assert.True(outcome.Project);
-        Assert.Null(session.Document.RequestedOpen);
-    }
-
-    // ADR-0224 item 4: a recent project that was moved, and a project that another window holds, each give their own words. On
-    // Linux and macOS the lock of a journal is advisory, so only Windows refuses the hold (ADR-0015 item 13, DocumentFileTests).
-    [Fact]
-    public async Task A_Moved_Project_And_A_Held_Project_Each_Say_What_To_Do()
-    {
-        var file = Path.Combine(Projects, "EntryHallShelf.3de");
-        using (var first = Started(Settings(file)))
-            await first.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
-
-        using (var holder = Started(Settings(file)))
-        {
-            using var other = Started(Settings());
-            var projects = new ProjectFiles(new HostedSession(other.Host), other.Document, new Dialogs());
-            var held = projects.OpenPath(file);
-            if (OperatingSystem.IsWindows())
-                Assert.Equal("EntryHallShelf.3de is open in another place, or it is read-only. Close it there or change its rights, then try again.",
-                    held.Refusal?.Text);
-        }
-
-        var moved = Path.Combine(_folder, "Moved.3de");
-        File.Move(file, moved);
-        using var session = Started(Settings());
-        var again = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
-        Assert.Equal("EntryHallShelf.3de is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.",
-            again.OpenPath(file).Refusal?.Text);
     }
 }

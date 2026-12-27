@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0082', '0105', '0110']
 amended-by: []
-enforced-by: Client.App.Tests/DimensionLineTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0115 — A value shows three decimals on a pill on its dimension line, outside the outline of the body

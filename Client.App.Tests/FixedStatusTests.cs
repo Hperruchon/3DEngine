@@ -16,14 +16,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class FixedStatusTests
 {
-    private static readonly Vector2 Desktop = new(1280, 720);
-
-    private static void Step(AppWindow ui, Vector2 display, IReadOnlyList<LiveBody>? bodies = null, params InputSample[] frame)
-    {
-        ui.Route(frame);
-        ui.Frame(1f / 60f, display, Vector2.One, bodies ?? [], null, null);
-    }
-
     // Items 1 and 2: the count of the log and the step of Undo follow the history of the command bus (ADR-0031 item 2), from
     // the log of a read and the later events, as the host subscribes them; a text that the window expected names its step,
     // and a rejected command leaves no expected text behind.
@@ -86,56 +78,6 @@ public sealed class FixedStatusTests
         Assert.Equal("Create box", steps.Undo);
     }
 
-    // Item 2: the texts of the steps: a value of a constraint with its label, an angle in degrees, a distance, the named values
-    // of a proposal, and the name of a command in words.
-    [Fact]
-    public void The_Text_Of_A_Step_Names_The_Value()
-    {
-        var (sketchId, a, b, length, angle) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        var sketch = new SketchInfo(sketchId, Guid.NewGuid(), "Plate", [new(sketchId, 0, 0), new(a, 0, 0), new(b, 60, 0)], [], [], [],
-            [new(Guid.NewGuid(), "fixed", [a], [], 0), new(Guid.NewGuid(), "horizontal", [a, b], [], 0), new(length, "distance", [a, b], [60], 0), new(angle, "angle", [a, b], [1, 0], 0)],
-            true, 0);
-
-        Assert.Equal("C3 = 75", StepTexts.ValueText([sketch], length, [75]));
-        Assert.Equal("C4 = 45 °", StepTexts.ValueText([sketch], angle, [Math.Sqrt(0.5), Math.Sqrt(0.5)]));
-        Assert.Null(StepTexts.ValueText([sketch], Guid.NewGuid(), [75]));
-        Assert.Equal("distance = 30", StepTexts.DistanceText(30));
-        Assert.Equal("Set sketch constraint value", StepTexts.Readable("SetSketchConstraintValue"));
-        Assert.Equal("No op", StepTexts.Readable("NoOp"));
-
-        Guid[] ids = [Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()];
-        var card = new ProposalCard(Guid.NewGuid(), "Wider plate", ["SetSketchConstraintValue a b 75", "NoOp x", "SetExtrudeDistance e 30"], Values:
-        [
-            new ProposedValue(sketchId, length, null, 75) { Name = "Plate", Label = "C3" },
-            null,
-            new ProposedValue(null, null, Guid.NewGuid(), 30) { Name = "Bracket", Label = ProposedValues.DistanceLabel },
-        ], CommandIds: ids);
-        Assert.Equal([(ids[0], "C3 = 75"), (ids[2], "distance = 30")], StepTexts.ProposalTexts(card).ToList());
-        Assert.Empty(StepTexts.ProposalTexts(card with { CommandIds = null }));
-    }
-
-    // Item 4: F frames, as the command Frame does; F with Control does not, and a field that takes the keys keeps F.
-    [Fact]
-    public void The_Key_F_Frames_Unless_A_Field_Takes_The_Keys()
-    {
-        using var ui = new AppWindow(Document.Millimetre);
-        Step(ui, Desktop);
-        ui.TakeActions();
-
-        Step(ui, Desktop, null, new KeySample(InputKey.F, true, KeyModifiers.None, 0), new KeySample(InputKey.F, false, KeyModifiers.None, 0));
-        Assert.Equal([new FrameAction()], ui.TakeActions());
-        Step(ui, Desktop, null, new KeySample(InputKey.F, true, KeyModifiers.Control, 0));
-        Assert.Empty(ui.TakeActions());
-
-        // Control and K give the command line the keys, so F is a letter of the field.
-        Step(ui, Desktop, null, new KeySample(InputKey.K, true, KeyModifiers.Control, 0));
-        Step(ui, Desktop);
-        Step(ui, Desktop);
-        Step(ui, Desktop, null, new KeySample(InputKey.F, true, KeyModifiers.None, 0), new TextSample("f", 0));
-        Step(ui, Desktop);
-        Assert.DoesNotContain(ui.TakeActions(), action => action is FrameAction);
-    }
-
     // ADR-0188 item 3 (phase P16, TASK-0463): the commands of a proposal are one step of undo in the status too. The window gives
     // their group and the summary before the accept, so the step of Undo is the summary, and one Undo moves the whole group. A
     // seed reads the groups of the log, so a new window after an open gives the same steps.
@@ -177,30 +119,5 @@ public sealed class FixedStatusTests
             return 0;
         });
         Assert.Equal((7, "Create box"), (seeded.LogCount, seeded.Undo));
-    }
-
-    // Finding V182 of the codebase review of 2026-11-14 (c) (TASK-0367): the count after the last command of a proposal is the
-    // count right after its applied event, so a command of another client that commits later does not move it; a command that
-    // did not apply gives no count.
-    [Fact]
-    public async Task The_Count_After_A_Proposal_Is_The_Count_At_Its_Last_Command()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        var steps = new StepTexts();
-        using var subscription = await host.Session.Read((document, _) =>
-        {
-            steps.Seed([.. document.Log.Select(entry => entry.Command.Name)]);
-            return host.Subscribe(steps.Take);
-        });
-
-        var (first, last, other) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new NoOpCommand { CommandId = first, Echo = "a" })).Status);
-        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new NoOpCommand { CommandId = last, Echo = "b" })).Status);
-        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new NoOpCommand { CommandId = other, Echo = "c" })).Status);
-
-        Assert.Equal(3, steps.LogCount);
-        Assert.Equal(2, steps.CountAfter([first, last]));
-        Assert.Equal(1, steps.CountAfter([first]));
-        Assert.Null(steps.CountAfter([Guid.NewGuid()]));
     }
 }

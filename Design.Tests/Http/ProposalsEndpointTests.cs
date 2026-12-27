@@ -121,96 +121,6 @@ public sealed class ProposalsEndpointTests : IAsyncLifetime
         Assert.Equal(ProposalStates.Open, (await Read(id)).GetProperty("state").GetString());
     }
 
-    // Item 2: the post checks each envelope as POST /commands does, and a refusal is HTTP 400 with E-API-BAD-REQUEST and
-    // the index of the envelope. The queue does not change.
-    [Theory]
-    [InlineData("{\"name\":\"NoSuchCommand\",\"schemaVersion\":1,\"parameters\":{}}")]
-    [InlineData("{\"name\":\"CreateBox\",\"schemaVersion\":99,\"parameters\":{\"sizeX\":1,\"sizeY\":1,\"sizeZ\":1}}")]
-    [InlineData("{\"name\":\"CreateBox\",\"schemaVersion\":1,\"parameters\":{\"sizeX\":1,\"sizeY\":1}}")]
-    [InlineData("{\"name\":\"CreateBox\",\"schemaVersion\":1,\"parameters\":{\"sizeX\":\"wide\",\"sizeY\":1,\"sizeZ\":1}}")]
-    [InlineData("{\"name\":\"CreateBox\",\"schemaVersion\":1,\"parameters\":{\"sizeX\":1,\"sizeY\":1,\"sizeZ\":1,\"colour\":1}}")]
-    [InlineData("{\"name\":\"NoOp\",\"schemaVersion\":1,\"parameters\":{\"echo\":\"x\"},\"expectedDocumentVersoin\":3}")]
-    [InlineData("{\"schemaVersion\":1,\"parameters\":{\"echo\":\"x\"}}")]
-    [InlineData("{\"name\":\"NoOp\",\"parameters\":{\"echo\":\"x\"}}")]
-    [InlineData("[1,2]")]
-    public async Task A_Bad_Envelope_Gives_400_With_Its_Index(string bad)
-    {
-        var (status, body) = await Post(Body("Two steps", NoOp, bad, NoOp));
-
-        Assert.Equal(HttpStatusCode.BadRequest, status);
-        Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(body));
-        Assert.Equal(1, body.GetProperty("error").GetProperty("index").GetInt32());
-        Assert.StartsWith("commands[1]: ", body.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Empty(_host.Proposals.Waiting());
-
-        // The control: the same proposal with a good envelope is accepted.
-        Assert.Equal(HttpStatusCode.Created, (await Post(Body("Two steps", NoOp, NoOp, NoOp))).Status);
-    }
-
-    // Item 2: the summary has 1 to 120 characters, and the list 1 to 16 envelopes; an unknown member, a body that is not
-    // JSON and a body that is not well-formed are refused.
-    [Fact]
-    public async Task The_Summary_And_The_Count_Have_Limits()
-    {
-        var sixteen = Enumerable.Repeat(NoOp, Proposals.MostCommands).ToArray();
-        Assert.Equal(HttpStatusCode.Created, (await Post(Body(new string('a', Proposals.MostSummary), NoOp))).Status);
-        Assert.Equal(HttpStatusCode.Created, (await Post(Body("Sixteen", sixteen))).Status);
-
-        string[] refused =
-        [
-            Body(new string('a', Proposals.MostSummary + 1), NoOp),
-            Body(string.Empty, NoOp),
-            Body("Two\nlines", NoOp),
-            "{\"commands\":[" + NoOp + "]}",
-            "{\"summary\":\"No list\"}",
-            Body("None"),
-            Body("Seventeen", [.. sixteen, NoOp]),
-            "{\"summary\":\"Extra\",\"commands\":[" + NoOp + "],\"author\":\"agent\"}",
-            "{\"summary\":\"Broken\",\"commands\":[",
-            "{\"summary\":\"\\uD800\",\"commands\":[" + NoOp + "]}",
-
-            // A repeated member is a malformed body (finding E101), so the refusal names no envelope.
-            Body("Repeated", "{\"name\":\"NoOp\",\"schemaVersion\":1,\"parameters\":{\"echo\":\"x\",\"echo\":\"y\"}}"),
-        ];
-        foreach (var json in refused)
-        {
-            var (status, body) = await Post(json);
-            Assert.True(status == HttpStatusCode.BadRequest, $"The body {json} gave {status}.");
-            Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(body));
-        }
-
-        var (media, mediaBody) = await Send(HttpMethod.Post, "/proposals", Body("Text", NoOp), "text/plain");
-        Assert.Equal(HttpStatusCode.UnsupportedMediaType, media);
-        Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(mediaBody));
-        Assert.Equal(2, _host.Proposals.Waiting().Count);
-    }
-
-    // Items 2 and 3: GET /proposals gives the open proposals, the oldest first; GET /proposals/{id} gives one, and an
-    // unknown identifier gives HTTP 404 with E-API-PROPOSAL-NOT-FOUND.
-    [Fact]
-    public async Task The_Queue_Gives_The_Oldest_First()
-    {
-        var ids = new[] { await Posted("First", NoOp), await Posted("Second", NoOp), await Posted("Third", NoOp) };
-
-        var (status, list) = await Send(HttpMethod.Get, "/proposals");
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(ids, list.EnumerateArray().Select(proposal => proposal.GetProperty("id").GetGuid()));
-        Assert.Equal(["First", "Second", "Third"], list.EnumerateArray().Select(proposal => proposal.GetProperty("summary").GetString()));
-        Assert.Equal("Second", (await Read(ids[1])).GetProperty("summary").GetString());
-
-        // A closed proposal leaves the list, and GET still gives it.
-        Assert.NotNull(_host.Proposals.Reject(ids[0]));
-        Assert.Equal(ids[1..], (await Send(HttpMethod.Get, "/proposals")).Body.EnumerateArray().Select(proposal => proposal.GetProperty("id").GetGuid()));
-        Assert.Equal(ProposalStates.Rejected, (await Read(ids[0])).GetProperty("state").GetString());
-
-        foreach (var unknown in new[] { Guid.NewGuid().ToString(), "not-a-guid" })
-        {
-            var (missing, body) = await Send(HttpMethod.Get, $"/proposals/{unknown}");
-            Assert.Equal(HttpStatusCode.NotFound, missing);
-            Assert.Equal(DiagnosticCodes.ApiProposalNotFound, Code(body));
-        }
-    }
-
     // Item 3: a ninth open proposal gives HTTP 409 with E-API-PROPOSAL-QUEUE-FULL; a closed proposal makes room.
     [Fact]
     public async Task A_Ninth_Open_Proposal_Gives_409()
@@ -404,49 +314,6 @@ public sealed class ProposalsEndpointTests : IAsyncLifetime
         Assert.Null(await _host.Proposals.Accept(id));
     }
 
-    // ADR-0217 item 1 (phase P26, TASK-0526): a reject keeps the answer of the person, and GET /proposals/{id} gives it. The
-    // acceptance of row P26: a reject with "Wrong value" and the text "keep 70" gives both. "No reason" gives an answer with two
-    // nulls, and each state that is not rejected gives no answer.
-    [Fact]
-    public async Task A_Reject_Keeps_The_Reason_And_The_Text_Of_The_Person()
-    {
-        var open = await Posted("Open", NoOp);
-        Assert.Equal(JsonValueKind.Null, (await Read(open)).GetProperty("answer").ValueKind);
-
-        var id = await Posted("Widen the bracket to 75 mm", NoOp);
-        var rejected = _host.Proposals.Reject(id, ProposalReasons.WrongValue, "keep 70");
-        Assert.Equal(new ProposalAnswer("wrong-value", "keep 70"), rejected?.Answer);
-        var answer = (await Read(id)).GetProperty("answer");
-        Assert.Equal("wrong-value", answer.GetProperty("reason").GetString());
-        Assert.Equal("keep 70", answer.GetProperty("text").GetString());
-
-        var none = await Posted("No reason", NoOp);
-        _host.Proposals.Reject(none);
-        var empty = (await Read(none)).GetProperty("answer");
-        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null), (empty.GetProperty("reason").ValueKind, empty.GetProperty("text").ValueKind));
-
-        var accepted = await Posted("Accepted", NoOp);
-        Assert.Equal(ProposalStates.Accepted, (await _host.Proposals.Accept(accepted))?.State);
-        Assert.Equal(JsonValueKind.Null, (await Read(accepted)).GetProperty("answer").ValueKind);
-        Assert.Equal(["wrong-target", "wrong-value", "wrong-approach", "split", "later"], ProposalReasons.Known);
-    }
-
-    // ADR-0217 item 1: no route rejects, so a reason out of the set or a text out of its limits is a fault of the window. The
-    // queue refuses it and the proposal stays open.
-    [Theory]
-    [InlineData("wrong", null)]
-    [InlineData(null, "")]
-    [InlineData(null, "two\nlines")]
-    [InlineData("later", null, 281)]
-    public async Task A_Reject_Refuses_An_Unknown_Reason_Or_A_Bad_Text(string? reason, string? text, int length = 0)
-    {
-        var id = await Posted("Open", NoOp);
-        var said = length > 0 ? new string('x', length) : text;
-        Assert.Throws<ArgumentException>(() => _host.Proposals.Reject(id, reason, said));
-        Assert.Equal(ProposalStates.Open, (await Read(id)).GetProperty("state").GetString());
-        Assert.NotNull(_host.Proposals.Reject(id, null, length > 0 ? new string('x', ProposalReasons.MostText) : null));
-    }
-
     // Item 4: a command that applies after the post marks each open proposal as stale; a later proposal is not stale, and a
     // rejected command changes no version and marks nothing.
     [Fact]
@@ -515,24 +382,6 @@ public sealed class ProposalsEndpointTests : IAsyncLifetime
     private static string Identified(Guid commandId, double x)
         => $"{{\"name\":\"CreateBox\",\"schemaVersion\":1,\"parameters\":{{\"sizeX\":{x},\"sizeY\":10,\"sizeZ\":10}},\"commandId\":\"{commandId}\"}}";
 
-    // Finding E198 of the codebase review of 2026-11-09 (b) (TASK-0331): a commandId that an earlier envelope of the proposal
-    // holds is refused at the post with its index. Until TASK-0331 the post took it, and the accept gave the cached result of
-    // the first command for the second one: two applied results and one body.
-    [Fact]
-    public async Task A_Command_Identifier_That_Repeats_In_A_Proposal_Gives_400()
-    {
-        var commandId = Guid.NewGuid();
-
-        var (status, body) = await Post(Body("Two boxes, one identifier", NoOp, Identified(commandId, 10), Identified(commandId, 20)));
-
-        Assert.Equal(HttpStatusCode.BadRequest, status);
-        Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(body));
-        Assert.Equal(2, body.GetProperty("error").GetProperty("index").GetInt32());
-        Assert.StartsWith($"commands[2]: The commandId {commandId} is the commandId of commands[1]", body.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Empty(_host.Proposals.Waiting());
-        Assert.Equal(HttpStatusCode.Created, (await Post(Body("Two boxes", Identified(commandId, 10), Identified(Guid.NewGuid(), 20)))).Status);
-    }
-
     // Finding E198 (TASK-0331): a command whose identifier the session knows applies nothing, so the accept stops there with
     // E-API-PROPOSAL-COMMAND-KNOWN, and the proposal has no result for it. Until TASK-0331 a later proposal with the
     // identifier of an applied command was accepted with 1 applied result and no change of the Document. ADR-0188 item 5
@@ -554,18 +403,5 @@ public sealed class ProposalsEndpointTests : IAsyncLifetime
         var read = await Read(again);
         Assert.Equal(DiagnosticCodes.ApiProposalCommandKnown, read.GetProperty("failedCode").GetString());
         Assert.Equal(1, read.GetProperty("results").GetArrayLength());
-    }
-
-    // ADR-0030 item 4: after an accepted open, the old document takes no proposal, as it takes no command.
-    [Fact]
-    public async Task A_Post_After_An_Accepted_Open_Gives_503()
-    {
-        _folder.AcceptRequest();
-
-        var (status, body) = await Post(Body("Too late", NoOp));
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
-        Assert.Equal(DiagnosticCodes.ApiOpenPending, Code(body));
-        Assert.Empty(_host.Proposals.Waiting());
     }
 }

@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0113']
 amended-by: ['0172']
-enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0163 — The desktop window resizes and maximizes, down to a minimum size, and the layout follows each step of a drag

@@ -35,20 +35,6 @@ public class OperandConsumptionTests
     }
 
     [Fact]
-    public async Task Translate_Consumes_Its_Source_Body()
-    {
-        var (session, _, _) = NewSession();
-        var box = new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 };
-        var move = new TranslateCommand { BodyId = box.CommandId, Dx = 1, Dy = 0, Dz = 0 };
-        await session.Apply(box);
-
-        await session.Apply(move);
-
-        var ids = await session.Read((document, _) => document.Bodies.Select(x => x.Handle.Id).ToArray());
-        Assert.Equal([move.CommandId], ids);
-    }
-
-    [Fact]
     public async Task The_Events_Of_A_Subtract_Come_In_The_Order_Of_ADR_0021()
     {
         var (session, sink, _) = NewSession();

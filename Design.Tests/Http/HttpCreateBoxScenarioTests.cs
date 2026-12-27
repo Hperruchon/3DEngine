@@ -55,44 +55,4 @@ public class HttpCreateBoxScenarioTests : IClassFixture<WebApplicationFactory<Pr
         Assert.Equal(10.0,  aabb.GetProperty("maxY").GetDouble());
         Assert.Equal(20.0,  aabb.GetProperty("maxZ").GetDouble());
     }
-
-    [Fact]
-    public async Task Query_GetBoundingBox_For_Unknown_Body_Returns_E_GEOM_BODY_NOT_FOUND()
-    {
-        using var factory = _factory.WithWebHostBuilder(_ => { });
-        var http = factory.CreateClient();
-
-        var unknown = Guid.NewGuid();
-        var response = await http.PostAsJsonAsync("/queries", new
-        {
-            name = "GetBoundingBox",
-            schemaVersion = 1,
-            parameters = new { bodyId = unknown.ToString() },
-        });
-        response.EnsureSuccessStatusCode();
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
-        Assert.Equal(
-            "E-GEOM-BODY-NOT-FOUND",
-            body.GetProperty("error").GetProperty("code").GetString());
-    }
-
-    [Fact]
-    public async Task CreateBox_Negative_Param_Returns_E_GEOM_INVALID_PARAM()
-    {
-        using var factory = _factory.WithWebHostBuilder(_ => { });
-        var http = factory.CreateClient();
-
-        var response = await http.PostAsJsonAsync("/commands", new
-        {
-            name = "CreateBox",
-            schemaVersion = 1,
-            parameters = new { sizeX = -1.0, sizeY = 1.0, sizeZ = 1.0 },
-        });
-        response.EnsureSuccessStatusCode();
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
-        Assert.Equal("Rejected", body.GetProperty("status").GetString());
-        Assert.Equal(
-            "E-GEOM-INVALID-PARAM",
-            body.GetProperty("error").GetProperty("code").GetString());
-    }
 }

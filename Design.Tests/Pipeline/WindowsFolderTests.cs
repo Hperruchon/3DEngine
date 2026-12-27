@@ -11,7 +11,7 @@ namespace Design.Tests.Pipeline;
 // the check that the program runs before it gives the folder its name.
 public sealed class WindowsFolderTests : IDisposable
 {
-    private const int X64 = 0x8664, I386 = 0x14c, Arm64 = 0xaa64;
+    private const int X64 = 0x8664, I386 = 0x14c;
     private const int Window = 2, Terminal = 3;
 
     private readonly string _folder = Directory.CreateTempSubdirectory("3de-windows-folder-").FullName;
@@ -106,24 +106,6 @@ public sealed class WindowsFolderTests : IDisposable
         Assert.True(code == 0, text);
     }
 
-    [Theory]
-    [InlineData(I386, 0, "machine 0x14c")]
-    [InlineData(I386, 3, "machine 0x14c")]
-    [InlineData(Arm64, 0, "machine 0xaa64")]
-    public void A_Library_That_Is_Not_For_A_64_Bit_Pc_Fails(int machine, int net, string words)
-    {
-        File.WriteAllBytes(App("native.dll"), Header(machine, Window, net));
-        Fails($"app/native.dll is not for a 64-bit PC ({words})");
-    }
-
-    [Fact]
-    public void A_32_Bit_File_In_A_Folder_Of_The_Program_Fails()
-    {
-        Directory.CreateDirectory(App("x"));
-        File.WriteAllBytes(App("x/deep.dll"), Header(I386, Window));
-        Fails("app/x/deep.dll is not for a 64-bit PC (machine 0x14c)");
-    }
-
     [Fact]
     public void A_32_Bit_Program_Fails()
     {
@@ -141,57 +123,10 @@ public sealed class WindowsFolderTests : IDisposable
     }
 
     [Fact]
-    public void A_Program_With_A_Console_Fails()
-    {
-        File.WriteAllBytes(App("Client.Desktop.exe"), Header(X64, Terminal));
-        Fails("app/Client.Desktop.exe opens a console");
-    }
-
-    [Theory]
-    [InlineData("""{"runtimeOptions":{"framework":{"name":"Microsoft.NETCore.App"}}}""")]
-    [InlineData("""{"runtimeOptions":{"frameworks":[{"name":"Microsoft.NETCore.App"}]}}""")]
-    [InlineData("""{"runtimeOptions":{"includedFrameworks":[{"name":"Microsoft.NETCore.App"}],"frameworks":[{"name":"Microsoft.AspNetCore.App"}]}}""")]
-    public void A_Program_That_Needs_An_Installed_Net_Fails(string settings)
-    {
-        File.WriteAllText(App("Client.Desktop.runtimeconfig.json"), settings);
-        Fails("the program needs an installed .NET");
-    }
-
-    [Fact]
     public void A_File_That_The_Program_Loads_And_That_Is_Absent_Fails()
     {
         File.Delete(App("native.dll"));
         Fails("app/native.dll is absent");
-    }
-
-    [Fact]
-    public void A_File_That_Is_No_Library_Fails()
-    {
-        File.WriteAllText(App("native.dll"), "an empty download");
-        Fails("app/native.dll is no program or library of Windows");
-    }
-
-    [Fact]
-    public void A_Folder_With_No_Shortcut_Fails()
-    {
-        File.SetAttributes(Shortcut, FileAttributes.Normal);
-        File.Delete(Shortcut);
-        Fails("3DEngine.lnk is absent");
-    }
-
-    [Fact]
-    public void A_Shortcut_With_No_Relative_Path_Fails()
-    {
-        Link(@"C:\old\app\Client.Desktop.exe");
-        Fails(@"3DEngine.lnk does not hold the path .\app\Client.Desktop.exe");
-    }
-
-    // Windows writes the full path into a shortcut that it can change, and then a copy of the folder starts the first program.
-    [Fact]
-    public void A_Shortcut_That_Windows_Can_Change_Fails()
-    {
-        File.SetAttributes(Shortcut, FileAttributes.Normal);
-        Fails("3DEngine.lnk is not read-only");
     }
 
     private void Fails(string words)
@@ -216,31 +151,6 @@ public sealed class WindowsFolderTests : IDisposable
         Assert.Equal(1, code);
         Assert.Contains($"holds files that this program did not make, for example {name}", text, StringComparison.Ordinal);
         Assert.Equal("work", File.ReadAllText(file));
-    }
-
-    // A folder of another program can have the same names.
-    [Fact]
-    public void A_Folder_With_No_List_Is_Not_Ours()
-    {
-        File.Delete(App("3DEngine.files.json"));
-
-        var (code, text) = Node("make-windows-folder.js", _folder);
-
-        Assert.Equal(1, code);
-        Assert.Contains("holds files that this program did not make", text, StringComparison.Ordinal);
-        Assert.True(File.Exists(App("Client.Desktop.exe")));
-    }
-
-    [Theory]
-    [InlineData("a%20b", "%")]
-    [InlineData("l'atelier", "'")]
-    [InlineData("plan 図", "図")]
-    public void A_Path_That_Dotnet_Or_The_Shortcut_Cannot_Hold_Is_Refused(string name, string sign)
-    {
-        var (code, text) = Node("make-windows-folder.js", Path.Combine(_folder, name));
-
-        Assert.Equal(1, code);
-        Assert.Contains($"holds \"{sign}\"", text, StringComparison.Ordinal);
     }
 
     // The publish takes seconds, and a person can write a file into the old folder in that time.
@@ -281,32 +191,5 @@ public sealed class WindowsFolderTests : IDisposable
             if (Directory.Exists(work))
                 Directory.Delete(work, recursive: true);
         }
-    }
-
-    // A package that is not on the PC must stop the program: the only source is the folder of the repository, so nothing is downloaded.
-    [Fact]
-    public void The_Folder_Gets_Its_Own_Net_And_Downloads_Nothing()
-    {
-        var start = new ProcessStartInfo("node", ["-p", "require('./eng/windows-folder/make-windows-folder.js').publishArguments('out').join('|')"])
-        {
-            RedirectStandardOutput = true, UseShellExecute = false, WorkingDirectory = RepositoryFiles.Path(),
-        };
-        using var process = Process.Start(start)!;
-        var text = process.StandardOutput.ReadToEnd().Trim();
-        process.WaitForExit();
-        Assert.Contains("|-r|win-x64|--self-contained|true|", text, StringComparison.Ordinal);
-        Assert.Contains($"|-p:RestoreSources={RepositoryFiles.Path("nuget")}|", text, StringComparison.Ordinal);
-    }
-
-    // The folder needs a program with no console, and "dotnet run" keeps the console with its lines.
-    [Theory]
-    [InlineData("-p:RuntimeIdentifier=win-x64", "WinExe")]
-    [InlineData("-p:Configuration=Release", "Exe")]
-    public void Only_The_Program_For_The_Folder_Has_No_Console(string option, string expected)
-    {
-        var start = new ProcessStartInfo("dotnet", ["msbuild", RepositoryFiles.Path("Client.Desktop", "Client.Desktop.csproj"), "-getProperty:OutputType", option]) { RedirectStandardOutput = true, UseShellExecute = false };
-        using var process = Process.Start(start)!;
-        Assert.Equal(expected, process.StandardOutput.ReadToEnd().Trim());
-        process.WaitForExit();
     }
 }

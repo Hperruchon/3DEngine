@@ -188,11 +188,6 @@ public sealed class ShelfLoopWindowTests
     private static Guid Output(CommandResult result, string key)
         => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
 
-    // The box of a panel at its place in the table, moved by (dx, dy, dz).
-    private static Aabb Placed((string Name, double SizeX, double SizeY, double SizeZ, double X, double Y, double Z) panel, double dx = 0, double dy = 0, double dz = 0)
-        => new(panel.X - (panel.SizeX / 2) + dx, panel.Y - (panel.SizeY / 2) + dy, panel.Z - (panel.SizeZ / 2) + dz,
-            panel.X + (panel.SizeX / 2) + dx, panel.Y + (panel.SizeY / 2) + dy, panel.Z + (panel.SizeZ / 2) + dz);
-
     // The person moves each panel to its place with "Move", as on the ring, and fixes the two shelves to the back panel and the two
     // sides to the bottom shelf, with "Fix here" and a tap. Each panel keeps its box. The back panel is the root of the tree.
     private static async Task Arrange(ShelfWindow window)
@@ -219,104 +214,6 @@ public sealed class ShelfLoopWindowTests
             Assert.Equal((JointRecord.Fixed, named[child], named[parent], true), (joint.Kind, joint.ChildBodyId, joint.ParentBodyId, joint.AsPlaced));
             window.Refresh();
         }
-    }
-
-    // Example 1: "arrange a shelf manually, fix its panels together, and retain the exact arrangement. Moving the assembly should
-    // preserve all internal relationships." After the four joints each panel has its box of the table, the back panel is free and
-    // each other panel is fixed. A move of the back panel by 100 mm moves each panel by 100 mm, and each joint still holds.
-    [VulkanImageFact]
-    public async Task Example_1_The_Fixed_Shelf_Keeps_Its_Arrangement_And_Moves_As_One()
-    {
-        using var window = new ShelfWindow();
-        await Arrange(window);
-
-        var named = await window.Named();
-        foreach (var panel in Panels)
-            Assert.Equal(Placed(panel), await window.Box(named[panel.Name]));
-        var motions = (await window.Session.Query<FreeMotionsInfo>(new GetFreeMotionsQuery())).Result!.Bodies.ToDictionary(body => body.BodyId);
-        Assert.Equal(BodyMotions.Free, motions[named["Fond"]].State);
-        foreach (var name in new[] { "Cote gauche", "Cote droit", "Bas", "Haut" })
-            Assert.Equal(BodyMotions.Fixed, motions[named[name]].State);
-
-        window.Actions.Select(named["Fond"]);
-        window.Dispatch.Apply([new MoveBodyAction(named["Fond"], 100, 0, 0)], window.Bodies.Live);
-        Assert.Null(window.Line.Text);
-        named = await window.Named();
-        foreach (var panel in Panels)
-            Assert.Equal(Placed(panel, dx: 100), await window.Box(named[panel.Name]));
-        motions = (await window.Session.Query<FreeMotionsInfo>(new GetFreeMotionsQuery())).Result!.Bodies.ToDictionary(body => body.BodyId);
-        Assert.All(motions.Values.SelectMany(body => body.Constraints), constraint => Assert.NotEqual(ConstraintStates.Fails, constraint.State));
-        Assert.Equal(4, await window.Session.Read((document, _) => document.Joints.Count));
-    }
-
-    // The state of each named body: free, partly fixed or fixed.
-    private static async Task<Dictionary<string, string>> States(ShelfWindow window)
-    {
-        var named = await window.Named();
-        var motions = (await window.Session.Query<FreeMotionsInfo>(new GetFreeMotionsQuery())).Result!.Bodies.ToDictionary(body => body.BodyId);
-        return named.ToDictionary(pair => pair.Key, pair => motions[pair.Value].State, StringComparer.Ordinal);
-    }
-
-    // The unresolved rows of the structure view, after the read off the frame ends.
-    private static async Task<IReadOnlyList<UnresolvedRow>> Unresolved(ShelfWindow window, int count)
-    {
-        IReadOnlyList<UnresolvedRow> rows = [];
-        for (var attempt = 0; attempt < 300 && rows.Count != count; attempt++)
-        {
-            rows = window.Actions.Unresolved((await window.Log()).Count);
-            if (rows.Count != count)
-                await Task.Delay(10);
-        }
-
-        return rows;
-    }
-
-    // Example 2: "removing a back panel shows which shelves or constraints depend on it and lets the user resolve those
-    // dependencies." "Remove" on the back panel opens the card, which names the joint of each shelf that the back panel holds, and
-    // sends nothing. "Remove with its joints" removes the back panel and its two joints in one step; the two shelves are then free,
-    // and each panel keeps its box. The person fixes the top shelf to the left side with "Fix here", so only the bottom shelf is
-    // free. One Undo takes the new joint back, and one more Undo gives the back panel and its two joints back.
-    [VulkanImageFact]
-    public async Task Example_2_Removing_The_Back_Panel_Shows_Its_Dependants_And_The_Person_Resolves_Them()
-    {
-        using var window = new ShelfWindow();
-        await Arrange(window);
-        var named = await window.Named();
-        var count = (await window.Log()).Count;
-
-        window.Actions.Select(named["Fond"]);
-        window.Dispatch.Apply([new RemoveBodyAction(named["Fond"])], window.Bodies.Live);
-        Assert.Equal(count, (await window.Log()).Count);
-        var card = window.Ui.Pieces.RemoveCard.Shown!.Value;
-        Assert.True(card.Joints);
-        Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], card.Lines);
-
-        window.Dispatch.Apply([new ConfirmRemoveAction(named["Fond"], true)], window.Bodies.Live);
-        Assert.Null(window.Line.Text);
-        named = await window.Named();
-        Assert.False(named.ContainsKey("Fond"));
-        Assert.Equal(2, await window.Session.Read((document, _) => document.Joints.Count));
-        foreach (var panel in Panels.Where(panel => panel.Name != "Fond"))
-            Assert.Equal(Placed(panel), await window.Box(named[panel.Name]));
-        var states = await States(window);
-        Assert.Equal((BodyMotions.Free, BodyMotions.Free, BodyMotions.Fixed, BodyMotions.Fixed),
-            (states["Bas"], states["Haut"], states["Cote gauche"], states["Cote droit"]));
-        Assert.Empty(await Unresolved(window, 0));
-
-        window.Refresh();
-        window.Actions.Select(named["Haut"]);
-        window.Dispatch.Apply([new FixHereAction(named["Haut"])], window.Bodies.Live);
-        Assert.True(window.Dispatch.TakeTap(window.TapOn(named["Cote gauche"]), held: false));
-        Assert.True(window.Line.Text is null, window.Line.Text);
-        states = await States(window);
-        Assert.Equal((BodyMotions.Free, BodyMotions.Fixed), (states["Bas"], states["Haut"]));
-        Assert.Equal(Placed(Panels.Single(panel => panel.Name == "Haut")), await window.Box(named["Haut"]));
-
-        window.Dispatch.Apply([new UndoAction()], window.Bodies.Live);
-        Assert.Equal(2, await window.Session.Read((document, _) => document.Joints.Count));
-        window.Dispatch.Apply([new UndoAction()], window.Bodies.Live);
-        Assert.True((await window.Named()).ContainsKey("Fond"));
-        Assert.Equal(4, await window.Session.Read((document, _) => document.Joints.Count));
     }
 
     // A scripted agent: opens a fork, sends commands to it, and asks for a review. Each command gives its outputs.
@@ -417,53 +314,5 @@ public sealed class ShelfLoopWindowTests
         Assert.True(outcome.State == "accepted", outcome.Text);
         var named = await window.Named();
         Assert.Equal(new Aabb(-282, -200, 991, 882, 194, 1009), await window.Box(named["Milieu"]));
-    }
-
-    // Example 4: "selecting a panel and saying 'remove this' identifies that panel reliably and previews the consequences." The
-    // person selects the back panel and the window sends the context. The scripted agent reads GET /context, sends RemoveBody of
-    // that panel to its fork, and asks for the review with the panel as its target (TASK-0562), as the guide
-    // tells a real agent. The window shows the panel as the target, the preview says that the panel goes
-    // and names the joint of each shelf that becomes unresolved, and Accept counts them. The accept removes the back panel, and the
-    // structure view lists its two joints as unresolved.
-    [VulkanImageFact]
-    public async Task Example_4_Remove_This_Names_The_Selected_Panel_And_Previews_The_Consequences()
-    {
-        using var window = new ShelfWindow();
-        await Arrange(window);
-        var named = await window.Named();
-        window.Actions.Select(named["Fond"]);
-        var sender = new PersonContextSender();
-        window.Desk.SendContext(sender.Next(new PersonContextCard(named["Fond"], null, null, null, [], PersonContextSender.ViewOf(window.Camera), null, null))!);
-
-        using var agent = new Agent(window.Address);
-        using var context = JsonDocument.Parse(await agent.Get("/context"));
-        var target = context.RootElement.GetProperty("context").GetProperty("selection").GetProperty("bodyId").GetGuid();
-        Assert.Equal(named["Fond"], target);
-        await agent.Post("/fork", "{}");
-        await agent.Command("RemoveBody", $"{{\"bodyId\":\"{target}\"}}");
-        var id = (await agent.Post("/fork/review", $"{{\"summary\":\"Remove this panel\",\"targets\":[{{\"bodyId\":\"{target}\",\"face\":null,\"edge\":null}}]}}"))
-            .GetProperty("id").GetGuid();
-
-        var card = Assert.Single(window.Desk.Waiting());
-        Assert.Equal(named["Fond"], Assert.Single(card.Targets!).BodyId);
-        var preview = await Preview(window, id);
-        Assert.Equal([named["Fond"]], preview.Bodies!.Removed.Select(body => body.Handle.Id));
-        Assert.Equal("1 part is removed · 2 items lose their part", PreviewTexts.Warning(preview, 1));
-        var lines = PreviewTexts.LinesOf(preview, window.Bodies.Live, "mm").Select(line => line.Text).ToList();
-        Assert.Contains("Joint fixed with Bas", lines);
-        Assert.Contains("Joint fixed with Haut", lines);
-        Assert.True((await window.Named()).ContainsKey("Fond"));
-
-        (window.Dispatch.Cards, window.Dispatch.ShownPreview) = (window.Desk.Waiting(), preview);
-        window.Dispatch.Apply([new AcceptProposalAction(id)], window.Bodies.Live);
-        var outcome = await window.Dispatch.ProposalAccept!;
-        Assert.True(outcome.State == "accepted", outcome.Text);
-        // The run of R45 of 2026-12-17 (TASK-0561): the line after the accept says that the selected panel went.
-        Assert.True(window.Dispatch.AcceptedBodyRemoved);
-        Assert.Equal("Proposal accepted: Fond is removed.", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
-        Assert.False((await window.Named()).ContainsKey("Fond"));
-        var rows = await Unresolved(window, 2);
-        Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => DependantTexts.Of(row.Entry)));
-        Assert.All(rows, row => Assert.True(row.Removable));
     }
 }

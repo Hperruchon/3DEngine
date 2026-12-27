@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-1717-end-of-ribs.md
     - Design.Tests/Scenarios/RibsSetTests.cs
-    - Client.App.Tests/MockUpTasksTests.cs
   modify:
     - docs/**
     - tasks/TASK-1717-end-of-ribs.md

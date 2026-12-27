@@ -64,12 +64,10 @@ Design.Tests.Queries.MeshCrossingsTests | testdata/stl
 Design.Tests.Queries.CheckInterferenceQueryTests | Design.Core/Queries
 Design.Tests.Hosting.DocumentWriteGateTests | Design.Core Design.Api.Http Design.Cli
 Client.App.Tests.BuildOutputRuntimeTests | Client.Desktop
-Client.App.Tests.DeviceCollectionTests | Client.App.Tests
 Client.App.Tests.LinePaperTests | Client.App
 Client.App.Tests.HomeStateCollectionTests | Client.App.Tests
 Client.App.Tests.PhoneLifecycleTests | Client.Android Client.Vulkan
 Client.App.Tests.SectionViewTests | Design.Tests/Assembly/BookcaseCase.cs
-Client.App.Tests.SheetAddTests | Client.App
 Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
 Design.Tests.Electric.CircuitLinesTests | Design.Tests/Electric/Cases
 Design.Tests.Electric.CircuitSolverTests | Design.Tests/Electric/Cases

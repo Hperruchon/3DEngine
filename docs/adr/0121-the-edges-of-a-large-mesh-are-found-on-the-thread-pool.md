@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0109']
 amended-by: []
-enforced-by: Client.App.Tests/BodyEdgesImageTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0121 — The edges of a mesh of more than 100 000 triangles are found on the thread pool

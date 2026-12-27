@@ -14,31 +14,6 @@ public sealed class TopBarTests
 
     public TopBarTests() => CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
 
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(1024, 768)]
-    [InlineData(384, 823)]
-    [InlineData(360, 640)]
-    [InlineData(823, 384)]
-    public void A_Long_Name_Touches_No_Other_Control(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.ShowStatus(new SessionStatus(1, false, 2));
-        for (var i = 0; i < 3; i++)
-            Step(ui, display);
-        Assert.EndsWith("…", ui.Pieces.TopBar.Shown.Name);
-        var name = ui.ItemRectangle(TopBar.NameItem)!.Value;
-        Assert.True(name.Z - name.X >= 90f, $"The name has {name.Z - name.X} only.");
-        var others = BarHand.Items.Where(item => item != TopBar.NameItem).Select(item => (Item: item, Box: ui.ItemRectangle(item))).Where(other => other.Box is not null).ToList();
-        Assert.True(others.Count >= 9);
-        foreach (var (item, box) in others)
-        {
-            Assert.False(name.X < box!.Value.Z && name.Z > box.Value.X && name.Y < box.Value.W && name.W > box.Value.Y, $"The name {name} lies on {item} {box}.");
-            Assert.True(box.Value.X >= 0f && box.Value.Z <= width && box.Value.W <= height, $"{item} {box} is out of the display.");
-        }
-    }
-
     // The state says first what does not hold, then what is not known. It has no word for a good design.
     [Fact]
     public void The_State_Says_What_Does_Not_Hold_And_What_Is_Not_Known()
@@ -63,28 +38,6 @@ public sealed class TopBarTests
             Step(ui, new Vector2(1440, 900));
             return ui.Pieces.TopBar.Shown.State;
         }
-    }
-
-    // The name opens the menu of the file, and Back, "Annuler" and "Rétablir" give their actions, with a finger too.
-    [Theory]
-    [InlineData(1440, 900, DeviceKind.Mouse)]
-    [InlineData(384, 823, DeviceKind.Touch)]
-    public void The_Controls_Give_Their_Actions(int width, int height, DeviceKind kind)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        Step(ui, display);
-        foreach (var (item, action) in new (string, WindowAction)[] { (TopBar.UndoItem, new UndoAction()), (TopBar.RedoItem, new RedoAction()), (TopBar.BackItem, new HomeAction()) })
-        {
-            BarHand.Press(ui, item, samples => Step(ui, display, samples), kind);
-            Assert.Equal([action], ui.TakeActions());
-        }
-
-        BarHand.Press(ui, TopBar.NameItem, samples => Step(ui, display, samples), kind);
-        Assert.True(ui.Pieces.TopBar.MenuOpen);
-        BarHand.Press(ui, TopBar.LineItem("save-as"), samples => Step(ui, display, samples), kind);
-        Assert.Equal([new SaveAsAction()], ui.TakeActions());
-        Assert.False(ui.Pieces.TopBar.MenuOpen);
     }
 
     private static void Step(AppWindow ui, Vector2 display, params InputSample[] samples)

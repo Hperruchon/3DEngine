@@ -17,7 +17,7 @@ const GATES = ['(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.
 const OTHER_SYSTEMS = ['FullyQualifiedName!~.Governance.', 'FullyQualifiedName!~.DiagnosticsRegistryGateTests.'];
 // These tests need files of the owner that are not in the repository. QuickCheckTests compares this list with the attribute.
 const PRIVATE = ['Assembly.RobotPartsProbeTests.Each_Robot_File_And_Each_Pair_Gives_Its_Measure', 'Assembly.SixpackScenarioTests.The_Sixpack_From_Start_To_End',
-  'Http.AgentForkTests.The_Replay_Of_The_Sixpack_With_40_Commands_Is_Under_The_Limit', 'Scenarios.ScenarioHarnessTests.The_Sixpack_Meets_Each_Criterion']
+  'Scenarios.ScenarioHarnessTests.The_Sixpack_Meets_Each_Criterion']
   .map(name => `FullyQualifiedName!=Design.Tests.${name}`);
 // The pipeline has a Vulkan driver on Linux only (ADR-0025).
 const PICTURE = 'VulkanImageFact';

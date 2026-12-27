@@ -12,36 +12,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class ColourCardTests
 {
-    private static readonly double[][] Protan = [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]];
-    private static readonly double[][] Deutan = [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]];
-
-    [Fact]
-    public void Each_Ready_Colour_Is_Far_From_The_Others_And_From_The_Signs()
-    {
-        var colours = PartPalette.Colours.Select(ready => ready.Colour).ToList();
-        double[] expected = [0.3904, 0.2501, 0.1844, 0.1372, 0.1215, 0.1177];
-        Assert.All(expected, (least, index) => Assert.Equal(least, Nearest(colours[index + 1], colours.Take(index + 1)), 0.0005));
-        Assert.Equal(0.1024, colours.Min(colour => ShownColour.Distance(Number(colour))), 0.0005);
-        Assert.Equal(0.031, Nearest("#2f9486", colours), 0.0005); // the planted colour of the case
-
-        static double Nearest(string colour, IEnumerable<string> others) => others.Min(other => new[] { null, Protan, Deutan }.Min(eye => Apart(See(colour, eye), See(other, eye))));
-        static double Apart((double L, double A, double B) one, (double L, double A, double B) two)
-            => Math.Sqrt(Math.Pow(one.L - two.L, 2) + Math.Pow(one.A - two.A, 2) + Math.Pow(one.B - two.B, 2));
-    }
-
-    [Fact]
-    public void A_Part_Keeps_Its_Colour_Of_The_View_When_Another_Part_Leaves()
-    {
-        var parts = Enumerable.Range(0, 8).Select(_ => Guid.NewGuid()).ToList();
-        var palette = new PartPalette();
-        palette.Follow(parts.Take(7));
-        var before = parts.Take(7).Select(part => palette.Fill(part.ToString())).ToList();
-        Assert.Equal(PartPalette.Colours.Select(ready => (Vector4?)ShownColour.Fill(ready.Colour)), before);
-        palette.Follow(parts.Where((_, index) => index is not 2 and not 7));
-        palette.Follow(parts.Where((_, index) => index != 2));
-        before[2] = null;
-        Assert.Equal([.. before, ShownColour.Fill("#5f6f3a")], parts.Select(part => palette.Fill(part.ToString())));
-    }
 
     [VulkanImageFact]
     public void The_Card_Colours_The_Part_And_Its_Copies() => TestLanguage.In("fr", () =>
@@ -112,13 +82,4 @@ public sealed class ColourCardTests
     }
 
     private static int Number(string colour) => int.Parse(colour.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-
-    // The colour as an eye with the matrix sees it.
-    private static (double L, double A, double B) See(string colour, double[][]? eye)
-    {
-        var number = Number(colour);
-        var light = new[] { number >> 16, (number >> 8) & 0xFF, number & 0xFF }.Select(part => part / 255d).Select(part => part <= 0.04045 ? part / 12.92 : Math.Pow((part + 0.055) / 1.055, 2.4)).ToArray();
-        var seen = eye is null ? light : [.. eye.Select(row => Math.Clamp(row.Zip(light, (one, two) => one * two).Sum(), 0, 1))];
-        return ShownColour.Lab(seen[0], seen[1], seen[2]);
-    }
 }

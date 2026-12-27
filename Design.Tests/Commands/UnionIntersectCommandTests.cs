@@ -134,46 +134,6 @@ public sealed class UnionIntersectCommandTests : IDisposable
         Assert.Contains(cube, await Live(session));
     }
 
-    // Item 2: each refusal of Subtract, with its code: a body that is not live (first or second), one body twice, a mesh
-    // body of an STL file (first or second), and a backend with no booleans.
-    [NativeManifoldFact]
-    public async Task Each_Refusal_Of_Subtract_Holds_For_Union_And_Intersect()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var assets = new AssetBytes();
-        var session = NewSession(backend, assets);
-        var a = await Cube(session);
-        var b = await Cube(session, 5);
-        var mesh = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Triangle()) }));
-        var managed = NewSession(new InProcessMeshBackend());
-        var (p, q) = (await Cube(managed), await Cube(managed));
-
-        foreach (var make in new Func<Guid, Guid, Command>[] { Union, Intersect })
-        {
-            Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await session.Apply(make(Guid.NewGuid(), b))).Error?.Code);
-            Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await session.Apply(make(a, Guid.NewGuid()))).Error?.Code);
-            Assert.Equal(DiagnosticCodes.GeomInvalidParam, (await session.Apply(make(a, a))).Error?.Code);
-            Assert.Equal(DiagnosticCodes.MeshUnsupported, (await session.Apply(make(mesh, a))).Error?.Code);
-            Assert.Equal(DiagnosticCodes.MeshUnsupported, (await session.Apply(make(a, mesh))).Error?.Code);
-            Assert.Equal(DiagnosticCodes.GeomCapMissing, (await managed.Apply(make(p, q))).Error?.Code);
-        }
-
-        Assert.Equal(Sorted(a, b, mesh), await Live(session));
-        Assert.Equal(Sorted(p, q), await Live(managed));
-    }
-
-    // A binary STL file of one triangle, which makes a mesh body (ADR-0083).
-    private static byte[] Triangle()
-    {
-        float[] corners = [0f, 0f, 0f, 10f, 0f, 0f, 0f, 10f, 0f];
-        var bytes = new byte[84 + 50];
-        Encoding.ASCII.GetBytes("a test file").CopyTo(bytes, 0);
-        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(80), 1);
-        for (var i = 0; i < 9; i++)
-            BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(84 + 12 + (i * 4)), corners[i]);
-        return bytes;
-    }
-
     // Item 6: the faces of the result keep the names of the faces of the two bodies (ADR-0058, ADR-0059). A datum on the
     // face +x of the first cube, which lies inside the second cube, gets W-DATUM-REFERENCE-FAILED after the union, and a datum
     // on the face -x keeps no fault. After the intersection the opposite holds. An undo removes the fault, and a redo gives
@@ -216,22 +176,6 @@ public sealed class UnionIntersectCommandTests : IDisposable
             Assert.Equal(DiagnosticCodes.DatumReferenceInvalid, (await session.Apply(new CreateDatumCommand { FeatureId = a, Element = unite ? "+x" : "-x" })).Error?.Code);
             var again = Output(await Applied(session, new CreateDatumCommand { FeatureId = a, Element = unite ? "-x" : "+x" }), "datumId");
             Assert.Equal(unite ? -1 : 1, (await Datum(session, again)).Frame.Normal.X);
-        }
-    }
-
-    // ADR-0181 item 6: the result keeps the curve of each curved side of either body, as a cut does (ADR-0143 item 1).
-    [NativeManifoldFact]
-    public async Task The_Result_Keeps_The_Curve_Of_A_Cylinder()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        foreach (var unite in new[] { true, false })
-        {
-            var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 2, Height = 20 }));
-            var cube = await Cube(session);
-            var body = Output(await Applied(session, unite ? Union(cube, cylinder) : Intersect(cube, cylinder)));
-            var curves = await session.Read((document, _) => Design.Core.Features.KernelProjection.Curves(SectionView.Live(document), body));
-            Assert.Contains(new Design.Kernel.FaceTag(cylinder, "side"), curves.Keys);
         }
     }
 

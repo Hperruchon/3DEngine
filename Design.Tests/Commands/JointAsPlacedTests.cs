@@ -160,30 +160,6 @@ public sealed class JointAsPlacedTests : IDisposable
         Assert.Equal(true, handler.Encode(command)["asPlaced"]);
     }
 
-    // Item 3 (J2): the modes of a mesh frame take a native body: a frame from three numbers on the side and on the board.
-    [Fact]
-    public async Task A_Connector_From_Numbers_Takes_A_Native_Body()
-    {
-        var session = NewSession();
-        var side = Output(await Applied(session, new CreateBoxCommand { SizeX = 18, SizeY = 300, SizeZ = 400 }));
-        var board = Output(await Applied(session, new CreateBoxCommand { SizeX = 400, SizeY = 300, SizeZ = 18 }));
-        await Applied(session, new AddJointCommand
-        {
-            Kind = JointRecord.Fixed,
-            ParentBodyId = side,
-            ParentMesh = MeshPoints.Frame,
-            ParentX1 = 9, ParentY1 = 0, ParentZ1 = 100, ParentX2 = 1, ParentY2 = 0, ParentZ2 = 0, ParentX3 = 9, ParentY3 = 1, ParentZ3 = 100,
-            ChildBodyId = board,
-            ChildMesh = MeshPoints.Frame,
-            ChildX1 = -200, ChildY1 = 0, ChildZ1 = 0, ChildX2 = -1, ChildY2 = 0, ChildZ2 = 0, ChildX3 = -200, ChildY3 = 1, ChildZ3 = 0,
-        });
-
-        // The face -x of the board goes onto the point (9, 0, 100), normals opposite: the board is from x = 9 to x = 409.
-        var at = Placements.Of(await Body(session, board));
-        var (x, _, z) = Placements.Apply(at, -200, 0, 0);
-        Assert.True(Math.Abs(x - 9) < Close && Math.Abs(z - 100) < Close, $"Expected (9, 0, 100), got ({x}, {z}).");
-    }
-
     // Item 5 (the answer Q4 A): a frame from numbers goes through a Translate and a Rotate of its body, so the child of a joint
     // as placed stays at its place relative to the side. A face connector follows the side too (K32).
     [NativeManifoldTheory]

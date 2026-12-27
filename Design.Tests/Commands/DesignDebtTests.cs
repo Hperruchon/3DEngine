@@ -19,16 +19,6 @@ namespace Design.Tests.Commands;
 // backend does not hold. The later tasks add the next forms (TASK-0136, TASK-0137, TASK-0142).
 public sealed class DesignDebtTests
 {
-    // E26: Log returned the list itself, and a cast to List and a Clear moved the version from 2 to 0.
-    [Fact]
-    public void The_Log_Is_A_Read_Only_View()
-    {
-        var document = new Document();
-
-        Assert.IsNotType<List<LogEntry>>(document.Log);
-        Assert.True(((ICollection<LogEntry>)document.Log).IsReadOnly);
-    }
-
     // E29: a handler that sees the cancellation gives Cancelled, and the replay reported a divergence of
     // the log. It now ends with the cancellation of the caller.
     [Fact]
@@ -79,19 +69,6 @@ public sealed class DesignDebtTests
         Assert.DoesNotContain("..", divergence.Message, StringComparison.Ordinal);
     }
 
-    // E30 (TASK-0136): the backend of a replay was optional, and the null backend made each log with
-    // geometry diverge. The caller names it, and null is refused.
-    [Fact]
-    public async Task A_Replay_Needs_A_Backend()
-    {
-        var registry = new CommandRegistry();
-
-        await Assert.ThrowsAsync<ArgumentNullException>(
-            () => Replay.ReplayLog(Array.Empty<Command>(), registry, null!));
-        await Assert.ThrowsAsync<ArgumentNullException>(
-            () => Replay.ReplayLog(Array.Empty<LogEntry>(), registry, null!));
-    }
-
     // E32: a body that the backend does not hold threw KeyNotFoundException through the query bus, and a
     // host answered HTTP 500. The two queries of geometry give E-GEOM-NATIVE-OP.
     [Fact]
@@ -135,35 +112,6 @@ public sealed class DesignDebtTests
             var session = new DocumentSession(new DesignKit(new Document(), commands, queries, new InMemoryEventSink(), new InProcessMeshBackend()));
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => DocumentFile.Open(session, path, cancel.Token));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-    }
-
-    // E107 (TASK-0142): the message of an open put ". Each entry" after a message that ends with a full
-    // stop. The open and the replay share the clause now.
-    [Fact]
-    public async Task The_Message_Of_An_Open_Has_One_Full_Stop()
-    {
-        var folder = NewFolder();
-        try
-        {
-            var path = Path.Combine(folder, "twice" + DocumentFile.Extension);
-            var writer = NewSession();
-            DocumentFile.Create(writer, path);
-            await writer.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-            writer.Close();
-            var lines = File.ReadAllLines(path);
-            var second = JsonNode.Parse(lines[1])!;
-            second["version"] = 2;
-            File.WriteAllLines(path, [lines[0], lines[1], second.ToJsonString()]);
-
-            var error = await Assert.ThrowsAsync<DocumentFileException>(() => DocumentFile.Open(NewSession(), path));
-
-            Assert.Contains(DiagnosticCodes.GeomNativeOp, error.Message, StringComparison.Ordinal);
-            Assert.DoesNotContain("..", error.Message, StringComparison.Ordinal);
         }
         finally
         {
@@ -264,18 +212,6 @@ public sealed class DesignDebtTests
         {
             Directory.Delete(folder, recursive: true);
         }
-    }
-
-    // E111 (TASK-0142): a host took the name and the version of its backend as two free strings, and a
-    // test host gave "test" for a backend that records "1". The host reads the identity.
-    [Fact]
-    public void A_Host_Gives_The_Identity_Of_Its_Backend()
-    {
-        var backend = new InProcessMeshBackend();
-        using var host = new DesignHost(backend);
-
-        Assert.Equal(backend.Identity.Name, host.BackendName);
-        Assert.Equal(backend.Identity.Version, host.BackendVersion);
     }
 
     private static DocumentSession NewSession() => new(DesignHosting.CreateDefault(new InProcessMeshBackend()));

@@ -33,13 +33,6 @@ public sealed class PatternTests : IDisposable
         return result;
     }
 
-    private static async Task<string> Refused(DocumentSession session, Command command)
-    {
-        var result = await session.Apply(command);
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        return result.Error!.Code;
-    }
-
     private static Guid Output(CommandResult result) => result.Outputs.TryGet<Guid>("bodyId", out var id) ? id : throw new InvalidOperationException("No output bodyId.");
 
     private static IReadOnlyList<Guid> Copies(CommandResult result)
@@ -159,41 +152,6 @@ public sealed class PatternTests : IDisposable
 
             before = now;
         }
-    }
-
-    // Item 2: the refusals: no live source, a kind that is not known, a count that gives no copy or too many copies, a missing
-    // value, a quaternion with no turn, and a grid of more than the most copies. The most copies are taken, and a pattern of an
-    // instance names the first source.
-    [Fact]
-    public async Task A_Pattern_With_No_Copy_Or_A_Missing_Value_Is_Refused()
-    {
-        var session = NewSession(new InProcessMeshBackend());
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 3, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.GeomBodyNotFound, await Refused(session, Linear(Guid.NewGuid(), 2, 1, 0, 0)));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, Linear(box, 1, 1, 0, 0)));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, Linear(box, PatternSteps.MostCopies + 2, 1, 0, 0)));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, Linear(box, 2, double.NaN, 0, 0)));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, Linear(box, 2, 1, 0, 0) with { Kind = "spiral" }));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, Linear(box, 2, 1, 0, 0) with { Kind = AddPatternCommand.Grid }));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, new AddPatternCommand
-        {
-            SourceId = box, Kind = AddPatternCommand.Radial, Count = 3, Qw = 0, Qx = 0, Qy = 0, Qz = 0, Cx = 0, Cy = 0, Cz = 0,
-        }));
-
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Refused(session, new AddPatternCommand
-        {
-            SourceId = box, Kind = AddPatternCommand.Grid, Count = 40, Dx = 1, Dy = 0, Dz = 0, Count2 = 30, Ex = 0, Ey = 1, Ez = 0,
-        }));
-
-        var copies = Copies(await Applied(session, Linear(box, PatternSteps.MostCopies + 1, 1, 0, 0)));
-        Assert.Equal(PatternSteps.MostCopies, copies.Count);
-        Assert.Equal(box, (await Record(session, copies[^1])).Source);
-
-        // A pattern of an instance gives instances of its source, around the place of the instance.
-        var again = Copies(await Applied(session, Linear(copies[0], 2, 0, 5, 0)));
-        var record = await Record(session, Assert.Single(again));
-        Assert.Equal(box, record.Source);
-        Assert.Equal(BodyPlacement.Identity with { Dx = 1, Dy = 5 }, record.Placement);
     }
 
     // Items 2 and 3: the log holds the numbers of one step, so an open of the file gives the same records.

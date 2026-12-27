@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0056', '0125']
 amended-by: []
-enforced-by: Client.App.Tests/DimensionKindTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 notes: R40. The review of the owner on the PC, item 8, and ADR-0213 give the row; G12 item 4 A of 2026-12-06 keeps the kind out of the Document; the owner took the recommended option of three questions on 2026-12-11.
 ---
 

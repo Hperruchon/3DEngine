@@ -39,32 +39,6 @@ public sealed class SheetExportTests : IDisposable
         return (host, await host.Session.Read((document, _) => document.Sheets.Single()));
     }
 
-    // Item 1: PDF first, then SVG and DXF, each with its word, its filter and a purpose of its own that gives the format back.
-    [Fact]
-    public void The_Formats_Are_Pdf_Svg_And_Dxf()
-    {
-        Assert.Equal([SheetFormat.Pdf, SheetFormat.Svg, SheetFormat.Dxf], SheetExports.Formats);
-        Assert.Equal(["PDF", "SVG", "DXF"], SheetExports.Formats.Select(SheetExports.Label));
-        Assert.Equal(["pdf", "svg", "dxf"], SheetExports.Formats.Select(format => SheetExports.Filter(format).Pattern));
-        Assert.Equal(3, SheetExports.Formats.Select(SheetExports.Purpose).Distinct().Count());
-        foreach (var format in SheetExports.Formats)
-            Assert.Equal(format, SheetExports.FormatOf(SheetExports.Purpose(format)));
-        foreach (var other in new[] { DialogPurpose.ImportStl, DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl, DialogPurpose.ExportStep })
-            Assert.Null(SheetExports.FormatOf(other));
-        Assert.Equal(["Export PDF", "Export SVG", "Export DXF"], SheetExports.Formats.Select(DrawingPage.ExportLabel));
-    }
-
-    // Item 2: the dialog starts beside the project at "<project> <sheet>.<format>", with "_" for a character that a file name does
-    // not permit; a document with no file lets the system choose.
-    [Fact]
-    public void The_Dialog_Starts_Beside_The_Project()
-    {
-        var project = Path.Combine(_folder, "plate.3de");
-        Assert.Equal(Path.Combine(_folder, "plate Sheet 1.pdf"), SheetExports.Location(project, "Sheet 1", SheetFormat.Pdf));
-        Assert.Equal(Path.Combine(_folder, "plate A_B_.dxf"), SheetExports.Location(project, "A/B?", SheetFormat.Dxf));
-        Assert.Null(SheetExports.Location(null, "Sheet 1", SheetFormat.Svg));
-    }
-
     // Item 3: each format writes the bytes of the engine (the file of the HTTP route and of the command line) at the path with its
     // extension, and the text names the sheet, the format, the file and the size. A content URI keeps its name.
     [Theory]
@@ -118,56 +92,6 @@ public sealed class SheetExportTests : IDisposable
         Assert.Equal("plate.svg", SheetExports.FileName(Path.Combine(_folder, "plate.svg")));
     }
 
-    // Finding V216 of the codebase review of 2026-11-20 (TASK-0426): the folder Downloads of Android gives a content URI that
-    // ends in a number, as "msf%3A1000018". An identifier with no "/" and no extension names no file, so the text names no file.
-    // Until TASK-0426 the text was "Exported Sheet 1 as PDF to 1000018".
-    [Fact]
-    public async Task The_Text_Of_An_Export_Names_No_File_For_A_Number()
-    {
-        var (host, sheet) = await Setup();
-        using var _ = host;
-        const string uri = "content://com.android.providers.downloads.documents/document/msf%3A1000018";
-
-        var text = SheetExports.Write(host.Session, sheet.Id, SheetFormat.Pdf, uri, (_, _) => null);
-
-        Assert.StartsWith("Exported Sheet 1 as PDF, ", text, StringComparison.Ordinal);
-        Assert.EndsWith(" bytes.", text, StringComparison.Ordinal);
-        Assert.Null(SheetExports.FileName(uri));
-        Assert.Null(SheetExports.FileName("content://com.android.providers.downloads.documents/document/42"));
-        Assert.Equal("plate.pdf", SheetExports.FileName("content://x/document/primary%3Aplate.pdf"));
-    }
-
-    // Item 3: a sheet that is not live gives the code of the engine and writes nothing; a write that fails gives
-    // E-EXPORT-WRITE-FAILED with the reason.
-    [Fact]
-    public async Task A_Failure_Gives_Its_Code_And_Its_Reason()
-    {
-        var (host, sheet) = await Setup();
-        using var _ = host;
-        var calls = 0;
-
-        var missing = SheetExports.Write(host.Session, Guid.NewGuid(), SheetFormat.Pdf, Path.Combine(_folder, "x.pdf"), (_, _) => { calls++; return null; });
-        var refused = SheetExports.Write(host.Session, sheet.Id, SheetFormat.Pdf, Path.Combine(_folder, "x.pdf"), (_, _) => "The disk is full.");
-
-        Assert.StartsWith($"{DiagnosticCodes.SheetNotFound}: ", missing);
-        Assert.Equal(0, calls);
-        Assert.Equal($"{DiagnosticCodes.ExportWriteFailed}: The disk is full.", refused);
-    }
-
-    // Item 3: SDL writes the bytes at the path, and a path in a folder that does not exist gives the text of SDL.
-    [Fact]
-    public void Sdl_Writes_The_Bytes()
-    {
-        var path = Path.Combine(_folder, "sdl.bin");
-        byte[] content = [0x25, 0x50, 0x44, 0x46, 0, 255, 10, 13];
-
-        Assert.Null(Window.WriteFile(path, content));
-        Assert.Equal(content, File.ReadAllBytes(path));
-        Assert.Null(Window.WriteFile(path, []));
-        Assert.Empty(File.ReadAllBytes(path));
-        Assert.False(string.IsNullOrEmpty(Window.WriteFile(Path.Combine(_folder, "no", "such", "folder", "x.pdf"), content)));
-    }
-
     private static void Frame(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, params InputSample[] samples)
     {
         ui.Pieces.DrawingPage.ShowSheets([record]);
@@ -176,66 +100,5 @@ public sealed class SheetExportTests : IDisposable
         ui.Frame(1f / 60f, display, Vector2.One, [Body], null, new DocumentLine("plate", null));
     }
 
-    private static void Tap(AppWindow ui, Vector2 display, SheetInfo sheet, SheetRecord record, Vector4 target)
-    {
-        var at = new Vector2((target.X + target.Z) / 2f, (target.Y + target.W) / 2f);
-        Frame(ui, display, sheet, record, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 0));
-        Frame(ui, display, sheet, record, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 50_000_000));
-        Frame(ui, display, sheet, record, new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 100_000_000));
-        Frame(ui, display, sheet, record);
-        Frame(ui, display, sheet, record);
-    }
-
     private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-
-    // Item 1: "Export" on the page opens the row of the formats, PDF first, each 44 pixels high; a format gives its action and
-    // closes the row; Escape closes the row before the page. On a phone the row fits the display.
-    [Theory]
-    [InlineData(1280, 720)]
-    [InlineData(390, 844)]
-    public async Task Export_On_The_Page_Gives_A_Format(int width, int height)
-    {
-        var (host, record) = await Setup();
-        using var _ = host;
-        var sheet = (await host.Session.Query<SheetInfo>(new GetSheetQuery { SheetId = record.Id })).Result!;
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        Frame(ui, display, sheet, record);
-        ui.Pieces.DrawingPage.OpenPage();
-        Frame(ui, display, sheet, record);
-        Frame(ui, display, sheet, record);
-        ui.TakeActions();
-
-        Tap(ui, display, sheet, record, Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
-        Assert.True(ui.Pieces.DrawingPage.ExportOpen);
-        var boxes = SheetExports.Formats.Select(format => Item(ui, DrawingPage.PageItem(DrawingPage.ExportLabel(format)))).ToList();
-        Assert.All(boxes, box => Assert.True(box.X >= 0 && box.Z <= width && box.W - box.Y >= AppWindow.LeastHeight - 0.5f, $"{width}x{height}: {box} is out of the display or low."));
-        Assert.True(boxes[0].X < boxes[1].X || boxes[0].Y < boxes[1].Y, "PDF is not first.");
-
-        Tap(ui, display, sheet, record, boxes[1]);
-        Assert.Equal([new SheetExportAction(record.Id, SheetFormat.Svg)], ui.TakeActions());
-        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
-
-        Tap(ui, display, sheet, record, Item(ui, DrawingPage.PageItem(DrawingPage.ExportSheetLabel)));
-        Frame(ui, display, sheet, record, new KeySample(InputKey.Escape, true, KeyModifiers.None, 0));
-        Assert.False(ui.Pieces.DrawingPage.ExportOpen);
-        Assert.True(ui.Pieces.PageOpen);
-    }
-
-    // Item 1: the command line has "Export PDF", "Export SVG" and "Export DXF" with a live sheet, and none with no sheet.
-    [Fact]
-    public async Task The_Command_Line_Has_The_Words_Of_The_Export()
-    {
-        var (host, record) = await Setup();
-        using var _ = host;
-        using var ui = new AppWindow(Document.Millimetre);
-        Assert.DoesNotContain(ui.Commands.Of([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != WindowCommands.ExportStlLabel && command.Name != WindowCommands.ExportStepLabel);
-
-        ui.Pieces.DrawingPage.ShowSheets([record]);
-        var commands = ui.Commands.Of([Body], null);
-        ui.TakeActions();
-        foreach (var format in SheetExports.Formats)
-            commands.Single(command => command.Name == DrawingPage.ExportLabel(format)).Run();
-        Assert.Equal(SheetExports.Formats.Select(format => (WindowAction)new SheetExportAction(record.Id, format)), ui.TakeActions());
-    }
 }

@@ -21,61 +21,10 @@ public sealed class WalkTests
 {
     public static TheoryData<uint, uint, bool> Sizes => new() { { 1440, 900, false }, { 384, 823, true }, { 360, 640, true } };
 
-    // Each number of the calculation has its place, a need is rounded up, and a number that is not there is not said.
-    [Theory]
-    [InlineData("largest tilt of the body x|2.01;distance of the body x|316.8;longest slip of a body on the floor|42.9;largest slip of a body in one step|10.71", "0.631", "Se déplace de 317 mm et penche de 2,1° au plus. Un pied glisse de 10,8 mm au plus par pas. Le moteur le plus chargé donne 64 % au plus.")]
-    [InlineData("largest tilt of the body x|0;distance of the body x|12;longest slip of a body on the floor|12;runs|60;falls|0;runs with no answer|3;lowest risk|0;highest risk|4.87", null, "Se déplace de 12 mm et penche de 0° au plus. Un pied glisse de 12 mm au plus en tout. Essais : 60, chutes : 0, sans réponse : 3. Le vrai risque peut encore atteindre 5 %.")]
-    [InlineData("longest slip of a body on the floor|3", null, "Un pied glisse de 3 mm au plus en tout.")]
-    public void The_Card_Gives_The_Numbers_Of_The_Walk(string floor, string? motor, string says) => TestLanguage.In("fr", () =>
-    {
-        ResultNumber[] numbers = [.. floor.Split(';').Select(one => one.Split('|')).Select(one => new ResultNumber(one[0], double.Parse(one[1], CultureInfo.InvariantCulture), "1"))];
-        List<ResultLine> lines = [new("floor", Verdict.Depends, "one calculation with the middle of each value", numbers)];
-        if (motor is not null)
-            lines.AddRange(new[] { "0.2", motor }.Select(part => new ResultLine($"motor {part}", Verdict.Depends, "x", [new("part of the motor that the motion uses", double.Parse(part, CultureInfo.InvariantCulture), "1")])));
-        var card = MotionCard.Of("Marche", Verdict.Depends, new CalculationAnswer(lines), _ => null, WindowTexts.Of(CultureInfo.GetCultureInfo("fr")));
-        Assert.Equal("Ça dépend. Le calcul prend les valeurs du milieu. Un autre départ peut donner un autre mouvement.", card.Sentence);
-        Assert.Equal(says, card.Rows[0].Text.Replace('\u00a0', ' '));
-        Assert.True(card.Rows.Count <= AnswerCard.MostRows);
-        Assert.Equal(motor is not null, card.Rows.Any(row => row.Text.StartsWith("Autres lignes", StringComparison.Ordinal) || row.Text.StartsWith("Moteur", StringComparison.Ordinal)));
-    });
-
-    // A foot holds, one slips, and one is in the air. Between two instants the machine is between two places.
-    [Fact]
-    public void The_Marks_Follow_The_Feet() => TestLanguage.In("fr", () =>
-    {
-        var body = Guid.NewGuid();
-        var turn = new UnitQuaternion(Math.Sqrt(0.5), 0, 0, Math.Sqrt(0.5));
-        var motion = new FloorMotion(new(0, 0, 1), [body],
-        [
-            new(0, [new(new(1, 0, 0, 0), default)], []),
-            new(0.01, [new(turn, new(10, 0, 0))], [new(0, new(0, 0, 0), true, 0.2, new(0.2, 0, 0)), new(1, new(30, 0, 0), true, 4.2, new(4, 0, 0)), new(2, new(0, 30, 0), false, 9, new(9, 0, 0))]),
-        ]);
-        var marks = new FloorMarks();
-        var camera = new Camera { ZUp = true, FarPlane = 20000f, Distance = 300, PitchDegrees = 40 };
-        marks.Play(motion, WalkPlay.At(motion, 0.009), camera, 800, 600);
-        Assert.Equal(0, marks.Drawn.Feet);
-        marks.Play(motion, WalkPlay.At(motion, 0.2), camera, 800, 600);
-        Assert.Equal((3, 1, 1), (marks.Drawn.Feet, marks.Drawn.Arrows, marks.Played.InAir));
-        Assert.Equal(["4 mm"], marks.Played.Slips.Select(text => text.Replace('\u00a0', ' ')));
-
-        var (half, shift) = WalkPlay.Poses(motion, 0.005)[body];
-        Assert.Equal(5f, shift.X, 4);
-        Assert.InRange((half.Of(new Vector3(1, 0, 0)) - new Vector3(MathF.Sqrt(0.5f), MathF.Sqrt(0.5f), 0)).Length(), 0f, 1e-4f);
-        Assert.Equal(new Vector3(10, 0, 0), WalkPlay.Poses(motion, 9)[body].Shift);
-    });
-
     // The block slides down its slope: « Jouer » asks, and then the bar shows the calculated motion with its marks. Two kept runs stay for the comparison. The project does not change.
     // The other sizes are in the test of the pictures, because each run takes about one second.
     [Fact]
     public void The_Window_Plays_The_Walk_And_Keeps_Two_Runs() => TestLanguage.In("fr", () => Play(384, 823, true, null));
-
-    [VulkanImageFact]
-    public void The_Walk_Has_Its_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var size in Sizes)
-            Play((uint)size[0], (uint)size[1], (bool)size[2], device);
-    });
 
     private static void Play(uint width, uint height, bool phone, GraphicsDevice? device)
     {

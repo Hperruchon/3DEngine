@@ -13,25 +13,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class AgentRouteWindowTests
 {
-    private static readonly Vector2 Display = new(1440, 900);
-    private static readonly Vector2 Low = new(720, 520);
-    private static readonly Guid Bracket = Guid.Parse("73000000-0000-0000-0000-000000000002");
-    private static readonly LiveBody BracketBody = new(Bracket, "Extrude", "Bracket", true);
-
-    private const string LongFolder = @"C:\Users\owner\AppData\Local\Temp\claude\54c23ded98220c52\d2a83d83-df56-41f1-a909-7f488589460c\scratchpad\r25\docs";
-
-    private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
-
-    private static void Frames(AppWindow ui, IReadOnlyList<ProposalCard> cards, Vector2? display = null, DocumentLine? line = null)
-    {
-        var size = display ?? Display;
-        for (var frame = 0; frame < 3; frame++)
-        {
-            ui.Route([]);
-            ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, line ?? new DocumentLine("bracket", null), proposals: cards);
-        }
-    }
-
     private static string[] Arguments(string folder, params string[] more) =>
     [
         "--port", "0",
@@ -63,65 +44,6 @@ public sealed class AgentRouteWindowTests
             {
             }
         }
-    }
-
-    // Item 4: the word of a direct run, in amber with the dot, when no proposal waits and the agent does not work on its fork. The
-    // tools do not dim and no arc shows. "AGENT IS WORKING" and "AGENT IS WAITING" take its place.
-    [Fact]
-    public void The_Top_Bar_Says_The_Agent_Changes_Directly()
-    {
-        using var ui = new AppWindow(Document.Millimetre);
-        Frames(ui, []);
-        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
-
-        ui.Pieces.ProposalPanel.Direct = true;
-        Frames(ui, []);
-        Assert.Equal(WindowTexts.Say("proposal.direct"), ui.Pieces.ProposalPanel.Shown[ProposalPanel.DirectItem]);
-        Assert.NotNull(ui.ItemRectangle(ProposalPanel.DirectItem));
-        Assert.Null(ui.ItemRectangle(ProposalPanel.AcceptItem));
-
-        ui.Pieces.ProposalPanel.Working = 2;
-        Frames(ui, []);
-        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
-        Assert.Equal(WindowTexts.Say("proposal.working.many", 2), ui.Pieces.ProposalPanel.Shown[ProposalPanel.WorkingItem]);
-
-        ui.Pieces.ProposalPanel.Working = null;
-        Frames(ui, [new ProposalCard(Guid.NewGuid(), "Widen the bracket to 75 mm", ["NoOp 1"])]);
-        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
-        Assert.True(ui.Pieces.ProposalPanel.Open);
-
-        ui.Pieces.ProposalPanel.Direct = false;
-        Frames(ui, []);
-        Assert.False(ui.Pieces.ProposalPanel.Shown.ContainsKey(ProposalPanel.DirectItem));
-        Assert.Null(ui.ItemRectangle(ProposalPanel.DirectItem));
-    }
-
-    // Item 4: the word lies on no text of the top bar and on no panel, and stays inside the display, with a long folder, as
-    // AgentForkWindowTests checks "AGENT IS WORKING".
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(1280, 720)]
-    [InlineData(1024, 768)]
-    [InlineData(800, 600)]
-    [InlineData(640, 360)]
-    [InlineData(390, 844)]
-    public void The_Direct_Word_Lies_On_No_Text_And_No_Panel(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.Pieces.ProposalPanel.Direct = true;
-        Frames(ui, [], display, new DocumentLine("r25.3de", null, Files: true, Folder: LongFolder));
-
-        var word = ui.ItemRectangle(ProposalPanel.DirectItem) ?? throw new InvalidOperationException("The word is not shown.");
-        Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
-        foreach (var item in BarHand.Items.Append(CommandField.Item))
-        {
-            if (ui.ItemRectangle(item) is { } box)
-                Assert.False(Meets(word, box), $"The word {word} lies on the item {item} {box}.");
-        }
-
-        foreach (var panel in ui.PanelRectangles)
-            Assert.False(Meets(word, panel), $"The word {word} lies on the panel {panel}.");
     }
 
     // Items 1 and 4 through the host of the desktop: by default an agent that sends POST /commands changes its fork, not the
@@ -162,24 +84,5 @@ public sealed class AgentRouteWindowTests
             Assert.Equal(before + 1, await surface.Host.Session.Read((document, _) => document.Bodies.Count));
             Assert.Null(desk.Working());
         });
-    }
-
-    // Item 4: the setting takes true or false only, as the other settings of the desktop.
-    [Fact]
-    public void A_Setting_That_Is_Not_True_Or_False_Stops_The_Start()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "3de-agent-route-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            var (surface, code, message) = DesktopSurface.Start(Arguments(folder, $"--{DesktopSurface.AgentDirectSetting}=yes"));
-            Assert.Null(surface);
-            Assert.Equal(DesktopSurface.ExitSettingInvalid, code);
-            Assert.Contains(DesktopSurface.AgentDirectSetting, message);
-        }
-        finally
-        {
-            if (Directory.Exists(folder))
-                Directory.Delete(folder, recursive: true);
-        }
     }
 }

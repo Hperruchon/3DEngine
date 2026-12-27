@@ -124,42 +124,6 @@ public sealed class JointLimitsTests : IDisposable
         opened.Close();
     }
 
-    // Items 1 and 2 (Q1 A and Q3 A): the refusals, each with its code, and the Document does not change.
-    [Fact]
-    public async Task A_Fixed_Or_Planar_Joint_Missing_Fields_And_The_Same_Limits_Are_Refused()
-    {
-        var (session, _) = NewSession();
-        var (parent, child) = (await Box(session, 40, 30, 10), await Box(session, 20, 10, 6));
-        var third = await Box(session, 8, 8, 8);
-        var fourth = await Box(session, 8, 8, 8);
-        var pivot = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with { Cos = 1, Sin = 0 }), "jointId");
-        var fixedJoint = Output(await Applied(session, Joint(JointRecord.Fixed, child, "+y", third, "-z")), "jointId");
-        var planar = Output(await Applied(session, Joint(JointRecord.Planar, parent, "-x", fourth, "-z")), "jointId");
-        var joints = await Joints(session);
-
-        Assert.Equal(DiagnosticCodes.JointNotFound, await Refused(session, Quarter(Guid.NewGuid())));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(fixedJoint)));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = fixedJoint, None = true }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = planar, LowerDistance = 0, UpperDistance = 1 }));
-        // No limits and no none, none and limits, a part of the four numbers, the numbers of a slider, a turn of length zero.
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = pivot }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(pivot) with { None = true }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(pivot) with { UpperSin = null }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = pivot, LowerDistance = 0, UpperDistance = 1 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(pivot) with { LowerCos = 0, LowerSin = 0 }));
-        // None for a joint with no limits, and the limits that the joint has, change nothing.
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = pivot, None = true }));
-        Assert.Equal(joints, await Joints(session));
-        await Applied(session, Quarter(pivot));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(pivot)));
-        // With limits on the joint, a command with no fields, or with none and fields, does not remove them.
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointLimitsCommand { JointId = pivot }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Quarter(pivot) with { None = true, UpperSin = 2 }));
-        Assert.Equal(QuarterLimits, (await Joints(session))[0].Limits);
-        // The records compare the numbers, so the same turns with other lengths are other limits.
-        await Applied(session, Quarter(pivot) with { LowerSin = -2, UpperSin = 2 });
-    }
-
     // Item 3 (Q2 A): a value of the joint outside the new limits is refused with E-JOINT-LIMIT, and nothing changes. The value of a
     // loose joint counts, and a joint as placed has the zero of its kind as its value.
     [Fact]

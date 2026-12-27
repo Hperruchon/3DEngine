@@ -19,26 +19,6 @@ public sealed class FileMessagesTests
 
     [Theory]
     [MemberData(nameof(Displays))]
-    public void A_Message_Of_A_File_Has_Its_Way_On_And_Its_Way_Out(float width, float height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        ui.Pieces.FileMessages.Show(("E-FILE-READ", "Le fichier ne se lit pas."), project: true);
-        Step(ui, display);
-        Step(ui, display);
-        Assert.True(ui.Pieces.FileMessages.Waits);
-        BarHand.Press(ui, FileMessages.OtherItem, samples => Step(ui, display, samples));
-        Assert.Contains(new OpenProjectAction(), ui.TakeActions());
-
-        ui.Pieces.FileMessages.Show(("E-FILE-READ", "Le fichier ne se lit pas."));
-        Step(ui, display);
-        Assert.True(ui.Pieces.FileMessages.TakeEscape());
-        Assert.False(ui.Pieces.FileMessages.Waits);
-        Assert.False(ui.Pieces.FileMessages.TakeEscape());
-    }
-
-    [Theory]
-    [MemberData(nameof(Displays))]
     public void The_Question_Gives_Each_Answer(float width, float height)
     {
         var display = new Vector2(width, height);

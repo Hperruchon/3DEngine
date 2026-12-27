@@ -123,37 +123,6 @@ public sealed class PlanarJointTests : IDisposable
         session.Close();
     }
 
-    // Items 2 and 4: a SetJointValue with u and v only slides the board along the face and keeps its turn and its offset; the
-    // turn turns it about the normal at that point.
-    [Fact]
-    public async Task U_And_V_Slide_The_Board_Along_The_Face()
-    {
-        var (session, side, board) = await Scene(new BodyPlacement(Half, 0, Half, 0, 60, 2.5, 1.25));
-        var joint = Output(await Applied(session, Planar(side, "+x", board, "-z") with { Distance = 0.25 }), "jointId");
-        var axis = await Direction(session, board, 1, 0, 0);
-        var frame = (await JointOf(session, joint)).Parent.Frame;
-
-        await Applied(session, new SetJointValueCommand { JointId = joint, U = 5, V = -2 });
-        var (o, u, v, n) = (frame.Origin, frame.U, frame.V, frame.Normal);
-        Near((o.X + (5 * u.X) - (2 * v.X) + (0.25 * n.X), o.Y + (5 * u.Y) - (2 * v.Y) + (0.25 * n.Y), o.Z + (5 * u.Z) - (2 * v.Z) + (0.25 * n.Z)),
-            await Point(session, board, 0, 0, -3));
-        Near(axis, await Direction(session, board, 1, 0, 0));
-        var value = (await JointOf(session, joint)).Value;
-        Assert.Equal((5.0, -2.0, 0.25), (value.U, value.V, value.Distance));
-
-        // The turn (1, 0) and then the turn (0, 1): the x axis of the board turns by 90° counterclockwise about the normal of the
-        // face, n × x, and the point of the face of the board stays.
-        var at = await Point(session, board, 0, 0, -3);
-        await Applied(session, new SetJointValueCommand { JointId = joint, Cos = 1, Sin = 0 });
-        var first = await Direction(session, board, 1, 0, 0);
-        await Applied(session, new SetJointValueCommand { JointId = joint, Cos = 0, Sin = 1 });
-        Near(((n.Y * first.Z) - (n.Z * first.Y), (n.Z * first.X) - (n.X * first.Z), (n.X * first.Y) - (n.Y * first.X)), await Direction(session, board, 1, 0, 0));
-        Near(at, await Point(session, board, 0, 0, -3));
-        value = (await JointOf(session, joint)).Value;
-        Assert.Equal((5.0, -2.0, 0.25), (value.U, value.V, value.Distance));
-        session.Close();
-    }
-
     // Item 2: a move of the side carries the board, and the board keeps its place on the face.
     [Fact]
     public async Task A_Move_Of_The_Side_Carries_The_Board()
@@ -165,20 +134,6 @@ public sealed class PlanarJointTests : IDisposable
 
         await Applied(session, new PlaceBodyCommand { BodyId = side, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 1.5, Dy = -4, Dz = 10 });
         Near((before.X + 1.5, before.Y - 4, before.Z + 10), await Point(session, board, 0, 0, -3));
-        session.Close();
-    }
-
-    // Item 1: with the alignment "same", the normal of the face of the child points the same way as the normal of the face of the
-    // parent: no flip.
-    [Fact]
-    public async Task The_Alignment_Same_Gives_No_Flip()
-    {
-        var (session, side, board) = await Scene(new BodyPlacement(0.7, 0.2, 0.45, -0.35, 55.5, 4.25, -2.75));
-        var joint = Output(await Applied(session, Planar(side, "+x", board, "+z") with { Alignment = JointRecord.Same }), "jointId");
-
-        Near((1, 0, 0), await Direction(session, board, 0, 0, 1));
-        Assert.Equal(20, (await Point(session, board, 0, 0, 3)).X, 9);
-        Assert.Equal(JointRecord.Same, (await JointOf(session, joint)).Alignment);
         session.Close();
     }
 

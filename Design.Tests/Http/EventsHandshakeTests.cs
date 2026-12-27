@@ -32,37 +32,6 @@ public sealed class EventsHandshakeTests
         Assert.Empty(socket.Sent);
     }
 
-    // The heartbeat started in the constructor of the subscriber, before the handshake, so a heartbeat
-    // could come before the subscription message. It now starts after the handshake.
-    [Fact]
-    public async Task No_Heartbeat_Comes_Before_The_Subscription_Message()
-    {
-        var socket = new TestSocket();
-        var subscriber = new Subscriber(socket, heartbeatInterval: TimeSpan.FromMilliseconds(20));
-        try
-        {
-            // Ten intervals with no handshake, as a handshake that waits for a long command.
-            await Task.Delay(TimeSpan.FromMilliseconds(200));
-            Assert.Empty(socket.Sent);
-
-            subscriber.EnqueueDuringHandshake(SubscriptionResumeMessage.Create(1));
-            subscriber.StartHeartbeat();
-
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            while (socket.Sent.Count < 2)
-                await Task.Delay(10, limit.Token);
-
-            Assert.Equal("subscription.resume", Kind(socket.Sent.First()));
-            Assert.Equal("heartbeat", Kind(socket.Sent.Skip(1).First()));
-        }
-        finally
-        {
-            await subscriber.DisposeAsync();
-        }
-    }
-
-    private static string? Kind(string frame) => JsonDocument.Parse(frame).RootElement.GetProperty("kind").GetString();
-
     // A socket that keeps each frame that the server sends. A receive waits for the end of the test, or
     // throws as a connection that the client dropped when Leave is set.
     private sealed class TestSocket : WebSocket

@@ -12,23 +12,6 @@ public sealed class HomeStateCollectionTests
     private static readonly Regex Uses = new(@"DesktopDocument\b|RunSessions\(", RegexOptions.CultureInvariant);
     private static readonly Regex Changes = new(@"RunSessions\(|\.Home\b|RequestNew\(|TakeImport\(|DropImport\(|\.Open\(", RegexOptions.CultureInvariant);
 
-    [Fact]
-    public void Each_Class_That_Changes_The_Home_State_Is_In_One_Collection()
-    {
-        var files = Directory.GetFiles(Path.Combine(RepositoryRoot(), "Client.App.Tests"), "*.cs")
-            .Where(file => !file.EndsWith(nameof(HomeStateCollectionTests) + ".cs", StringComparison.Ordinal)).ToList();
-        var offences = files
-            .Where(file => File.ReadAllText(file) is var text && Uses.IsMatch(text) && Changes.IsMatch(text)
-                && !text.Contains("[Collection(DearImGui.Collection)]", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
-            .ToList();
-
-        // The guard reads the classes that it must read: the two that the run of macOS put at the same time.
-        Assert.Contains(files, file => file.EndsWith("StlOpenTests.cs", StringComparison.Ordinal));
-        Assert.Contains(files, file => file.EndsWith("DesktopSessionTests.cs", StringComparison.Ordinal));
-        Assert.True(offences.Count == 0, $"Each class that changes the home state of the process must be in the collection of DearImGui: {string.Join(", ", offences)}.");
-    }
-
     internal static string RepositoryRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)

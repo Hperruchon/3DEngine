@@ -46,13 +46,6 @@ internal sealed class StartScreen : IDisposable
         public bool HasFolder => true;
 
         public IReadOnlyList<string> Recent(int count) => ["C:/Projets/Étagère.3de", "C:/Projets/Support de lampe.3de"];
-
-        public string? Resolve(string name, out string? refusal)
-        {
-            refusal = null;
-            return null;
-        }
-
         public Task<ErrorDetail?> Open(string path, CancellationToken ct) => Task.FromResult<ErrorDetail?>(null);
 
         public void Remember(string path)
@@ -330,8 +323,6 @@ internal sealed class StartScreen : IDisposable
 
     public Design.Contracts.BodyPlacement Placement(Guid body) => _bodies.PlacementOf(body);
 
-    public IReadOnlyList<StlExport.PrintPart> Print() => _host.Session.Read((document, _) => StlExport.Print(document, _geometry)).GetAwaiter().GetResult();
-
     // What the dialog of a save gives back, as the window takes it.
     public FileOutcome Chosen(string path, DialogPurpose purpose) => purpose == DialogPurpose.ExportMake ? _making.Take(path, null) : _projects.Take(path, null, purpose);
 
@@ -462,8 +453,6 @@ internal sealed class StartScreen : IDisposable
         Frames(4);
     }
 
-    public string? ReasonOf(Guid proposal) => _host.Proposals.Find(proposal) is { } found ? $"{found.State} {found.Answer?.Reason} {found.Answer?.Text}".Trim().Replace("  ", " ") : null;
-
     internal Vector4 Around(Guid body)
     {
         var (min, max) = _bodies.BoxOf(body)!.Value;
@@ -542,12 +531,6 @@ internal sealed class StartScreen : IDisposable
     {
         (Width, Height) = (width, height);
         Frames(3);
-    }
-
-    public void Turn()
-    {
-        (Width, Height) = (Height, Width);
-        Frame();
     }
 
     public void Picture(GraphicsDevice device, string name)

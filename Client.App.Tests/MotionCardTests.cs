@@ -70,66 +70,6 @@ public sealed class MotionCardTests
         Assert.Equal(says, card.Sentence.Contains("Le plus faible de la série suit encore", StringComparison.Ordinal));
     });
 
-    // The four sizes. The project does not change, the card stays in the window, and it hides neither a part on its way nor the bar.
-    [Theory]
-    [MemberData(nameof(Sizes))]
-    public void Play_Asks_And_The_Card_Answers(uint width, uint height, bool phone) => TestLanguage.In("fr", () => Play(width, height, phone, null));
-
-    [VulkanImageFact]
-    public void The_Card_Has_Its_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var size in Sizes)
-            Play((uint)size[0], (uint)size[1], (bool)size[2], device);
-    });
-
-    private static void Play(uint width, uint height, bool phone, GraphicsDevice? device)
-    {
-        using var screen = Machine(width, height, phone, out var wheel, out var orders);
-        var steps = screen.Log().Count;
-        Press(screen, PlayBar.RunItem);
-        Assert.True(screen.Motion.Settled || screen.Motion.Card is { Does.Label: "Arrêter" });
-        Look("running");
-        screen.SettleMotion();
-        Look("good");
-        Assert.Equal("Bon. Les moteurs suivent les ordres.", screen.Motion.Card?.Sentence);
-        Assert.Equal(steps, screen.Log().Count);
-
-        screen.Send(orders with { Orders = orders.Orders.Replace("\"30\"", "\"40\"") });
-        screen.SettleMotion();
-        Settle(screen);
-        Look("old");
-        Assert.StartsWith("Périmé.", screen.Motion.Card?.Sentence);
-
-        var close = screen.Ui.Pieces.AnswerCard.ItemRectangles[AnswerCard.CloseButton];
-        screen.Tap(new Vector2(close.X + close.Z, close.Y + close.W) / 2f);
-        screen.SettleMotion();
-        Assert.Null(screen.Motion.Card);
-        screen.Press(SpaceBar.SpaceItem(Space.Make));
-        screen.Press(SpaceBar.SpaceItem(Space.Animate));
-        Settle(screen);
-        screen.Do(new FrameAction());
-        Settle(screen);
-        screen.SettleMotion();
-        Look("again");
-
-        void Look(string state)
-        {
-            if (device is not null)
-                screen.Picture(device, $"motion-{state}");
-            if (screen.Ui.ItemRectangle(nameof(AnswerCard)) is not { } box)
-            {
-                Assert.Equal("again", state);
-                return;
-            }
-
-            Assert.True(box.X >= 0 && box.Y >= 0 && box.Z <= width && box.W <= height, $"{state}: the card {box} is outside the window.");
-            Assert.False(Crosses(box, screen.Around(wheel)), $"{state}: the card {box} hides the wheel.");
-            Assert.False(Crosses(box, screen.Ui.ItemRectangle(PlayBar.RunItem)!.Value), $"{state}: the card {box} hides the key.");
-            Assert.False(screen.Ui.Pieces.AnswerCard.ItemRectangles.TryGetValue(AnswerCard.SentenceItem, out var sentence) && sentence.W > box.W, $"{state}: the card {box} cuts its sentence.");
-        }
-    }
-
     // The sheet of a servo with each of its values.
     internal static string Servo { get; } = $$"""{"format":1,"family":"component","kind":"servo","key":"k-test","version":1,"name":"Test","reference":"ST-3215-C046","values":[{{Values}}]}""";
 

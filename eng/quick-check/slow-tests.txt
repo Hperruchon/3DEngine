@@ -35,12 +35,8 @@ Design.Tests.Objects.ObjectFileTests.A_Planted_Fault_Gets_Its_Word_Or_Waits_For_
 Design.Tests.Mechanics.SeveralMotorsTests.The_Leg_Of_Case_MOT_25_Has_Its_Knee_First | Design.Mechanics/Motion Design.Mechanics/Motors Design.Core/Mechanics
 
 # The window.
-Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
 
 # A lid on a hinge takes about one second to make (row B5.3), so the card has its slide for the other tests.
-Client.App.Tests.LidCardTests.A_Change_Of_Kind_Keeps_The_Lid | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs
-Client.App.Tests.LidCardTests.An_Open_Hinge_Follows_The_Box | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs
-Client.App.Tests.MakingPageTests.The_Lip_That_Hangs_Is_Slanted_From_Its_Card | Client.App/MakingChecks.cs Client.App/LidPlan.cs Client.App/WindowDispatch.Lid.cs Design.Core/Queries/PrintedSlopes.cs
 Client.App.Tests.LidPlanTests.A_Slanted_Lid_Stays_On_Its_Floor | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Design.Core/ShapeSteps/LidShape.cs Design.Core/ShapeSteps/LidPair.cs Design.Core/ShapeSteps/LidArms.cs
 Design.Tests.Lids.SlopedLipTests.The_Numbers_Of_M7_29 | Design.Core/ShapeSteps/LidShape.cs Design.Core/ShapeSteps/LidPair.cs Design.Core/ShapeSteps/LidArms.cs Design.Core/Queries/PrintedSlopes.cs Design.Core/Queries/MeasuredGap.cs Design.Core/Queries/CatchShape.cs Design.Core/Queries/CatchAnswer.cs
 
@@ -49,22 +45,18 @@ Design.Tests.Mechanics.CheckStrengthTests | Design.Mechanics/Solid Design.Core/M
 
 # Each run of a motion on the floor takes about one second (row S7.15).
 Client.App.Tests.WalkTests.The_Window_Plays_The_Walk_And_Keeps_Two_Runs | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs
-Client.App.Tests.WalkTests.The_Walk_Has_Its_Pictures | Client.App/WalkCard.cs Client.App/WalkPlay.cs Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/FloorMarks.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics/FloorMotion.cs
 
 # Each run of a machine with its circuit takes 5 to 12 seconds (row S6.6).
-Client.App.Tests.MotionCircuitTests.The_Machines_Show_Their_Circuit | Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics Design.Mechanics
 
 # The late carriage of the page of the machines stop: one answer of a motion and two proposals take half a minute (row S3.12).
 Client.App.Tests.MachineStopTests | docs/fr/exemples/chariot-en-retard.3de Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/MotionFixes.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics Design.Mechanics
 
 # The pictures of a typed motor at the two sizes: each one calculates a whole motion (P0.543).
-Client.App.Tests.DriveToolTests.A_Typed_Motor_Has_Its_Pictures | Client.App/DriveWords.cs Client.App/SessionDrives.cs Client.App/MotionCard.cs Client.App/Window/DriveTool.cs
 Client.App.Tests.NamedSizesTests.Each_Page_Has_Its_Picture | Client.App/Window/NamedSizes.cs Client.App/WindowDispatch.NamedSizes.cs
 # A box with 72 ribs, and the set of row B6.8.
 Design.Tests.Scenarios.RibsSetTests.Each_Part_Has_The_Answer_That_Was_Calculated_By_Hand | @design
 
 # The third task of the mock-up is one chain of a box, a lid, rounds and ribs (row B6.8).
-Client.App.Tests.MockUpTasksTests.Task_3_The_Box_Grows_And_All_Follows | Client.App/LidPlan.cs Client.App/WindowDispatch.Lid.cs Client.App/RepeatPlan.cs Client.App/WindowDispatch.Repeat.cs Design.Core/Sketch/FaceFinder.cs Design.Core/Features Design.Core/Commands
 
 # Each flat face of a hollow box, of its lid cut, of its hole and of its round (P0.546).
 Design.Tests.Sketch.FaceFinderTests.Each_Flat_Face_That_GetFaces_Names_Is_Found_By_Its_Point | Design.Core/Sketch/FaceFinder.cs

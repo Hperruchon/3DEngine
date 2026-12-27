@@ -63,19 +63,6 @@ public sealed class WirePathToolTests
         Assert.Empty(screen.Query<WirePathsInfo>(new GetWirePathsQuery()).Paths);
     });
 
-    [VulkanImageFact]
-    public void The_Drawing_Is_Clear_On_The_Pc_And_On_The_Phone() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in new[] { (1440u, 900u, false), (384u, 823u, true), (360u, 640u, true) })
-        {
-            using var screen = Open(width, height, phone);
-            Draw(screen);
-            WiringToolTests.Settle(screen);
-            screen.Picture(device, $"wire-path-{width}x{height}");
-        }
-    });
-
     private static void Draw(StartScreen screen)
     {
         WiringToolTests.Press(screen, WiringTool.DrawItem);

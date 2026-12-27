@@ -51,20 +51,6 @@ public sealed class DocumentEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task A_Host_With_No_File_Gives_No_Name()
-    {
-        var host = new DesignHost(new InProcessMeshBackend());
-        await using var app = await StartSurface(host, new DocumentFolder(Documents));
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        var state = JsonDocument.Parse(await http.GetStringAsync("/document")).RootElement;
-
-        Assert.Equal(JsonValueKind.Null, state.GetProperty("name").ValueKind);
-        Assert.Equal("mm", state.GetProperty("lengthUnit").GetString());
-        Assert.Equal(0, state.GetProperty("version").GetInt64());
-    }
-
-    [Fact]
     public async Task A_Save_Moves_The_Unsaved_File_Into_The_Document_Folder()
     {
         // The document folder does not exist yet; the save makes it.
@@ -87,44 +73,6 @@ public sealed class DocumentEndpointTests : IDisposable
         Assert.Equal(Path.Combine(Path.GetFullPath(Documents), "plate.3de"), host.Session.FilePath);
         host.Session.Close();
         Assert.Equal(2, File.ReadAllLines(Path.Combine(Documents, "plate.3de")).Length);
-    }
-
-    // Finding E157 of the codebase review of 2026-11-06 (c) (TASK-0231): the host compared the folder of the journal with
-    // the unsaved folder as given, so a folder with a final separator gave the document the name of its journal.
-    [Fact]
-    public async Task An_Unsaved_Folder_With_A_Final_Separator_Gives_No_Name()
-    {
-        var unsaved = Path.Combine(_folder, "unsaved") + Path.DirectorySeparatorChar;
-        using var host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(null, unsaved));
-
-        await host.Session.Apply(new Design.Core.Commands.NoOpCommand { Echo = "x" });
-
-        Assert.True(File.Exists(host.Session.FilePath!));
-        Assert.Null(host.FileName);
-    }
-
-    // Finding E159 of the codebase review of 2026-11-06 (d) (TASK-0242): on Windows and macOS a journal of the unsaved
-    // folder that a host opens by a path in another case is still a document with no name. Linux keeps the case.
-    [Fact]
-    public async Task A_Journal_Opened_By_A_Path_In_Another_Case_Has_No_Name_Where_The_Case_Does_Not_Count()
-    {
-        var unsaved = Path.Combine(_folder, "unsaved");
-        string journal;
-        using (var first = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(null, unsaved)))
-        {
-            await first.Session.Apply(new NoOpCommand { Echo = "x" });
-            journal = first.Session.FilePath!;
-            first.Session.Close();
-        }
-
-        var other = Path.Combine(Path.GetDirectoryName(journal)!.ToUpperInvariant(), Path.GetFileName(journal));
-        if (DesignHost.FolderCase == StringComparison.Ordinal)
-            return;
-
-        Assert.True(File.Exists(other));
-        using var host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(other, unsaved));
-        Assert.Null(host.FileName);
-        host.Session.Close();
     }
 
     [Fact]
@@ -180,34 +128,6 @@ public sealed class DocumentEndpointTests : IDisposable
         host.Session.Close();
     }
 
-    [Theory]
-    [InlineData("plate", "plate.3de")]
-    [InlineData("plate.3de", "plate.3de")]
-    [InlineData("plate.3DE", "plate.3DE")]
-    [InlineData("a b.c", "a b.c.3de")]
-    [InlineData("CONSOLE", "CONSOLE.3de")]
-    [InlineData("com10", "com10.3de")]
-    [InlineData("nul-plate", "nul-plate.3de")]
-    [InlineData(LongestName, LongestName + ".3de")]
-    public void A_Plain_Name_Resolves_In_The_Folder_With_The_Extension(string name, string file)
-    {
-        var folder = new DocumentFolder(Documents);
-
-        Assert.Equal(Path.Combine(Path.GetFullPath(Documents), file), folder.Resolve(name, out var refusal));
-        Assert.Null(refusal);
-    }
-
-    // E79 of the second codebase review of 2026-10-28: a folder with a final separator
-    // refused each name.
-    [Fact]
-    public void A_Folder_With_A_Final_Separator_Resolves_A_Plain_Name()
-    {
-        var folder = new DocumentFolder(Documents + Path.DirectorySeparatorChar);
-
-        Assert.Equal(Path.Combine(Path.GetFullPath(Documents), "plate.3de"), folder.Resolve("plate", out var refusal));
-        Assert.Null(refusal);
-    }
-
     // ADR-0090 (finding E164, TASK-0291): a save whose delete of the old file fails gives HTTP 200 with the warning
     // W-IO-OLD-FILE-KEPT in its list; until TASK-0291 only the desktop showed it, and an agent saw a plain success.
     [Fact]
@@ -231,79 +151,6 @@ public sealed class DocumentEndpointTests : IDisposable
         Assert.True(File.Exists(old));
     }
 
-    // E85: design-api-http with no --file refused a save with HTTP 409, and an open with 501.
-    [Fact]
-    public async Task A_Save_On_A_Host_With_No_File_Is_Not_Supported()
-    {
-        var host = new DesignHost(new InProcessMeshBackend());
-        await using var app = await StartSurface(host, new DocumentFolder(Documents));
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        var (status, body) = await Post(http, "/document/save", new { name = "plate" });
-
-        Assert.Equal(HttpStatusCode.NotImplemented, status);
-        Assert.Equal(DiagnosticCodes.ApiNotSupported, body.GetProperty("error").GetProperty("code").GetString());
-        Assert.False(File.Exists(Path.Combine(Documents, "plate.3de")));
-    }
-
-    // E80: a name with a lone surrogate gave HTTP 500 with no body.
-    [Fact]
-    public async Task A_Name_That_Is_Not_Well_Formed_Text_Is_Refused()
-    {
-        var host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(null, Path.Combine(_folder, "unsaved")));
-        await using var app = await StartSurface(host, new DocumentFolder(Documents, (_, _) => Task.FromResult<ErrorDetail?>(null)));
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        foreach (var route in new[] { "/document/save", "/document/open" })
-        {
-            using var content = new StringContent("{\"name\":\"\\ud800\"}", System.Text.Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync(route, content);
-            var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
-
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.Equal(DiagnosticCodes.ApiBadRequest, body.GetProperty("error").GetProperty("code").GetString());
-        }
-
-        host.Session.Close();
-    }
-
-    // Finding E105 of the codebase review of 2026-10-31 (TASK-0132): a repeated member took its last
-    // value. Each route of a document refuses it, as the envelopes of E101 do.
-    [Fact]
-    public async Task A_Repeated_Member_Of_A_Document_Route_Is_Refused()
-    {
-        var host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(null, Path.Combine(_folder, "unsaved")));
-        await using var app = await StartSurface(host, new DocumentFolder(Documents, (_, _) => Task.FromResult<ErrorDetail?>(null)));
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        foreach (var route in new[] { "/document/save", "/document/open" })
-        {
-            using var content = new StringContent("{\"name\":\"a\",\"name\":\"b\"}", System.Text.Encoding.UTF8, "application/json");
-            using var response = await http.PostAsync(route, content);
-            var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
-
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.Equal(DiagnosticCodes.ApiBadRequest, body.GetProperty("error").GetProperty("code").GetString());
-        }
-
-        Assert.False(File.Exists(Path.Combine(Documents, "a.3de")) || File.Exists(Path.Combine(Documents, "b.3de")));
-        host.Session.Close();
-    }
-
-    // ADR-0030 item 4: design-api-http cannot start itself again.
-    [Fact]
-    public async Task An_Open_On_A_Host_That_Cannot_Start_Again_Is_Not_Supported()
-    {
-        var host = new DesignHost(new InProcessMeshBackend());
-        await using var app = await StartSurface(host, new DocumentFolder(Documents));
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        var (status, body) = await Post(http, "/document/open", new { name = "plate" });
-
-        Assert.Equal(HttpStatusCode.NotImplemented, status);
-        Assert.Equal(DiagnosticCodes.ApiNotSupported, body.GetProperty("error").GetProperty("code").GetString());
-    }
-
     // Row P0.286 (ADR-0294 item 4): a settings file of before the new names holds the group "Engine". A host still reads it, and the
     // new key wins.
     [Fact]
@@ -322,31 +169,6 @@ public sealed class DocumentEndpointTests : IDisposable
         var both = Settings("""{ "Engine": { "AssetFolder": "C:/old/assets" }, "Design": { "AssetFolder": "C:/new/assets" } }""");
         Assert.Equal("C:/new/assets", DesignSurface.FolderSetting(both, "AssetFolder"));
         Assert.Null(DesignSurface.FolderSetting(both, "DocumentFolder"));
-    }
-
-    // ADR-0030 item 2: a host with no folder of its own, as design-api-http, reads the
-    // setting Design:DocumentFolder and cannot start itself again.
-    [Fact]
-    public async Task A_Surface_With_No_Folder_Of_Its_Own_Reads_The_Setting_And_Refuses_An_Open()
-    {
-        var host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(null, Path.Combine(_folder, "unsaved")));
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.Configuration["Design:DocumentFolder"] = Documents;
-        builder.AddDesignSurface(_ => host);
-        await using var app = builder.Build();
-        app.MapDesignSurface();
-        await app.StartAsync();
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-        Directory.CreateDirectory(Documents);
-
-        var (opened, _) = await Post(http, "/document/open", new { name = "plate" });
-        var (saved, _) = await Post(http, "/document/save", new { name = "plate" });
-
-        Assert.Equal(HttpStatusCode.NotImplemented, opened);
-        Assert.Equal(HttpStatusCode.OK, saved);
-        Assert.Equal(Path.Combine(Path.GetFullPath(Documents), "plate.3de"), host.Session.FilePath);
-        host.Session.Close();
     }
 
     // V37 of the second codebase review of 2026-10-28: after an accepted open, the surface

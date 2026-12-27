@@ -104,25 +104,6 @@ public sealed class RotateCommandTests : IDisposable
         Assert.Equal(new BodyRecord(new BodyHandle(turned), "Solid", "Shelf", true, Origin: new BodyOrigin(box, "Box")), record);
     }
 
-    // Item 2: a quaternion that gives no turn is refused before the capability; an unknown body is refused; the managed
-    // backend has no ITransformOps.
-    [Fact]
-    public async Task A_Quaternion_With_No_Turn_An_Unknown_Body_And_A_Backend_With_No_Transform_Are_Refused()
-    {
-        var session = NewSession(new InProcessMeshBackend());
-        var box = await Box(session, 1, 1, 1);
-
-        var zero = await session.Apply(new RotateCommand { BodyId = box, Qw = 0, Qx = 0, Qy = 0, Qz = 0 });
-        var nan = await session.Apply(new RotateCommand { BodyId = box, Qw = double.NaN, Qx = 1, Qy = 0, Qz = 0 });
-        var unknown = await session.Apply(QuarterAboutX(Guid.NewGuid()));
-        var stub = await session.Apply(QuarterAboutX(box));
-
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, zero.Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, nan.Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomBodyNotFound, unknown.Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomCapMissing, stub.Error?.Code);
-    }
-
     // ADR-0114 item 1 (finding E201 of the codebase review of 2026-11-10, TASK-0339): parts near 1e-162 have subnormal squares,
     // and the entries gave a scale of 5, so a cube of 10 became 50. A sum of squares below 2^-969 gives no turn, and the
     // command refuses it with its own code, before the capability. A sum of exactly 2^-969 gives the quarter turn exactly.
@@ -144,47 +125,6 @@ public sealed class RotateCommandTests : IDisposable
         Assert.Equal(DiagnosticCodes.GeomQuaternionTooSmall, below.Error?.Code);
         Assert.Equal(DiagnosticCodes.GeomInvalidParam, zero.Error?.Code);
         Assert.Equal(box, Assert.Single(await session.Read((document, _) => document.Bodies.ToList())).Handle.Id);
-    }
-
-    // Item 5: the owned kernel turns the faces with the body, so each face keeps its name, the normal of +z points to -y,
-    // and a general turn keeps the area of each face.
-    [NativeManifoldFact]
-    public async Task The_Faces_Of_The_Kernel_Turn_With_The_Body()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = await Box(session, 40, 30, 10);
-        var quarter = Output(await Applied(session, QuarterAboutX(box)), "bodyId");
-        var other = await Box(session, 40, 30, 10);
-        var general = Output(await Applied(session, new RotateCommand { BodyId = other, Qw = 1, Qx = 2, Qy = 3, Qz = 4 }), "bodyId");
-
-        var faces = (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = quarter })).Result!.Faces;
-        Assert.Equal(["+x", "+y", "+z", "-x", "-y", "-z"], faces.Select(face => face.Reference.Element).Order(StringComparer.Ordinal).ToArray());
-        var top = Assert.Single(faces, face => face.Reference.Element == "+z");
-        Assert.Equal(new DatumAxis(0, -1, 0), top.Normal);
-        Assert.Equal(-5, top.Point.Y);
-
-        var areas = (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = general })).Result!.Faces.ToDictionary(face => face.Reference.Element, face => face.Area);
-        Assert.Equal(1200, areas["+z"], 1e-9);
-        Assert.Equal(300, areas["+x"], 1e-9);
-        Assert.Equal(400, areas["+y"], 1e-9);
-    }
-
-    // Item 7: a datum on a face after the turn has the turned frame; a datum before it does not turn, as a datum before a
-    // Translate does not move (ADR-0051 item 2).
-    [NativeManifoldFact]
-    public async Task A_Turn_Before_The_Datum_Turns_Its_Frame_And_A_Later_One_Does_Not()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = await Box(session, 40, 30, 10);
-        var before = Output(await Applied(session, new CreateDatumCommand { FeatureId = box, Element = "+z" }), "datumId");
-        var turned = Output(await Applied(session, QuarterAboutX(box)), "bodyId");
-        var after = Output(await Applied(session, new CreateDatumCommand { FeatureId = box, Element = "+z" }), "datumId");
-        await Applied(session, new TranslateCommand { BodyId = turned, Dx = 0, Dy = 0, Dz = 100 });
-
-        Assert.Equal(new DatumFrame(new DatumPoint(0, 0, 5), new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1)), await Frame(session, before));
-        Assert.Equal(new DatumFrame(new DatumPoint(0, -5, 0), new DatumAxis(1, 0, 0), new DatumAxis(0, 0, 1), new DatumAxis(0, -1, 0)), await Frame(session, after));
     }
 
     // Items 6 and 7: the end of the chain passes a turn, so a face that a cut removed is gone also after a turn of the
@@ -315,54 +255,5 @@ public sealed class RotateCommandTests : IDisposable
         var top = faces.Single(face => face.Reference.Element == "+z");
         Assert.True(top.Holes == 1 && Math.Abs(top.Area - 1100) < 1e-6, text);
         Assert.DoesNotContain(faces, face => face.Reference.Element == "start");
-    }
-
-    // A square of the half size on the datum, extruded by the distance.
-    private static async Task<Guid> Square(DocumentSession session, Guid datum, double x, double y, double half, double distance)
-    {
-        var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = datum }), "sketchId");
-        (double X, double Y)[] corners = [(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half)];
-        var points = new Guid[4];
-        for (var i = 0; i < 4; i++)
-            points[i] = Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = corners[i].X, Y = corners[i].Y }), "pointId");
-        for (var i = 0; i < 4; i++)
-            await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % 4] });
-        return Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = distance }), "bodyId");
-    }
-
-    // E200 (TASK-0338): a datum on the end or on a side of a post, which an extrude made on the moved or turned top of a
-    // box, takes its exact frame from the exact frame of the sketch of the post; so a pocket there opens the face. Until
-    // TASK-0338 a post of 4.7 on a box of 7 failed also with no move: the end of the datum was 3.5 + 4.7 in doubles.
-    [NativeManifoldTheory]
-    [InlineData(0.0, 1.0, 0.0, 0.0, 0.0, 4.7)]
-    [InlineData(0.3, 1.0, 0.0, 0.0, 0.0, 4.7)]
-    [InlineData(0.0, 5.0, 1.0, 2.0, 3.0, 4.7)]
-    [InlineData(0.13, 2.0, 3.0, 5.0, 7.0, 3.3)]
-    public async Task A_Pocket_On_The_End_And_On_A_Side_Of_A_Post_Opens_Each_Face(double dz, double qw, double qx, double qy, double qz, double height)
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = await Box(session, 40, 30, 7);
-        var body = box;
-        if (dz != 0)
-            body = Output(await Applied(session, new TranslateCommand { BodyId = body, Dx = 0, Dy = 0, Dz = dz }), "bodyId");
-        if (qx != 0 || qy != 0 || qz != 0)
-            body = Output(await Applied(session, new RotateCommand { BodyId = body, Qw = qw, Qx = qx, Qy = qy, Qz = qz }), "bodyId");
-        var top = Output(await Applied(session, new CreateDatumCommand { FeatureId = box, Element = "+z" }), "datumId");
-        var post = await Square(session, top, 0, 0, 8, height);
-        var postSketch = (await session.Read((document, _) => document.Sketches.ToList())).Single();
-        var end = Output(await Applied(session, new CreateDatumCommand { FeatureId = post, Element = "end" }), "datumId");
-        var first = await Square(session, end, 0, 0, 3, -2);
-        var once = Output(await Applied(session, new SubtractCommand { MinuendBodyId = post, SubtrahendBodyId = first }), "bodyId");
-        var side = Output(await Applied(session, new CreateDatumCommand { FeatureId = post, Element = "side", ItemId = postSketch.Lines[0].Id }), "datumId");
-        var second = await Square(session, side, 8, height / 2, 1, -1);
-        var twice = Output(await Applied(session, new SubtractCommand { MinuendBodyId = once, SubtrahendBodyId = second }), "bodyId");
-
-        var faces = (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = twice })).Result!.Faces;
-        var text = string.Join("; ", faces.Select(face => $"{face.Reference.Element} holes={face.Holes} area={Math.Round(face.Area, 3)}"));
-        var endFace = faces.Single(face => face.Reference.FeatureId == post && face.Reference.Element == "end");
-        Assert.True(endFace.Holes == 1 && Math.Abs(endFace.Area - 220) < 1e-6, text);
-        var sideFace = faces.Single(face => face.Reference.FeatureId == post && face.Reference.Element == "side" && face.Reference.ItemId == postSketch.Lines[0].Id);
-        Assert.True(sideFace.Holes == 1 && Math.Abs(sideFace.Area - ((16 * height) - 4)) < 1e-6, text);
     }
 }

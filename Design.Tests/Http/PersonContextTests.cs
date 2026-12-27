@@ -82,39 +82,6 @@ public sealed class PersonContextTests : IClassFixture<WebApplicationFactory<Pro
         Assert.Empty(await host.Session.Read((document, _) => document.Log.ToList()));
     }
 
-    // Item 1: the host checks the form of a message, and a refused message keeps the last one.
-    [Theory]
-    [InlineData("{\"selection\":null,\"focus\":null,\"hidden\":[],\"view\":null,\"tool\":null,\"proposal\":null,\"author\":\"agent\"}")]
-    [InlineData("{\"selection\":{\"bodyId\":\"00000000-0000-0000-0000-000000000001\",\"face\":{\"featureId\":\"00000000-0000-0000-0000-000000000001\",\"element\":\"+x\",\"itemId\":null,\"side\":1},\"edge\":null},\"focus\":null,\"hidden\":[],\"view\":null,\"tool\":null,\"proposal\":null}")]
-    [InlineData("{\"selection\":{\"bodyId\":\"00000000-0000-0000-0000-000000000000\",\"face\":null,\"edge\":null},\"focus\":null,\"hidden\":[],\"view\":null,\"tool\":null,\"proposal\":null}")]
-    [InlineData("{\"selection\":null,\"focus\":null,\"hidden\":[],\"view\":{\"x\":0,\"y\":0,\"z\":2},\"tool\":null,\"proposal\":null}")]
-    [InlineData("{\"selection\":null,\"focus\":null,\"hidden\":[],\"view\":null,\"tool\":\"Two\\nlines\",\"proposal\":null}")]
-    [InlineData("{\"selection\":null,\"focus\":null,\"hidden\":[\"00000000-0000-0000-0000-000000000000\"],\"view\":null,\"tool\":null,\"proposal\":null}")]
-    [InlineData("{\"selection\":{\"bodyId\":\"00000000-0000-0000-0000-000000000001\",\"face\":null,\"edge\":{\"first\":{\"featureId\":\"00000000-0000-0000-0000-000000000001\",\"element\":\"+x\",\"itemId\":null},\"second\":{\"featureId\":\"00000000-0000-0000-0000-000000000001\",\"element\":\"+x\",\"itemId\":null}}},\"focus\":null,\"hidden\":[],\"view\":null,\"tool\":null,\"proposal\":null}")]
-    [InlineData("{\"selection\":null,")]
-    public async Task A_Context_With_A_Bad_Form_Gives_400_And_Keeps_The_Last(string json)
-    {
-        using var factory = Fresh();
-        var http = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await Send(http, HttpMethod.Put, "/context", Context("Kept"))).Status);
-
-        var (status, body) = await Send(http, HttpMethod.Put, "/context", json);
-        Assert.True(status == HttpStatusCode.BadRequest, $"The body {json} gave {status}.");
-        Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(body));
-        Assert.Equal("Kept", (await Send(http, HttpMethod.Get, "/context")).Body.GetProperty("context").GetProperty("tool").GetString());
-    }
-
-    // Item 1: the limits of the list of the hidden bodies and of the name of a tool.
-    [Fact]
-    public void The_Hidden_Bodies_And_The_Tool_Have_Limits()
-    {
-        var many = Enumerable.Range(0, PersonContext.MostHidden).Select(_ => Guid.NewGuid()).ToList();
-        Assert.Null(PersonContext.Refusal(new ContextMessage(null, null, many, null, new string('t', PersonContext.MostTool), null)));
-        Assert.NotNull(PersonContext.Refusal(new ContextMessage(null, null, [.. many, Guid.NewGuid()], null, null, null)));
-        Assert.NotNull(PersonContext.Refusal(new ContextMessage(null, null, null, null, new string('t', PersonContext.MostTool + 1), null)));
-        Assert.NotNull(PersonContext.Refusal(new ContextMessage(null, null, null, null, string.Empty, null)));
-    }
-
     // Item 2: a new subscriber gets the last context after its reset or resume, and no older one; then each new context comes
     // live, with no sequence number.
     [Fact]

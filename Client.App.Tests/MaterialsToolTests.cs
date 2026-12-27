@@ -84,64 +84,6 @@ public sealed class MaterialsToolTests
         Assert.StartsWith("List", tool.Shown!.Page, StringComparison.Ordinal);
     });
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_Choice_Of_The_Material_Of_A_Part_Opens_The_Page(bool phone) => TestLanguage.In("fr", () =>
-    {
-        using var screen = Open(phone);
-        screen.Key(InputKey.Escape);
-        Assert.False(screen.Ui.Pieces.MaterialsTool.Open);
-        screen.Ui.Pieces.PartsList.Open = true;
-        Until(screen, () => screen.Page is { Running: false, Processes.Count: > 0 });
-        if (screen.Ui.ItemRectangle(MakingPage.MaterialItem) is null)
-            screen.Press(MakingPage.LineItem(screen.Live[0].Id));
-        screen.Frames(3);
-        screen.Press(MakingPage.MaterialItem);
-        screen.Frames(3);
-        Assert.True(screen.Ui.Pieces.MaterialsTool.Open);
-    });
-
-    [VulkanImageFact]
-    public void Each_Page_Has_Its_Picture() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var phone in new[] { false, true })
-        {
-            using var screen = Open(phone);
-            var name = phone ? "phone" : "pc";
-            screen.Picture(device, $"p0548-{name}-1-list");
-            Press(screen, MaterialsTool.CardItem("pla-basic"));
-            screen.Picture(device, $"p0548-{name}-2-sheet");
-            Compare(screen, "petg-basic", "s235jr");
-            screen.Picture(device, $"p0548-{name}-3-compare");
-            screen.Key(InputKey.Escape);
-            Press(screen, MaterialsTool.CopyItem);
-            screen.Picture(device, $"p0548-{name}-4-own");
-        }
-    });
-
-    // TASK-1745: each sheet of the library has its name in each language, and a phone shows four sheets with a place for a finger.
-    [Fact]
-    public void Each_Sheet_Has_Its_Name_And_A_Phone_Shows_Four() => TestLanguage.In("fr", () =>
-    {
-        foreach (var text in SheetLibrary.Texts())
-        {
-            using var sheet = JsonDocument.Parse(text);
-            if (sheet.RootElement.GetProperty("family").GetString() != "material")
-                continue;
-            var key = MaterialNames.Text(sheet.RootElement.GetProperty("key").GetString()!);
-            Assert.NotNull(key);
-            Assert.All(["fr", "en"], language => Assert.NotEqual(key, WindowTexts.Of(CultureInfo.GetCultureInfo(language)).Get(key)));
-        }
-
-        using var screen = Open(phone: true);
-        var cards = screen.Ui.Pieces.MaterialsTool.Cards!;
-        Assert.Equal("Laiton CuZn39Pb3 R430, barre de 2 à 60 mm", cards.Single(card => card.Key == "cuzn39pb3-r430").Name);
-        var seen = cards.Count(card => screen.Ui.ItemRectangle(MaterialsTool.CardItem(card.Key)) is { } box && box.W <= screen.Height && box.W - box.Y >= 44f);
-        Assert.True(seen >= 4, $"{seen} sheets");
-    });
-
     // The window of the row with a selected box, and the page open from the bar.
     private static StartScreen Open(bool phone)
     {

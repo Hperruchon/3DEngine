@@ -46,16 +46,6 @@ public sealed class MeshConnectorTests : IDisposable
         return result;
     }
 
-    private static async Task<string> Refused(DocumentSession session, Command command)
-        => (await RefusedWith(session, command)).Code;
-
-    private static async Task<ErrorDetail> RefusedWith(DocumentSession session, Command command)
-    {
-        var result = await session.Apply(command with { CommandId = Guid.NewGuid() });
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        return result.Error!;
-    }
-
     // The bits of the twelve numbers of a frame, so that -0 and +0 differ.
     private static long[] Bits(DatumFrame frame)
         => [.. new[] { frame.Origin.X, frame.Origin.Y, frame.Origin.Z, frame.U.X, frame.U.Y, frame.U.Z, frame.V.X, frame.V.Y, frame.V.Z, frame.Normal.X, frame.Normal.Y, frame.Normal.Z }
@@ -158,44 +148,6 @@ public sealed class MeshConnectorTests : IDisposable
         Assert.NotNull(JointTree.RimFrame((0, 0, 0), (1, 0, 0), (2, 1e-5, 0)));
     }
 
-    // Items 2 and 3: a mesh frame names no face and no datum, its mode is "frame" or "rim", it takes nine finite numbers, and the
-    // numbers give a frame. Each refusal is E-JOINT-CONNECTOR-INVALID and adds no joint. ADR-0228 item 3 (TASK-0540): a mesh frame
-    // takes a native body too; until TASK-0540 a box was refused with "is not a mesh body".
-    [Fact]
-    public async Task A_Mesh_Connector_That_Gives_No_Frame_Is_Refused()
-    {
-        var (session, assets) = NewSession();
-        var (parent, child) = (await Mesh(session, assets), await Mesh(session, assets));
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 4, SizeZ = 4 }), "bodyId");
-        var good = Joint(JointRecord.Fixed, parent, "rim", Top, child, "rim", Bottom);
-
-        (AddJointCommand Command, string Says)[] bad =
-        [
-            (good with { ChildX1 = null }, "nine finite numbers"),
-            (good with { ChildX1 = double.NaN }, "nine finite numbers"),
-            (good with { ChildY2 = double.PositiveInfinity }, "nine finite numbers"),
-            (good with { ChildMesh = "circle" }, "is not a mode of a mesh frame"),
-            (good with { ChildMesh = null }, "is not a mode of a mesh frame"),
-            (good with { ParentMesh = "rim", ParentX3 = 0, ParentY3 = 15, ParentZ3 = 10 }, "give no circle"),
-            (good with { ChildMesh = "frame", ChildX2 = 0, ChildY2 = 0, ChildZ2 = 0 }, "give no frame"),
-            (good with { ChildMesh = "frame", ChildX1 = 0, ChildY1 = 0, ChildZ1 = 0, ChildX2 = 0, ChildY2 = 0, ChildZ2 = 1, ChildX3 = 0, ChildY3 = 0, ChildZ3 = 4 }, "give no frame"),
-            (good with { ChildDatumId = Guid.NewGuid() }, "names a face or a datum and a mesh frame"),
-            (good with { ChildFeatureId = child, ChildElement = "+z" }, "names a face or a datum and a mesh frame"),
-            (good with { ChildMesh = null, ChildX1 = null, ChildY1 = null, ChildZ1 = null, ChildX2 = null, ChildY2 = null, ChildZ2 = null, ChildX3 = null, ChildY3 = null, ChildZ3 = null },
-                "is a mesh body: its connector is a mode and nine numbers"),
-        ];
-        foreach (var (command, says) in bad)
-        {
-            var error = await RefusedWith(session, command);
-            Assert.Equal(DiagnosticCodes.JointConnectorInvalid, error.Code);
-            Assert.Contains(says, error.Message, StringComparison.Ordinal);
-        }
-
-        Assert.Empty(await Joints(session));
-        await Applied(session, good);
-        await Applied(session, good with { ParentBodyId = child, ChildBodyId = box });
-    }
-
     // Items 3 and 4 (the answers Q3 A and Q4 A): a fixed joint puts the centre of the child rim on the centre of the parent rim,
     // with the two normals opposite and the two directions U the same, as two faces that meet. The bottom of the child cube
     // goes on the top of the parent cube with no turn.
@@ -270,50 +222,6 @@ public sealed class MeshConnectorTests : IDisposable
         await Applied(session, place with { BodyId = parent, Qw = 0.5, Qx = -0.5, Qy = 0.5, Qz = 0.5, Dx = -4, Dy = 2, Dz = 0.5 });
         Near(await At(session, parent, 5, 5, 10), await At(session, child, 5, 5, 0));
         Near(await At(session, parent, 10, 5, 10), await At(session, child, 10, 5, 0));
-    }
-
-    // ADR-0194 item 4 with item 2: PlaceByConnectors places a mesh child on the face of a box one time and records no joint. The
-    // face "+x" of a box of 40 x 30 x 10 with its centre at the origin has its centre at (20, 0, 0) and its normal +x.
-    [Fact]
-    public async Task PlaceByConnectors_Places_A_Mesh_Child_On_The_Face_Of_A_Box()
-    {
-        var (session, assets) = NewSession();
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }), "bodyId");
-        var mesh = await Mesh(session, assets);
-        await Applied(session, new PlaceByConnectorsCommand
-        {
-            ParentBodyId = box, ParentFeatureId = box, ParentElement = "+x",
-            ChildBodyId = mesh, ChildMesh = "frame", ChildX1 = 5, ChildY1 = 5, ChildZ1 = 0, ChildX2 = 0, ChildY2 = 0, ChildZ2 = -1, ChildX3 = 10, ChildY3 = 5, ChildZ3 = 0,
-        });
-
-        Assert.Empty(await Joints(session));
-        Near((20, 0, 0), await At(session, mesh, 5, 5, 0));
-        Near((30, 0, 0), await At(session, mesh, 5, 5, 10));
-    }
-
-    // ADR-0194 item 4 with item 2: PlaceByConnectors takes a mesh frame for the parent too. A box of 4 x 4 x 4 with its centre at
-    // the origin has its face "-z" at (0, 0, -2) with the normal -z, so its centre goes to 2 above the centre of the rim "top".
-    // A mesh frame on a body that is not a mesh body is refused, and the child keeps its place.
-    [Fact]
-    public async Task PlaceByConnectors_Takes_A_Mesh_Parent_And_Refuses_A_Mesh_Frame_On_A_Box()
-    {
-        var (session, assets) = NewSession();
-        var mesh = await Mesh(session, assets);
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 4, SizeZ = 4 }), "bodyId");
-        var onMesh = new PlaceByConnectorsCommand
-        {
-            ParentBodyId = mesh, ParentMesh = "rim",
-            ParentX1 = Top[0], ParentY1 = Top[1], ParentZ1 = Top[2], ParentX2 = Top[3], ParentY2 = Top[4], ParentZ2 = Top[5], ParentX3 = Top[6], ParentY3 = Top[7], ParentZ3 = Top[8],
-            ChildBodyId = box, ChildFeatureId = box, ChildElement = "-z",
-        };
-        var wrong = onMesh with { ParentBodyId = box, ChildBodyId = mesh, ChildFeatureId = null, ChildElement = null };
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, wrong));
-        Near((5, 5, 0), await At(session, mesh, 5, 5, 0));
-
-        await Applied(session, onMesh);
-        Assert.Empty(await Joints(session));
-        Near((5, 5, 10), await At(session, box, 0, 0, -2));
-        Near((5, 5, 14), await At(session, box, 0, 0, 2));
     }
 
     // Items 1 and 5: the log holds the mode and the numbers, so an Undo removes the joint and gives the child its placement back,

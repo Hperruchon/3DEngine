@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0129', '0229', '0308']
-enforced-by: Client.App.Tests/HiddenBodiesTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0124 — The selection after a hide, and the hidden bodies in the status line

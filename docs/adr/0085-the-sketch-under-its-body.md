@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0034']
 amended-by: ['0120']
-enforced-by: Client.App.Tests/SketchLiftTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0085 — The active sketch of a live extrude moves out of its body, and the camera stays

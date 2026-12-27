@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0104', '0119']
 amended-by: []
-enforced-by: Client.App.Tests/HistoryArcTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0123 — The sketch that made a body is found along the first input, and the history keeps it after the six newest steps

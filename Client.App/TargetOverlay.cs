@@ -39,8 +39,6 @@ internal sealed record TargetLines(
     IReadOnlyList<(Vector2 A, Vector2 B)> Edge)
 {
     public static readonly TargetLines None = new([], [], [], []);
-
-    public bool IsEmpty => Body.Count == 0 && Face.Count == 0 && Fills.Count == 0 && Edge.Count == 0;
 }
 
 // ADR-0243 item 2 (the owner, 2026-12-15, "Amber outlines"): the window draws each target as it draws a selection, in the amber of

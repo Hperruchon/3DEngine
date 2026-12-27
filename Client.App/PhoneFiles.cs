@@ -82,13 +82,6 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // ADR-0205 item 1: the folder of the journal of a new part, inside the private folder.
     public string? UnsavedFolder => _folder is null ? null : Path.Combine(_folder, "unsaved");
-
-    public string? Resolve(string name, out string? refusal)
-    {
-        refusal = "The phone has no document folder: it opens a project through the picker of Android.";
-        return null;
-    }
-
     // ADR-0205 item 1: the bytes of the content address go to a new working file, and the check opens it in a scratch session.
     // A file that does not open leaves the person with the window, and its working file is deleted.
     public async Task<ErrorDetail?> Open(string path, CancellationToken ct)

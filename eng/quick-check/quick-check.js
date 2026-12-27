@@ -49,12 +49,8 @@ function parts(choice) {
     const not = project.without.map(name => /\.[A-Z]\w*Tests$/.test(name) ? `FullyQualifiedName!~${name}.` : `FullyQualifiedName!=${name}`);
     not.push(...(project.name === 'Design.Tests' ? GATES : []), ...PRIVATE);
     const only = (project.only ?? []).map(name => `FullyQualifiedName~${name}`);
-    const cuts = project.name === 'Client.App.Tests' && !project.without.includes('Client.App.Tests.ResponsiveLayoutTests')
-      ? [['a', 'FullyQualifiedName~.ResponsiveLayoutTests.'], ['b', 'FullyQualifiedName!~.ResponsiveLayoutTests.']] : [['', '']];
-    for (const [cut, extra] of cuts) {
-      const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not, ...(extra ? [extra] : [])].join('&');
-      list.push({ name: `${project.name}${cut && ` ${cut}`}`, project: project.name, filter, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], read: readTests });
-    }
+    const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not].join('&');
+    list.push({ name: project.name, project: project.name, filter, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], read: readTests });
   }
   return list;
 }
