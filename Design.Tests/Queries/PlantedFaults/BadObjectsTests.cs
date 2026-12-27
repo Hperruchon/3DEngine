@@ -165,11 +165,11 @@ public sealed class BadObjectsTests
         Assert.Equal(pinched, PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
     }
 
-    // S2: the turn of an M5 is 0.8. A screw of 10.5 goes through 10 of plate, so 0.5 of it is in the tapped hole. With 10.8 it has one turn.
+    // S2: the turn of an M5 is 0.8. A screw of 10.5 goes through 10 of plate, so 0.5 of it is in the tapped hole. With 10.8 it has one turn, and that is less than two diameters.
     [NativeManifoldTheory]
     [InlineData(10.5, Fail)]
     [InlineData(10.79, Fail)]
-    [InlineData(10.8, Pass)]
+    [InlineData(10.8, Undecided)]
     public async Task A_Screw_That_Holds_By_Less_Than_One_Turn_Fails(double length, string word)
     {
         using var objects = new PlantedObjects();
@@ -195,15 +195,15 @@ public sealed class BadObjectsTests
         Assert.Equal((Fail, 1.2), (check.Outcome, Math.Round(check.Engagement, 9)));
     }
 
-    // S2: a slot cuts the block of a tapped hole of 10 across the axis, and two legs of the hole are left. No leg of 0.4 holds one whole turn.
+    // S2: a slot cuts the block of a tapped hole of 15 across the axis, and two legs of the hole are left. No leg of 0.4 holds one whole turn.
     [NativeManifoldTheory]
     [InlineData(0.4, Fail)]
-    [InlineData(2, Pass)]
+    [InlineData(5, Pass)]
     public async Task Two_Legs_Of_One_Hole_Do_Not_Make_One_Turn(double leg, string word)
     {
         using var objects = new PlantedObjects();
-        await objects.Cut(await objects.Tapped(-15, -5), await objects.Block(-10, 10, -10, 10, -15 + leg, -5 - leg));
-        await objects.Screwed(20);
+        await objects.Cut(await objects.Tapped(-20, -5), await objects.Block(-10, 10, -10, 10, -20 + leg, -5 - leg));
+        await objects.Screwed(30);
 
         var check = await Screw(objects);
 
@@ -211,17 +211,17 @@ public sealed class BadObjectsTests
     }
 
     // S2: the block of a tapped hole of 4.2 is cut away beside the axis. A cut at 2 opens the hole on that side, so the thread can hold or not. When
-    // the cut goes down to -10 only, the lower half of the hole is whole.
+    // the cut goes down to -14 only, the lower half of the hole is whole.
     [NativeManifoldTheory]
-    [InlineData(2, -16, Undecided)]
-    [InlineData(-1.5, -16, Undecided)]
-    [InlineData(3, -16, Pass)]
-    [InlineData(2, -10, Pass)]
+    [InlineData(2, -26, Undecided)]
+    [InlineData(-1.5, -26, Undecided)]
+    [InlineData(3, -26, Pass)]
+    [InlineData(2, -14, Pass)]
     public async Task A_Tapped_Hole_That_Is_Open_On_A_Side_Has_No_Known_Thread(double side, double bottom, string word)
     {
         using var objects = new PlantedObjects();
-        await objects.Cut(await objects.Tapped(-15, -5), await objects.Block(side, 21, -21, 21, bottom, -4));
-        await objects.Screwed(20);
+        await objects.Cut(await objects.Tapped(-25, -5), await objects.Block(side, 21, -21, 21, bottom, -4));
+        await objects.Screwed(30);
 
         var check = await Screw(objects);
 
@@ -262,7 +262,7 @@ public sealed class BadObjectsTests
             await objects.Tapped(-15, -5);
         else
             await objects.Cut(await objects.Bar(4.2, 0, 0, -15, -5), await objects.Block(-1.25, 1.25, -1.25, 1.25, -16, -4));
-        await objects.Screwed(20);
+        await objects.Screwed(25);
 
         var check = await Screw(objects);
 
@@ -275,23 +275,24 @@ public sealed class BadObjectsTests
     {
         using var objects = new PlantedObjects();
         var cone = await objects.Made(new CreateConeCommand { Radius = 3.5, Height = 3.5 });
-        await objects.Cut(await objects.Tapped(-15, -5), await objects.Moved(cone, 0, 0, -16 + (3.5 / 2)));
+        await objects.Cut(await objects.Tapped(-17, -5), await objects.Moved(cone, 0, 0, -18 + (3.5 / 2)));
         await objects.Screwed(25);
 
         var check = await Screw(objects);
 
-        Assert.Equal((Pass, 9.6), (check.Outcome, Math.Round(check.Engagement, 6)));
+        Assert.Equal((Pass, 11.6), (check.Outcome, Math.Round(check.Engagement, 6)));
     }
 
-    // S3: a wall on the plate stands at 3.5 from the axis, and the head has a radius of 4.25. At 4.25 the wall touches the head only.
+    // S3: a wall on the plate stands at 3.5 from the axis, and the largest head has a radius of 4.36 (ADR-0875). At 4.36 the wall touches the head only.
     [NativeManifoldTheory]
     [InlineData(3.5, false)]
-    [InlineData(4.25, true)]
+    [InlineData(4.25, false)]
+    [InlineData(4.36, true)]
     public async Task A_Head_That_Enters_A_Wall_Beside_It_Is_Not_Seated(double wall, bool seated)
     {
         using var objects = new PlantedObjects();
         await objects.Tapped(-15, -5);
-        await objects.Screwed(16);
+        await objects.Screwed(25);
         await objects.Block(wall, 10, -10, 10, 5, 15);
 
         var check = await Screw(objects);
@@ -307,7 +308,7 @@ public sealed class BadObjectsTests
     {
         using var objects = new PlantedObjects();
         await objects.Tapped(-25, -15);
-        await objects.Screwed(25);
+        await objects.Screwed(35);
         var bar = await objects.Block(side, 10, -10, 10, -15, -5);
 
         var check = await Screw(objects);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Design.Contracts;
 using Design.Contracts.Fasteners;
 using Design.Contracts.Geometry;
@@ -34,6 +35,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     // R-0111 (P0.512, TASK-1231): the flat pieces of a round wall go into the space of a countersunk head by less than this part of the radius of the
     // head. A deeper piece is in the way for sure. The flat pieces go in between, so there the check does not know.
     private const double Flats = 0.01;
+
+    // ADR-0875 items 3 and 4: the rules of the makers for a screw in plastic, as a part of the diameter.
+    private const double Counterbore = 1.05;
+    private const double Needed = 2;
 
     // The distance of the true face from a flat piece of a round face with no curve, as a torus, for one unit of the longest line of the piece. A face
     // with 8 pieces for a turn has tan(180 / 16 degrees) / 2, and each face with more pieces has less.
@@ -80,14 +85,15 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     internal static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, IReadOnlyList<ScrewWay.Space> spaces, CancellationToken ct)
     {
         var size = ScrewTable.SizeOf(screw.Size)!;
-        var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
         var own = spaces.First(space => space.Id == screw.Id);
+        var sizes = own.Sizes;
+        var head = sizes.Head;
         if (own.Place is not { } place)
             return new ScrewCheck(screw.Id, Undecided, [], 0, false, false, own.Fault);
 
         // Item 1: the shank and the head along the axis. A countersunk head is under the seat, so its shank starts at k.
         var countersunk = screw.Head == ScrewRecord.Countersunk;
-        var (start, end) = (countersunk ? head.Height : 0, screw.Length);
+        var (start, end) = (countersunk ? head.Height : 0, sizes.Longest);
         var (headFrom, headTo) = countersunk ? (0.0, head.Height) : (-head.Height, 0.0);
         var o = place.Frame.Origin;
         var n = place.Frame.Normal;
@@ -100,6 +106,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
         var crossings = new List<ScrewCrossing>();
         var (headBlocked, tipBlocked, held, open) = (false, false, false, false);
+        var (sure, longest, plastic) = (0.0, 0.0, false);
         var turn = size.Pitch - FitTable.OnLimit;
         var room = new Room(null, null, null);
         foreach (var other in LogOrder.Bodies(document))
@@ -114,19 +121,30 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             }
 
             var holes = Holes(document, other.Handle.Id, solid, line, o, n);
+            var (closed, whole) = (0.0, 0.0);
             foreach (var hole in holes)
             {
                 var (diameter, a, b) = (hole.Diameter, Math.Max(hole.From, start), Math.Min(hole.To, end));
                 if (b <= a)
                     continue;
-                var crossing = new ScrewCrossing(other.Handle.Id, ScrewTable.ClassOf(size, diameter), diameter, a, b);
+                var crossing = new ScrewCrossing(other.Handle.Id, ClassOf(hole, holes), diameter, a, b);
                 crossings.Add(crossing);
 
                 // ADR-0305 item 3: a thread holds with one whole turn or more in one hole, where the wall of the hole goes around the axis. A hole
                 // that is open on one side can hold or not.
                 held |= crossing.Class == ScrewTable.Tapped && hole.Closed.Any(part => Math.Min(part.To, end) - Math.Max(part.From, start) >= turn);
                 open |= crossing.Class == ScrewTable.Tapped && b - a >= turn;
+                if (crossing.Class == ScrewTable.Tapped)
+                {
+                    closed += hole.Closed.Sum(part => Math.Max(0, Math.Min(part.To, sizes.Shortest) - Math.Max(part.From, start)));
+                    whole += b - a;
+                }
             }
+
+            // ADR-0875 item 4: the thread that holds for sure, with the shortest screw, and the longest thread. Two bodies do not add their threads.
+            sure = Math.Max(sure, closed);
+            if (whole > longest)
+                (longest, plastic) = (whole, IsPlastic(document, other));
 
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
             // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
@@ -140,7 +158,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 headBlocked |= Entered(solid, o, n, headFrom, headTo, head.Diameter / 2, [.. rooms]) is not null;
             }
 
-            var around = holes.Select(hole => ScrewTable.ClassOf(size, hole.Diameter) == ScrewTable.Tapped
+            var around = holes.Select(hole => ClassOf(hole, holes) == ScrewTable.Tapped
                 ? (hole.From - size.Pitch, hole.To + size.Pitch, hole.Inner) : (hole.From, hole.To, hole.Inner));
             var side = Entered(solid, o, n, start, end, size.Diameter / 2, [.. around]);
 
@@ -169,26 +187,63 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var flats = Flats * head.Diameter / 2;
         headBlocked |= Least(room.Around, room.High) < -flats;
         var deep = countersunk && (!(room.Around <= size.Pitch / 2)
-            || (room.Around > Touch && Stopped(document, o, n, line, size, end, room.Around.Value / Slope(head, size.Diameter))));
+            || (room.Around > Touch && Stopped(document, o, n, line, size, sizes.Clearance, end, room.Around.Value / Slope(head, size.Diameter))));
         var unsure = countersunk && (deep || Least(room.Around, room.Low) < -Touch || room.Low < room.Around - flats);
 
         crossings.Sort((x, y) => x.From.CompareTo(y.From));
-        var engagement = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).Sum(crossing => crossing.To - crossing.From);
-        var seated = place.HoleDiameter < head.Diameter && !headBlocked;
+        // ADR-0875 item 4: the length that the shortest screw gives, so that the number never says more than the thread holds.
+        var engagement = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).Sum(crossing => Math.Max(0, Math.Min(crossing.To, sizes.Shortest) - crossing.From));
+        var seated = place.HoleDiameter < Math.Min(head.Diameter, ScrewTable.HeadOf(screw.Head, screw.Size)!.Diameter) && !headBlocked;
+
+        // ADR-0875 items 3 to 5: what the real sizes of the screw say.
+        var bites = Bites(crossings);
+        var needed = Needed * size.Diameter;
+        var isShort = longest > 0 && longest < needed - Bottom && plastic && unread.Count == 0;
+        var real = bites ? "The screw bites in the piece under its head, so it cannot pull that piece against the next one."
+            : isShort ? $"The thread holds on {Text(sure)} to {Text(longest)} mm, and a plastic needs {Text(needed)} mm."
+            : longest > 0 && sure < needed - Bottom ? $"The thread holds on {Text(sure)} to {Text(longest)} mm. The check is sure only from {Text(needed)} mm."
+            : !countersunk && place.HoleDiameter > sizes.Bearing ? $"The face under the head can be only {Text(sizes.Bearing)} mm wide, and the hole is {Text(place.HoleDiameter)} mm wide."
+            : sizes.Doubt;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
         var crossed = ScrewWay.InTheSpaceOf(screw.Id, spaces);
-        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && !open && unread.Count == 0) ? Fail
-            : unread.Count > 0 || !held || unsure || crossed is not null ? Undecided
+        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && !open && unread.Count == 0) || bites || isShort ? Fail
+            : unread.Count > 0 || !held || unsure || crossed is not null || real is not null ? Undecided
             : Pass;
         var why = UnreadBodies.Text(unread)
             ?? (crossed is { } near ? $"The screw '{near}' can be in the space of this screw." : null)
             ?? (seated && unsure ? deep
                 ? "The countersink is wider than the head or beside it, so the check does not know how deep the head goes."
                 : "The head touches the material around it, so the check cannot say that the head goes into its place." : null)
-            ?? (!held && open ? "The tapped hole is open on a side, so the check cannot say that the thread holds." : null);
+            ?? (!held && open ? "The tapped hole is open on a side, so the check cannot say that the thread holds." : null)
+            ?? (outcome == Fail && !bites && !isShort ? null : real);
         return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, why);
+
+        // ADR-0875 item 3: a hole of 1.05 d just before the tapped hole of its body is the counterbore of a screw in plastic. It does not hold.
+        string ClassOf(Hole hole, List<Hole> holes)
+            => hole.Diameter >= (Counterbore * size.Diameter) - Bottom && holes.Any(next => Math.Abs(next.From - hole.To) <= Bottom && ScrewTable.ClassOf(size, next.Diameter, sizes.Clearance) == ScrewTable.Tapped)
+                ? ScrewTable.Clearance : ScrewTable.ClassOf(size, hole.Diameter, sizes.Clearance);
     }
+
+    // ADR-0875 item 5: a thread in the first piece, and a part of the way after a gap or in another body. The pieces are in the order of the way.
+    private static bool Bites(List<ScrewCrossing> crossings)
+    {
+        var (bites, reach) = (false, crossings.Count == 0 ? 0 : crossings[0].To);
+        foreach (var crossing in crossings)
+        {
+            if (crossing.BodyId != crossings[0].BodyId || crossing.From > reach + Touch)
+                return bites;
+            bites |= crossing.Class == ScrewTable.Tapped;
+            reach = Math.Max(reach, crossing.To);
+        }
+
+        return false;
+    }
+
+    private static bool IsPlastic(Document document, BodyRecord body)
+        => MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id)?.Key is "pla-basic" or "petg-basic" or "petg-hf";
+
+    private static string Text(double number) => number.ToString("0.##", CultureInfo.InvariantCulture);
 
     private static (double X, double Y, double Z) At(Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, double t)
         => (o.X + (t * n.X), o.Y + (t * n.Y), o.Z + (t * n.Z));
@@ -311,13 +366,13 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     }
 
     // R-0111: a head in a countersink that is a little wide goes lower by the drop. True when something is then in the way of the shank or of the tip.
-    private static bool Stopped(Document document, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, Line line, ScrewTable.Size size, double end, double drop)
+    private static bool Stopped(Document document, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, Line line, ScrewTable.Size size, double clearance, double end, double drop)
         => LogOrder.Bodies(document).Any(body =>
         {
             if (MeasureTarget.SolidOf(document, body).Solid is not { } solid)
                 return false;
             var holes = Holes(document, body.Handle.Id, solid, line, o, n);
-            var rooms = holes.Where(hole => ScrewTable.ClassOf(size, hole.Diameter) != ScrewTable.Overlap).Select(hole => (hole.From, hole.To, hole.Inner));
+            var rooms = holes.Where(hole => ScrewTable.ClassOf(size, hole.Diameter, clearance) != ScrewTable.Overlap).Select(hole => (hole.From, hole.To, hole.Inner));
             return Material(solid, line).Any(part => part.To > end && part.From < end + drop)
                 || Entered(solid, o, n, end, end + drop, size.Diameter / 2, [.. rooms]) is not null;
         });

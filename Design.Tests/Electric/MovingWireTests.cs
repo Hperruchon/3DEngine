@@ -70,6 +70,29 @@ public class MovingWireTests
         }
     }
 
+    // The second way: a shape has 0.99 times the found radius, and none has 1.01 times it or more. The scene of R-0715 first, then random ones.
+    [Fact]
+    public void The_Best_Radius_Is_The_One_Of_A_Dense_Search()
+    {
+        var random = new Random(3);
+        var scenes = new[] { 95.0, 100, 105, 110, 120 }.Select(length => (new PlaneClamps(0, -40, 0, 40, 0, Up), length))
+            .Concat(Enumerable.Range(0, 6).Select(_ => (new PlaneClamps(0, 0, Angle(random), 1, 0, Angle(random)), 1.05 + (2 * random.NextDouble())))).ToList();
+        foreach (var (clamps, length) in scenes)
+        {
+            var best = WireArcs.Bend(clamps, 0, 0, length, 1e-3).Radius;
+            Assert.True(HasShape(clamps, length, 0.99 * best, 800), $"{best}");
+            for (var radius = 1.01 * best; radius < length; radius *= 1.02)
+                Assert.False(HasShape(clamps, length, radius), $"{best} and {radius}");
+        }
+    }
+
+    // In each travel, one angle has only shapes that cross themselves: 0.8449 rad, and 0 rad (the review of TASK-1714).
+    [Theory]
+    [InlineData(0.8866754250662159, -14.57508387837389, 31.431787504451492, 0.9293540851093022, 0.84, 0.85, 117.39382417251177, 1.041654907186355)]
+    [InlineData(-1.412697221396087, -38.33132382682351, -4.433830138206181, 1.035651752106155, 0, 0.01, 179.85782336421684, 1.0892793471409377)]
+    public void A_Wire_That_Must_Cross_Itself_Is_Not_Good(double first, double lastX, double lastY, double last, double from, double to, double length, double radius)
+        => Assert.Equal(Verdict.Depends, WireArcs.Bend(new(-40, 0, first, lastX, lastY, last), from, to, length, radius).Word);
+
     // A second way without the proof: at each pose of a "good" travel, small steps of the end parts must find a shape. A refused pose has none.
     [Fact]
     public void The_Word_On_The_Bend_Holds_At_Each_Angle_Of_The_Travel()
@@ -97,14 +120,14 @@ public class MovingWireTests
 
     private static double Angle(Random random) => ((random.NextDouble() * 2) - 1) * Math.PI;
 
-    private static bool HasShape(PlaneClamps clamps, double length, double radius)
+    private static bool HasShape(PlaneClamps clamps, double length, double radius, int steps = 200)
     {
-        foreach (var (first, last, isThree) in new[] { (1, 1, false), (1, -1, false), (-1, 1, false), (-1, -1, false), (1, 1, true), (-1, -1, true) })
+        foreach (var (first, last, middle) in new[] { (1, 1, 0), (1, -1, 0), (-1, 1, 0), (-1, -1, 0), (1, 1, 1), (-1, -1, 1), (1, 1, -1), (-1, -1, -1) })
         {
             var before = double.NaN;
-            for (var step = 0; step <= 200; step++)
+            for (var step = 0; step <= steps; step++)
             {
-                var more = LengthOf(clamps, length * step / 400, radius, first, last, isThree) - length;
+                var more = LengthOf(clamps, length * step / (2.0 * steps), radius, first, last, middle) - length;
                 if (more * before <= 0 && Math.Abs(more - before) < radius)
                     return true;
                 before = more;
@@ -114,23 +137,23 @@ public class MovingWireTests
         return false;
     }
 
-    // The length by vectors from tangent point to tangent point. Not a number: no such shape.
-    private static double LengthOf(PlaneClamps clamps, double end, double radius, int first, int last, bool isThree)
+    // The length by vectors from tangent point to tangent point. Middle: the side of the third arc, or 0. Not a number: no such shape.
+    private static double LengthOf(PlaneClamps clamps, double end, double radius, int first, int last, int middle)
     {
         var (u, v) = ((X: Math.Cos(clamps.First), Y: Math.Sin(clamps.First)), (X: Math.Cos(clamps.Last), Y: Math.Sin(clamps.Last)));
         var p = (X: clamps.X + (end * u.X) - (first * radius * u.Y), Y: clamps.Y + (end * u.Y) + (first * radius * u.X));
         var q = (X: clamps.LastX - (end * v.X) - (last * radius * v.Y), Y: clamps.LastY - (end * v.Y) + (last * radius * v.X));
         var span = Math.Sqrt(((q.X - p.X) * (q.X - p.X)) + ((q.Y - p.Y) * (q.Y - p.Y)));
         var n = (X: (q.X - p.X) / span, Y: (q.Y - p.Y) / span);
-        if (isThree)
+        if (middle != 0)
         {
-            var height = Math.Sqrt((4 * radius * radius) - (span * span / 4));
+            var height = middle * Math.Sqrt((4 * radius * radius) - (span * span / 4));
             // The two directions at right angles to the lines from the end centers to the middle one.
             var a = (X: (n.X * span / 2) + (first * height * n.Y), Y: (n.Y * span / 2) - (first * height * n.X));
             var b = (X: a.X - (n.X * span), Y: a.Y - (n.Y * span));
             var (one, two) = ((X: -first * a.Y, Y: first * a.X), (X: -first * b.Y, Y: first * b.X));
             var (x, y, z) = (Turn(u, one, first), Turn(one, two, -first), Turn(two, v, first));
-            return x > Math.PI || y > Math.PI || z > Math.PI ? double.NaN : (2 * end) + (radius * (x + y + z));
+            return x > Math.PI || z > Math.PI || y > (middle > 0 ? 1 : 5.0 / 3) * Math.PI || (middle < 0 && span < 2 * radius) ? double.NaN : (2 * end) + (radius * (x + y + z));
         }
 
         var straight = first == last ? span : Math.Sqrt((span * span) - (4 * radius * radius));

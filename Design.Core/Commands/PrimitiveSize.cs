@@ -22,7 +22,8 @@ internal static class PrimitiveSize
     // Item 2: the refusals of an identifier, then the rebuild of item 3. The step of the target gives its creator with
     // the new size, or null when the command does not change that kind of step.
     public static CommandHandlerResult Apply(
-        Command command, Document document, IGeometryBackend backend, Guid target, string kind, string output, Codes? codes = null)
+        Command command, Document document, IGeometryBackend backend, Guid target, string kind, string output, Codes? codes = null,
+        Func<Command, ErrorDetail?>? fault = null)
     {
         codes ??= Size;
         var list = FeatureList.Of(document);
@@ -37,6 +38,8 @@ internal static class PrimitiveSize
         // A step in effect, live or consumed, that the command changes.
         if (list.Creator(target) is not { } creator || ShapeStepList.Of(creator)?.Edited(command) is not { } sized)
             return Failure(codes.NotFound, $"No {kind} in effect has the id '{target}'.");
+        if (fault?.Invoke(sized) is { } bad)
+            return CommandHandlerResult.Failure(bad);
 
         // Item 3: each extrude keeps its sketch and its distance in effect; only the step of the target changes.
         Regeneration.ExtrudeInput Live(ExtrudeCommand extrude)

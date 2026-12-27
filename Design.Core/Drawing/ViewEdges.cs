@@ -182,7 +182,7 @@ internal static class ViewEdges
         {
             if (!record.HasExactSolid())
             {
-                skipped.Add((record.Handle.Id, "The body is a mesh body of an STL file, which has no faces of the owned kernel (ADR-0142 item 6)."));
+                skipped.Add((record.Handle.Id, $"The body is {record.MeshName()}, which has no faces of the owned kernel (ADR-0142 item 6)."));
                 continue;
             }
 

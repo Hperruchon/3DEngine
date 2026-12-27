@@ -160,10 +160,10 @@ public class ShapeStepTests
     [Fact]
     public void Each_Step_Has_Its_Line()
     {
-        // A RemovedStep has no command in the log, so it has no line (ADR-0609 item 3). The line of MirrorBody makes a second class for its second mode.
+        // A RemovedStep and a FreedStep have no command in the log, so they have no line (ADR-0609 item 3, ADR-0879). The line of MirrorBody makes a second class for its second mode.
         List<(ShapeStep First, ShapeStepList.Line Second)> pairs = [.. ShapeStepList.All.Select(line => (line.Make((Design.Contracts.Command)Activator.CreateInstance(line.Command)!), line)),
             .. ShapeStepList.All.Where(line => line.Command == typeof(Design.Core.Commands.MirrorBodyCommand)).Select(line => (line.Make(new Design.Core.Commands.MirrorBodyCommand { BodyId = Guid.Empty, Mode = Design.Core.Commands.MirrorBodyCommand.Joined }), line))];
-        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract && type != typeof(RemovedStep)).Select(type => type.Name).Order(), pairs.Select(pair => pair.First.GetType().Name).Order());
+        Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract && type != typeof(RemovedStep) && type != typeof(FreedStep)).Select(type => type.Name).Order(), pairs.Select(pair => pair.First.GetType().Name).Order());
         Assert.All(pairs, pair => Assert.IsType(pair.Second.Command, pair.First.Command));
 
         // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes or of the choices.

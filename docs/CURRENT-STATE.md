@@ -433,3 +433,69 @@ Review by a fresh agent: no wrong answer for the four kinds. One medium finding 
 Limits: `Design.Mechanics` itself is not changed, so S11.6 and S11.7 must decide there on each new kind. S11.2 adds the two kinds, so it must also change the places of `Client.App`, and its row does not name them. `CatchReading.cs` keeps its comparison, because the open branch of B8.1 changes this file. It looks for sliders only, and another kind gives a doubt.
 The places that read a motor, a spring or a transmission with its data sheet have no test of their own with an unknown kind: the search and the compiler hold them.
 Proofs: case JNT-09 on 25 places of the calculation and 10 places of the window, and two planted errors that four tests found (local).
+
+## v0.882 — A person gives a colour to a part, and the view « Couleurs » shows each part in its own colour (B18.3, TASK-1742)
+
+A selected part has the card « Couleur »: seven colours, another colour, the same parts in one undo, and the colour of the material again.
+The view « Couleurs » gives each part a different colour on the screen and writes nothing in the project.
+A refused or unchecked part keeps its outline, its mark and its sentence above the colour. `GetLooks` gives also the body that an instance repeats.
+Frame time in the window of a release build, seven coloured parts, medians: without looks 4.9, 4.3 and 2.0 ms; with looks 2.3, 1.8 and 4.9 ms.
+The second measure of a run is always the faster one and the PC was busy: this proves the limit of 16.7 ms, and not the cost of a look.
+Proofs: the governance tests and all the window tests, local. Pictures looked at in 1440 x 900 and 360 x 640. No reviewer.
+Limits: one part at a time. Part 8 of the view has the colour of part 1 until B18.4. On a phone on its side, « Couleurs » needs a scroll of the list.
+Not tried on a real phone. Nobody looked at a picture of the proposal of `SetBodyLook` by the assistant.
+
+## v0.883 — Ten faulty machines and three good ones for the motion with electricity (S6.7, TASK-1712)
+
+A fresh agent wrote thirteen machines and their answers, and committed them before the first run. No fault got the word "good" in either run.
+Frozen answers: 6 of 10 faults with the right word and place, 0 of 3 good machines accepted. After the corrections of inputs and answers: 10 of 10, and 2 of 3.
+TASK-1714 corrected the bend of a moving wire (R-0715, ADR-0863). Now 3 of 3 good machines are accepted.
+The later scores are a weaker proof, because the agent saw the answers of the program. The task file names each change.
+TASK-1721 corrected the fuse that a card alone opens. Now the thirteen machines have their right word, with no second word, and both criteria are met.
+Proofs, local: the thirteen machines and the governance tests. This task changed no calculation, so it had no review.
+
+## v0.884 — The bend of a moving wire finds the best shape (P0.541, TASK-1714)
+
+`CheckWireMotion` said "it depends" on a good wire, because the search missed the best shape. The middle arc can now pass half a turn (ADR-0863). R-0715 is closed.
+The word "good" also needs a shape whose parts do not cross. A review found two travels with a false "good"; both are a test now.
+On 1600 random travels: 580 good, 364 before, and the 232 refused ones are the same. Some old designs go from "it depends" to "good".
+Limits: 46 of these travels have a clean shape and stay "it depends". One travel takes about 20 ms, and 218 ms at worst.
+Open: the shown radius can be too small (8.4 mm for 13.4 mm at one pose). The word is right there.
+Proofs, local: 55 tests of the wire and of the machines, two planted faults, and two reviews. The false "good" of the first is corrected, and the second has no finding.
+
+## v0.885 — A fuse that the card alone opens is refused with a motor in the circuit (P0.544, TASK-1721)
+
+`CheckElectric` refuses a fuse when the least current of the circuit, with each motor at rest, already opens it. The text says so, with the place and the two numbers.
+Reason: the machine is at rest with its power on before it moves, so this current is real.
+Limits: with a second source, such as the output of a regulator, or with a missing number, this rule does not refuse. It never gives "good".
+The two slow tests of the moving wire have their line in `slow-tests.txt`.
+Proofs, local: four cases on the bound, the second source and the missing number, the thirteen machines of S6.7 with no second word, and the governance tests.
+The change only makes a word stricter, so it had no review by another agent.
+
+## v0.886 — The check of a screw reads the real sizes from the sheets (B11.3, TASK-1736)
+
+`CheckScrews` reads the sizes of a screw from the `fastener` sheets and takes the worst side of each size (ADR-0875).
+A missing size, an `unconfirmed` size, a typed size that breaks a rule and a head smaller than the standard give `undecided` with the reason, never `pass`.
+The thread must hold on 2 d. A plastic with less gives `fail`, but not when a body on the way is unread. `CheckAssemblyOrder` gives the reason of the screw.
+Old answers can change from `pass` to `undecided` or `fail`. ADR-0875 and `docs/fr/choix-faits-sans-toi.md` say it.
+Limits: other typed sizes that break no rule are believed, also a smooth head (M4 from 7.00 to 7.22 mm). `CheckToolAccess` and `GetScrews` still use the nominal head.
+Proofs, local on win-x64: 1223 tests of the changed files, the governance and the pipeline; 380 random screws against a judge before the corrections; four planted faults caught.
+One review by another agent found a false `pass` (typed height of 0.5 mm), a wrong reason and a wrong `fail`. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test; nobody else looked at the last correction.
+
+## v0.887 — A box or a cylinder becomes a free form that a person pulls and creases (B9.3, TASK-1740)
+
+FreeBase, MoveCagePoints, SetCageCrease and UnfreeBase edit the base of a body, as a new size does (ADR-0879). GetCage gives the points, the faces and the edges.
+The log holds the pulls and the creases as numbers. No record is added to the saved file, and the skin is made again from the log.
+A cage that crosses itself, points inward or leaves the limits is refused with a reason. A new size that spoils the skin leaves the last shape with a fault.
+Limits: only a box or a cylinder that no later shape step uses. Each exact step after it is refused until B9.4, and the checks say "not verified" until B9.5. No window until B9.6.
+Proofs: the cases C3, C7, C15, C31, C32 and C35, save, open, undo and redo with the same bits, the governance tests and the write-set check.
+Another agent reviewed the range one time: a pull after a too large size stopped with an exception, and two low findings. All are corrected, two with a test.
+Open: the skin and its check take about 2 s in a debug build. The accesses, wires, exports and a repeat of a free body have no proof of their own.
+
+## v0.888 — The names of the materials follow the language, and a phone shows more of them (P0.551, TASK-1745)
+
+Each library sheet has a window text "material.name.m-<key>", in French and in English. The sheets do not change: projects hold copies.
+A sheet that a person made keeps its name, also with the key of a library sheet.
+On a phone the list and the choice take the whole height. The sheet and compare pages stay low. "Matières" has the icon "sphere".
+Limits: messages and files of Design.Core keep the sheet name. "sphere" is also the icon of the new sphere, in the Draw space.
+Proofs (local): one test for the names and for four sheets at 360x640; all window tests (1797), governance tests (1024); pictures at three sizes.

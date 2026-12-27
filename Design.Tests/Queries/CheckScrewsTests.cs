@@ -19,6 +19,8 @@ namespace Design.Tests.Queries;
 // it is 5 - z.
 public sealed class CheckScrewsTests
 {
+    private const string ShortThread = "The thread holds on";
+
     private static DocumentSession NewSession(IGeometryBackend backend) => new(DesignHosting.CreateDefault(backend));
 
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
@@ -67,16 +69,16 @@ public sealed class CheckScrewsTests
     private static (Guid, string, double?, double, double) Row(ScrewCrossing crossing)
         => (crossing.BodyId, crossing.Class, crossing.HoleDiameter is { } d ? Math.Round(d, 9) : null, Math.Round(crossing.From, 9), Math.Round(crossing.To, 9));
 
-    // Items 1 to 3: an M5 x 12 through a clearance hole of 5.5 into a tapped hole of 4.2, 8 deep, passes with an engagement of 2.
+    // Items 1 to 3: an M5 x 25 through a clearance hole of 5.5 into a tapped hole of 4.2, 10 long, passes with an engagement of 10, two diameters.
     [NativeManifoldFact]
     public async Task A_Screw_Through_A_Clearance_Hole_Into_A_Tapped_Hole_Passes()
     {
         using var backend = new ManifoldGeometryBackend();
-        var (session, top, bottom, screw) = await Scene(backend, 5.5, 4.2, 8, 12);
+        var (session, top, bottom, screw) = await Scene(backend, 5.5, 4.2, null, 25);
         var check = await Check(session);
         Assert.Equal((screw, CheckScrewsQueryHandler.Pass, true, false, null), (check.ScrewId, check.Outcome, check.HeadSeated, check.TipBlocked, check.Fault));
-        Assert.Equal([(top, ScrewTable.Clearance, 5.5, 0, 10), (bottom, ScrewTable.Tapped, 4.2, 10, 12)], check.Bodies.Select(Row));
-        Assert.Equal(2, Math.Round(check.Engagement, 9));
+        Assert.Equal([(top, ScrewTable.Clearance, 5.5, 0, 10), (bottom, ScrewTable.Tapped, 4.2, 10, 20)], check.Bodies.Select(Row));
+        Assert.Equal(10, Math.Round(check.Engagement, 9));
     }
 
     // Item 4: an M5 x 20 reaches the bottom of the blind hole at t = 18, so the tip is blocked.
@@ -100,14 +102,14 @@ public sealed class CheckScrewsTests
         var (session, _, bottom, _) = await Scene(backend, 5.5, 0, null, 16);
         var check = await Check(session);
         Assert.Equal(CheckScrewsQueryHandler.Fail, check.Outcome);
-        Assert.Equal((bottom, ScrewTable.Overlap, (double?)null, 10, 16), Row(check.Bodies[^1]));
+        Assert.Equal((bottom, ScrewTable.Overlap, (double?)null, 10, 16.35), Row(check.Bodies[^1]));
         Assert.Equal(0, check.Engagement);
 
         using var second = new ManifoldGeometryBackend();
         (session, _, bottom, _) = await Scene(second, 5.5, 5, null, 16);
         check = await Check(session);
         Assert.Equal((CheckScrewsQueryHandler.Fail, false), (check.Outcome, check.TipBlocked));
-        Assert.Equal((bottom, ScrewTable.Overlap, 5, 10, 16), Row(check.Bodies[^1]));
+        Assert.Equal((bottom, ScrewTable.Overlap, 5, 10, 16.35), Row(check.Bodies[^1]));
 
         // Item 1: a screw in clearance holes only has no engagement, so nothing holds it.
         using var third = new ManifoldGeometryBackend();
@@ -174,7 +176,7 @@ public sealed class CheckScrewsTests
     {
         using var backend = new ManifoldGeometryBackend();
         ScrewCheck[] checks = [.. await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead), .. await Heads(backend, 4.2, cap: true, 5.6, "M5", ScrewRecord.Countersunk)];
-        Assert.Equal([(CheckScrewsQueryHandler.Fail, false), (CheckScrewsQueryHandler.Pass, true)], checks.Select(check => (check.Outcome, check.HeadSeated)));
+        Assert.Equal([(CheckScrewsQueryHandler.Fail, false), (CheckScrewsQueryHandler.Undecided, true)], checks.Select(check => (check.Outcome, check.HeadSeated)));
         Assert.Equal(3.5, Assert.Single(checks[1].Bodies).From, 9);
     }
 
@@ -185,26 +187,28 @@ public sealed class CheckScrewsTests
     [InlineData("M5", 4.2, 0, CheckScrewsQueryHandler.Fail)]
     [InlineData("M4", 4.5, 0, CheckScrewsQueryHandler.Fail)]
     [InlineData("M5", 4.2, 5.3, CheckScrewsQueryHandler.Fail)]
-    [InlineData("M5", 4.2, 5.58, CheckScrewsQueryHandler.Undecided)]
-    [InlineData("M5", 4.2, 5.6, CheckScrewsQueryHandler.Pass)]
-    [InlineData("M5", 4.2, 5.8, CheckScrewsQueryHandler.Pass)]
-    [InlineData("M5", 4.2, 6.1, CheckScrewsQueryHandler.Undecided)]
-    public async Task A_Countersunk_Head_Needs_Its_Countersink(string size, double hole, double countersink, string word)
+    [InlineData("M5", 4.2, 5.58, CheckScrewsQueryHandler.Undecided, "The head touches")]
+    [InlineData("M5", 4.2, 5.6, CheckScrewsQueryHandler.Undecided, ShortThread)]
+    [InlineData("M5", 4.2, 5.8, CheckScrewsQueryHandler.Undecided, ShortThread)]
+    [InlineData("M5", 4.2, 6.1, CheckScrewsQueryHandler.Undecided, "The countersink is wider")]
+    public async Task A_Countersunk_Head_Needs_Its_Countersink(string size, double hole, double countersink, string word, string? reason = null)
     {
         using var backend = new ManifoldGeometryBackend();
         var check = Assert.Single(await Heads(backend, hole, cap: false, countersink, size, ScrewRecord.Countersunk));
-        Assert.Equal((word, word != CheckScrewsQueryHandler.Fail, word == CheckScrewsQueryHandler.Undecided), (check.Outcome, check.HeadSeated, check.Fault is not null));
+        Assert.Equal((word, word != CheckScrewsQueryHandler.Fail, reason is null), (check.Outcome, check.HeadSeated, check.Fault is null));
+        Assert.StartsWith(reason ?? "", check.Fault ?? "", StringComparison.Ordinal);
     }
 
     // R-0111: a cone of 5.8 lets the head go 0.2 lower. A block 0.1 below the tip then stops the screw before its head holds.
     [NativeManifoldTheory]
-    [InlineData(5.6, CheckScrewsQueryHandler.Pass)]
-    [InlineData(5.8, CheckScrewsQueryHandler.Undecided)]
-    public async Task A_Head_That_Goes_Lower_Needs_Room_Below_Its_Tip(double countersink, string word)
+    [InlineData(5.6, ShortThread)]
+    [InlineData(5.8, "The countersink is wider")]
+    public async Task A_Head_That_Goes_Lower_Needs_Room_Below_Its_Tip(double countersink, string reason)
     {
         using var backend = new ManifoldGeometryBackend();
         var check = Assert.Single(await Heads(backend, 4.2, cap: false, countersink, 0, Below, "M5", ScrewRecord.Countersunk));
-        Assert.Equal(word, check.Outcome);
+        Assert.Equal(CheckScrewsQueryHandler.Undecided, check.Outcome);
+        Assert.StartsWith(reason, check.Fault, StringComparison.Ordinal);
 
         static async Task Below(DocumentSession session)
         {
@@ -280,7 +284,7 @@ public sealed class CheckScrewsTests
         var m5 = ScrewTable.SizeOf("M5")!;
         Assert.Equal(
             [ScrewTable.Overlap, ScrewTable.Tapped, ScrewTable.Tapped, ScrewTable.Overlap, ScrewTable.Clearance],
-            new[] { 3.7, 3.8, 4.6, 5.29, 5.3 }.Select(hole => ScrewTable.ClassOf(m5, hole)));
+            new[] { 3.7, 3.8, 4.6, 5.29, 5.3 }.Select(hole => ScrewTable.ClassOf(m5, hole, 5.3)));
     }
 
     // ADR-0256: a screw that is not in the Document is refused.

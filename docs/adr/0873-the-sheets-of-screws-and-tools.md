@@ -1,13 +1,13 @@
 ---
 id: 0873
 title: The library has the sheets of the screws, nuts, washers, inserts and hexagon keys
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-27
 supersedes: []
 superseded-by: []
 amends: ['0604']
-amended-by: []
+amended-by: ['0875']
 enforced-by: Design.Tests/Data/FastenerSheetTests.cs
 notes: Row B11.2, TASK-1731. Two new families of data sheets. No new field, no new code and no change of an old project.
 ---
@@ -37,6 +37,6 @@ Section 4.1 of `docs/design/sheets/vis-montage.md` gives the confirmed numbers, 
 
 ## Consequences
 
-- `ScrewTable` does not change. Row B11.3 replaces it.
-- A value that a person types with `SetDataValue` does not pass the rules of item 5.
+- `ScrewTable` did not change in this row. ADR-0875 replaces its sizes M3 to M6.
+- A value that a person types with `SetDataValue` does not pass the rules of item 5. The check of a screw runs them (ADR-0875 item 6).
 - The bearings, the pins, the wood screws, the screwdriver and the hand have no sheet.

@@ -55,9 +55,10 @@ public sealed class WireMotionTests
     [InlineData("free", 205, "good", "")]
     [InlineData("turning clamp first", 205, "good", "")]
     [InlineData("free", 190, "refused refused short", "0 0 10")]
-    [InlineData("free", 0, "depends depends bend", "0 44.1 49.5")]
+    [InlineData("free", 0, "depends depends bend", "0 28.8 192.2")]
     [InlineData("drawn too short", 0, "depends depends short", "-60 -60 26.8")]
-    [InlineData("bend 40", 205, "depends depends bend", "0 60 36.1")]
+    [InlineData("bend 40", 205, "good", "")]
+    [InlineData("bend 50", 205, "depends depends bend", "46.2 60 84")]
     [InlineData("clamp turned back", 205, "good", "")]
     [InlineData("locked", 170, "good", "")]
     [InlineData("full circle", 170, "refused refused short", "270 270 30")]
@@ -72,6 +73,10 @@ public sealed class WireMotionTests
     [InlineData("loose", 205, "not-verified not-verified joint-loose", "  ")]
     [InlineData("slider", 205, "not-verified not-verified joint-kind", "  ")]
     [InlineData("two joints", 205, "not-verified not-verified several-joints", "  ")]
+    // A quarter turn, at the end 100 mm apart with opposite directions. Arc, straight, arc is there 100 + (pi - 2) r long: 120 mm give 17.5 mm.
+    [InlineData("quarter turn", 120, "good", "")]
+    [InlineData("quarter turn", 95, "refused refused short", "90 90 5")]
+    [InlineData("quarter turn, bend 17.6", 120, "refused refused bend", "90 90 17.5")]
     public async Task Each_Scene_Has_Its_Word(string scene, double length, string words, string numbers)
     {
         double[][] points = scene switch
@@ -81,10 +86,11 @@ public sealed class WireMotionTests
             "drawn too short" => [[-110, 0, 0], [-100, 0, 0], [50, 86.6, 0], [55, 95.3, 0]],
             "locked" or "full circle" => [[-110, 0, 0], [-100, 0, 0], [0, 100, 0], [0, 110, 0]],
             "clamp turned back" => [[-110, 0, 0], [-100, 0, 0], [100, 0, 0], [108.7, -5, 0]],
+            "quarter turn" or "quarter turn, bend 17.6" => [[-30, -50, 0], [0, -50, 0], [50, 0, 0], [50, 30, 0]],
             _ => Line,
         };
-        var (lower, upper) = scene switch { "drawn too short" => (-60, 0), "locked" => (0, 0), "full circle" => (-180, 180), _ => (0, 60) };
-        var arm = await Arm.Of(points, 2, lower, upper, values: scene switch { "no diameter" => "", "out of the plane" => Known + ", twistMax 100 deg/m", _ => Known }, radius: scene == "bend 40" ? "40" : null,
+        var (lower, upper) = scene switch { "drawn too short" => (-60, 0), "locked" => (0, 0), "full circle" => (-180, 180), "quarter turn" or "quarter turn, bend 17.6" => (0, 90), _ => (0, 60) };
+        var arm = await Arm.Of(points, 2, lower, upper, values: scene switch { "no diameter" => "", "out of the plane" => Known + ", twistMax 100 deg/m", _ => Known }, radius: scene switch { "bend 40" => "40", "bend 50" => "50", "quarter turn, bend 17.6" => "17.6", _ => null },
             kind: scene == "slider" ? JointRecord.Slider : JointRecord.Pivot, isTurningFirst: scene == "turning clamp first");
         var project = arm.Project;
         Guid? named = null;

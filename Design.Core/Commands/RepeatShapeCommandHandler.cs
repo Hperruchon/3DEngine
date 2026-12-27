@@ -122,7 +122,7 @@ public sealed class RepeatShapeCommandHandler : ICommandHandler, ICommandEncoder
         if (operand is null)
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{repeat.BodyId}' exists in the Document.");
         if (!operand.HasExactSolid())
-            return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{operand.Handle.Id}' is a mesh body of an STL file: it has triangles, and no face with a name.");
+            return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{operand.Handle.Id}' is {operand.MeshName()}: it has triangles, and no face with a name.");
         if (operand.OwnFault() is { } broken)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {broken.Code}, so its solid comes from an earlier state and it takes no ribs.");
         var (local, reason) = KernelProjection.OfRecord(document, operand, local: true);

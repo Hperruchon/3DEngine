@@ -46,11 +46,19 @@ internal static class ShapeStepList
     // The step of a command, or null for a command that makes no shape, and for no command.
     // ADR-0609 item 3: a step that a RemoveFeature takes out has no line of its own: its command is in no log.
     public static ShapeStep? Of(Command? command)
-        => command is RemovedFeature removed ? new RemovedStep(removed) : command is not null && ByCommand.TryGetValue(command.GetType(), out var line) ? line.Make(command) : null;
+        => command is RemovedFeature removed ? new RemovedStep(removed) : command is FreedBase free ? new FreedStep(free) : command is not null && ByCommand.TryGetValue(command.GetType(), out var line) ? line.Make(command) : null;
 
     // ADR-0245 item 3 and ADR-0609 item 1: the step that the command changes or takes out, or null.
     public static Guid? EditTarget(Command command)
-        => command is RemoveFeatureCommand remove ? remove.FeatureId : BySize.TryGetValue(command.GetType(), out var line) ? line.Target!(command) : null;
+        => command switch
+        {
+            RemoveFeatureCommand remove => remove.FeatureId,
+            FreeBaseCommand free => free.FeatureId,
+            UnfreeBaseCommand unfree => unfree.FeatureId,
+            MoveCagePointsCommand move => move.FeatureId,
+            SetCageCreaseCommand crease => crease.FeatureId,
+            _ => BySize.TryGetValue(command.GetType(), out var line) ? line.Target!(command) : null,
+        };
 
     private static Line Of<T>(Func<T, ShapeStep> make)
         where T : Command

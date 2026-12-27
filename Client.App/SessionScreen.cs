@@ -874,6 +874,7 @@ public sealed class SessionScreen : IDisposable
         _renderer.Section = _ui.Pieces.SectionControls.Section?.Cut;
         // ADR-0317 item 5: the light in the hand of the person.
         _renderer.Light = _ui.Pieces.CameraAndLight.Light;
+        (_renderer.PartColours, _renderer.SelectedSolid) = _ui.Pieces.Colours;
         // Finding V86 of the codebase review of 2026-11-05 (b) (TASK-0191): the far plane holds the live images too.
         _renderer.Update(scene, Camera, (float)extent.width / extent.height, images);
 
@@ -1199,6 +1200,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowTongue(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowCameraLight(version);
+        _dispatch.ShowColours(version);
         _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);
         // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
         var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);

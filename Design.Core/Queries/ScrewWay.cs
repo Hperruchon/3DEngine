@@ -15,7 +15,7 @@ internal static class ScrewWay
     private const double Touch = CheckToolAccessQueryHandler.Touch;
 
     // One screw: its place, or the reason why it has none, and the space of its head and of its shank there.
-    internal sealed record Space(Guid Id, ScrewPlace.Place? Place, string? Fault, AxisCylinder? Head, AxisCylinder? Shank)
+    internal sealed record Space(Guid Id, ScrewPlace.Place? Place, string? Fault, AxisCylinder? Head, AxisCylinder? Shank, ScrewSizes Sizes)
     {
         public bool CanMeet(AxisCylinder? other) => other is { } way && Head is { } head && Shank is { } shank && (ToolWay.CanMeet(way, head) || ToolWay.CanMeet(way, shank));
     }
@@ -30,17 +30,18 @@ internal static class ScrewWay
             var (place, fault) = GroupResults.Body(document, screw.BodyId) is { } body
                 ? ScrewPlace.Of(document, body, screw.Hole, screw.Seat)
                 : (null, $"No live body continues the body '{screw.BodyId}' of the screw.");
+            var sizes = ScrewSizes.Of(document, screw);
             if (place is null)
             {
-                spaces.Add(new Space(screw.Id, null, fault, null, null));
+                spaces.Add(new Space(screw.Id, null, fault, null, null, sizes));
                 continue;
             }
 
-            var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
+            var head = sizes.Head;
             var (o, n) = (place.Frame.Origin, place.Frame.Normal);
             var (from, to) = screw.Head == ScrewRecord.Countersunk ? (0, head.Height) : (-head.Height, 0.0);
             var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), from + Touch, to - Touch, (head.Diameter / 2) - Touch);
-            spaces.Add(new Space(screw.Id, place, null, axis, axis with { To = screw.Length - Touch, Radius = (ScrewTable.SizeOf(screw.Size)!.Diameter / 2) - Touch }));
+            spaces.Add(new Space(screw.Id, place, null, axis, axis with { To = sizes.Longest - Touch, Radius = (ScrewTable.SizeOf(screw.Size)!.Diameter / 2) - Touch }, sizes));
         }
 
         return spaces;

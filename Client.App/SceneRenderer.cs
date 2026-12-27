@@ -30,6 +30,12 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     private readonly FrameClock _clock;
 
     // The direction and the force of the light. Pace says when the shadow waits on a slow card; with none it always shows.
+    // Row B18.3: the colour of each part in the view « Couleurs », or null while the view is off.
+    public Func<string, System.Numerics.Vector4?>? PartColours { get; set; }
+
+    // True while the person chooses a colour: the selected part shows its true colour, and only its outline is the sign.
+    public bool SelectedSolid { get; set; }
+
     public SunLight Light { get; set; } = SunLight.Work;
 
     public ShadowPace? Pace { get; set; }
@@ -387,9 +393,17 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         {
             // ADR-0187 item 9 (TASK-0470): while a preview shows, the colour of the selection is the accent.
             var (edge, fill) = ProposalPreview is null ? (SelectedEdgeColour, SelectedFill) : (PreviewSelectedEdgeColour, PreviewSelectedFill);
-            _depthWriter.Execute(commandBuffer, extent, _selected, _meshes, projection);
-            _highlighter.Execute(commandBuffer, extent, _selected, _meshes, projection, fill);
-            _hiddenEdges.Execute(commandBuffer, extent, _selected, _meshes, projection, edge, SelectedEdgeHalfWidth, HiddenDash);
+            if (SelectedSolid)
+            {
+                _sun.DrawParts(commandBuffer, extent, _selected, _meshes, projection);
+            }
+            else
+            {
+                _depthWriter.Execute(commandBuffer, extent, _selected, _meshes, projection);
+                _highlighter.Execute(commandBuffer, extent, _selected, _meshes, projection, fill);
+                _hiddenEdges.Execute(commandBuffer, extent, _selected, _meshes, projection, edge, SelectedEdgeHalfWidth, HiddenDash);
+            }
+
             _edges.Execute(commandBuffer, extent, _selected, _meshes, projection, edge, SelectedEdgeHalfWidth, 0f);
         }
 
@@ -434,7 +448,7 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         foreach (var drawn in _drawList.Records)
         {
             // Row B18.2: the colour of the part, also on its kept part and its cap.
-            var record = drawn with { Fill = _bodies.Fill(drawn.MeshId) };
+            var record = drawn with { Fill = PartColours is { } view ? view(drawn.MeshId) : _bodies.Fill(drawn.MeshId) };
             // Row S8.11: the bent shape takes the place of its part. A part that is hidden has no record, and its bent shape does not show either.
             if (record.MeshId == bent)
             {

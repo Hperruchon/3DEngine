@@ -137,6 +137,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                     commands.AddRange([(_texts.Get("tool.hole"), () => actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => actions.Add(new RepeatAction(body.Id))), (_texts.Get("tool.round"), () => actions.Add(new RoundAction(body.Id))), (_texts.Get("tool.tongue"), () => actions.Add(new TongueAction(body.Id))), (_texts.Get("tool.hollow"), () => actions.Add(new HollowAction(body.Id))), (_texts.Get("tool.lid"), () => actions.Add(new LidAction(body.Id)))]);
                 if (LidInDraw)
                     commands.Add((SpaceTools.LidInDraw, () => actions.Add(new LidAction(body.Id))));
+                commands.Add((_texts.Get("tool.colour"), () => actions.Add(new ColourAction())));
                 if (!PlaceControls.Mesh(body) && bodies.Any(other => other.Id != body.Id && other.Visible && !PlaceControls.Mesh(other)))
                     commands.Add((_texts.Get("tool.join"), () => actions.Add(new JoinAction(body.Id))));
                 if (pieces.PlaceControls.Chooses(body.Id))
@@ -215,7 +216,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
         if (View is not null)
             bars.Add(("Lines", () => pieces.LinePaper.On = !pieces.LinePaper.On));
         if (bodies.Count > 0 && !SketchActive)
-            bars.AddRange([("Section", () => pieces.SectionControls.UseSection(SectionControls.SectionLabel)), ("Joints", () => pieces.AssemblyMarks.Shown = !pieces.AssemblyMarks.Shown), ("Camera light", () => actions.Add(new CameraLightAction()))]);
+            bars.AddRange([("Section", () => pieces.SectionControls.UseSection(SectionControls.SectionLabel)), ("Joints", () => pieces.AssemblyMarks.Shown = !pieces.AssemblyMarks.Shown), ("Colours", () => pieces.PartPalette.Shown = !pieces.PartPalette.Shown), ("Camera light", () => actions.Add(new CameraLightAction()))]);
         if (pieces.SectionControls.Section is not null)
             bars.AddRange([("Section plane", () => pieces.SectionControls.UseSection(SectionControls.SectionPlaneLabel)), ("Section offset", () => pieces.SectionControls.UseSection(SectionControls.SectionOffsetLabel)), ("Section flip", () => pieces.SectionControls.UseSection(SectionControls.SectionFlipLabel))]);
         if (pieces.DrawingPage.HasSheet)
@@ -228,7 +229,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
     {
         string?[] on =
         [
-            Dimensions ? DimensionsLabel : null, HiddenToo ? HiddenTooLabel : null, pieces.AssemblyMarks.Shown ? "Joints" : null, pieces.LinePaper.On ? "Lines" : null,
+            Dimensions ? DimensionsLabel : null, HiddenToo ? HiddenTooLabel : null, pieces.AssemblyMarks.Shown ? "Joints" : null, pieces.PartPalette.Shown ? "Colours" : null, pieces.LinePaper.On ? "Lines" : null,
             pieces.SectionControls.Section is null ? null : "Section", page ? "Sheet page" : null, pieces.CameraAndLight.Open ? "Camera light" : null, Focus is null ? null : FocusLabel,
             FlatViews.First(flat => flat.View == View).Label, pieces.StartSheet.InHand ? "Rectangle" : null, .. pieces.SketchControls.On,
         ];

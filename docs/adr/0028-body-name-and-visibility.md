@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0012', '0021']
-amended-by: ['0037', '0049', '0297']
+amended-by: ['0037', '0049', '0297', '0879']
 enforced-by: Design.Tests/Commands/BodyNameAndVisibilityTests.cs (TASK-0085 creates it)
 ---
 
