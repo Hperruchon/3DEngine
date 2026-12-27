@@ -1,6 +1,7 @@
 using System.Numerics;
 using Client.App.Ui;
 using Design.Contracts.Joints;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Values;
 
@@ -23,7 +24,7 @@ internal sealed partial class WindowDispatch
         _wireJoints = _host.Session.Query<JointsInfo>(new GetJointsQuery()).GetAwaiter().GetResult().Result;
         _wireTransmissions = _host.Session.Query<TransmissionsInfo>(new GetTransmissionsQuery()).GetAwaiter().GetResult().Result;
         tool.Rest();
-        tool.TravelOf = id => JointOf(id) is { Kind: JointRecord.Pivot, Limits: { } limits } && Turned(TurnHandle.Degrees(limits.Upper) - TurnHandle.Degrees(limits.Lower)) is > 0 and var sweep
+        tool.TravelOf = id => JointOf(id) is { Limits: { } limits } joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) && Turned(TurnHandle.Degrees(limits.Upper) - TurnHandle.Degrees(limits.Lower)) is > 0 and var sweep
             ? (TurnHandle.Degrees(limits.Lower), sweep) : null;
     }
 

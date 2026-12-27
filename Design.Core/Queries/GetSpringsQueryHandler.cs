@@ -34,7 +34,7 @@ public sealed class GetSpringsQueryHandler : IQueryHandler
     {
         var joint = JointResults.Find(document, spring.JointId)!;
         var values = DataValues.InEffect(DataSheetResults.Find(document, spring.SheetId)!);
-        var stiffness = MechanicsValues.Known(values, joint.Kind == JointRecord.Pivot ? "turnStiffness" : "stiffness");
+        var stiffness = MechanicsValues.Known(values, JointKinds.Of(joint.Kind, @fixed: "stiffness", pivot: "turnStiffness", slider: "stiffness", planar: "stiffness"));
         List<string> missing = [];
         if (stiffness is null)
             missing.Add(MechanicsWords.NoStiffness);

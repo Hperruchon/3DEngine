@@ -106,9 +106,11 @@ internal sealed class MachineTree
     internal static (JointKind Kind, double Now, double Low, double High) Values(JointRecord joint)
     {
         var (value, limits) = (joint.Value, joint.Limits);
-        if (joint.Kind == JointRecord.Slider)
+        // A planar joint counts as fixed here, and MachineReader says so (CountedAsFixed).
+        var kind = JointKinds.Of(joint.Kind, @fixed: JointKind.Fixed, pivot: JointKind.Pivot, slider: JointKind.Slider, planar: JointKind.Fixed);
+        if (kind == JointKind.Slider)
             return (JointKind.Slider, value.Distance / 1000, limits?.Lower.Distance / 1000 ?? double.NegativeInfinity, limits?.Upper.Distance / 1000 ?? double.PositiveInfinity);
-        if (joint.Kind != JointRecord.Pivot)
+        if (kind == JointKind.Fixed)
             return (JointKind.Fixed, 0, 0, 0);
         if (limits is null)
             return (JointKind.Pivot, Half(value), double.NegativeInfinity, double.PositiveInfinity);

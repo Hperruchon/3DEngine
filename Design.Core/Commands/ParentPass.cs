@@ -48,15 +48,15 @@ internal static class ParentPass
             return new Placed(at, [(first, Places)], false, 0, 0);
 
         // Item 1: a later parent is planar. A record that breaks the rule is a fault of the engine; it places nothing and fails.
-        var planar = parents.Where(joint => joint.Kind == JointRecord.Planar).ToList();
-        if (first.Kind == JointRecord.Planar)
+        var planar = parents.Where(joint => JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true)).ToList();
+        if (JointKinds.Of(first.Kind, @fixed: false, pivot: false, slider: false, planar: true))
         {
             var result = PlanarForms.Place(at, [.. planar.Select(joint => Face(joint, placementOf(joint.ParentBodyId)))]);
             var roles = parents.Select(joint => (joint, planar.IndexOf(joint) is var k and >= 0 ? Name(result.Roles[k]) : Fails)).ToList();
             return new Placed(result.Placement, roles, true, result.FreeTurns, result.FreeMoves);
         }
 
-        var checks = parents.Skip(1).Select(joint => (joint, joint.Kind == JointRecord.Planar && PlanarForms.Holds(at, Face(joint, placementOf(joint.ParentBodyId))) ? Holds : Fails));
+        var checks = parents.Skip(1).Select(joint => (joint, planar.Contains(joint) && PlanarForms.Holds(at, Face(joint, placementOf(joint.ParentBodyId))) ? Holds : Fails));
         return new Placed(at, [(first, Places), .. checks], false, 0, 0);
     }
 

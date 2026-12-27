@@ -103,7 +103,7 @@ internal static class MechanicsResults
             return (null, JointResults.NotFound(drivenId));
         if (!Moves(driven))
             return (null, Invalid($"The driven joint '{drivenId}' is '{driven.Kind}', and a transmission moves a pivot or a slider"));
-        if (driver != driven && driver.Kind != JointRecord.Pivot)
+        if (driver != driven && !JointKinds.Of(driver.Kind, @fixed: false, pivot: true, slider: false, planar: false))
             return (null, Invalid($"The driver joint '{driverId}' is '{driver.Kind}', and the ratio and the lead count its turns, so it is a pivot"));
         if (NumberFault(driven.Kind, ratioTop, ratioBottom, lead) is { } number)
             return (null, Invalid(number));
@@ -126,7 +126,7 @@ internal static class MechanicsResults
 
     private static string? NumberFault(string driven, string? ratioTop, string? ratioBottom, string? lead)
     {
-        if (driven == JointRecord.Slider)
+        if (JointKinds.Of(driven, @fixed: false, pivot: false, slider: true, planar: false))
             return ratioTop is not null || ratioBottom is not null || !IsNumber(lead) ? "A driven slider takes a lead that is a decimal number and not 0, in mm for each turn, and no ratio" : null;
         return lead is not null || !IsNumber(ratioTop) || !IsNumber(ratioBottom) || ratioBottom!.StartsWith('-')
             ? "A driven pivot takes a ratio top that is a decimal number and not 0, a ratio bottom above 0, and no lead"
@@ -135,7 +135,7 @@ internal static class MechanicsResults
 
     private static bool IsNumber(string? text) => text is not null && DecimalText.Read(text) is { Shortest: not "0" };
 
-    private static bool Moves(JointRecord joint) => joint.Kind is JointRecord.Pivot or JointRecord.Slider;
+    private static bool Moves(JointRecord joint) => JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false);
 
     private static CommandHandlerResult Invalid(string message) => Failure(DiagnosticCodes.TransmissionInvalid, message + " (ADR-0807 item 3).");
 

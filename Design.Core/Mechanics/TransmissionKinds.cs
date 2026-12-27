@@ -1,6 +1,7 @@
 using System.Globalization;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
+using Design.Core.Commands;
 using Design.Mechanics.Motors;
 
 namespace Design.Core.Mechanics;
@@ -18,12 +19,7 @@ public static class TransmissionKinds
     public sealed record Numbers(string? Top, string? Bottom, string? Lead);
 
     // The kinds for a joint: a slider needs a kind that pushes, and a pivot one that turns.
-    public static IReadOnlyList<string> For(string joint) => joint switch
-    {
-        JointRecord.Slider => [Screw, Rack],
-        JointRecord.Pivot => [Gear, Worm, Belt],
-        _ => [],
-    };
+    public static IReadOnlyList<string> For(string joint) => JointKinds.Of<IReadOnlyList<string>>(joint, @fixed: [], pivot: [Gear, Worm, Belt], slider: [Screw, Rack], planar: []);
 
     private static bool HasTwoSizes(string kind) => kind is Worm or Gear or Belt;
 

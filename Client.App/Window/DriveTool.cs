@@ -1,3 +1,4 @@
+using Design.Core.Commands;
 using ImGuiNET;
 using System.Numerics;
 using Client.Core.Numeric;
@@ -51,7 +52,7 @@ internal sealed class DriveTool(WindowTexts texts)
 
     public State Shown { get; private set; } = new(true, false, null, null, null, [], [], []);
 
-    private bool Turns => Shown.Joint?.Kind == JointRecord.Pivot;
+    private bool Turns => Shown.Joint is { } joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false);
 
     public void Toggle(string command)
     {

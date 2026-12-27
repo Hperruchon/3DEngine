@@ -1,6 +1,7 @@
 using System.Globalization;
 using Client.App.Ui;
 using Design.Contracts.Joints;
+using Design.Core.Commands;
 using Design.Core.Queries;
 
 namespace Client.App;
@@ -30,13 +31,7 @@ internal static class ConstraintCard
         {
             if (joints.FirstOrDefault(joint => joint.Id == constraint.JointId) is not { } joint)
                 continue;
-            var kind = texts.Get(joint.Kind switch
-            {
-                JointRecord.Pivot => "status.pivot",
-                JointRecord.Slider => "status.slider",
-                JointRecord.Planar => "status.planar",
-                _ => "status.fixed-joint",
-            });
+            var kind = texts.Get(JointKinds.Of(joint.Kind, @fixed: "status.fixed-joint", pivot: "status.pivot", slider: "status.slider", planar: "status.planar"));
             var state = texts.Get(constraint.State switch
             {
                 ConstraintStates.Fails => "status.fails",

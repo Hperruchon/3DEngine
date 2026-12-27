@@ -1,5 +1,6 @@
 using Design.Contracts.Groups;
 using Design.Contracts.Joints;
+using Design.Core.Commands;
 using Design.Core.Queries;
 
 namespace Client.App;
@@ -130,13 +131,7 @@ internal static class ConstraintTree
         var seen = new HashSet<Guid>();
         for (var at = body; seen.Add(at) && TurnHandle.HolderOf(joints, bodies, at) is { } joint; at = joint.ParentBodyId)
         {
-            (moves, turns) = joint.Kind switch
-            {
-                JointRecord.Pivot => (moves, turns + 1),
-                JointRecord.Slider => (moves + 1, turns),
-                JointRecord.Planar => (moves + 2, turns + 1),
-                _ => (moves, turns),
-            };
+            (moves, turns) = JointKinds.Of(joint.Kind, @fixed: (moves, turns), pivot: (moves, turns + 1), slider: (moves + 1, turns), planar: (moves + 2, turns + 1));
         }
 
         return (moves, turns);

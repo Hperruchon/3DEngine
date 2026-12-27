@@ -188,7 +188,7 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
         if (!JointRecord.Kinds.Contains(add.Kind))
             return Task.FromResult(JointResults.Invalid($"The kind '{add.Kind}' is not a kind of a joint: fixed, pivot, slider or planar (ADR-0193 item 1, ADR-0231 item 1)."));
         // ADR-0231 item 1: the alignment of a planar joint.
-        if (add.Alignment is { } alignment && (!JointRecord.Alignments.Contains(alignment) || add.Kind != JointRecord.Planar))
+        if (add.Alignment is { } alignment && (!JointRecord.Alignments.Contains(alignment) || !JointKinds.Of(add.Kind, @fixed: false, pivot: false, slider: false, planar: true)))
             return Task.FromResult(JointResults.Invalid($"The alignment '{alignment}' is not taken: a planar joint takes \"opposite\" or \"same\", and another kind takes none (ADR-0231 item 1)."));
 
         if (add.State is { } state && !JointRecord.States.Contains(state))
@@ -220,7 +220,7 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             new MeshPoints(add.ChildMesh, [add.ChildX1, add.ChildY1, add.ChildZ1, add.ChildX2, add.ChildY2, add.ChildZ2, add.ChildX3, add.ChildY3, add.ChildZ3]));
         if (childRefusal is not null)
             return Task.FromResult(childRefusal);
-        if (add.Kind == JointRecord.Planar)
+        if (JointKinds.Of(add.Kind, @fixed: false, pivot: false, slider: false, planar: true))
             return Planar(document, add, parent, child, parentConnector!, childConnector!);
 
         var (value, valueRefusal) = JointResults.Value(add.Kind, "value", add.Cos, add.Sin, add.Distance);

@@ -3,6 +3,7 @@ using Client.Core.Numeric;
 using Client.Core.Sketching;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
+using Design.Core.Commands;
 using Design.Core.Queries;
 
 namespace Client.App.Ui;
@@ -142,7 +143,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 else if (!pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 // Row S3.7: the drives of a joint that moves one way.
-                if (pieces.JointControls.Joint is { Kind: JointRecord.Pivot or JointRecord.Slider })
+                if (pieces.JointControls.Joint is { } held && JointKinds.Of(held.Kind, @fixed: false, pivot: true, slider: true, planar: false))
                 {
                     commands.Add((_texts.Get("tool.motor"), () => Drive("motor")));
                     commands.Add((_texts.Get("tool.spring"), () => Drive("spring")));

@@ -68,7 +68,7 @@ internal static class MachineDrives
             var read = new Values(entry.Values);
             if (placeOf(spring.JointId) is { } joint)
             {
-                var turns = JointResults.Find(document, spring.JointId)!.Kind == JointRecord.Pivot;
+                var turns = JointKinds.Of(JointResults.Find(document, spring.JointId)!.Kind, @fixed: false, pivot: true, slider: false, planar: false);
                 springs.Add(new(spring.Id, joint, turns ? Number(spring.FreePlace, "deg", "deg") * SineCosine.Degree : Number(spring.FreePlace, "mm", "m"),
                     turns ? read.Of("turnStiffness", "N.m/rad") : read.Of("stiffness", "N/m"),
                     turns ? read.Of("turnDamping", "N.m.s/rad", NoDamping) : read.Of("damping", "N.s/m", NoDamping),

@@ -161,7 +161,7 @@ internal static class JointTree
             JointRecord.Pivot => Turn(value.Cos, value.Sin),
             JointRecord.Slider => new BodyPlacement(1, 0, 0, 0, 0, 0, value.Distance),
             JointRecord.Planar => Turn(value.Cos, value.Sin) with { Dx = value.U, Dy = value.V, Dz = value.Distance },
-            _ => throw new ArgumentException($"The kind '{kind}' is not a kind of a joint.", nameof(kind)),
+            _ => throw JointKinds.Unknown(kind),
         };
     }
 
@@ -348,13 +348,12 @@ internal static class JointTree
     public static bool InLimits(string kind, JointValue value, JointLimits? limits)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (limits is null)
+        // ADR-0231 item 4: a planar joint takes no limits, so its record has none. A fixed joint has none too.
+        var turns = JointKinds.Of(kind, @fixed: (bool?)null, pivot: true, slider: false, planar: null);
+        if (limits is null || turns is null)
             return true;
-        if (kind == JointRecord.Slider)
+        if (turns is false)
             return value.Distance >= limits.Lower.Distance && value.Distance <= limits.Upper.Distance;
-        // ADR-0231 item 4: a planar joint takes no limits, so its record has none.
-        if (kind != JointRecord.Pivot)
-            return true;
         // Finding E253 of the second codebase review of 2026-11-28 (TASK-0488): the turn back by the lower limit and the order of
         // the two turns are exact. Until TASK-0488 they were doubles, so a value on a limit with another length, as (3, 4) for the
         // limit (0.6, 0.8), rounded to a small negative sine and to a whole turn, and a large pair could reach infinity.

@@ -44,7 +44,7 @@ internal sealed class WireMotion
         if (_sections.TrueForAll(one => one.Travel is null))
             return;
 
-        _hasOtherJoints = document.Joints.Count(joint => joint.Kind != JointRecord.Fixed) > 1;
+        _hasOtherJoints = document.Joints.Count(joint => !JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: false)) > 1;
         _thick = WireClearance.Together(document, path, _inputs).High;
         var sheets = WirePlan.Sheets(document, path);
         var typed = path.BendRadius is { } text ? ElectricSheet.Real(text) : null;
