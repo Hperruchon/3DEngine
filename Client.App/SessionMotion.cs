@@ -31,6 +31,9 @@ internal sealed class SessionMotion
 
     public Shown? Motion { get; private set; }
 
+    // A body holds the machine of this motion, so its weight is not on a floor.
+    public bool IsHeld => _known?.Motions.FirstOrDefault(motion => motion.Id == Motion?.Id) is { HeldBodyIds.Count: > 0 };
+
     // The name of the part that a motor or a joint moves, of a part of the wiring, or of a wire with its two ends, or null.
     public string? PartOf(Guid id)
     {

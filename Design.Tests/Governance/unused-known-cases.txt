@@ -77,8 +77,6 @@ Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.ShaderLibrary.Names
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S6.8
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.8
-Design.Mechanics.Motors.LimitSearch.Largest(double, System.Func<double, bool>) : used by row S4.4
-Design.Mechanics.Motors.Transmission.Then(Design.Mechanics.Motors.Transmission) : used by row S4.4
 Design.Mechanics.Solid.Buckling : used by row S8.14
 Design.Mechanics.Solid.SidePush : used by row S8.14
 Design.Mechanics.Solid.BucklingStudy.Dot(double[], double[]) : used by row S8.14

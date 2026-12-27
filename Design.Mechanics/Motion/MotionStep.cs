@@ -116,6 +116,9 @@ public sealed class MotionStep
     // In rad or in m. Our own sine refuses an angle a little above it.
     private const double LargestValue = 1e6;
 
+    // One vacuum for each step, so two steps with no medium have the same one (KeptEfforts).
+    private static readonly IMedium Nothing = new Vacuum();
+
     private readonly LinkedParts linked;
     private readonly JointSpring[] springs;
     private readonly IForceSource[] sources;
@@ -124,13 +127,15 @@ public sealed class MotionStep
     private readonly JointMotor?[] motorAt;
     private readonly bool hasMotors;
     private readonly ValueState ownState;
+    private readonly KeptEfforts? kept;
 
+    // Kept gives the efforts of the parts that a step with the same parts, springs, forces and orders already read.
     // With no medium, the machine is in the vacuum. A joint has at most one friction and one range. The friction of a joint with a motor is in its motor.
     public MotionStep(
         LinkedParts linked, IReadOnlyList<JointSpring> springs, IReadOnlyList<IForceSource> sources, IMedium? medium = null,
-        IReadOnlyList<JointFriction>? frictions = null, IReadOnlyList<JointRange>? ranges = null, IReadOnlyList<JointMotor>? motors = null)
+        IReadOnlyList<JointFriction>? frictions = null, IReadOnlyList<JointRange>? ranges = null, IReadOnlyList<JointMotor>? motors = null, KeptEfforts? kept = null)
     {
-        (this.linked, this.springs, this.sources, this.medium) = (linked, [.. springs], [.. sources], medium ?? new Vacuum());
+        (this.linked, this.springs, this.sources, this.medium) = (linked, [.. springs], [.. sources], medium ?? Nothing);
         if (springs.Any(spring => spring.Joint < 0 || spring.Joint >= linked.Moves.Count || !linked.Moves[spring.Joint]))
             throw new ArgumentException("A spring is on a joint that is not in the list, or on a fixed joint.", nameof(springs));
         if (!springs.All(spring => spring.Stiffness >= 0 && spring.Damping >= 0 && double.IsFinite(spring.Stiffness + spring.Damping + spring.Rest)))
@@ -142,6 +147,7 @@ public sealed class MotionStep
         limits = new(linked.Moves, [.. frictions ?? [], .. motors.Select(motor => new JointFriction(motor.Joint, motor.Side.Friction, motor.Side.Friction, motor.Status))], ranges ?? []);
         (motorAt, hasMotors) = ([.. linked.Moves.Select((_, joint) => motors.FirstOrDefault(motor => motor.Joint == joint))], motors.Count > 0);
         ownState = springs.Select(spring => spring.Status).Append(limits.Status).Min();
+        this.kept = kept?.IsOf(linked, this.springs, this.sources, this.medium, [.. motorAt.Select(motor => motor?.Order)]) == true ? kept : null;
     }
 
     // The energy of the motion at an instant, in J.
@@ -631,6 +637,19 @@ public sealed class MotionStep
     {
         weakest = ValueState.Unknown;
         fault = MotionFault.UnknownValue;
+        if ((kept?.At(time, inside) ?? Load(time, inside)) is not { } load)
+            return null;
+        kept?.Keep(time, inside, load);
+        weakest = load.Status < ownState ? load.Status : ownState;
+        if (weakest == ValueState.Unknown)
+            return null;
+        fault = null;
+        return [.. load.Motions.Select((motion, joint) => (motorAt[joint]?.Side.NeededEffort(load.Loads[joint], motion) ?? 0, motion))];
+    }
+
+    // What the parts ask from the joints when each one does what its order says.
+    private KeptEfforts.One? Load(double time, double inside)
+    {
         JointMotion?[] wanted = [.. motorAt.Select((motor, joint) => linked.Moves[joint] ? motor?.Order.Wanted(time, inside) : new JointMotion(0, 0, 0))];
         if (wanted.Contains(null) || sources.Any(source => source.StateSize > 0))
             return null;
@@ -638,13 +657,9 @@ public sealed class MotionStep
         var bodies = linked.Bodies(motions);
         var outside = new List<ForceRecord>();
         Evaluate(time, bodies, [], outside);
-        var acting = Acting(motions, bodies, outside, 0);
-        weakest = Weakest(acting.Needed);
-        if (weakest == ValueState.Unknown)
-            return null;
-        fault = null;
-        return [.. motions.Select((motion, joint) => (
-            motorAt[joint]?.Side.NeededEffort(acting.Needed[joint].Effort - acting.Springs[joint] - acting.Dampers[joint], motion) ?? 0, motion))];
+        var acting = Acting(motions, bodies, outside, 0, hasMatrix: false);
+        return new(motions, [.. acting.Needed.Select((force, joint) => force.Effort - acting.Springs[joint] - acting.Dampers[joint])],
+            acting.Needed.Where((_, joint) => linked.Moves[joint]).Select(force => force.Drive.Status).Append(ValueState.Standard).Min());
     }
 
     internal IReadOnlyList<JointMotor?> Motors => motorAt;
@@ -654,11 +669,12 @@ public sealed class MotionStep
     private sealed record Efforts(
         JointForce[] Needed, double[] Springs, double[] Dampers, double[] Outside, double[] Sizes, double[,] Matrix, double[,] SpringPart, double[,] DamperPart);
 
-    private Efforts Acting(JointMotion[] motions, BodyMotion[] bodies, List<ForceRecord> outside, double step)
+    // HasMatrix is false for a caller that reads no mass: the matrix then has only zeros, and a long chain of parts takes much less time.
+    private Efforts Acting(JointMotion[] motions, BodyMotion[] bodies, List<ForceRecord> outside, double step, bool hasMatrix = true)
     {
         var count = motions.Length;
         var all = new Efforts(linked.Forces(motions, outside), new double[count], new double[count], new double[count], new double[count],
-            linked.MassMatrix(bodies), new double[count, count], new double[count, count]);
+            hasMatrix ? linked.MassMatrix(bodies) : new double[count, count], new double[count, count], new double[count, count]);
         foreach (var (joint, stiffness, rest, damping, _) in springs)
         {
             var (push, brake) = (stiffness * (rest - motions[joint].Value), -damping * motions[joint].Speed);

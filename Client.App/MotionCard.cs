@@ -15,6 +15,7 @@ internal static partial class MotionCard
 {
     private const string Part = "part of the motor that the motion uses";
     private const string WeakPart = "part of the weakest motor that the motion uses";
+    private const string Rotor = "largest inertia of the rotor with which the weakest motor follows";
     private const string FirstWeak = "first instant at which the motion asks more than the weakest motor gives";
 
     // The start of the English reason of the calculation, and its plain words. The first line that agrees counts.
@@ -191,7 +192,7 @@ internal static partial class MotionCard
         List<(string Label, WindowAction Action)> foot = Buttons(fresh.Verdict, fresh.Result.Answer, motion.BodyOf, texts);
         if (WalkCard.Has(fresh.Result.Answer) && !kept.Any(one => one.Inputs == fresh.Result.Inputs))
             foot.Add((texts.Get(kept.Count < MotionChecks.MostKept ? "walk.keep" : "walk.replace"), new KeepRunAction()));
-        return Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept) with { Foot = foot };
+        return Of(title, fresh.Verdict, fresh.Result.Answer, motion.PartOf, texts, kept, motion.IsHeld) with { Foot = foot };
     }
 
     // « Voir » goes to the instant and to the part of the line that gives the word, and « Corriger » looks for a change that passes. A good motion needs neither.
@@ -219,8 +220,8 @@ internal static partial class MotionCard
 
     internal static string WordOf(Verdict word) => word switch { Verdict.Good => "motion.word-good", Verdict.Refused => "motion.word-refused", Verdict.Depends => "motion.word-depends", _ => "motion.word-not-verified" };
 
-    // PartOf gives the name of the part that a motor or a joint moves.
-    internal static AnswerCard.Answer Of(string title, Verdict word, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts, IReadOnlyList<CalculationResult>? kept = null)
+    // PartOf gives the name of the part that a motor or a joint moves. IsHeld says that a body holds the machine.
+    internal static AnswerCard.Answer Of(string title, Verdict word, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts, IReadOnlyList<CalculationResult>? kept = null, bool isHeld = false)
     {
         var lines = Sorted(word, answer).ToList();
         var worst = Worst(word, answer);
@@ -235,6 +236,14 @@ internal static partial class MotionCard
         if (word == Verdict.Refused && worst is not null && Value(worst, FirstWeak) is { } from)
             sentence += " " + BendingCard.With(texts.Get("motion.from"), BendingCard.Number(Math.Floor(Math.Max(0, from) * 100) / 100, "0.##"));
 
+        // The sheet of a motor in the window has the inertia in kg.mm2. Three digits, down.
+        if (word == Verdict.NotVerified && worst is not null && lines.FirstOrDefault(line => Who(line, partOf, texts) == Who(worst, partOf, texts) && Value(line, Rotor) is > 0) is { } open)
+        {
+            var inertia = Value(open, Rotor)!.Value * 1e6;
+            var scale = Math.Pow(10, 2 - Math.Floor(Math.Log10(inertia)));
+            sentence += " " + BendingCard.With(texts.Get("motion.rotor"), BendingCard.Number(Math.Floor(inertia * scale) / scale, "0.########"));
+        }
+
         // One line of the circuit always shows its numbers: the worst word first, then the line that uses the most of its limit.
         var circuit = lines.Where(line => Use(line) is not null).OrderBy(line => line.Verdict switch { Verdict.Refused => 0, Verdict.Depends => 1, Verdict.NotVerified => 2, _ => 3 }).ThenByDescending(Use).FirstOrDefault();
         var rows = lines.Where(line => line != worst || line == circuit).OrderBy(line => line != circuit).Select(line => new AnswerCard.Row(Line(line, partOf, texts), line.Verdict == Verdict.Refused)).Distinct().ToList();
@@ -243,7 +252,9 @@ internal static partial class MotionCard
         var most = AnswerCard.MostRows - 1 - walk.Count;
         if (rows.Count > most)
             rows = [.. rows.Take(most - 1), new(BendingCard.With(texts.Get("motion.more"), rows.Count - most + 1), rows.Skip(most - 1).Any(row => row.Fails))];
-        rows.Add(new(NotCounted(answer.NotCounted, texts), false));
+        // A held machine with no floor has no line of the floor, so the card says it.
+        var hangs = isHeld && answer.Lines.All(line => Known(Names, line.Name) != "motion.of-floor");
+        rows.Add(new((hangs ? texts.Get("motion.held") + " " : string.Empty) + NotCounted(answer.NotCounted, texts), false));
         return new(title, sentence, [.. walk, .. rows]);
     }
 

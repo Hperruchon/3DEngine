@@ -43,6 +43,17 @@ public sealed class MotionCardTests
             Assert.StartsWith(row, card.Rows[0].Text);
     });
 
+    // A held machine with no floor says it. With a line of the floor, this line says what the floor does.
+    [Theory]
+    [InlineData("motor J", true, true)]
+    [InlineData("motor J", false, false)]
+    [InlineData("floor", true, false)]
+    public void The_Card_Says_What_Holds_The_Machine(string line, bool isHeld, bool says) => TestLanguage.In("fr", () =>
+    {
+        var card = MotionCard.Of("Mouvement", Verdict.Good, new([new(line.Replace("J", Joint), Verdict.Good, null, [])]), _ => "Roue", WindowTexts.Of(CultureInfo.GetCultureInfo("fr")), null, isHeld);
+        Assert.Equal(says, card.Rows[^1].Text.StartsWith("Tenu par son socle, sans toucher le sol. " + NotCounted, StringComparison.Ordinal));
+    });
+
     // The four sizes. The project does not change, the card stays in the window, and it hides neither a part on its way nor the bar.
     [Theory]
     [MemberData(nameof(Sizes))]

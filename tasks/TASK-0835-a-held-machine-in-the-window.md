@@ -10,12 +10,18 @@ writes:
   create:
     - tasks/TASK-0835-a-held-machine-in-the-window.md
     - Client.App.Tests/HeldMachineTests.cs
+    - Design.Mechanics/Motion/KeptEfforts.cs
   modify:
     - Client.App/MotionCard.cs
+    - Client.App/SessionMotion.cs
     - Client.App/Texts/fr.json
     - Client.App/Texts/en.json
     - Client.App.Tests/MotionCardTests.cs
     - Design.Core/Mechanics/MotionCheck.cs
+    - Design.Core/Queries/CheckMotionQueryHandler.cs
+    - Design.Mechanics/Motion/MotionStep.cs
+    - Design.Mechanics/Motors/LimitSearch.cs
+    - Design.Mechanics/Motors/MotorLoad.cs
     - Design.Mechanics/Motors/Transmission.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/MotorTests.cs
@@ -54,3 +60,7 @@ It says that the base holds the machine and that no part touches the floor.
 ## Progress
 
 - 2026-12-27 · Branch opened.
+- 2026-12-27 · `Transmission.Then` leaves: no project can put two transmissions in line, and the check says "several transmissions". Git keeps it.
+- 2026-12-27 · The check of a machine with 6 motors took more than 60 s. Each load run looked at the peaks of each motor and made a mass matrix that nobody read.
+  A run now looks at one motor, and it keeps the efforts of the parts for the next run (`KeptEfforts`). The last digits of a kept result can change, so the method has the number 9.
+- 2026-12-27 · The planted error "orders not compared" was not found at first: each step had its own vacuum, so nothing was kept between two steps. Corrected, and both planted errors are found.

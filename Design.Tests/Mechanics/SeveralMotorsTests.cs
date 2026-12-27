@@ -1,5 +1,6 @@
 using Design.Contracts.Joints;
 using Design.Core.Commands;
+using Design.Core.Mechanics;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Values;
@@ -13,10 +14,10 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
     private static string Value(string key, string value, string unit, bool withVolts = false) => MotorRecordTests.Value(key, value, unit, withVolts ? "7.4 V" : null);
 
     // The servo of the case MOT-25 at 7.4 V, with the friction and the inertia of the rotor that the case gives.
-    private static string[] Servo() =>
+    private static string[] Servo(string mostFriction = "0.05", bool hasRotor = true) =>
     [
         Value("stallTorque", "1.912", "N.m", true), Value("stallAmps", "2.5", "A", true), Value("freeSpeed", "312.5", "deg/s", true), Value("freeAmps", "0.15", "A", true), Value("ratedTorque", "0.490", "N.m", true),
-        Value("rotorInertia", "0.022", "kg.m2"), Value("gearRatio", "1", "1"), Value("holdFriction", "0.05", "N.m"), Value("slideFriction", "0.05", "N.m"), Value("play", "0.001", "deg"), Value("gearLimit", "100", "N.m"),
+        .. hasRotor ? [Value("rotorInertia", "0.022", "kg.m2")] : Array.Empty<string>(), Value("gearRatio", "1", "1"), Value("holdFriction", mostFriction, "N.m"), Value("slideFriction", mostFriction, "N.m"), Value("play", "0.001", "deg"), Value("gearLimit", "100", "N.m"),
     ];
 
     private static string Gears(string limit) => limit.Split('/') is { Length: 2 } sides
@@ -26,7 +27,8 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
 
     // The leg of the case MOT-25 hangs from a trunk: two bars of 100 x 20 x 20 mm, and a cube of 2 mm for the servo, which is a point in the case. The two pivots turn about +y.
     // The first half of one step is enough: the three steps are equal, and the largest effort of each motor is in the first half.
-    private static async Task<Leg> Build()
+    // Time is the time of the three steps, in s.
+    private static async Task<Leg> Build(decimal time = 2.4m, string[]? sheet = null)
     {
         var project = new MachineReaderTests.Project();
         var trunk = await project.Box((-10, -10, 190), (20, 20, 20));
@@ -36,16 +38,17 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
         var hip = await project.Join(JointRecord.Pivot, trunk, "+y", thigh);
         await project.Join(JointRecord.Fixed, thigh, "-z", servo);
         var knee = await project.Join(JointRecord.Pivot, servo, "+y", shin);
-        async Task<Guid> Motor(Guid joint) => await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", Servo()), JointId = joint }, "motorId");
+        async Task<Guid> Motor(Guid joint) => await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", sheet ?? Servo()), JointId = joint }, "motorId");
         var (hipMotor, kneeMotor) = (await Motor(hip), await Motor(knee));
-        return new(project, hipMotor, kneeMotor, await project.Motion([trunk], Step(hip, knee)));
+        return new(project, hipMotor, kneeMotor, await project.Motion([trunk], Step(hip, knee, time / 12)));
     }
 
-    private static string Step(Guid hip, Guid knee)
+    private static string Step(Guid hip, Guid knee, decimal quarter)
     {
+        string Times(int parts) => (parts * quarter).ToString(System.Globalization.CultureInfo.InvariantCulture);
         string To(Guid joint, int place, string seconds) => $"{{'do':'moveTo','axis':'joint:{joint}','to':'{place}','unit':'deg','in':'{seconds}'}}";
         string Start(Guid joint, int place) => $"{{'do':'start','axis':'joint:{joint}','at':'{place}','unit':'deg'}}";
-        return $"[{Start(hip, -5)},{Start(knee, -30)},{{'do':'together','lines':[[{To(hip, 35, "0.4")}],[{To(knee, -70, "0.2")},{To(knee, -30, "0.2")}]]}}]";
+        return $"[{Start(hip, -5)},{Start(knee, -30)},{{'do':'together','lines':[[{To(hip, 35, Times(2))}],[{To(knee, -70, Times(1))},{To(knee, -30, Times(1))}]]}}]";
     }
 
     private async Task<CalculationAnswer> Check(MachineReaderTests.Project project, Guid motion)
@@ -91,6 +94,22 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
         Assert.Equal(0, Number(knee, Over), 1e-9);
         Assert.DoesNotContain(hip.Numbers, number => number.Name == Over);
         Assert.All(answer.SelfChecks, check => Assert.True(check.Passed, check.Name));
+    }
+
+    // Cases MOT-26 and MOT-50: a rotor with no number stays "not verified", and the line gives the largest one with which the weakest motor follows. In 2.4 s, the knee is too weak with each rotor.
+    [Theory]
+    [InlineData("4.5", true)]
+    [InlineData("2.4", false)]
+    public async Task A_Motor_With_No_Rotor_Gives_The_Largest_One_That_Follows(string time, bool isGiven)
+    {
+        var leg = await Build(decimal.Parse(time, System.Globalization.CultureInfo.InvariantCulture), Servo("0.1", hasRotor: false));
+        var answer = await Check(leg.Project, leg.Motion);
+        var knee = answer.Lines.Single(line => line.Name == "motor " + leg.KneeMotor);
+        Assert.Equal(isGiven, knee.Numbers.Any(number => number.Name == MotionCheck.LargestInertia));
+        MotionCase.Judge("MOT-26.json", [], new Dictionary<string, string> { ["word"] = Verdicts.Token(knee.Verdict) }, "share of the knee");
+        if (isGiven)
+            MotionCase.Judge("MOT-50.json", new() { ["4.5 s: largest rotor with which the knee follows"] = Number(knee, MotionCheck.LargestInertia) }, "shortest time, best values", "shortest time, bad values",
+                "2.4 s: word", "4.5 s: word", "5.7 s: word", "4.5 s, bad values: highest effort", "5.7 s, bad values: highest effort");
     }
 
     // The review of S4.3: the arm arrives 5.94 degrees late, and the function permits 5.935. The first calculation, which is less exact, puts the lag of the strongest run at 0.103676 rad

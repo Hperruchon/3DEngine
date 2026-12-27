@@ -71,7 +71,7 @@ public class MotorTests
     }
 
     // Cases MOT-09 and MOT-10: 5 kg on a drum with a radius of 20 mm, and a ratio of 30.
-    private static Transmission Drum(double efficiency) => new Transmission(1 / 30.0, efficiency, efficiency).Then(Transmission.Rack(0.04));
+    private static Transmission Drum(double efficiency) => new(0.02 / 30, efficiency, efficiency);
 
     // The smallest effort, held for a moment, that this one can give.
     private static double Limit(Func<double, bool> isAbove) => LimitSearch.Smallest(0.01, isAbove)!.Value;
@@ -293,6 +293,28 @@ public class MotorTests
     ];
 
     private static void JudgeLeg(string name, double result) => MotionCase.Judge("MOT-25.json", new() { [name] = result }, [.. Leg25.Where(other => other != name)]);
+
+    // The efforts that another motor left have the same bits as new ones, and those of another order, or of other parts, never count. The load of one joint alone is the load of this joint.
+    [Fact]
+    public void Kept_Efforts_Change_No_Load()
+    {
+        var kept = new KeptEfforts();
+        var slow = LegMotors(4.5 / 3, steps: 1);
+        // The two joints change their orders, so the instants stay the same.
+        JointMotor[] turned = [slow[0] with { Order = slow[1].Order }, slow[1] with { Order = slow[0].Order }];
+        JointMotor[] weak = [.. slow.Select(motor => motor with { Side = motor.Side with { RotorInertia = 0.03, Friction = 0.1 } })];
+        var heavy = LinkedPartsTests.Leg(LinkedPartsTests.Bar(0.0992, 0.02), LinkedPartsTests.Bar(0.0992, 0.02));
+        foreach (var (parts, motors) in new[] { (Leg, slow), (Leg, weak), (Leg, turned), (heavy, slow), (Leg, slow) })
+        {
+            double[] Loads(KeptEfforts? efforts, int? only) => [.. MotorLoad.Of(new MotionStep(parts, [], [], motors: motors, kept: efforts), OutsideTimes.None, 0.8, out _, default, only)!
+                .OfType<MotorLoad>().SelectMany(load => new[] { load.Share!.Value, load.Highest, load.Instants.Highest, load.Instants.Over ?? -1 })];
+            Assert.Equal(Loads(null, null), Loads(kept, null));
+            var (all, alone) = (Loads(null, null), Loads(kept, 1));
+            Assert.Equal(4, alone.Length);
+            Assert.Equal(all[4], alone[0], 1e-5 * all[4]);
+            Assert.Equal(all[5], alone[1], 1e-5 * all[5]);
+        }
+    }
 
     [Theory]
     [InlineData(0.022)]

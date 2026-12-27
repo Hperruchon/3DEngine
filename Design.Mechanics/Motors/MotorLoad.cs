@@ -57,8 +57,9 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
     private sealed record Point(double Time, (double Effort, double? Share)[] Joints);
 
     // The load of each joint for the orders of the motors, from 0 s to the end. A joint with no motor has null. Null with the reason: see MotionStep.Needed.
-    // Stop ends the calculation from outside.
-    public static MotorLoad?[]? Of(MotionStep motion, OutsideTimes outside, double end, out MotionFault? fault, CancellationToken stop = default)
+    // Stop ends the calculation from outside. Only is the one joint that the caller reads, or null for each of them: the closer looks at the other ones take most of the time of a
+    // machine with many motors, and each other joint then has null.
+    public static MotorLoad?[]? Of(MotionStep motion, OutsideTimes outside, double end, out MotionFault? fault, CancellationToken stop = default, int? only = null)
     {
         MotionFault? reason = null;
         var status = ValueState.Standard;
@@ -96,7 +97,8 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
         }
 
         // A closer look at each top of the effort and of the share. All its points stay.
-        int[] driven = [.. Enumerable.Range(0, motors.Count).Where(joint => motors[joint] is not null)];
+        bool IsRead(int joint) => motors[joint] is not null && (only is null || only == joint);
+        int[] driven = [.. Enumerable.Range(0, motors.Count).Where(IsRead)];
         var tops = driven.SelectMany(joint => new Func<Point, double>[] { point => Math.Abs(point.Joints[joint].Effort), point => point.Joints[joint].Share ?? double.PositiveInfinity });
         var looked = parts.Select(part => new List<Point>(part.Points)).ToList();
         foreach (var number in reason is null ? tops : [])
@@ -121,7 +123,7 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
         }
 
         // More points where an effort changes much from one point to the next one.
-        double[] steps = [.. motors.Select((motor, joint) => motor is null || reason is not null ? double.PositiveInfinity
+        double[] steps = [.. motors.Select((motor, joint) => motor is null || !IsRead(joint) || reason is not null ? double.PositiveInfinity
             : EffortStep * Math.Max(looked.Max(points => points.Max(point => Math.Abs(point.Joints[joint].Effort))), NoEffort * motor.Line.Stall))];
         var efforts = new List<Point[]>();
         foreach (var ((inside, _), points) in parts.Zip(looked))
@@ -161,7 +163,7 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
             }
             return null;
         }
-        double?[] overs = [.. motors.Select((motor, joint) => motor is null || reason is not null ? null : Over(joint))];
+        double?[] overs = [.. motors.Select((_, joint) => !IsRead(joint) || reason is not null ? null : Over(joint))];
 
         fault = reason;
         if (reason is not null)
@@ -173,7 +175,7 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
             : points.Zip(points.Skip(1), (one, two) => (Math.Abs(one.Joints[joint].Effort) > Math.Abs(two.Joints[joint].Effort) ? one.Joints[joint].Effort : two.Joints[joint].Effort, two.Time - one.Time));
         return [.. motors.Select((motor, joint) =>
         {
-            if (motor is null)
+            if (motor is null || !IsRead(joint))
                 return null;
             var share = every.Any(point => point.Joints[joint].Share is null) ? null : every.Max(point => point.Joints[joint].Share);
             var highest = every.Max(point => Math.Abs(point.Joints[joint].Effort));
