@@ -74,3 +74,5 @@ Client.App.Tests.HeldMachineTests | Client.App/MotionChecks.cs Client.App/Motion
 Client.App.Tests.MaterialsToolTests | Client.App/Window/MaterialsTool.cs Client.App/WindowDispatch.Materials.cs Client.App/Window/MakingPage.cs Client.App/Ui Design.Values/Library
 # The colour card and the view of the colours, drawn at four sizes (B18.3).
 Client.App.Tests.ColourCardTests.The_Card_Colours_The_Part_And_Its_Copies | Client.App/Window/ColourCard.cs Client.App/WindowDispatch.Colour.cs Client.App/Look Design.Core/Queries/GetLooksQueryHandler.cs
+# Thirteen machines with their circuits: 25 seconds together, at most 6 seconds for one (row S6.7).
+Design.Tests.Scenarios.FaultyMachinesTests.Each_Machine_Has_Its_Word_And_Its_Place | Design.Tests/Scenarios/FaultyMachines.cs Design.Tests/Scenarios/Machines Design.Core/Mechanics Design.Core/Wiring Design.Electric Design.Mechanics

@@ -208,6 +208,17 @@ Exit: a judge that is not MuJoCo compares the box that bounces with a friction o
 The two tools read an empty field as "no value", but the pad refuses an empty field, so « Appliquer » does nothing. A person cannot take a value away.
 Exit: the two tools give `MayBeEmpty` to such a field, and a test of the window empties one.
 
+### R-0715 · The bend of a moving wire misses a shape of three arcs
+- class: debt
+- opened: 2026-12-27
+- due: 2027-03-27
+- extended: no
+- refs: `Design.Electric/WireArcs.cs` (`Bend`), `Design.Tests/Scenarios/Machines/machines-set-1.json` (good-moving-wire), TASK-1712
+The clamps are at (0, -40) and (0, 40), the second one turns by 90 degrees, and the free wire has 95 mm. A smooth shape of three arcs
+(right, left, right) has a radius of 22.05 mm, and the wire permits 6 mm. `Bend` finds only 1.415 mm, so the answer is "it depends". The
+right word is "good". The same miss occurs at 100, 105, 110 and 120 mm.
+Exit: `Bend` finds the shape, and the machine loses its line "today"; or `docs/limits.md` names the case.
+
 ### R-0712 · The air on a machine on a floor has no estimate
 - class: debt
 - opened: 2026-12-26
