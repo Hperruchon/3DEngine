@@ -4,15 +4,15 @@ using Design.Tests.Governance;
 
 namespace Design.Tests.Making;
 
-// One file of Design.Tests/Making/Cases (rows B7.1 to B7.11). Two agents calculated its answers before the code.
+// One file of Design.Tests/Making/Cases (rows B7.1 to B7.11), or of the same folder of another subject. Two agents calculated its answers before the code.
 internal sealed class MakingCase
 {
     private readonly JsonElement _root;
     private readonly HashSet<string> _seen = [];
 
-    private MakingCase(string id) => _root = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Making", "Cases", id + ".json")).RootElement;
+    private MakingCase(string id, string folder) => _root = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", folder, "Cases", id + ".json")).RootElement;
 
-    public static MakingCase Read(string id) => new(id);
+    public static MakingCase Read(string id, string folder = "Making") => new(id, folder);
 
     public IEnumerable<string> Names => _root.GetProperty("answers").EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!);
 

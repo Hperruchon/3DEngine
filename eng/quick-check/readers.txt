@@ -6,6 +6,8 @@
 # slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
+Design.Tests.Sizes.NamedSizeTests | Design.Tests/Sizes/Cases
+Design.Tests.Sizes.SizeFormulaTests | Design.Tests/Sizes/Cases
 Design.Tests.Cli.CliParamTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Data.DataSheetTests | Design.Tests/Data/Cases
 Design.Tests.Data.ProcessSheetTests | Design.Tests/Data/Cases/units.json Design.Tests/Making/Cases/DAT-112.json Design.Values/Library
@@ -104,6 +106,7 @@ Design.Tests.Queries.WallRequirementTests | Design.Tests/Data/Cases/thin-wall.js
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Mechanics.FloorRecordTests | Design.Tests/Mechanics/Cases/Ground/DAT-113.json Design.Values/Library
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
+Design.Tests.Commands.HardwareTests | Design.Values/Library/fastener testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
 Design.Tests.History.RecordKindsTests | Design.Core/CommandBus.cs Design.Core/StepHistory.cs
 Design.Tests.Features.ShapeStepTests | Client.Android Client.App Client.Core Client.Desktop Client.Vulkan Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Making Design.Mechanics Design.Values eng

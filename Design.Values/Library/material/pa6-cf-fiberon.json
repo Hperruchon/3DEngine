@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pa6-cf-fiberon",
+  "version": 1,
+  "name": "PA6-CF20 Fiberon (carbon fibre)",
+  "maker": "Polymaker",
+  "reference": "Fiberon PA6-CF20 V1.1",
+  "values": [
+    {"key":"density","value":"1170","unit":"kg/m3","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. 1.17 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","low":"2425.5","value":"8636.5","high":"8847.9","unit":"MPa","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Tension test. Dry: 8636.5 ± 211.4. Wet, with 5.3 % water: 2508.1 ± 82.6. The low side is the wet one. The typical number and the high side are the dry ones.","date":"2026-12-27"},
+    {"key":"stiffnessAcross","low":"928.2","value":"3759.5","high":"3878","unit":"MPa","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Tension test. Dry: 3759.5 ± 118.5. Wet, with 5.3 % water: 1056.1 ± 127.9. The low side is the wet one. The typical number and the high side are the dry ones.","date":"2026-12-27"},
+    {"key":"stiffnessBending","low":"777","value":"7037.6","high":"8847.9","unit":"MPa","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Bending test. Dry: 7037.6 ± 205.4 in the plane, 2975.3 ± 174.3 across the layers. Wet, with 5.3 % water: 2286.2 ± 185.2 and 801.1 ± 24.1. The low side is the wet one across the layers. The high side is the dry one of the tension test, because it is larger.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"53.6","value":"109.3","high":"111.7","unit":"MPa","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Tension test. Dry: 109.3 ± 2.4. Wet, with 5.3 % water: 54.7 ± 1.1. The low side is the wet one. The typical number and the high side are the dry ones.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"24.3","value":"54","high":"59.2","unit":"MPa","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Tension test. Dry: 54 ± 5.2. Wet, with 5.3 % water: 25.5 ± 1.2. The low side is the wet one. The typical number and the high side are the dry ones.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"1.5","value":"2.1","high":"7.9","unit":"%","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Stretch at break in the tension test. Dry: 2.1 ± 0.2 in the plane, 1.9 ± 0.4 across the layers. Wet, with 5.3 % water: 7 ± 0.9 and 6.7 ± 1.7. The low side is the dry one across the layers. The high side is the wet one in the plane.","date":"2026-12-27"},
+    {"key":"softening","low":"173","high":"215","unit":"C","condition":"full","state":"sheet","source":"Fiberon PA6-CF20 V1.1, sheet of the maker. Its bars are printed with 100 % filling and annealed at 100 C for 16 h, and it does not say what its ± means. Heat deflection temperature (ISO 75): 173 at 1.8 MPa, 215 at 0.45 MPa. The sheet does not say if the bars are dry.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Fiberon PA6-CF20 V1.1, sheet of the maker","link":"https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PA6-CF20_V1.1_EN.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

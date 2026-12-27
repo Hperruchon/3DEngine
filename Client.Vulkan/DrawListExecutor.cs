@@ -42,6 +42,9 @@ public sealed unsafe class DrawListExecutor
                 throw new InvalidOperationException($"The draw list names the mesh '{record.MeshId}', which the GPU does not hold.");
 
             _pipeline.Push(commandBuffer, record.ModelView, projection);
+            // Row B18.2: the colour of the part, for sun.frag.
+            if (light.IsNotNull)
+                _pipeline.Tint(commandBuffer, record.Fill ?? DrawRecord.UsualFill);
             VkBuffer vertexBuffer = mesh.Vertices;
             ulong offset = 0;
             _device.DeviceApi.vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);

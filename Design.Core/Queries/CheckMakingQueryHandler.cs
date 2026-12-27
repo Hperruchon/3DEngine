@@ -1,3 +1,4 @@
+using System.Globalization;
 using Design.Contracts;
 using Design.Contracts.Data;
 using Design.Contracts.Fits;
@@ -158,6 +159,9 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
                 missing.Add(new MissingValue(part.BodyId, "down"));
         }
 
+        if (gap.Slopes is { } slopes)
+            return Sloped(line, gap, slopes, drawn, (inside, own), (outside, other), slotIsA, missing);
+
         var made = own.Error is { } a && other.Error is { } b ? new MadeGap(drawn.Total, new FitRange(drawn.Low, drawn.High), a, b) : null;
         var press = line.Function == FitRecord.Press;
         var tilted = new[] { partA, partB }.Any(part => TiltOf(gap, part) == Tilt.Tilted);
@@ -208,6 +212,69 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
             PlateFaces = heights.Plates,
         };
         return (line, heights.State < state ? heights.State : state);
+    }
+
+    // ADR-0869 (row B8.4): the same line for a part under two mirrored slopes.
+    private static (MakingLine Line, ValueState State) Sloped(
+        MakingLine line, MeasuredGap gap, Slopes slopes, (double Total, double Size, double Low, double High) drawn, (MadePart Part, (PartError? Error, string? Best, string? Worst) Width) slot,
+        (MadePart Part, (PartError? Error, string? Best, string? Worst) Width) part, bool slotIsA, List<MissingValue> missing)
+    {
+        List<MissingValue> heights = [];
+        var (slotHeight, partHeight) = (ErrorOf(slot.Part, MadePart.Inside, slopes.SlotHeight, heights).Error, ErrorOf(part.Part, MadePart.Outside, slopes.PartHeight, heights).Error);
+        missing.AddRange(heights.Where(value => !missing.Contains(value)));
+        var tilts = new[] { slot.Part, part.Part }.ToDictionary(one => one, one => TiltOf(gap, one));
+        List<MissingValue> layers = [];
+        var layered = tilts.Where(one => one.Value == Tilt.Height).ToList();
+        layered.ForEach(one => one.Key.Layers(layers));
+        missing.AddRange(layers.Where(value => !missing.Contains(value)));
+        var tilted = tilts.Any(one => one.Key.Layered && one.Value != Tilt.Height);
+        PrintedHeights.Side SideOf(MadePart one, bool isA) => new(one, isA ? gap.A : gap.B, (isA ? gap.SolidA : gap.SolidB)!, tilts[one] == Tilt.Height)
+        {
+            IsUpright = one.Down is { } down && gap.Direction.Dot(down) < 0,
+        };
+        PrintedSlopes Printed(PartError slotWidth, PartError slotUp, PartError partWidth, PartError partUp)
+            => new(drawn.Total, new FitRange(drawn.Low, drawn.High), slopes, (slotWidth, slotUp), (partWidth, partUp), SideOf(slot.Part, slotIsA), SideOf(part.Part, !slotIsA));
+        var printed = slot.Width.Error is { } a && part.Width.Error is { } b && slotHeight is { } c && partHeight is { } d
+            ? Printed(a, c, b, d) : null;
+        var (word, reason) = printed is null || missing.Count > 0
+            ? (Verdict.NotVerified, missing.Any(item => item.Key == "process") ? MakingReason.NoProcess : tilted ? MakingReason.Tilted : MakingReason.ValueMissing)
+            : tilted ? (Verdict.NotVerified, MakingReason.Tilted) : printed.Word(line.DrawnVerdict!);
+        var known = printed is not null && !tilted && layers.Count == 0;
+        var sizes = new[] { (slot.Part, slot.Width, MadePart.Inside), (part.Part, part.Width, MadePart.Outside) }
+            .Select(one => new MadeSize(one.Part.BodyId, one.Part.ProcessId, one.Item3, one.Width.Best, one.Width.Worst, RangeOf(one.Width.Error?.Best), RangeOf(one.Width.Error?.Worst), null, false));
+        IReadOnlyList<LayerChoice> choices = printed is null || tilted || word == Verdict.Good || missing.Exists(value => value.Key is not ("layer" or "firstLayer")) ? [] : printed.Choices(line.DrawnVerdict!);
+        return (line with
+        {
+            Verdict = Verdicts.Token(word),
+            Reason = reason,
+            Best = known ? RangeOf(printed!.Best) : null,
+            Worst = known ? RangeOf(printed!.Worst) : null,
+            Sizes = [.. slotIsA ? sizes : sizes.Reverse()],
+            Missing = missing,
+            Supposes = layered.Count > 0 ? MakingReason.FixedLayers : null,
+            Layers = choices,
+            Better = choices.Count == 0 || GoodLayer(choices) is not null ? null : BetterClass(),
+            PlateFaces = printed?.Plates ?? [],
+        }, known ? printed!.Worst.State : ValueState.Unknown);
+
+        static double? GoodLayer(IReadOnlyList<LayerChoice> choices) => choices.FirstOrDefault(choice => choice.Verdict == Verdicts.Token(Verdict.Good))?.Layer;
+
+        // The classes from the worst one of the two sheets to the best one that the two printers can reach.
+        ClassChoice? BetterClass()
+        {
+            if (slot.Width is not { Best: { } slotBest, Worst: { } slotWorst } || part.Width is not { Best: { } partBest, Worst: { } partWorst })
+                return null;
+            static int Grade(string name) => int.Parse(name.AsSpan(2), CultureInfo.InvariantCulture);
+            for (var grade = Math.Max(Grade(slotWorst), Grade(partWorst)); grade >= Math.Max(Grade(slotBest), Grade(partBest)); grade--)
+            {
+                PartError? Of(double band) => FitTable.Width(grade, band) is { } width ? PartError.OfClass(width / 2, width / 2, printed!.ErrorState) : null;
+                if (Of(drawn.Size) is { } width && Of(slopes.SlotHeight) is { } up && Of(slopes.PartHeight) is { } partUp
+                    && GoodLayer(Printed(width, up, width, partUp).Choices(line.DrawnVerdict!)) is { } layer)
+                    return new($"IT{grade}", layer);
+            }
+
+            return null;
+        }
     }
 
     private static (PartError? Error, string? Best, string? Worst) ErrorOf(MadePart part, string feature, double band, List<MissingValue> missing)

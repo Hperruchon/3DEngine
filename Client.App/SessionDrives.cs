@@ -178,7 +178,7 @@ internal sealed class SessionDrives
         ], string.IsNullOrWhiteSpace(model) ? null : model.Trim());
     }
 
-    private static string NewText(string family, string kind, string name, JsonObject[] values, string? model = null)
+    internal static string NewText(string family, string kind, string name, JsonObject[] values, string? model = null)
     {
         var sheet = new JsonObject
         {
@@ -189,7 +189,7 @@ internal sealed class SessionDrives
         return sheet.ToJsonString();
     }
 
-    private static JsonObject Value(string key, double number, string unit, string? condition, string origin, double? spread = null)
+    internal static JsonObject Value(string key, double number, string unit, string? condition, string origin, double? spread = null)
     {
         var value = new JsonObject { ["key"] = key, ["value"] = Text(number), ["unit"] = unit, ["state"] = origin, ["source"] = Source(origin), ["date"] = Today() };
         if (condition is not null)

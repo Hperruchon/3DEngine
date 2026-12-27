@@ -1,0 +1,28 @@
+{
+  "case": "LOFT-9",
+  "title": "LOFT-1 with a second plane at 40 in place of 30",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-9",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "LOFT-1 with a second plane at 40 in place of 30: 9333.333333. An old file with no offset: same planes, same bytes.",
+  "given": [
+    { "name": "first", "value": "square of side 20, centred" },
+    { "name": "second", "value": "square of side 10, centred" },
+    { "name": "height", "value": "40" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 9333.333333333334,
+      "tolerance": 0.000001,
+      "sheet": "9333.333333"
+    },
+    {
+      "name": "old file with no offset",
+      "property": "same planes, same bytes"
+    }
+  ]
+}

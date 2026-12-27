@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "screw",
+  "key": "iso-7380-1",
+  "version": 1,
+  "name": "Button head screw ISO 7380-1",
+  "standard": "ISO 7380-1",
+  "edition": "2022",
+  "values": [
+    {"key":"diameter","value":"3","unit":"mm","condition":"M3","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"diameter","value":"4","unit":"mm","condition":"M4","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"diameter","value":"5","unit":"mm","condition":"M5","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"diameter","value":"6","unit":"mm","condition":"M6","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"head","high":"5.7","unit":"mm","condition":"M3","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"head","high":"7.6","unit":"mm","condition":"M4","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"head","high":"9.5","unit":"mm","condition":"M5","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"head","high":"10.5","unit":"mm","condition":"M6","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"height","high":"1.65","unit":"mm","condition":"M3","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"height","high":"2.2","unit":"mm","condition":"M4","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"height","high":"2.75","unit":"mm","condition":"M5","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"height","high":"3.3","unit":"mm","condition":"M6","state":"standard","source":"Two tables that agree. One of them is the table of the screws of the app.","date":"2026-12-24"},
+    {"key":"key","value":"2","unit":"mm","condition":"M3","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"key","value":"2.5","unit":"mm","condition":"M4","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"key","value":"3","unit":"mm","condition":"M5","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"key","value":"4","unit":"mm","condition":"M6","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.04","unit":"mm","condition":"M3","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.3","unit":"mm","condition":"M4","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.56","unit":"mm","condition":"M5","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"2.08","unit":"mm","condition":"M6","state":"standard","source":"ISO 7380-1:2022, public sample.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"ISO 7380-1:2022, public sample","link":"https://cdn.standards.iteh.ai/samples/78699/a175805085534f98983d6c8aa583a5b0/ISO-7380-1-2022.pdf","date":"2026-12-24"}
+  ]
+}

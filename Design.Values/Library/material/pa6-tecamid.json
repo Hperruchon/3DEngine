@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pa6-tecamid",
+  "version": 1,
+  "name": "PA6 (TECAMID 6 natural)",
+  "maker": "Ensinger",
+  "reference": "TECAMID 6 natural",
+  "values": [
+    {"key":"density","value":"1140","unit":"kg/m3","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. 1.14 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"3300","unit":"MPa","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Tension test. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"2900","unit":"MPa","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Bending test. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","value":"78","unit":"MPa","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Tension test, at yield. The maximum is 79. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","value":"130","unit":"%","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Stretch at break in the tension test. It yields at 4 %. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"100","unit":"C","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Service temperature for a long time. For a short time: 160. The maker found it in public sources.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.00012","unit":"1/K","state":"sheet","source":"TECAMID 6 natural, sheet of the maker. Bars cut from extruded material. Measured just after the machining. PA6 takes water from the air and is then softer. Along the bar, 23 to 60 C. From 23 to 100 C: 0.00013. Typical value, no low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"TECAMID 6 natural, sheet of the maker","link":"https://www.ensinger-online.com/modules/public/sheet/createsheet.php?SID=859&FL=0&FILENAME=TECAMID_6_natural_0.PDF&ZOOM=1.2","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"TECAMID 6 natural, page of the maker","link":"https://www.ensingerplastics.com/en/shapes/pa6-tecamid-6-natural","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

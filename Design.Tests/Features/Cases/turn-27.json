@@ -1,0 +1,73 @@
+{
+  "case": "TURN-27",
+  "title": "TURN-1, 180 degrees",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-27",
+  "rows": [
+    "B17.8"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "TURN-1, 180 degrees: true 3141.592654, 32 steps. `start` and `end` lie in one plane and stay two faces of 200 mm2 each.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(10,0)(10,20)(0,20)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "cosine", "value": "-1" },
+    { "name": "sine", "value": "0" },
+    { "name": "degrees", "value": "180" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 3141.592653589793,
+      "tolerance": 0.000001,
+      "sheet": "3141.592654"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 3136.5484905459393,
+      "tolerance": 0.000001,
+      "sheet": "3136.548491"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 32,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 32,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "face start",
+      "unit": "mm2",
+      "value": 200,
+      "tolerance": 0.000001,
+      "sheet": "200"
+    },
+    {
+      "name": "face end",
+      "unit": "mm2",
+      "value": 200,
+      "tolerance": 0.000001,
+      "sheet": "200"
+    },
+    {
+      "name": "faces",
+      "property": "start and end lie in one plane and stay two faces"
+    }
+  ],
+  "plantedError": {
+    "what": "they become one face of 400.",
+    "wouldGive": 400
+  }
+}

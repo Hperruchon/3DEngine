@@ -40,6 +40,10 @@ internal sealed class DriveWords(WindowTexts texts)
         "N.m" => "N·m",
         "N" => "N",
         "A" => "A",
+        "MPa" => WindowTexts.Say("drive.unit.pressure"),
+        // The font of the window has no raised 3.
+        "kg/m3" or "kg/m³" => WindowTexts.Say("drive.unit.density"),
+        "C" or "°C" => "°C",
         "V" => "V",
         "%" => "%",
         "deg" => "°",
@@ -101,6 +105,7 @@ internal sealed class DriveWords(WindowTexts texts)
         "published" => "drive.published",
         "sheet" => "drive.sheet",
         "standard" => "drive.standard",
+        "checked" => "drive.checked",
         "unconfirmed" => "drive.unconfirmed",
         _ => "drive.unknown",
     });

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "304",
+  "version": 1,
+  "name": "Inox 304 (1.4301), solution annealed bar up to 160 mm",
+  "maker": "Deutsche Edelstahlwerke",
+  "reference": "1.4301, revision 4301-1",
+  "values": [
+    {"key":"density","value":"7900","unit":"kg/m3","state":"sheet","source":"Deutsche Edelstahlwerke 1.4301, revision 4301-1. Typical value, 7.90 kg/dm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"200000","unit":"MPa","state":"sheet","source":"Outokumpu Steel grades, table 12. Typical value at room temperature, 200 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"200000","unit":"MPa","state":"sheet","source":"Outokumpu Steel grades, table 12. Typical value at room temperature, 200 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"190","unit":"MPa","state":"sheet","source":"Deutsche Edelstahlwerke 1.4301, revision 4301-1. Smallest yield strength (0.2 %) along a solution annealed bar up to 160 mm. The page gives 360 as typical.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.3","unit":"1","state":"published","source":"Design Manual for Structural Stainless Steel, third edition, section 3.2. Value for the design. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.45","unit":"1","state":"sheet","source":"Deutsche Edelstahlwerke 1.4301, revision 4301-1. Smallest stretch at break A5 along a solution annealed bar, 45 %.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.000016","unit":"1/K","state":"sheet","source":"Deutsche Edelstahlwerke 1.4301, revision 4301-1. Typical value from 20 to 100 C, 16.0 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Deutsche Edelstahlwerke, 1.4301","link":"https://www.swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/Datenblatt_4301_UK.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"Outokumpu, Steel grades, properties and global standards","link":"https://www.outokumpu.com/-/media/from-sharepoint/documents/product/outokumpu-steel-grades-properties-global-standards.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"Design Manual for Structural Stainless Steel, third edition","link":"https://www.cedinox.es/export/sites/cedinox/.galleries/publicaciones-tecnicas/Design-Manual-for-Structural-3ed_EN.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

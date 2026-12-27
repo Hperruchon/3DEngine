@@ -1,0 +1,40 @@
+{
+  "case": "TURN-15",
+  "title": "TURN-2 in a plane tilted 3-4-5",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-15",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "TURN-2 in a plane tilted 3-4-5: same volumes within 1e-9 relative. Each strip exactly flat with fractions. Same bits on all platforms.",
+  "given": [
+    { "name": "outline", "value": "(8,0)(10,0)(10,30)(8,30)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" },
+    { "name": "plane", "value": "normal (0, 0.6, 0.8) by a 3-4-5 triangle" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 3392.9200658769764,
+      "tolerance": 0.000003392920065876977,
+      "how": "1e-9 relative"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 3387.4723697896143,
+      "tolerance": 0.0000033874723697896145,
+      "how": "1e-9 relative"
+    },
+    {
+      "name": "strips",
+      "property": "the four corners of each strip are in one plane, with exact fractions"
+    },
+    {
+      "name": "platforms",
+      "property": "same bits on each platform"
+    }
+  ]
+}

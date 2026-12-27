@@ -84,6 +84,29 @@ public sealed class LidPlanTests
         Assert.Equal(before[2] + LidPlan.Rise(choice), after[2], 3);
     }
 
+    // Row B8.4: a lid with a slanted lip stays on the floor of its groove, also after a new thickness and a new size of the box.
+    [Fact]
+    public void A_Slanted_Lid_Stays_On_Its_Floor()
+    {
+        var session = NewSession();
+        var body = Box(session, 100, 60, 30);
+        LidPlan Now() => LidPlan.Read(session, body)!;
+        Send(session, Now().Commands(Now().Start, Guid.NewGuid()));
+        OnFloor(() => Send(session, Now().Commands(Now().Slanted!, Guid.NewGuid())));
+        OnFloor(() => Send(session, Now().Commands(Now().Loaded! with { Thickness = 3 }, Guid.NewGuid())));
+        OnFloor(() => Assert.Null(new BodyActions(session).SetBoxSize(Now().Box, 120, 70, 45)));
+        Send(session, Now().Commands(Now().Loaded! with { Lip = Now().Start.Lip, LipRise = null }, Guid.NewGuid()));
+        Assert.Null(Now().Loaded!.LipRise);
+
+        void OnFloor(Action change)
+        {
+            change();
+            Assert.NotNull(Now().Loaded!.LipRise);
+            Assert.Equal(Now().Placement, Now().LidPlacement);
+            AssertGood(session);
+        }
+    }
+
     // The size of the box on each axis, from its triangles.
     private static double[] Outer(DocumentSession session, LidPlan plan)
     {

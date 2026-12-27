@@ -1,6 +1,7 @@
 {
   "format": 1,
   "family": "material",
+  "kind": "plastic",
   "key": "pla-basic",
   "version": 1,
   "name": "PLA Basic",

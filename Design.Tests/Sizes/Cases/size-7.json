@@ -1,0 +1,25 @@
+{
+  "case": "SIZE-7",
+  "title": "Rename paroi to épaisseur",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-7",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "Rename paroi to épaisseur: no command on the geometry, all links follow.",
+  "given": [
+    { "name": "change", "value": "paroi becomes épaisseur" }
+  ],
+  "answers": [
+    {
+      "name": "commands on the geometry",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "links",
+      "property": "all follow"
+    }
+  ]
+}

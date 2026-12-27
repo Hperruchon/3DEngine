@@ -1,0 +1,31 @@
+{
+  "case": "LOFT-10",
+  "title": "Circle 10 to circle 5, height 12",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-10",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Circle 10 to circle 5, height 12: 64 flat sides, 2195.583943, the same number as TURN-3 in facets.",
+  "given": [
+    { "name": "first", "value": "circle of radius 10" },
+    { "name": "second", "value": "circle of radius 5" },
+    { "name": "height", "value": "12" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 2195.5839433821566,
+      "tolerance": 0.000001,
+      "sheet": "2195.583943",
+      "how": "the facet volume of TURN-3"
+    },
+    {
+      "name": "flat sides",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    }
+  ]
+}

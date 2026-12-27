@@ -12,14 +12,14 @@ namespace Design.Core.Geometry;
 // RecordingBackendTests holds that this class implements each such interface of Design.Contracts.Geometry, so a new one cannot
 // pass the view unrecorded.
 internal sealed class RecordingBackend(IGeometryBackend inner)
-    : IGeometryBackend, IMeshOps, ITransformOps, IBooleanOps, IExtrudeOps, IMeshImportOps, ISolidMeshOps
+    : IGeometryBackend, IMeshOps, ITransformOps, IBooleanOps, IExtrudeOps, IMeshImportOps, ISolidMeshOps, IProvenanceOps
 {
     // The handles that the handler made, in the order of the calls.
     private readonly List<BodyHandle> _made = [];
 
     // The interfaces whose calls the view records.
     internal static readonly IReadOnlyList<Type> Recorded =
-        [typeof(IMeshOps), typeof(ITransformOps), typeof(IBooleanOps), typeof(IExtrudeOps), typeof(IMeshImportOps), typeof(ISolidMeshOps)];
+        [typeof(IMeshOps), typeof(ITransformOps), typeof(IBooleanOps), typeof(IExtrudeOps), typeof(IMeshImportOps), typeof(ISolidMeshOps), typeof(IProvenanceOps)];
 
     public BackendCapabilities Capabilities => inner.Capabilities;
 
@@ -97,4 +97,12 @@ internal sealed class RecordingBackend(IGeometryBackend inner)
         inner.TryGet<ISolidMeshOps>()!.CreateSolid(handle, positions, triangles);
         _made.Add(handle);
     }
+
+    public void MarkSource(BodyHandle result, BodyHandle source)
+    {
+        inner.TryGet<IProvenanceOps>()!.MarkSource(result, source);
+        _made.Add(result);
+    }
+
+    public BodyTrace Trace(BodyHandle handle) => inner.TryGet<IProvenanceOps>()!.Trace(handle);
 }

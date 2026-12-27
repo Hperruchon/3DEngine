@@ -1,0 +1,28 @@
+{
+  "case": "LOFT-8",
+  "title": "Two outlines in one plane",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-8",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Two outlines in one plane: refused. Planes tilted by 1 degree: refused.",
+  "given": [
+    { "name": "first", "value": "two outlines in one plane" },
+    { "name": "second", "value": "planes tilted by 1 degree" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-LOFT-PLANES",
+      "how": "height 0"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-LOFT-PLANES",
+      "how": "the planes are not parallel"
+    }
+  ]
+}

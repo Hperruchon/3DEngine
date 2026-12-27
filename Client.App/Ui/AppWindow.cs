@@ -139,6 +139,9 @@ internal sealed class AppWindow : IDisposable
         }
 
         var (panel, intents) = _router.Route(samples, OverPanel, holdKeys || Pieces.NumberPad.Pad is not null);
+        // Enter ends a field between its press and its release. The library must see that release, or the held Enter ends the next field too.
+        foreach (var up in intents.OfType<KeySample>().Where(key => !key.Down))
+            LibraryContext.GiveRelease(up);
         if (Pieces.StartSheet.Page)
             intents = [];
 
@@ -320,9 +323,9 @@ internal sealed class AppWindow : IDisposable
         if (portrait && Pieces.PartFold is { Open: true, Box: { } details } && bottom - details.W >= height * 0.25f)
             top = Math.Max(top, details.W + 8f);
 
-        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling ?? Pieces.FloorTool.Column.Ceiling ?? Pieces.OrdersTool.Ceiling) is { } ceiling)
+        if ((Pieces.WiringTool.Ceiling ?? Pieces.DriveTool.Column.Ceiling ?? Pieces.FloorTool.Column.Ceiling ?? Pieces.MaterialsTool.Column.Ceiling ?? Pieces.OrdersTool.Ceiling) is { } ceiling)
             bottom = Math.Min(bottom, ceiling - 8f);
-        if ((Pieces.DriveTool.Column.Side ?? Pieces.FloorTool.Column.Side) is { } side)
+        if ((Pieces.DriveTool.Column.Side ?? Pieces.FloorTool.Column.Side ?? Pieces.MaterialsTool.Column.Side) is { } side)
             left = Math.Max(left, side + 8f);
         (left, top, right, bottom) = Pieces.AnswerCard.Room(new(left, top, right, bottom)) is var room ? (room.X, room.Y, room.Z, room.W) : default;
         if (right - left < 100f || bottom - top < 100f)

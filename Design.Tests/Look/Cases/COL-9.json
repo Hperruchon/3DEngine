@@ -1,0 +1,23 @@
+{
+  "case": "COL-9",
+  "title": "Colour in the STEP export",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-9",
+  "rows": ["B18.5"],
+  "checked": "this row: calculated in two ways with a new program, and the number of the sheet agrees",
+  "note": "COLOUR_RGB number = value / 255 with 9 decimals. Before the check, the second reader reads one file with the colour (0.5, 0.25, 0.75): (128, 64, 191) means no conversion; (188, 137, 225) means linear values, and check.js then converts.",
+  "given": [
+    { "name": "colour", "value": "#4f7fe8" }
+  ],
+  "answers": [
+    { "name": "COLOUR_RGB", "unit": "", "value": ["0.309803922", "0.498039216", "0.909803922"], "tolerance": 0, "how": "79 / 255, 127 / 255, 232 / 255", "sheet": "COLOUR_RGB(0.309803922, 0.498039216, 0.909803922)" },
+    { "name": "values of 0 to 255 that do not come back with 9 decimals", "unit": "", "value": 0, "tolerance": 0, "how": "round(text x 255)" },
+    { "name": "values of 0 to 255 that do not come back with 6 decimals", "unit": "", "value": 0, "tolerance": 0, "how": "round(text x 255)" },
+    { "name": "colour from the second reader", "unit": "", "value": [79,127,232], "tolerance": 1, "how": "sheet 1.8" },
+    { "name": "file of a part with a reserved colour", "unit": "", "value": "the saved colour, not the shown colour", "tolerance": 0, "how": "sheet 1.8" },
+    { "name": "file of a project with no look", "unit": "", "value": "the same bytes as before the row", "tolerance": 0, "how": "sheet 1.8" },
+    { "name": "export of a part with a texture", "unit": "", "value": "no texture in the file, and the export says it", "tolerance": 0, "how": "sheet 1.8" }
+  ],
+  "plantedErrors": [
+    { "error": "cut to an integer in place of rounding, with 6 decimals", "name": "values of 0 to 255 that do not come back with 6 decimals", "value": 125 }
+  ]
+}

@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0048']
-amended-by: ['0401', '0817']
+amended-by: ['0401', '0817', '0876']
 enforced-by: Design.Tests/Export/PrintExportTests.cs
 notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
 ---

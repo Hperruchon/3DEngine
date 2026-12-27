@@ -1,0 +1,74 @@
+{
+  "case": "TURN-2",
+  "title": "Rectangle 8..10 x 0..30, full turn",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-2",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Rectangle 8..10 x 0..30, full turn. True 3392.920066. Facets 3387.472370. Facet wall 1.997591, design wall 2.000000. 4 faces.",
+  "given": [
+    { "name": "outline", "value": "(8,0)(10,0)(10,30)(8,30)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 3392.9200658769764,
+      "tolerance": 0.000001,
+      "sheet": "3392.920066"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 3387.4723697896143,
+      "tolerance": 0.000001,
+      "sheet": "3387.472370"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 256,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "faces",
+      "unit": "count",
+      "value": 4,
+      "tolerance": 0
+    },
+    {
+      "name": "facet wall",
+      "unit": "mm",
+      "value": 1.9975909124103448,
+      "tolerance": 1e-9,
+      "sheet": "1.997591",
+      "how": "2 x cos(pi/64)"
+    },
+    {
+      "name": "design wall",
+      "unit": "mm",
+      "value": 2,
+      "tolerance": 1e-9,
+      "sheet": "2.000000"
+    }
+  ],
+  "plantedError": {
+    "what": "the wall of the design read from the facets.",
+    "wouldGive": 1.9975909124103448
+  }
+}

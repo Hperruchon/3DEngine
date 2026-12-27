@@ -29,7 +29,7 @@ namespace Client.Vulkan;
 //
 // ADR-0187 item 9 (phase R33, TASK-0470): a highlight pipeline has a second push constant range for the fragment shader,
 // the colour of its tint at TintOffset, after the two matrices. Tint sets it after the bind. Until TASK-0470 the colour was a
-// constant of highlight.frag.
+// constant of highlight.frag. Row B18.2: a pipeline with the light of sun.frag has it too, for the colour of each part.
 public sealed unsafe class RenderPipeline : IDisposable
 {
     public const VkPrimitiveTopology Topology = VkPrimitiveTopology.TriangleList;
@@ -57,7 +57,7 @@ public sealed unsafe class RenderPipeline : IDisposable
     internal RenderPipeline(GraphicsDevice device, VkRenderPass renderPass, string vertexShader, string? fragmentShader, bool highlight, bool depthOnly, Action<string>? fail, VkDescriptorSetLayout light = default)
     {
         _device = device;
-        _tinted = highlight;
+        _tinted = highlight || light.IsNotNull;
 
         VkShaderModule vertex = default;
         VkShaderModule fragment = default;
@@ -72,7 +72,7 @@ public sealed unsafe class RenderPipeline : IDisposable
             VkPushConstantRange* pushConstants = stackalloc VkPushConstantRange[2];
             pushConstants[0] = new() { stageFlags = VkShaderStageFlags.Vertex, offset = 0, size = PushConstantSize };
             pushConstants[1] = new() { stageFlags = VkShaderStageFlags.Fragment, offset = TintOffset, size = TintSize };
-            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = highlight ? 2u : 1u, pPushConstantRanges = pushConstants, setLayoutCount = light.IsNull ? 0u : 1u, pSetLayouts = &light };
+            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = _tinted ? 2u : 1u, pPushConstantRanges = pushConstants, setLayoutCount = light.IsNull ? 0u : 1u, pSetLayouts = &light };
             fail?.Invoke("layout");
             device.DeviceApi.vkCreatePipelineLayout(&layoutInfo, null, out VkPipelineLayout layout).CheckResult();
             Layout = layout;
@@ -195,11 +195,12 @@ public sealed unsafe class RenderPipeline : IDisposable
     }
 
     // ADR-0187 item 9 (TASK-0470): gives the colour of the tint to the fragment shader of a highlight pipeline (highlight.frag),
-    // red, green, blue and alpha from 0 to 1. The caller sets it after Bind and before the first draw.
+    // red, green, blue and alpha from 0 to 1. The caller sets it after Bind and before the first draw. Row B18.2: or the colour of
+    // one part to sun.frag, before the draw of the part.
     public void Tint(VkCommandBuffer commandBuffer, Vector4 colour)
     {
         if (!_tinted)
-            throw new InvalidOperationException("Only a highlight pipeline has a tint.");
+            throw new InvalidOperationException("Only a highlight pipeline and a lit pipeline have a tint.");
         _device.DeviceApi.vkCmdPushConstants(commandBuffer, Layout, VkShaderStageFlags.Fragment, TintOffset, TintSize, &colour);
     }
 

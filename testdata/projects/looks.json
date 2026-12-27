@@ -1,0 +1,214 @@
+{
+  "Version": 6,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "b63a1dd7-d7ec-4a88-9497-20352df3722b"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "b63a1dd7-d7ec-4a88-9497-20352df3722b"
+    },
+    {
+      "Handle": {
+        "Id": "b9bd98a2-14d4-416e-94e8-2920a9c3099a"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "b9bd98a2-14d4-416e-94e8-2920a9c3099a"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Hardware": [],
+  "Fits": [],
+  "DataSheets": [],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "MotionConditions": null,
+  "MotionTrials": [],
+  "NamedSizes": [],
+  "SizeLinks": [],
+  "Looks": [
+    {
+      "BodyId": "b63a1dd7-d7ec-4a88-9497-20352df3722b",
+      "Colour": "#c03020",
+      "Texture": null
+    },
+    {
+      "BodyId": "b9bd98a2-14d4-416e-94e8-2920a9c3099a",
+      "Colour": "#4f7fe8",
+      "Texture": "stripes"
+    }
+  ],
+  "ContactShapes": [],
+  "Components": [],
+  "Connections": [],
+  "WirePaths": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "SavedViews": [],
+  "Makings": [],
+  "Shapes": {
+    "b63a1dd7-d7ec-4a88-9497-20352df3722b": {
+      "Box": {
+        "MinX": -4,
+        "MinY": -4,
+        "MinZ": -4,
+        "MaxX": 4,
+        "MaxY": 4,
+        "MaxZ": 4
+      },
+      "Mass": {
+        "Volume": 512,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "8c69be8a89158f63e80acb47e96de8dc6d99fbd0bf79caadc84b52e0d10b6a55"
+      }
+    },
+    "b9bd98a2-14d4-416e-94e8-2920a9c3099a": {
+      "Box": {
+        "MinX": -10,
+        "MinY": -5,
+        "MinZ": -2.5,
+        "MaxX": 10,
+        "MaxY": 5,
+        "MaxZ": 2.5
+      },
+      "Mass": {
+        "Volume": 1000,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "29b12f6fd3119600284646de2c94ec47becfbd0e95caf337bca0ef5edbf63fd1"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "b9bd98a2-14d4-416e-94e8-2920a9c3099a",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "b63a1dd7-d7ec-4a88-9497-20352df3722b",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": []
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "b9bd98a2-14d4-416e-94e8-2920a9c3099a",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "b63a1dd7-d7ec-4a88-9497-20352df3722b",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

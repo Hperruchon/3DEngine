@@ -1,0 +1,26 @@
+{
+  "case": "SKT-15",
+  "title": "20,000 random groups of four points with a fixed seed",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-15",
+  "rows": [
+    "B17.14"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "20,000 random groups of four points with a fixed seed: no loop inside a piece.",
+  "given": [
+    { "name": "groups", "value": "20,000, four points each" },
+    { "name": "seed", "value": "fixed" }
+  ],
+  "answers": [
+    {
+      "name": "loops inside a piece",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "plain form, which gives loops (84 and 92 in two runs with other seeds).",
+    "wouldGive": "loops: 62 with the seed of this calculation, 84 and 92 in the sheet with other seeds"
+  }
+}

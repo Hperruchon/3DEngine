@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "screw",
+  "key": "iso-4017",
+  "version": 1,
+  "name": "Hexagon head screw ISO 4017",
+  "standard": "ISO 4017",
+  "values": [
+    {"key":"diameter","value":"3","unit":"mm","condition":"M3","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"4","unit":"mm","condition":"M4","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"5","unit":"mm","condition":"M5","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"6","unit":"mm","condition":"M6","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"flats","high":"5.5","unit":"mm","condition":"M3","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"flats","high":"7","unit":"mm","condition":"M4","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"flats","high":"8","unit":"mm","condition":"M5","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"flats","high":"10","unit":"mm","condition":"M6","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"height","high":"2.2","unit":"mm","condition":"M3","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"height","high":"3","unit":"mm","condition":"M4","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"height","high":"3.74","unit":"mm","condition":"M5","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"},
+    {"key":"height","high":"4.24","unit":"mm","condition":"M6","state":"unconfirmed","source":"One open table only. The largest value of grade B.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"ISO 4017, table of fasten.it","date":"2026-12-24"}
+  ]
+}

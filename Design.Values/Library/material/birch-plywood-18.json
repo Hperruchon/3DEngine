@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "wood",
+  "key": "birch-plywood-18",
+  "version": 1,
+  "name": "Contreplaqué de bouleau, 18 mm, 13 plies",
+  "maker": "UPM Plywood",
+  "reference": "UPM022CPR, 1 January 2026",
+  "values": [
+    {"key":"density","low":"650","value":"680","unit":"kg/m3","state":"sheet","source":"UPM022CPR, 1 January 2026. Mean value. Low side: the characteristic density. No high side.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"10540","unit":"MPa","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Pull along the grain of the faces. Mean value. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessAcross","value":"6960","unit":"MPa","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Pull across the grain of the faces, in the plane of the board. Mean value. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"11244","unit":"MPa","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Bending along the grain of the faces. Mean value. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"3631","unit":"MPa","condition":"across the grain","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Bending across the grain of the faces. Mean value. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"45.2","unit":"MPa","condition":"short load","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Pull along the grain of the faces. Characteristic value of a short test at break. A load that stays, or a wet board, needs the factors of EN 1995-1-1, which this number does not have.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"50.3","unit":"MPa","condition":"short load, bending","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Bending along the grain of the faces. Characteristic value of a short test at break. A load that stays, or a wet board, needs the factors of EN 1995-1-1, which this number does not have.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"29.8","unit":"MPa","condition":"short load","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Pull across the grain of the faces. Characteristic value of a short test at break. A load that stays, or a wet board, needs the factors of EN 1995-1-1, which this number does not have.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"22.7","unit":"MPa","condition":"short load, bending","state":"sheet","source":"UPM022CPR, 1 January 2026, 18 mm and 13 plies. Bending across the grain of the faces. Characteristic value of a short test at break. A load that stays, or a wet board, needs the factors of EN 1995-1-1, which this number does not have.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"UPM Plywood, declaration of performance UPM022CPR","link":"https://www.wisa.com/siteassets/documents/dop/upm022cpr-2026-01-01-en.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

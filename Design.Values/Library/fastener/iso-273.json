@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "hole",
+  "key": "iso-273",
+  "version": 1,
+  "name": "Clearance holes ISO 273",
+  "standard": "ISO 273",
+  "values": [
+    {"key":"hole","value":"3.2","unit":"mm","condition":"M3, fine","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"4.3","unit":"mm","condition":"M4, fine","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"5.3","unit":"mm","condition":"M5, fine","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"6.4","unit":"mm","condition":"M6, fine","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"3.4","unit":"mm","condition":"M3, medium","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"4.5","unit":"mm","condition":"M4, medium","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"5.5","unit":"mm","condition":"M5, medium","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"6.6","unit":"mm","condition":"M6, medium","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"3.6","unit":"mm","condition":"M3, coarse","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"4.8","unit":"mm","condition":"M4, coarse","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"5.8","unit":"mm","condition":"M5, coarse","state":"standard","source":"Two tables that agree.","date":"2026-12-24"},
+    {"key":"hole","value":"7","unit":"mm","condition":"M6, coarse","state":"standard","source":"Two tables that agree.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"bd_warehouse, open tables (Apache-2.0), compared with a second table","link":"https://github.com/gumyr/bd_warehouse","date":"2026-12-24"}
+  ]
+}

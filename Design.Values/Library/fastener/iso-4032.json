@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "nut",
+  "key": "iso-4032",
+  "version": 1,
+  "name": "Hexagon nut ISO 4032",
+  "standard": "ISO 4032",
+  "edition": "1999",
+  "values": [
+    {"key":"flats","low":"5.32","high":"5.50","unit":"mm","condition":"M3","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"flats","low":"6.78","high":"7.00","unit":"mm","condition":"M4","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"flats","low":"7.78","high":"8.00","unit":"mm","condition":"M5","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"flats","low":"9.78","high":"10.00","unit":"mm","condition":"M6","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"corners","low":"6.01","unit":"mm","condition":"M3","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"corners","low":"7.66","unit":"mm","condition":"M4","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"corners","low":"8.79","unit":"mm","condition":"M5","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"corners","low":"11.05","unit":"mm","condition":"M6","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"height","low":"2.15","high":"2.4","unit":"mm","condition":"M3","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"height","low":"2.9","high":"3.2","unit":"mm","condition":"M4","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"height","low":"4.4","high":"4.7","unit":"mm","condition":"M5","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"height","low":"4.9","high":"5.2","unit":"mm","condition":"M6","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"height","low":"4.7","high":"5.0","unit":"mm","condition":"M6, edition 2013","state":"unconfirmed","source":"One table only, fasten.it, 2013. A pocket uses 5.2, and the thread in contact uses 4.7.","date":"2026-12-24"},
+    {"key":"bearingFace","low":"4.6","unit":"mm","condition":"M3","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"bearingFace","low":"5.9","unit":"mm","condition":"M4","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"bearingFace","low":"6.9","unit":"mm","condition":"M5","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"},
+    {"key":"bearingFace","low":"8.9","unit":"mm","condition":"M6","state":"standard","source":"ISO 4032:1999, public sample.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"ISO 4032:1999, public sample","link":"https://cdn.standards.iteh.ai/samples/26382/0f8d850e82f741f5b13e5ed78b236426/ISO-4032-1999.pdf","date":"2026-12-24"},
+    {"title":"ISO 4032, table of fasten.it, 2013","date":"2026-12-24"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "case": "SIZE-13",
+  "title": "A new command `SetX` with a length field and no line in the table",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-13",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "A new command `SetX` with a length field and no line in the table: the test fails.",
+  "given": [
+    { "name": "change", "value": "a new command SetX with a length field and no line in the table" }
+  ],
+  "answers": [
+    {
+      "name": "test of the table",
+      "property": "it fails"
+    }
+  ]
+}

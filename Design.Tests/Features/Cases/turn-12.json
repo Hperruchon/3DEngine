@@ -1,0 +1,27 @@
+{
+  "case": "TURN-12",
+  "title": "Rectangle -1..10",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-12",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Rectangle -1..10: refused, `E-REVOLVE-CROSSES`, names the line.",
+  "given": [
+    { "name": "outline", "value": "(-1,0)(10,0)(10,20)(-1,20)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "answer",
+      "verdict": "refused",
+      "code": "E-REVOLVE-CROSSES",
+      "how": "the outline is on both sides of the axis; the text names the line"
+    }
+  ],
+  "plantedError": {
+    "what": "absolute value of the distance.",
+    "wouldGive": "accepted"
+  }
+}

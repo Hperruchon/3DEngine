@@ -1,0 +1,26 @@
+{
+  "case": "TURN-26",
+  "title": "TURN-10 cut by a slanted plane that meets the round side",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-26",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "TURN-10 cut by a slanted plane that meets the round side: the gap answer is pas vérifié with its reason. Cut by a plane square to the axis: the interval is used.",
+  "given": [
+    { "name": "body", "value": "TURN-10" },
+    { "name": "first", "value": "cut by a slanted plane that meets the round side" },
+    { "name": "second", "value": "cut by a plane square to the axis" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "pas vérifié",
+      "how": "the text gives the reason"
+    },
+    {
+      "name": "second",
+      "property": "the interval is used"
+    }
+  ]
+}

@@ -46,8 +46,11 @@ public sealed unsafe class GroundPipeline : IDisposable
             vertex = device.CreateShaderModule(ShaderLibrary.Load(floor ? "floor.vert" : "ground.vert"));
             fail?.Invoke("fragment");
             fragment = device.CreateShaderModule(ShaderLibrary.Load(floor ? "sun.frag" : "ground.frag"));
-            VkPushConstantRange pushConstant = new() { stageFlags = floor ? VkShaderStageFlags.Vertex : VkShaderStageFlags.Fragment, offset = 0, size = floor ? FloorConstantSize : PushConstantSize };
-            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = 1, pPushConstantRanges = &pushConstant, setLayoutCount = floor ? 1u : 0u, pSetLayouts = &light };
+            // Row B18.2: sun.frag declares the colour of a part, which the floor does not read.
+            VkPushConstantRange* pushConstants = stackalloc VkPushConstantRange[2];
+            pushConstants[0] = new() { stageFlags = floor ? VkShaderStageFlags.Vertex : VkShaderStageFlags.Fragment, offset = 0, size = floor ? FloorConstantSize : PushConstantSize };
+            pushConstants[1] = new() { stageFlags = VkShaderStageFlags.Fragment, offset = RenderPipeline.TintOffset, size = RenderPipeline.TintSize };
+            VkPipelineLayoutCreateInfo layoutInfo = new() { pushConstantRangeCount = floor ? 2u : 1u, pPushConstantRanges = pushConstants, setLayoutCount = floor ? 1u : 0u, pSetLayouts = &light };
             fail?.Invoke("layout");
             api.vkCreatePipelineLayout(&layoutInfo, null, out VkPipelineLayout layout).CheckResult();
             Layout = layout;

@@ -1,0 +1,55 @@
+{
+  "case": "TURN-7",
+  "title": "The same, 270 degrees (cosine 0, sine -1)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-7",
+  "rows": [
+    "B17.8"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "The same, 270 degrees (cosine 0, sine -1). True 2544.690049. Facets 2542.391318. 64 steps.",
+  "given": [
+    { "name": "outline", "value": "(8,0)(10,0)(10,30)(8,30)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "cosine", "value": "0" },
+    { "name": "sine", "value": "-1" },
+    { "name": "degrees", "value": "270" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 2544.690049407732,
+      "tolerance": 0.000001,
+      "sheet": "2544.690049"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 2542.391318004506,
+      "tolerance": 0.000001,
+      "sheet": "2542.391318"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 256,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "sign lost in the half angle, which gives 90 degrees.",
+    "wouldGive": 848.2300164692441
+  }
+}

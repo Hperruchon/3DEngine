@@ -1,0 +1,71 @@
+{
+  "case": "TURN-1",
+  "title": "Rectangle 0..10 x 0..20, full turn around its side of 20",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-1",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Rectangle 0..10 x 0..20, full turn around its side of 20. True volume 6283.185307. Facets 6273.096981. 64 strips and 128 triangles. Faces: 1 cylinder, 2 discs, no face on the axis.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(10,0)(10,20)(0,20)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 6283.185307179586,
+      "tolerance": 0.000001,
+      "sheet": "6283.185307"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 6273.096981091879,
+      "tolerance": 0.000001,
+      "sheet": "6273.096981"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "cylinder faces",
+      "unit": "count",
+      "value": 1,
+      "tolerance": 0
+    },
+    {
+      "name": "disc faces",
+      "unit": "count",
+      "value": 2,
+      "tolerance": 0
+    },
+    {
+      "name": "faces on the axis",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "2 pi replaced by 64 x sin(2 pi/64) in the true volume.",
+    "wouldGive": 6273.096981091879
+  }
+}

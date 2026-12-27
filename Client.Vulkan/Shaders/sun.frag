@@ -9,6 +9,12 @@ layout(constant_id = 0) const bool Floor = false;
 layout(location = 0) in vec3 viewPosition;
 layout(location = 0) out vec4 outColor;
 
+// The colour of the part (row B18.2), after the two matrices of mesh.vert. The floor does not read it.
+layout(push_constant) uniform Tint
+{
+    layout(offset = 128) vec4 colour;
+} tint;
+
 layout(set = 0, binding = 0) uniform Light
 {
     mat4 toSun;    // from the space of the view to the clip space of the sun; z is 1 near the sun and 0 far from it
@@ -109,5 +115,5 @@ void main()
     vec3 sky = vec3(0.44, 0.50, 0.58) * (1.0 + 0.25 * dot(normal, light.sky.xyz));
     // A round part goes softly from its lit side to its dark side.
     sky *= 1.0 + 0.3 * smoothstep(-0.4, 0.0, facing) * (1.0 - toward);
-    outColor = vec4(vec3(0.55, 0.65, 0.80) * working * mix(vec3(1.0), sky, (1.0 - seen) * light.sun.w), 1.0);
+    outColor = vec4(tint.colour.rgb * working * mix(vec3(1.0), sky, (1.0 - seen) * light.sun.w), 1.0);
 }

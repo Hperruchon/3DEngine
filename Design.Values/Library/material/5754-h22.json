@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "5754-h22",
+  "version": 1,
+  "name": "Aluminium 5754 H22, sheet and plate from 0.2 to 40 mm",
+  "maker": "Aalco",
+  "reference": "5754 H22 sheet and plate",
+  "values": [
+    {"key":"density","value":"2660","unit":"kg/m3","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Typical value, 2.66 g/cm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"68000","unit":"MPa","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Typical value, 68 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"68000","unit":"MPa","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Typical value, 68 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"130","unit":"MPa","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Smallest yield strength (0.2 %) from 0.2 to 40 mm thick, EN 485-2. A weld can be weaker.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.07","unit":"1","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Smallest stretch at break on 50 mm, 7 %, EN 485-2.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.000024","unit":"1/K","state":"sheet","source":"Aalco 5754 H22, sheet and plate, read on 2026-12-27. Typical value, 24 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Aalco, 5754 H22 sheet and plate","link":"https://www.aalco.co.uk/datasheets/Aluminium-Alloy-5754-H22-Sheet-and-Plate_153.ashx","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

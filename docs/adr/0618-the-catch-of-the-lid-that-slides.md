@@ -1,13 +1,13 @@
 ---
 id: 0618
 title: A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way
-status: Accepted
+status: Amended
 topic: Contracts, geometry, assembly
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0200', '0239']
-amended-by: []
+amended-by: ['0869']
 enforced-by: Design.Tests/Lids/LidCatchTests.cs
 notes: Row B5.5, TASK-1229. It adds nine optional fields to two commands and one optional field to two answers. No old project changes.
 ---

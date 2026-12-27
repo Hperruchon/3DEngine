@@ -1,0 +1,28 @@
+{
+  "case": "SKT-6",
+  "title": "Line of an extruded outline cut at one end",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-6",
+  "rows": [
+    "B17.12"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Line of an extruded outline cut at one end: the face keeps its name and its sketch. Circle cut: the app says before that the name goes.",
+  "given": [
+    { "name": "first", "value": "line of an extruded outline, cut at one end" },
+    { "name": "second", "value": "circle cut" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "property": "the face keeps its name and its sketch"
+    },
+    {
+      "name": "second",
+      "property": "the app says before that the name goes"
+    }
+  ],
+  "plantedError": {
+    "what": "delete and add in place of `SetSketchEdgeEnds`.",
+    "wouldGive": "the name of the face goes"
+  }
+}

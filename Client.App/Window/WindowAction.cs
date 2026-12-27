@@ -53,6 +53,9 @@ internal sealed record MakePictureAction : WindowAction;
 
 internal sealed record ShowMakingAction(Guid Body) : WindowAction;
 
+// Row B8.4: the lip of the lid of this box becomes slanted.
+internal sealed record SlantLipAction(Guid Box) : WindowAction;
+
 internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
 
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
@@ -641,6 +644,9 @@ internal sealed record RemoveDriveAction(Guid Id) : DriveAction;
 
 // Row S7.13 (TASK-1688): the line of « Vérifier » opens « Équilibre ».
 internal sealed record OpenBalanceAction : WindowAction;
+
+// P0.548: a material of the person, as the text of its data sheet.
+internal sealed record AddMaterialAction(string Text) : WindowAction;
 
 // Row S7.13: one step of the person on the floor, or on a part that touches it.
 internal abstract record FloorAction : WindowAction;

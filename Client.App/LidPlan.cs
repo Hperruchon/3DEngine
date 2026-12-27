@@ -25,13 +25,13 @@ internal enum LidField
 
 // What the person chose. An extra is the difference between a typed size of the lid and the size that the box gives it.
 internal sealed record LidChoice(string Kind, bool Held = false, double Thickness = 2.4, double Lip = 2.4, double Groove = 1.6, double Opening = 110,
-    double LengthExtra = 0, double WidthExtra = 0, double RimDepth = 5, double? RimGap = null);
+    double LengthExtra = 0, double WidthExtra = 0, double RimDepth = 5, double? RimGap = null, double? LipRise = null);
 
 // Row B5.3: the box in the hand, its lid as the document has it, and the commands that make a choice true. Along is the longer side of the
 // space, and Across is the shorter one, so a lid slides along the box and a hinge is behind it.
 internal sealed partial record LidPlan
 {
-    public const double NewWall = 1.6, SlideGap = 0.12, HingeRoom = 10, LeastAngle = 10, MostAngle = 180;
+    public const double NewWall = 1.6, SlideGap = 0.12, SlopeRoom = 0.25, HingeRoom = 10, LeastAngle = 10, MostAngle = 180;
 
     // The hinge of the row B5.8: a round 1.75 filament has no place here, so the pin is a rod of 3 mm.
     private const double PinDiameter = 3, PinLength = 30, KnuckleDiameter = 7, KnuckleWidth = 8, PinGap = 0.5;
@@ -93,7 +93,7 @@ internal sealed partial record LidPlan
     public double WallOf(LidChoice choice) => Loaded?.Kind == CutForLidCommand.Slide ? choice.Groove + WallExtra : Math.Max(Wall, choice.Groove + NewWall);
 
     // How much the first lid that slides makes the box higher: the groove, and the rim above it.
-    public static double Rise(LidChoice choice) => choice.Thickness + SlideGap + choice.Lip;
+    public static double Rise(LidChoice choice) => choice.Thickness + choice.Lip + (choice.LipRise is { } rise ? SlopeRoom + rise : SlideGap);
 
     public (double Length, double Width) Given(LidChoice choice)
     {
@@ -122,7 +122,7 @@ internal sealed partial record LidPlan
         LidField.Width => choice with { WidthExtra = value - Given(choice).Width },
         LidField.Thickness => choice with { Thickness = value },
         LidField.Lip => choice with { Lip = value },
-        LidField.Groove => choice with { Groove = value },
+        LidField.Groove => choice with { Groove = value, LipRise = choice.LipRise + value - choice.Groove },
         LidField.RimDepth => choice with { RimDepth = value },
         LidField.Gap => choice with { RimGap = value },
         _ => choice with { Opening = value },
@@ -312,9 +312,10 @@ internal sealed partial record LidPlan
                 LidWidthExtra = Extra(choice.WidthExtra),
                 WallSide = WallOf(choice),
                 GrooveDepth = choice.Groove,
-                GrooveHeight = choice.Thickness + (Loaded?.Kind == CutForLidCommand.Slide ? HeightExtra : SlideGap),
+                GrooveHeight = choice.Thickness + (!SlopeOnly(choice) && Loaded?.Kind == CutForLidCommand.Slide ? HeightExtra : choice.LipRise is null ? SlideGap : SlopeRoom),
                 LidThickness = choice.Thickness,
                 LipThickness = choice.Lip,
+                LipRise = choice.LipRise,
                 Catch = choice.Held ? CutForLidCommand.Arms : CutForLidCommand.NoCatch,
                 ArmLength = choice.Held ? Arms.Arm : null,
                 ArmWidth = choice.Held ? Arms.Width : null,
@@ -326,6 +327,17 @@ internal sealed partial record LidPlan
                 BumpCrest = choice.Held ? Caught("bumpCrest", BumpCrest) : null,
             };
     }
+
+    // The lip goes from flat to slanted or back, so other faces make the gap in height.
+    private bool SlopeOnly(LidChoice choice) => Loaded?.Kind == choice.Kind && Loaded.LipRise is null != choice.LipRise is null;
+
+    // The functions and the joint start again: another kind, another lip, or a new size under a slanted lip, whose joint keeps the place of the lid.
+    private bool Anew(LidChoice choice) => Loaded?.Kind != choice.Kind || SlopeOnly(choice) || (choice.LipRise is not null && Loaded != choice);
+
+    // Row B8.4 (ADR-0869): the same lid under a slanted lip, or null when the lid does not slide, is slanted already or has no room. The slope goes
+    // 0.1 mm higher than the groove is deep, so it is steeper than 45 degrees, and the free edge of the lip keeps 1.4 mm.
+    public LidChoice? Slanted => Lid is not null && Loaded is { Kind: CutForLidCommand.Slide, LipRise: null } flat
+        && flat with { Lip = 1.4, LipRise = flat.Groove + 0.1 } is var choice && Fault(choice) is null ? choice : null;
 
     private static double? Extra(double value) => Math.Abs(value) < Same ? null : value;
 
@@ -342,7 +354,7 @@ internal sealed partial record LidPlan
             {
                 BodyId = Body, Kind = set.Kind, OpenFace = set.OpenFace, DirectionX = set.DirectionX, DirectionY = set.DirectionY, DirectionZ = set.DirectionZ, GapFunction = set.GapFunction,
                 LidLengthExtra = set.LidLengthExtra, LidWidthExtra = set.LidWidthExtra, WallSide = set.WallSide, GrooveDepth = set.GrooveDepth, GrooveHeight = set.GrooveHeight,
-                LidThickness = set.LidThickness, LipThickness = set.LipThickness, Catch = set.Catch, ArmLength = set.ArmLength, ArmWidth = set.ArmWidth, SlitWidth = set.SlitWidth, HookLength = set.HookLength,
+                LidThickness = set.LidThickness, LipThickness = set.LipThickness, LipRise = set.LipRise, Catch = set.Catch, ArmLength = set.ArmLength, ArmWidth = set.ArmWidth, SlitWidth = set.SlitWidth, HookLength = set.HookLength,
                 NotchLength = set.NotchLength, NotchDepth = set.NotchDepth, BumpHeight = set.BumpHeight, BumpCrest = set.BumpCrest, PinDiameter = set.PinDiameter, PinLength = set.PinLength,
                 KnuckleDiameter = set.KnuckleDiameter, KnuckleWidth = set.KnuckleWidth, KnuckleCount = set.KnuckleCount, LidHeight = set.LidHeight, Wall = set.Wall,
                 RimDepth = set.RimDepth, RimThickness = set.RimThickness, Gap = set.Gap,
@@ -352,7 +364,7 @@ internal sealed partial record LidPlan
         }
         else if (Loaded != choice with { Opening = Loaded!.Opening })
         {
-            if (Loaded.Kind != choice.Kind)
+            if (Anew(choice))
                 list.AddRange(Loose());
             list.Add(set);
         }
@@ -364,7 +376,7 @@ internal sealed partial record LidPlan
             (step, lid) = (made.CommandId, made.CommandId);
         }
 
-        if (Lid is null || Loaded?.Kind != choice.Kind)
+        if (Lid is null || Anew(choice))
         {
             if (Lid is not null)
                 list.Add(Place(lid.Value, Placement));
@@ -405,9 +417,9 @@ internal sealed partial record LidPlan
         return Grouped(list, group);
     }
 
-    // The box has a new size, and the parts of a hinge follow it: the shape of the lid moves with the box, and its joint starts again there.
+    // The box has a new size, and a lid on a hinge or with a slanted lip follows it: its shape moves with the box, and its joint starts again there.
     // A lid that was open is closed after it.
-    public IReadOnlyList<Command> Follow(Guid group) => Joint is { } joint && Loaded?.Kind == CutForLidCommand.Hinge && Pin is not null ? Grouped(Again(joint), group) : [];
+    public IReadOnlyList<Command> Follow(Guid group) => Joint is { } joint && (Loaded is { LipRise: not null } || (Loaded?.Kind == CutForLidCommand.Hinge && Pin is not null)) ? Grouped(Again(joint), group) : [];
 
     // True when the lid is not on its hinge.
     public bool Stale
@@ -429,7 +441,8 @@ internal sealed partial record LidPlan
     private SetJointValueCommand Rest(Guid joint) => Joint is null || JointKinds.Of(Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) ? new() { JointId = joint, Cos = 1, Sin = 0 } : new() { JointId = joint, Distance = 0 };
 
     private List<Command> Again(JointRecord joint)
-        => [new RemoveJointCommand { JointId = joint.Id }, Place(Lid!.Value, Placement), Pivot(Loaded!, Pin!.Value, Lid.Value)];
+        => [new RemoveJointCommand { JointId = joint.Id }, Place(Lid!.Value, Placement),
+            Loaded!.LipRise is null ? Pivot(Loaded, Pin!.Value, Lid.Value) : Rail(Loaded, Cut!.Value, Body, LidMade!.Value, Lid.Value)];
 
     // What goes before a change of kind: the joint of the lid, its functions and the pin.
     private IEnumerable<Command> Loose()
@@ -457,16 +470,37 @@ internal sealed partial record LidPlan
         var gap = CutOf(choice).GapFunction;
         string Of(Guid feature, string face) => $"face:{feature}:{face}";
         yield return new AddFitCommand { Function = gap, Faces = $"{Of(step, "-" + side)},{Of(cut, "groove-" + side)},{Of(step, "+" + side)},{Of(cut, "groove+" + side)}" };
-        yield return new AddFitCommand { Function = gap, Faces = $"{Of(step, "+" + open)},{Of(cut, "groove+" + open)},{Of(step, "-" + open)},{Of(cut, "groove-" + open)}" };
+        yield return new AddFitCommand
+        {
+            Function = gap,
+            Faces = choice.LipRise is null ? $"{Of(step, "+" + open)},{Of(cut, "groove+" + open)},{Of(step, "-" + open)},{Of(cut, "groove-" + open)}"
+                : $"{Of(step, $"rib-{side}/slope")},{Of(cut, "grooveslope-" + side)},{Of(step, $"rib+{side}/slope")},{Of(cut, "grooveslope+" + side)}",
+        };
         yield return new AddFitCommand { Function = FitRecord.Rest, Faces = $"{Of(step, back)},{Of(cut, "groove" + back)}" };
-        var limits = Limits(choice);
-        yield return new AddJointCommand
+
+        // A slanted lip measures its gap from the slope, so the floor and the ends of the two ribs are contacts of their own.
+        if (choice.LipRise is not null)
+        {
+            yield return new AddFitCommand { Function = FitRecord.Rest, Faces = $"{Of(step, "-" + open)},{Of(cut, "groove-" + open)}" };
+            foreach (var rib in new[] { "-", "+" })
+                yield return new AddFitCommand { Function = FitRecord.Rest, Faces = $"{Of(step, $"rib{rib}{side}/{back}")},{Of(cut, "groove" + back)}" };
+        }
+
+        yield return Rail(choice, cut, box, step, lid);
+    }
+
+    // Under a slanted lip the two end faces have their centres at two heights, so face on face lifts the lid into the lip: the lid stays as it is placed.
+    private AddJointCommand Rail(LidChoice choice, Guid cut, Guid box, Guid step, Guid lid)
+    {
+        var (axis, sign) = WayOf(CutForLidCommand.Slide);
+        var back = Face(axis, -sign);
+        var rail = new AddJointCommand
         {
             Kind = JointRecord.Slider,
-            ParentBodyId = box, ParentFeatureId = cut, ParentElement = "groove" + back,
-            ChildBodyId = lid, ChildFeatureId = step, ChildElement = back,
-            Distance = 0, LowerDistance = 0, UpperDistance = limits.UpperDistance,
+            ParentBodyId = box, ParentFeatureId = cut, ParentElement = "groove" + back, ChildBodyId = lid,
+            LowerDistance = 0, UpperDistance = Limits(choice).UpperDistance,
         };
+        return choice.LipRise is null ? rail with { ChildFeatureId = step, ChildElement = back, Distance = 0 } : rail with { AsPlaced = true };
     }
 
     // The hinge: the pin in the knuckles of the box, four functions, and the joint of the lid on the pin.

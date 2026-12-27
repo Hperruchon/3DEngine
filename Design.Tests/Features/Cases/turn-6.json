@@ -1,0 +1,72 @@
+{
+  "case": "TURN-6",
+  "title": "Tube 8..10 x 30, 90 degrees (cosine 0, sine 1)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-6",
+  "rows": [
+    "B17.8"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Tube 8..10 x 30, 90 degrees (cosine 0, sine 1). True 848.230016. Facets 846.868092. 16 steps. Faces `start` and `end` of 60 mm2 each.",
+  "given": [
+    { "name": "outline", "value": "(8,0)(10,0)(10,30)(8,30)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "cosine", "value": "0" },
+    { "name": "sine", "value": "1" },
+    { "name": "degrees", "value": "90" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 848.2300164692441,
+      "tolerance": 0.000001,
+      "sheet": "848.230016"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 846.8680924474036,
+      "tolerance": 0.000001,
+      "sheet": "846.868092"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 16,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "face start",
+      "unit": "mm2",
+      "value": 60,
+      "tolerance": 0.000001,
+      "sheet": "60"
+    },
+    {
+      "name": "face end",
+      "unit": "mm2",
+      "value": 60,
+      "tolerance": 0.000001,
+      "sheet": "60"
+    },
+    {
+      "name": "last direction",
+      "property": "exactly the cosine and the sine of the command"
+    }
+  ],
+  "plantedError": {
+    "what": "last direction taken from the repeated turns, not from the command."
+  }
+}

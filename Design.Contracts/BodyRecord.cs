@@ -51,12 +51,13 @@ public sealed record BodyRecord(
     public Guid GeometryKey => Geometry ?? Handle.Id;
 
     // ADR-0197 item 1: a part to print; a context volume that the design must clear and that is not printed; a body that the
-    // envelope of K13 does not take and that is not printed.
+    // envelope of K13 does not take and that is not printed. ADR-0876 item 5: a bought part, which is counted and cleared and not printed.
     public const string Print = "print";
     public const string Context = "context";
     public const string Excluded = "excluded";
+    public const string Bought = "bought";
 
-    public static readonly IReadOnlyList<string> Roles = [Print, Context, Excluded];
+    public static readonly IReadOnlyList<string> Roles = [Print, Context, Excluded, Bought];
 
     // ADR-0262 item 1: the kind of an instance.
     public const string InstanceKind = "Instance";

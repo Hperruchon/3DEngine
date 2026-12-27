@@ -1,0 +1,72 @@
+{
+  "case": "SKT-1",
+  "title": "Slot",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-1",
+  "rows": [
+    "B17.3"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Slot: centres 30 apart, radius 5. Area true 378.539816, facets 378.413712. Extrude 4: 1514.159265. Freedom 3. After radius 6 and distance 40: at most 5 solver steps, angle error at each joint below 1e-9.",
+  "given": [
+    { "name": "centres", "value": "30 apart" },
+    { "name": "radius", "value": "5" },
+    { "name": "extrude", "value": "4" },
+    { "name": "change", "value": "radius 6 and distance 40" }
+  ],
+  "answers": [
+    {
+      "name": "true area",
+      "unit": "mm2",
+      "value": 378.53981633974485,
+      "tolerance": 0.000001,
+      "sheet": "378.539816"
+    },
+    {
+      "name": "facet area",
+      "unit": "mm2",
+      "value": 378.41371226364845,
+      "tolerance": 0.000001,
+      "sheet": "378.413712"
+    },
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 1514.1592653589794,
+      "tolerance": 0.000001,
+      "sheet": "1514.159265"
+    },
+    {
+      "name": "freedom",
+      "unit": "count",
+      "value": 3,
+      "tolerance": 0,
+      "how": "12 unknowns, rank 9"
+    },
+    {
+      "name": "after: true area",
+      "unit": "mm2",
+      "value": 593.0973355292325,
+      "tolerance": 0.000001,
+      "how": "480 + 36 pi"
+    },
+    {
+      "name": "after: facet area",
+      "unit": "mm2",
+      "value": 592.9157456596538,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "after: solver",
+      "property": "at most 5 steps"
+    },
+    {
+      "name": "after: angle error at each joint",
+      "unit": "rad",
+      "value": 0,
+      "tolerance": 1e-9
+    }
+  ],
+  "plantedError": {
+    "what": "`tangent` in place of `smooth`."
+  }
+}

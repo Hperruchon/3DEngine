@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "tpu-95a-polyflex",
+  "version": 1,
+  "name": "TPU 95A PolyFlex",
+  "maker": "Polymaker",
+  "reference": "PolyFlex TPU95 V5.4",
+  "values": [
+    {"key":"density","low":"1200","high":"1240","unit":"kg/m3","condition":"full","state":"sheet","source":"PolyFlex TPU95 V5.4, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. The sheet prints the range 1.20 to 1.24 g/cm3 at 23 C.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","low":"32.7","value":"33.6","high":"34.5","unit":"MPa","condition":"full","state":"sheet","source":"PolyFlex TPU95 V5.4, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 33.6 ± 0.9.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"527.7","value":"551.2","high":"574.7","unit":"%","condition":"full","state":"sheet","source":"PolyFlex TPU95 V5.4, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Stretch at break in the tension test: 551.2 ± 23.5 in the plane, and no number across the layers.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"PolyFlex TPU95 V5.4, sheet of the maker","link":"https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyFlex_TPU95_TDS_EN_V5.4.pdf?v=1731956391","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

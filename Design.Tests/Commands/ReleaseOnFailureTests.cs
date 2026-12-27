@@ -27,7 +27,7 @@ public sealed class ReleaseOnFailureTests
                 && method.GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(BodyHandle)))
             .ToList();
 
-        Assert.Equal(6, makers.Count);
+        Assert.Equal(7, makers.Count);
         Assert.Equal(makers.OrderBy(type => type.Name), RecordingBackend.Recorded.OrderBy(type => type.Name));
         Assert.All(makers, type => Assert.True(type.IsAssignableFrom(typeof(RecordingBackend)), $"The view does not implement {type.Name}."));
     }

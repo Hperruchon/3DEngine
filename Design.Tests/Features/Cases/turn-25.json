@@ -1,0 +1,54 @@
+{
+  "case": "TURN-25",
+  "title": "Shaft with a groove (arc of radius 3 that bites into it)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-25",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Shaft with a groove (arc of radius 3 that bites into it): the low value of the wall is never above the design wall, for 100 random grooves.",
+  "given": [
+    { "name": "shaft", "value": "tube of radii 6 and 10, one end at y = 0" },
+    { "name": "groove", "value": "arc of radius 3 that bites into the edge at (10,0)" },
+    { "name": "count", "value": "100 random grooves with a fixed seed" },
+    { "name": "example", "value": "centre (11,1): arc from (8.171572875,0) to (10,3.828427125), 16 steps" },
+    { "name": "other", "value": "centre (10.469068,0.438021)" }
+  ],
+  "answers": [
+    {
+      "name": "example: design wall",
+      "unit": "mm",
+      "value": 2,
+      "tolerance": 1e-9,
+      "how": "11 - 3 - 6"
+    },
+    {
+      "name": "example: facet wall",
+      "unit": "mm",
+      "value": 2.0006665236309007,
+      "tolerance": 1e-9
+    },
+    {
+      "name": "other: design wall",
+      "unit": "mm",
+      "value": 1.469068,
+      "tolerance": 0.000001,
+      "how": "10.469068 - 3 - 6"
+    },
+    {
+      "name": "other: facet wall",
+      "unit": "mm",
+      "value": 1.470823,
+      "tolerance": 0.000001,
+      "how": "above the design wall"
+    },
+    {
+      "name": "each groove",
+      "property": "low value <= design wall"
+    }
+  ],
+  "plantedError": {
+    "what": "the facet wall alone is the low value.",
+    "wouldGive": "low value above the design wall in 3 grooves of 100"
+  }
+}

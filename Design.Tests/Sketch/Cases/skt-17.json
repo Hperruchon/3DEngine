@@ -1,0 +1,24 @@
+{
+  "case": "SKT-17",
+  "title": "Old file with no `Curves` and no `Construction` list",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-17",
+  "rows": [
+    "B17.14",
+    "B17.19"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Old file with no `Curves` and no `Construction` list: opens, same drawing, same bytes when saved with no change.",
+  "given": [
+    { "name": "file", "value": "an old file with no list Curves and no list Construction" }
+  ],
+  "answers": [
+    {
+      "name": "file",
+      "property": "it opens with the same drawing"
+    },
+    {
+      "name": "save with no change",
+      "property": "same bytes"
+    }
+  ]
+}

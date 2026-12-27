@@ -1,0 +1,81 @@
+{
+  "case": "SKT-10",
+  "title": "Rounded rectangle 40 x 20 with radius 3 (792.274334)",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-10",
+  "rows": [
+    "B17.13"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Rounded rectangle 40 x 20 with radius 3 (792.274334). Offset 2 outside: 1034.539816, radius 5. Offset 2 inside: 575.141593, radius 1. Offset 3 inside: refused, the arcs go. Freedom of the copy: 0.",
+  "given": [
+    { "name": "outline", "value": "40 x 20, corners of radius 3" }
+  ],
+  "answers": [
+    {
+      "name": "source: true area",
+      "unit": "mm2",
+      "value": 792.2743338823082,
+      "tolerance": 0.000001,
+      "sheet": "792.274334"
+    },
+    {
+      "name": "source: facet area",
+      "unit": "mm2",
+      "value": 792.2289364149135,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "2 outside: true area",
+      "unit": "mm2",
+      "value": 1034.539816339745,
+      "tolerance": 0.000001,
+      "sheet": "1034.539816"
+    },
+    {
+      "name": "2 outside: facet area",
+      "unit": "mm2",
+      "value": 1034.4137122636484,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "2 outside: radius",
+      "unit": "mm",
+      "value": 5,
+      "tolerance": 1e-9,
+      "sheet": "5"
+    },
+    {
+      "name": "2 inside: true area",
+      "unit": "mm2",
+      "value": 575.1415926535898,
+      "tolerance": 0.000001,
+      "sheet": "575.141593"
+    },
+    {
+      "name": "2 inside: facet area",
+      "unit": "mm2",
+      "value": 575.1365484905459,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "2 inside: radius",
+      "unit": "mm",
+      "value": 1,
+      "tolerance": 1e-9,
+      "sheet": "1"
+    },
+    {
+      "name": "3 inside",
+      "verdict": "refused",
+      "code": "E-SKETCH-OFFSET-TOO-FAR",
+      "how": "the radius is 0"
+    },
+    {
+      "name": "freedom of the copy",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0,
+      "how": "16 unknowns, rank 16"
+    }
+  ]
+}

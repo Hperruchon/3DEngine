@@ -9,10 +9,12 @@ using Design.Contracts.Fits;
 using Design.Contracts.Groups;
 using Design.Contracts.Images;
 using Design.Contracts.Joints;
+using Design.Contracts.Look;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Requirements;
 using Design.Contracts.Sketch;
+using Design.Contracts.Sizes;
 using Design.Contracts.Strength;
 using Design.Contracts.View;
 using Design.Contracts.Wiring;
@@ -63,9 +65,10 @@ public sealed class OldProjectTests : IDisposable
         [typeof(BodyRecord)] = "Bodies", [typeof(SketchRecord)] = "Sketches", [typeof(ImageRecord)] = "Images", [typeof(DatumRecord)] = "Datums",
         [typeof(PartReference)] = "References", [typeof(SheetRecord)] = "Sheets", [typeof(JointRecord)] = "Joints",
         [typeof(RequirementRecord)] = "Requirements", [typeof(GroupRecord)] = "Groups", [typeof(IntendedContactRecord)] = "IntendedContacts",
-        [typeof(ScrewRecord)] = "Screws", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
+        [typeof(ScrewRecord)] = "Screws", [typeof(HardwareRecord)] = "Hardware", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
         [typeof(MotorRecord)] = "Motors", [typeof(SpringRecord)] = "Springs", [typeof(TransmissionRecord)] = "Transmissions",
         [typeof(MotionRecord)] = "Motions", [typeof(FloorRecord)] = "Floor", [typeof(MotionConditionsRecord)] = "MotionConditions",
+        [typeof(NamedSizeRecord)] = "NamedSizes", [typeof(SizeLinkRecord)] = "SizeLinks", [typeof(LookRecord)] = "Looks",
         [typeof(MotionTrialRecord)] = "MotionTrials", [typeof(ContactShapeRecord)] = "ContactShapes",
         [typeof(ComponentRecord)] = "Components", [typeof(ConnectionRecord)] = "Connections", [typeof(PinOrderRecord)] = "PinOrders",
         [typeof(ElectricConditionsRecord)] = "ElectricConditions", [typeof(StrengthCheckRecord)] = "StrengthChecks", [typeof(WirePathRecord)] = "WirePaths",

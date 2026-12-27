@@ -1,0 +1,37 @@
+{
+  "case": "SKT-5",
+  "title": "Circles of radius 5, centres 6 apart",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-5",
+  "rows": [
+    "B17.12"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Circles of radius 5, centres 6 apart: crossings at (3, 4) and (3, -4).",
+  "given": [
+    { "name": "first", "value": "radius 5, centre (0,0)" },
+    { "name": "second", "value": "radius 5, centre (6,0)" }
+  ],
+  "answers": [
+    {
+      "name": "x",
+      "unit": "mm",
+      "value": 3,
+      "tolerance": 1e-9,
+      "sheet": "3"
+    },
+    {
+      "name": "y of the first",
+      "unit": "mm",
+      "value": 4,
+      "tolerance": 1e-9,
+      "sheet": "4"
+    },
+    {
+      "name": "y of the second",
+      "unit": "mm",
+      "value": -4,
+      "tolerance": 1e-9,
+      "sheet": "-4"
+    }
+  ]
+}

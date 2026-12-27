@@ -1,0 +1,25 @@
+{
+  "case": "COL-11",
+  "title": "The texture follows the part",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-11",
+  "rows": ["B18.4"],
+  "checked": "this row: step and parity calculated; the two pictures are compared with each other",
+  "note": "The sheet says \"drill a hole that changes the box\". A hole cannot change the box, so this case uses Subtract. The cut must keep the longest side of 40: the step is longest side / 12, so a shorter longest side moves each square.",
+  "given": [
+    { "name": "A", "value": "CreateBox 40 x 20 x 10, colour #4f7fe8, texture checks" },
+    { "name": "turn", "value": "PlaceBody 90 degrees about z, and the camera 90 degrees about z" },
+    { "name": "cut", "value": "Subtract a box of 40 x 5 x 10 along one long side: A becomes 40 x 15 x 10" }
+  ],
+  "answers": [
+    { "name": "step of the texture", "unit": "mm", "value": 3.3333333333, "tolerance": 0.000001, "how": "40 / 12, between 1.5 and 20" },
+    { "name": "step after the cut", "unit": "mm", "value": 3.3333333333, "tolerance": 0.000001, "how": "the longest side stays 40" },
+    { "name": "pixel of a light square on the face that points to the camera", "unit": "", "value": [72,116,211], "tolerance": 1, "how": "as COL-5" },
+    { "name": "pixel of a dark square on that face", "unit": "", "value": [52,83,152], "tolerance": 1, "how": "colour x 0.72 x light = 51.85, 83.35, 152.26" },
+    { "name": "largest difference of the two pictures after the turn", "unit": "levels", "value": 0, "tolerance": 2, "how": "the texture reads the frame of the body" },
+    { "name": "squares on the part that stays after the cut", "unit": "", "value": "same place", "tolerance": 0, "how": "the centre of the box moves 2.5 mm, 0.75 step, and the squares must not" }
+  ],
+  "plantedErrors": [
+    { "error": "the texture reads the vertex of the mesh in the axes of the project", "name": "largest difference of the two pictures after the turn", "value": "dark and light swap on the face +z: 59 levels in blue" },
+    { "error": "the same fault", "name": "squares on the part that stays after the cut", "value": "they move by 0.75 step" }
+  ]
+}

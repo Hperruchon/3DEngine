@@ -1,0 +1,35 @@
+{
+  "case": "SWEEP-14",
+  "title": "Path line 30 changed to 50",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-14",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Path line 30 changed to 50: all face names stay, a sketch on `end` follows.",
+  "given": [
+    { "name": "body", "value": "SWEEP-1" },
+    { "name": "change", "value": "line 30 becomes 50" },
+    { "name": "sketch", "value": "on the face end" }
+  ],
+  "answers": [
+    {
+      "name": "volume after",
+      "unit": "mm3",
+      "value": 560,
+      "tolerance": 0.000001,
+      "how": "8 x 70"
+    },
+    {
+      "name": "names",
+      "property": "all face names stay"
+    },
+    {
+      "name": "sketch",
+      "property": "it follows the face end"
+    }
+  ],
+  "plantedError": {
+    "what": "the name uses the place in the list."
+  }
+}

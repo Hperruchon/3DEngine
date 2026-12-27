@@ -1,0 +1,245 @@
+{
+  "Version": 15,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "af39bc43-d4d2-440f-82c6-8956747e3927"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "af39bc43-d4d2-440f-82c6-8956747e3927"
+    },
+    {
+      "Handle": {
+        "Id": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "69ad4384-7863-523c-9d1b-b38bb26497ca",
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "Mirror": null,
+      "GeometryKey": "69ad4384-7863-523c-9d1b-b38bb26497ca"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Fits": [],
+  "DataSheets": [],
+  "Motors": [],
+  "Springs": [],
+  "Transmissions": [],
+  "Motions": [],
+  "Floor": null,
+  "MotionConditions": null,
+  "MotionTrials": [],
+  "NamedSizes": [
+    {
+      "Id": "8cb90297-085d-4843-8653-93004a7ea4a2",
+      "Name": "\u00E9paisseur",
+      "Formula": "4",
+      "Kind": "length"
+    },
+    {
+      "Id": "8cc3950e-130c-4041-9bd2-72c54e5844d1",
+      "Name": "trous",
+      "Formula": "2\u002B2",
+      "Kind": "number"
+    },
+    {
+      "Id": "cca692ed-62f4-4332-96e8-5db809c75ec5",
+      "Name": "fond",
+      "Formula": "{8cb90297-085d-4843-8653-93004a7ea4a2}*(1/3)*3",
+      "Kind": "length"
+    }
+  ],
+  "SizeLinks": [
+    {
+      "Id": "6540270d-b4ef-472b-b6e7-7e56b0becc19",
+      "TargetId": "af39bc43-d4d2-440f-82c6-8956747e3927",
+      "Field": "sizeY",
+      "Formula": "{8cb90297-085d-4843-8653-93004a7ea4a2}"
+    },
+    {
+      "Id": "bdd84ada-2fb2-4e94-9c38-5885aad798a5",
+      "TargetId": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c",
+      "Field": "sizeX",
+      "Formula": "{8cb90297-085d-4843-8653-93004a7ea4a2}"
+    },
+    {
+      "Id": "c3e888f3-648e-4142-8bf1-a42495d5dd6f",
+      "TargetId": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c",
+      "Field": "sizeY",
+      "Formula": "2*{8cb90297-085d-4843-8653-93004a7ea4a2}"
+    },
+    {
+      "Id": "c6b8785c-96ea-452c-9d83-f2d5a354300a",
+      "TargetId": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c",
+      "Field": "sizeZ",
+      "Formula": "{cca692ed-62f4-4332-96e8-5db809c75ec5}"
+    }
+  ],
+  "ContactShapes": [],
+  "Components": [],
+  "Connections": [],
+  "WirePaths": [],
+  "PinOrders": [],
+  "ElectricConditions": null,
+  "StrengthChecks": [],
+  "SavedViews": [],
+  "Makings": [],
+  "Shapes": {
+    "af39bc43-d4d2-440f-82c6-8956747e3927": {
+      "Box": {
+        "MinX": -5,
+        "MinY": -1.6,
+        "MinZ": -5,
+        "MaxX": 5,
+        "MaxY": 1.6,
+        "MaxZ": 5
+      },
+      "Mass": {
+        "Volume": 320,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "996d9aabc3c3a94264ede51dcf69c263686cac5ebb4d8183b66fd9a8ca7074cb"
+      }
+    },
+    "ccdd5b9b-4de8-4e7b-9548-100e1d52663c": {
+      "Box": {
+        "MinX": -2,
+        "MinY": -4,
+        "MinZ": -2,
+        "MaxX": 2,
+        "MaxY": 4,
+        "MaxZ": 2
+      },
+      "Mass": {
+        "Volume": 128,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "fb11feab8f3759fe174c1c58933e45492a83177caf35197e598ae26d3fba5cd9"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      },
+      {
+        "BodyId": "af39bc43-d4d2-440f-82c6-8956747e3927",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": null,
+        "Mirrored": false
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
+  },
+  "FitAnswers": {
+    "Fits": []
+  },
+  "DataSheetAnswers": {
+    "Sheets": []
+  },
+  "MakingAnswers": {
+    "Bodies": [
+      {
+        "BodyId": "ccdd5b9b-4de8-4e7b-9548-100e1d52663c",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      },
+      {
+        "BodyId": "af39bc43-d4d2-440f-82c6-8956747e3927",
+        "MaterialId": null,
+        "Filling": null,
+        "FromBodyId": null,
+        "Condition": null,
+        "Missing": "no material",
+        "Mass": null,
+        "ProcessId": null,
+        "Down": null
+      }
+    ],
+    "Materials": [],
+    "Processes": []
+  }
+}

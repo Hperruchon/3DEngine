@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pla-pro-polylite",
+  "version": 1,
+  "name": "PLA Pro PolyLite (tough)",
+  "maker": "Polymaker",
+  "reference": "PolyLite PLA Pro V5.6",
+  "values": [
+    {"key":"density","value":"1230","unit":"kg/m3","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. 1.23 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","low":"2876.9","value":"2932.2","high":"2987.5","unit":"MPa","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 2932.2 ± 55.3.","date":"2026-12-27"},
+    {"key":"stiffnessAcross","low":"2515.6","value":"2633","high":"2750.4","unit":"MPa","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 2633 ± 117.4.","date":"2026-12-27"},
+    {"key":"stiffnessBending","low":"2515.6","value":"2933.8","high":"3012.1","unit":"MPa","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Bending test: 2933.8 ± 78.3 in the plane, and no number across the layers. The low side and the high side are the smallest and the largest of the bending and tension tests.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"49.4","value":"49.8","high":"50.2","unit":"MPa","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 49.8 ± 0.4.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"35.9","value":"36.5","high":"37.1","unit":"MPa","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 36.5 ± 0.6.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"2.1","value":"6.3","high":"7.2","unit":"%","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Stretch at break in the tension test: 6.3 ± 0.9 in the plane, 2.4 ± 0.3 across the layers. The low side is the one across the layers.","date":"2026-12-27"},
+    {"key":"softening","low":"58","high":"59","unit":"C","condition":"full","state":"sheet","source":"PolyLite PLA Pro V5.6, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Heat deflection temperature (ISO 75): 58 at 1.8 MPa, 59 at 0.45 MPa.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"PolyLite PLA Pro V5.6, sheet of the maker","link":"https://polymaker.com/wp-content/uploads/TDS_Polymaker_PolyLite-PLA-Pro_V5.6_2026-01-05_EN.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

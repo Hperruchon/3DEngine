@@ -33,7 +33,7 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             fields[axis] = new("number", Required: true, Unit: UnitKinds.Direction);
         foreach (var size in (string[])["wallSide", "grooveDepth", "grooveHeight", "lidThickness", "lipThickness"])
             fields[size] = new("number", Required: false, Unit: UnitKinds.Length);
-        foreach (var extra in (string[])["lidLengthExtra", "lidWidthExtra"])
+        foreach (var extra in (string[])["lipRise", "lidLengthExtra", "lidWidthExtra"])
             fields[extra] = new("number", Required: false, Unit: UnitKinds.Length);
         fields["catch"] = new("string", Required: false);
         foreach (var size in (string[])["armLength", "armWidth", "slitWidth", "hookLength", "notchLength", "notchDepth", "bumpHeight", "bumpCrest",
@@ -62,6 +62,8 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
             ["directionZ"] = typed.DirectionZ,
         };
         Add(LidPair.SlideSizes(typed));
+        if (typed.LipRise is { } rise)
+            fields["lipRise"] = rise;
         fields["gapFunction"] = typed.GapFunction;
         if (typed.LidLengthExtra is { } length)
             fields["lidLengthExtra"] = length;
@@ -104,6 +106,7 @@ public sealed class CutForLidCommandHandler : ICommandHandler, ICommandEncoder
         GrooveHeight = input.Parameters.GetValueOrDefault("grooveHeight") as double?,
         LidThickness = input.Parameters.GetValueOrDefault("lidThickness") as double?,
         LipThickness = input.Parameters.GetValueOrDefault("lipThickness") as double?,
+        LipRise = input.Parameters.GetValueOrDefault("lipRise") as double?,
         GapFunction = (string)input.Parameters["gapFunction"]!,
         LidLengthExtra = input.Parameters.GetValueOrDefault("lidLengthExtra") as double?,
         LidWidthExtra = input.Parameters.GetValueOrDefault("lidWidthExtra") as double?,

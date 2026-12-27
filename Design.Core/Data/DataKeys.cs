@@ -142,6 +142,32 @@ internal static class DataKeys
             ["play"] = new("mm", Range.ZeroOrMore),
             ["turnPlay"] = new("deg", Range.ZeroOrMore),
         },
+        // ADR-0873 (row B11.2, TASK-1731): the condition starts with the size ("M4", "M4, fine"). For "length" of a screw it is the length that a person orders.
+        [DataSheetRecord.Fastener] = new(StringComparer.Ordinal)
+        {
+            ["diameter"] = new("mm"),
+            ["head"] = new("mm"),
+            ["bearingFace"] = new("mm"),
+            ["height"] = new("mm"),
+            ["key"] = new("mm"),
+            ["keyDepth"] = new("mm"),
+            ["drive"] = new(null),
+            ["pitch"] = new("mm"),
+            ["core"] = new("mm"),
+            ["length"] = new("mm"),
+            ["flats"] = new("mm"),
+            ["corners"] = new("mm"),
+            ["hole"] = new("mm"),
+            ["outside"] = new("mm"),
+            ["thickness"] = new("mm"),
+            ["wall"] = new("mm"),
+        },
+        // The condition is the size of the key.
+        [DataSheetRecord.Tool] = new(StringComparer.Ordinal)
+        {
+            ["armShort"] = new("mm"),
+            ["armLong"] = new("mm"),
+        },
     };
 
     // ADR-0807 item 1 (row S3.2, TASK-1626): the kinds of a component that have the keys of the family "component".

@@ -84,7 +84,7 @@ internal sealed partial record LidPlan
                 : IsRim(choices["kind"]) ? new LidChoice(choices["kind"], choices.GetValueOrDefault("catch") == CutForLidCommand.Arms, At("lidThickness"),
                     LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra"), RimDepth: At("rimDepth"), RimGap: values.TryGetValue("gap", out var gap) ? gap : null)
                 : new LidChoice(CutForLidCommand.Slide, choices.GetValueOrDefault("catch") == CutForLidCommand.Arms, At("lidThickness"), At("lipThickness"), At("grooveDepth"),
-                    LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra")),
+                    LengthExtra: At("lidLengthExtra"), WidthExtra: At("lidWidthExtra"), LipRise: values.TryGetValue("lipRise", out var rise) ? rise : null),
         };
 
         var lid = rows.Values.FirstOrDefault(row => row.Kind == LidKind && cuts[row.FeatureId] == cut.FeatureId

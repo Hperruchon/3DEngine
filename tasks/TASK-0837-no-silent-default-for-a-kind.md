@@ -97,6 +97,7 @@ The two new kinds of S11.2 cannot pass a check in silence. Today an unknown kind
 - 2026-12-27 · Two planted errors, a silent default in `GetFreeMotions` and in `JointTree.InLimits`: four tests failed. Restored from a saved copy.
 - 2026-12-27 · Review: the motion reads its own list of kinds (`JointKind` of `Design.Mechanics`), and each kind that is not a pivot counted as a slider at eight places. A second form of
   `JointKinds.Of` takes this list, seven more files use it, and the search of the test reads both lists.
+- 2026-12-27 · Merge of `main` (v0.880): the counts of `eng/test-floor.txt` were in conflict. The counts of `main` plus 36 and 10 tests stay.
 
 ## Outcome
 

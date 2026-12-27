@@ -1,0 +1,57 @@
+{
+  "case": "TURN-24",
+  "title": "TURN-2 with a line at 0 as the axis",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-24",
+  "rows": [
+    "B17.1",
+    "B17.19"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "TURN-2 with a line at 0 as the axis. Without `SetSketchConstruction`: `E-SKETCH-PROFILE-INVALID`. With it: volumes of TURN-2. A `distance` of 8 between the axis and the inner side becomes 7: true volume 2 pi x 8.5 x 3 x 30 = 4806.636760.",
+  "given": [
+    { "name": "sketch", "value": "TURN-2 and a line at x = 0" },
+    { "name": "first", "value": "no SetSketchConstruction" },
+    { "name": "second", "value": "SetSketchConstruction on the line" },
+    { "name": "third", "value": "distance 8 between the line and the inner side becomes 7" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-SKETCH-PROFILE-INVALID",
+      "how": "the line is an edge with no loop"
+    },
+    {
+      "name": "second: true volume",
+      "unit": "mm3",
+      "value": 3392.9200658769764,
+      "tolerance": 0.000001,
+      "sheet": "3392.920066"
+    },
+    {
+      "name": "second: facet volume",
+      "unit": "mm3",
+      "value": 3387.4723697896143,
+      "tolerance": 0.000001,
+      "sheet": "3387.472370"
+    },
+    {
+      "name": "third: true volume",
+      "unit": "mm3",
+      "value": 4806.636759992384,
+      "tolerance": 0.000001,
+      "sheet": "4806.636760",
+      "how": "2 pi x 8.5 x 3 x 30 = 4806.63675999; the first text of the sheet had 4806.636759, which was cut and not rounded"
+    },
+    {
+      "name": "third: facet volume",
+      "unit": "mm3",
+      "value": 4798.919190535287,
+      "tolerance": 0.000001
+    }
+  ],
+  "plantedError": {
+    "what": "the construction line is still an edge.",
+    "wouldGive": "refused"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "316l",
+  "version": 1,
+  "name": "Inox 316L (1.4404), solution annealed bar up to 160 mm",
+  "maker": "Deutsche Edelstahlwerke",
+  "reference": "Acidur 4404, 2016-0036",
+  "values": [
+    {"key":"density","value":"8000","unit":"kg/m3","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Typical value, 8.0 kg/dm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"200000","unit":"MPa","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Typical value at 20 C, 200 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"200000","unit":"MPa","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Typical value at 20 C, 200 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"200","unit":"MPa","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Smallest yield strength (0.2 %) along a solution annealed bar up to 160 mm, EN 10088-3.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.3","unit":"1","state":"published","source":"Design Manual for Structural Stainless Steel, third edition, section 3.2. Value for the design. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.40","unit":"1","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Smallest stretch at break A5 along a solution annealed bar up to 160 mm, 40 %.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"550","unit":"C","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Highest temperature of use. The yield strength of this sheet is for 20 C, and it is lower when the steel is hot.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.000016","unit":"1/K","state":"sheet","source":"Deutsche Edelstahlwerke Acidur 4404, 3 June 2016. Typical value from 20 to 100 C, 16.0 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Deutsche Edelstahlwerke, Acidur 4404","link":"https://swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/1.4404_en.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"Design Manual for Structural Stainless Steel, third edition","link":"https://www.cedinox.es/export/sites/cedinox/.galleries/publicaciones-tecnicas/Design-Manual-for-Structural-3ed_EN.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

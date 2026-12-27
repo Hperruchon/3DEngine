@@ -1,0 +1,47 @@
+{
+  "case": "SWEEP-3",
+  "title": "Circle of radius 2, path 20, arc of radius 10 for 90 degrees, 30",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-3",
+  "rows": [
+    "B17.2",
+    "B17.10"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Circle of radius 2, path 20, arc of radius 10 for 90 degrees, 30. True 825.710619. Facets 824.068427. 19 rings.",
+  "given": [
+    { "name": "outline", "value": "circle of radius 2" },
+    { "name": "path", "value": "(0,0)(20,0) arc of radius 10 for 90 degrees (30,10) then 30 to (30,40)" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 825.7106187397458,
+      "tolerance": 0.000001,
+      "sheet": "825.710619",
+      "how": "4 pi x (50 + 5 pi)"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 824.0684267801081,
+      "tolerance": 0.000001,
+      "sheet": "824.068427"
+    },
+    {
+      "name": "rings",
+      "unit": "count",
+      "value": 19,
+      "tolerance": 0
+    },
+    {
+      "name": "flat strips",
+      "unit": "count",
+      "value": 1152,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "no ring at one joint."
+  }
+}

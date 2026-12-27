@@ -1,0 +1,48 @@
+{
+  "case": "SKT-4",
+  "title": "Line (-10,3) to (10,3), circle of radius 5 at the origin",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-4",
+  "rows": [
+    "B17.12"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Line (-10,3) to (10,3), circle of radius 5 at the origin. Touch the middle: crossings at x = -4 and 4. Two parts of 6. The part with the old start keeps the id. Two `pointOn` on the circle.",
+  "given": [
+    { "name": "line", "value": "(-10,3)(10,3)" },
+    { "name": "circle", "value": "radius 5, centre (0,0)" },
+    { "name": "touch", "value": "(0,3)" }
+  ],
+  "answers": [
+    {
+      "name": "first crossing, x",
+      "unit": "mm",
+      "value": -4,
+      "tolerance": 1e-9,
+      "sheet": "-4"
+    },
+    {
+      "name": "second crossing, x",
+      "unit": "mm",
+      "value": 4,
+      "tolerance": 1e-9,
+      "sheet": "4"
+    },
+    {
+      "name": "length of each part",
+      "unit": "mm",
+      "value": 6,
+      "tolerance": 1e-9,
+      "sheet": "6"
+    },
+    {
+      "name": "id",
+      "property": "the part with the old start keeps the id"
+    },
+    {
+      "name": "constraints pointOn on the circle",
+      "unit": "count",
+      "value": 2,
+      "tolerance": 0
+    }
+  ]
+}

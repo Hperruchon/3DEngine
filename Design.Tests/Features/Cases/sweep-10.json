@@ -1,0 +1,33 @@
+{
+  "case": "SWEEP-10",
+  "title": "Arc of radius 1.5 with reach 2",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-10",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Arc of radius 1.5 with reach 2: refused, both numbers in the text. Radius 2.005: refused. Radius 2.02: accepted.",
+  "given": [
+    { "name": "reach", "value": "2" },
+    { "name": "radii", "value": "1.5, 2.005, 2.02" }
+  ],
+  "answers": [
+    {
+      "name": "radius 1.5",
+      "verdict": "refused",
+      "code": "E-SWEEP-TIGHT",
+      "how": "the text gives 1.5 and 2"
+    },
+    {
+      "name": "radius 2.005",
+      "verdict": "refused",
+      "code": "E-SWEEP-TIGHT",
+      "how": "2.005 - 2 = 0.005, not more than 0.01"
+    },
+    {
+      "name": "radius 2.02",
+      "verdict": "accepted",
+      "how": "0.02 is more than 0.01"
+    }
+  ]
+}

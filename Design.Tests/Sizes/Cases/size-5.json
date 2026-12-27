@@ -1,0 +1,57 @@
+{
+  "case": "SIZE-5",
+  "title": "5/(2-2)",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-5",
+  "rows": [
+    "B17.18"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "5/(2-2): refused. place x paroi in a length: refused. place/jeu as a number: accepted. 7/2 in a count: refused with 3.5.",
+  "given": [
+    { "name": "place", "value": "100 mm" },
+    { "name": "paroi", "value": "3.2 mm" },
+    { "name": "jeu", "value": "0.33 mm" },
+    { "name": "first", "value": "5/(2-2)" },
+    { "name": "second", "value": "place x paroi in a length" },
+    { "name": "third", "value": "place/jeu as a number" },
+    { "name": "fourth", "value": "7/2 in a count" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-FORMULA",
+      "how": "division by zero"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-UNIT",
+      "how": "mm x mm"
+    },
+    {
+      "name": "third",
+      "verdict": "accepted",
+      "how": "mm / mm"
+    },
+    {
+      "name": "third: value",
+      "unit": "number",
+      "value": 303.030303030303,
+      "tolerance": 0,
+      "how": "nearest double of 10000/33"
+    },
+    {
+      "name": "fourth",
+      "verdict": "refused",
+      "how": "the text gives 3.5; the sheet does not give the code"
+    },
+    {
+      "name": "fourth: value",
+      "unit": "number",
+      "value": 3.5,
+      "tolerance": 0,
+      "sheet": "3.5"
+    }
+  ]
+}

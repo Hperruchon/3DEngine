@@ -6,7 +6,8 @@ namespace Design.Core.Commands;
 // that HollowBody made hollow with one open face. Kind says how the lid opens. A "slide" needs the five sizes from WallSide to LipThickness, and a
 // "hinge" needs the seven sizes from PinDiameter to Wall (ADR-0620); a size of the other kind is refused. A hinge also takes a box with no space.
 // Direction is the way that a lid slides out, or the side that has the hinge, in the frame of the body. GapFunction is the name of a function of a gap (FitRecord), and the lid of CreateLid takes the middle of its range.
-// LidLengthExtra and LidWidthExtra are the difference of the lid from the size that the box gives, and an absent one is 0. Catch says what
+// LidLengthExtra and LidWidthExtra are the difference of the lid from the size that the box gives, and an absent one is 0.
+// LipRise makes the lower face of each side lip a slope that goes up by this length across the groove (ADR-0869), and an absent one is a flat lip. LipThickness is then the lip at its free edge. Catch says what
 // holds a closed lid that slides (ADR-0618): "none" or absent is a lid that can fall, and "arms" has two arms with a hook in the lid and two bumps in the box.
 // The eight sizes of the catch are required with "arms", and they are refused without it. The command consumes the
 // body and makes a new body. The record holds the inputs only.
@@ -33,6 +34,7 @@ public sealed record CutForLidCommand : Command
     public double? GrooveHeight { get; init; }
     public double? LidThickness { get; init; }
     public double? LipThickness { get; init; }
+    public double? LipRise { get; init; }
     public required string GapFunction { get; init; }
     public double? LidLengthExtra { get; init; }
     public double? LidWidthExtra { get; init; }

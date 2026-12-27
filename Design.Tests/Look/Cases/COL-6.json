@@ -1,0 +1,27 @@
+{
+  "case": "COL-6",
+  "title": "Reserved colours: only the picture moves",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-6",
+  "rows": ["B18.2"],
+  "checked": "this row: calculated in two ways with a new program, and the number of the sheet agrees",
+  "note": "Distance = OKLab distance to the nearest of #30eaff, #ffa040, #7fe3a1, #ff8d84. Step k: L of the START colour minus k x 0.01, a and b unchanged, each linear channel cut to 0..1, round to 8 bits, then measure on the 8-bit colour. Stop at 0.10 or more; at most 100 steps.",
+  "given": [
+    { "name": "signs", "value": "cyan #30eaff, amber #ffa040, green #7fe3a1, red #ff8d84" }
+  ],
+  "answers": [
+    { "name": "shown colour of #ffa040", "unit": "", "value": "#dd800e", "tolerance": 0, "how": "10 steps of 0.01 of OKLab L; then 0.1001 from amber", "sheet": "#dd800e" },
+    { "name": "shown colour of #ff8d84", "unit": "", "value": "#d96b63", "tolerance": 0, "how": "11 steps of 0.01 of OKLab L; then 0.1090 from red", "sheet": "#d96b63" },
+    { "name": "shown colour of #7fe3a1", "unit": "", "value": "#5ec282", "tolerance": 0, "how": "10 steps of 0.01 of OKLab L; then 0.1004 from green", "sheet": "#5ec282" },
+    { "name": "shown colour of #30eaff", "unit": "", "value": "#00c6da", "tolerance": 0, "how": "11 steps of 0.01 of OKLab L; then 0.1042 from cyan", "sheet": "#00c6da" },
+    { "name": "shown colour of #00f8b0", "unit": "", "value": "#00c985", "tolerance": 0, "how": "14 steps of 0.01 of OKLab L; then 0.1067 from green", "sheet": "#00c985" },
+    { "name": "shown colour of #ff0000", "unit": "", "value": "#ff0000", "tolerance": 0, "how": "0 steps: 0.181 from red" },
+    { "name": "shown colour of each of the 7 colours of the palette", "unit": "", "value": "unchanged", "tolerance": 0, "how": "the nearest is #f0a8d0 at 0.1024 from red" },
+    { "name": "GetLooks of a part with #ffa040", "unit": "", "value": "#ffa040", "tolerance": 0, "how": "the record keeps the chosen colour" },
+    { "name": "grid of 52 x 52 x 52 colours (0, 5, ..., 255 on each channel)", "unit": "", "value": {"smallestShownDistance": "0.10 or more", "mostSteps": 20}, "tolerance": 0, "how": "140608 colours; smallest result 0.10000" }
+  ],
+  "plantedErrors": [
+    { "error": "the moved colour is saved", "name": "GetLooks of a part with #ffa040", "value": "#dd800e" },
+    { "error": "the distance is taken as k x 0.01 before the rounding, so the loop stops at 10 steps", "name": "shown colour of #ff8d84", "value": "#dc6e66 (0.0997)" },
+    { "error": "the same fault", "name": "shown colour of #30eaff", "value": "#00c9de (0.0952)" }
+  ]
+}

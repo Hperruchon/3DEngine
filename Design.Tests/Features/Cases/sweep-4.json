@@ -1,0 +1,37 @@
+{
+  "case": "SWEEP-4",
+  "title": "Outline 4 x 2 on the path of SWEEP-3",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-4",
+  "rows": [
+    "B17.2",
+    "B17.10"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Outline 4 x 2 on the path of SWEEP-3. True 525.663706. Facets 525.461940. 72 flat pieces.",
+  "given": [
+    { "name": "outline", "value": "4 (left-right) x 2, centred" },
+    { "name": "path", "value": "(0,0)(20,0) arc of radius 10 for 90 degrees (30,10) then 30 to (30,40)" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 525.6637061435918,
+      "tolerance": 0.000001,
+      "sheet": "525.663706"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 525.4619396218376,
+      "tolerance": 0.000001,
+      "sheet": "525.461940"
+    },
+    {
+      "name": "flat strips",
+      "unit": "count",
+      "value": 72,
+      "tolerance": 0
+    }
+  ]
+}

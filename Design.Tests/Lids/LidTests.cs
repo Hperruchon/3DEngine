@@ -37,7 +37,7 @@ public sealed class LidTests
     internal static SetLidCommand Set(CutForLidCommand cut, Guid id) => new()
     {
         CommandId = Guid.NewGuid(), CutId = id, Kind = cut.Kind, OpenFace = cut.OpenFace, DirectionX = cut.DirectionX, DirectionY = cut.DirectionY, DirectionZ = cut.DirectionZ,
-        WallSide = cut.WallSide, GrooveDepth = cut.GrooveDepth, GrooveHeight = cut.GrooveHeight, LidThickness = cut.LidThickness, LipThickness = cut.LipThickness,
+        WallSide = cut.WallSide, GrooveDepth = cut.GrooveDepth, GrooveHeight = cut.GrooveHeight, LidThickness = cut.LidThickness, LipThickness = cut.LipThickness, LipRise = cut.LipRise,
         GapFunction = cut.GapFunction, LidLengthExtra = cut.LidLengthExtra, LidWidthExtra = cut.LidWidthExtra,
         Catch = cut.Catch, ArmLength = cut.ArmLength, ArmWidth = cut.ArmWidth, SlitWidth = cut.SlitWidth, HookLength = cut.HookLength,
         NotchLength = cut.NotchLength, NotchDepth = cut.NotchDepth, BumpHeight = cut.BumpHeight, BumpCrest = cut.BumpCrest,
@@ -218,6 +218,9 @@ public sealed class LidTests
             (good with { DirectionY = 1 }, DiagnosticCodes.LidInvalid),
             (good with { DirectionX = 0 }, DiagnosticCodes.LidInvalid),
             (good with { WallSide = 0 }, DiagnosticCodes.LidInvalid),
+            (good with { LipRise = 0 }, DiagnosticCodes.LidInvalid),
+            (good with { LipRise = 1.6 }, DiagnosticCodes.LidNoRoom),
+            (good with { Kind = "rim", LipRise = 1.7 }, DiagnosticCodes.LidInvalid),
             (good with { LipThickness = -1 }, DiagnosticCodes.LidInvalid),
             (good with { GrooveDepth = 3.2 }, DiagnosticCodes.LidNoRoom),
             (good with { LidThickness = 2.52 }, DiagnosticCodes.LidNoRoom),
