@@ -18,7 +18,7 @@ internal static partial class MotionCard
     private const string FirstWeak = "first instant at which the motion asks more than the weakest motor gives";
 
     // The start of the English reason of the calculation, and its plain words. The first line that agrees counts.
-    private static readonly (string Start, string Text)[] Reasons =
+    internal static readonly (string Start, string Text)[] Reasons =
     [
         ("no motor moves or holds this joint", "motion.why-no-motor"),
         ("the sheet of the motor has several voltages", "motion.why-voltages"),
@@ -101,6 +101,33 @@ internal static partial class MotionCard
         ("a motor brakes and sends", "motion.why-supply"),
         ("a stepper takes its current", "motion.why-supply"),
         ("the efforts of a machine that stands", "motion.why-supply"),
+        ("it depends on the ", "motion.why-depends"),
+        ("another part of the machine", "motion.why-others"),
+        ("the machine cannot be calculated", "motion.why-others"),
+        ("no body is held", "motion.why-no-held"),
+        ("a joint ", "motion.why-joint"),
+        ("the value of a joint is not between", "motion.why-joint"),
+        ("the contact shape of a body", "motion.why-shape"),
+        ("the shape of a body", "motion.why-shape"),
+        ("the file of a body", "motion.why-shape"),
+        ("a round face of a body", "motion.why-shape"),
+        ("one body is in another one", "motion.why-inside"),
+        ("the motion names a thing", "motion.why-gone"),
+        ("a body can still slide", "motion.why-loose-body"),
+        ("a body that no tight joint", "motion.why-loose-body"),
+        ("a moving part can touch a body", "motion.why-loose-body"),
+        ("joined bodies that can move", "motion.why-loose-body"),
+        ("the mass of a body", "motion.why-mass"),
+        ("a body does not count in the mass", "motion.why-mass"),
+        ("the motion, a motor, a spring or a transmission acts", "motion.why-not-calculated"),
+        ("a spring can be one full turn away", "motion.why-turn"),
+        ("a motor, a spring or a transmission has a value", "motion.why-values"),
+        ("the check of a pair of bodies stopped", "motion.why-contact-large"),
+        ("the motion on the floor has no numbers", "motion.why-floor-line"),
+        ("the force of a shock depends", "motion.why-shock"),
+        ("W-MOTION-STEP", "motion.why-no-result"),
+        ("W-MOTION-OUT-OF-RANGE", "motion.why-out-of-range"),
+        ("W-MOTION-NOT-SOLVED", "motion.why-no-result"),
     ];
 
     // The start of the name of a line, and what the card calls it. A finding of the contacts has the name of its kind and its two parts.
@@ -263,7 +290,7 @@ internal static partial class MotionCard
             return BendingCard.With(texts.Get("motion.why-missing"), Who(line, partOf, texts), string.Join(", ", missing).ToLowerInvariant());
         string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? "motion.why-orders"
             : reason.Contains("the numbers are too near to a limit", StringComparison.Ordinal) ? "motion.why-near"
-            : Known(Reasons, reason) ?? "motion.why-other";
+            : Known(Reasons, reason) ?? Known(Reasons, line.Name) ?? "motion.why-other";
         if (text is "motion.why-supply" or "motion.why-other" && Known(Names, line.Name) is "motion.of-fuse" or "motion.of-wire" or "motion.of-battery")
             text = "motion.why-circuit";
         return text == "motion.why-slip" && WalkCard.Friction(line) is { } need ? BendingCard.With(texts.Get("walk.friction"), need) : BendingCard.With(texts.Get(text), Who(line, partOf, texts));

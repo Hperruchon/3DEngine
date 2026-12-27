@@ -217,6 +217,10 @@ internal sealed class WiringWords(WindowTexts texts, Func<Guid, string?> nameOf,
         "battery-time" => "wiring.why.battery-time",
         "motor-on-signal" or "signal-voltage" or "signal-level" or "two-outputs" => "wiring.why.signal",
         "bus-crossed" or "pull-up" or "same-address" or "address-not-possible" => "wiring.why.bus",
+        "not-connected" => "wiring.why.not-connected",
+        "pin-missing" => "wiring.why.pin-missing",
+        "sheet-missing" => "wiring.why.sheet-missing",
+        "values-disagree" => "wiring.why.values-disagree",
         _ => "wiring.why.other",
     });
 
