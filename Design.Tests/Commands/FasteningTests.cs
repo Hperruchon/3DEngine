@@ -177,23 +177,29 @@ public sealed class FasteningTests : IDisposable
     [InlineData("iso-4762", Screw3, 6.5, "bottom", "iso-4032", "-z", null)]
     [InlineData("iso-4762", Screw3, 6.5, "bottom", "iso-4032", "+z", "nut")]
     [InlineData("iso-4762", Screw3, 6.5, "-z", null, null, "wrong side")]
+    [InlineData("iso-4762", Screw3, 6.5, "-z", null, null, "turned over", true)]
+    [InlineData("iso-4762", Screw3, 6.5, "-z", null, null, "wrong side", false, 12.5)]
+    [InlineData("iso-4762", Screw3, 6.5, "bottom", "iso-4032", "+z", "wrong side", false, 9.0)]
+    [InlineData("iso-4762", Screw3, 6.5, "bottom", null, null, "closed on the side", false, 0.0, true)]
     [InlineData("iso-4762", Screw3, 5.68, "bottom", null, null, "hole of 5.68 mm around the screw")]
     [InlineData("iso-4017", Screw3, 6.5, "bottom", null, null, "gives no smallest width of the screw")]
-    public async Task ThePiecesAreOnTheOuterSidesWithTheWidthsOfTheirSheets(string sheet, string size, double bore, string seat, string? second, string? secondSeat, string? word)
+    public async Task ThePiecesAreOnTheOuterSidesWithTheWidthsOfTheirSheets(string sheet, string size, double bore, string seat, string? second, string? secondSeat, string? word, bool flip = false, double offset = 0, bool closed = false)
     {
         var scene = await Build();
         var (commands, fixing) = Place(scene, bore: bore);
         var screws = sheet == "iso-4762" ? scene.Screws : await Applied(scene.Session, new AddDataSheetCommand { Sheet = Library(sheet) }, "sheetId");
-        var screw = ((AddHardwareCommand)commands[3]).Hardware with { SheetId = screws, Size = size };
+        var screw = ((AddHardwareCommand)commands[3]).Hardware with { SheetId = screws, Size = size, Flip = flip, Offset = second is null ? offset : 0 };
         if (seat == "-z")
             screw = screw with { Seat = new DatumReference(scene.Lid, seat, null) };
         commands[3] = new AddHardwareCommand { CommandId = screw.Id, Hardware = screw };
+        if (closed)
+            commands[2] = ((HoleCommand)commands[2]) with { Element = "-z", Z = -6, Depth = 5 };
         if (second is not null)
         {
             var nut = second == "iso-4032";
             var piece = new HardwareRecord(Guid.NewGuid(), nut ? "nut" : "washer",
                 await Applied(scene.Session, new AddDataSheetCommand { Sheet = Library(second) }, "sheetId"), Screw3, null, nut ? fixing.CutIds[2] : fixing.CutIds[1],
-                new DatumReference(nut ? fixing.CutIds[2] : fixing.CutIds[1], "wall", null), nut ? new DatumReference(scene.Cup, secondSeat!, null) : screw.Seat);
+                new DatumReference(nut ? fixing.CutIds[2] : fixing.CutIds[1], "wall", null), nut ? new DatumReference(scene.Cup, secondSeat!, null) : screw.Seat, nut ? offset : 0);
             if (nut)
                 commands[2] = ((HoleCommand)commands[2]) with { Diameter = 3.4, Depth = null };
             fixing = fixing with { Hold = nut ? FasteningRecord.Through : FasteningRecord.Direct, HardwareIds = [.. fixing.HardwareIds, piece.Id] };

@@ -92,13 +92,15 @@ internal static class FasteningResults
             var hole = body == fastening.HeadBodyId ? headHole : holdHole;
             if (piece.Hole.FeatureId != hole.Id || piece.Hole.Element != HoleTool.Wall)
                 return $"The {piece.Kind} '{piece.Id}' is not in the narrowest hole of the fixing in its body (ADR-0881 item 3).";
-            // A nut that is turned over holds the same way, and a screw that is turned over points out of the parts.
-            var (frame, _, noPlace) = HardwareResults.Place(document, GroupResults.Body(document, body)!, piece.Kind == HardwareRecord.Screw ? piece : piece with { Flip = false });
+            if (piece.Kind == HardwareRecord.Screw && piece.Flip)
+                return $"The screw '{piece.Id}' is turned over: its shank points out of its hole (ADR-0881 item 3).";
+            // The side is the side of the face of the seat: an offset, or a nut that is turned over, does not change it.
+            var (frame, _, noPlace) = HardwareResults.Place(document, GroupResults.Body(document, body)!, piece with { Flip = false, Offset = 0 });
             if (frame is null)
                 return noPlace;
             var (far, farHole) = body == fastening.HeadBodyId ? (fastening.HoldBodyId, holdHole) : (fastening.HeadBodyId, headHole);
-            if (piece.Kind != "washer" && !Ahead(document, GroupResults.Body(document, far)!, farHole.Id, frame))
-                return $"The {piece.Kind} '{piece.Id}' is on the wrong side: the hole of the other body must be under its seat (ADR-0881 item 3).";
+            if (piece.Kind != "washer" && NotAhead(document, GroupResults.Body(document, far)!, farHole, frame) is { } side)
+                return side;
             var (low, high) = Outside(document, piece);
             if (low is null || high is null)
                 return $"The data sheet '{piece.SheetId}' gives no {(low is null ? "smallest" : "largest")} width of the {piece.Kind} for the size '{piece.Size}'.";
@@ -111,16 +113,20 @@ internal static class FasteningResults
         return null;
     }
 
-    // The whole wall of the hole is on the side where the shank goes. A wall that a later step removed, or a body with no exact faces, is not ahead.
-    private static bool Ahead(Document document, BodyRecord body, Guid hole, DatumFrame seat)
+    // Why the shank does not enter the hole: it has no wall now, a part of its wall is behind the seat, or its closed end is toward the seat.
+    private static string? NotAhead(Document document, BodyRecord body, (Guid Id, double Diameter, double? Depth) hole, DatumFrame seat)
     {
-        var wall = MeasureTarget.SolidOf(document, body.Handle.Id).Solid?.Polygons
-            .Where(polygon => polygon.Tag.Feature == hole && polygon.Tag.Element == HoleTool.Wall).SelectMany(polygon => polygon.Vertices).ToList();
-        return wall is { Count: > 0 } && wall.TrueForAll(vertex =>
+        var faces = MeasureTarget.SolidOf(document, body.Handle.Id).Solid?.Polygons.Where(polygon => polygon.Tag.Feature == hole.Id).ToList() ?? [];
+        List<double> Along(string element) => [.. faces.Where(face => face.Tag.Element == element).SelectMany(face => face.Vertices).Select(vertex =>
         {
             var (x, y, z) = vertex.ToDoubles();
-            return ((x - seat.Origin.X) * seat.Normal.X) + ((y - seat.Origin.Y) * seat.Normal.Y) + ((z - seat.Origin.Z) * seat.Normal.Z) >= -1e-6;
-        });
+            return ((x - seat.Origin.X) * seat.Normal.X) + ((y - seat.Origin.Y) * seat.Normal.Y) + ((z - seat.Origin.Z) * seat.Normal.Z);
+        })];
+        var (wall, bottom) = (Along(HoleTool.Wall), Along(HoleTool.Bottom));
+        return wall.Count == 0 ? $"The hole '{hole.Id}' of the other body has no wall now (ADR-0881 item 3)."
+            : wall.Min() < -1e-6 ? "A head or a nut is on the wrong side: the hole of the other body must be under its seat (ADR-0881 item 3)."
+            : bottom.Count > 0 && bottom.Min() < wall.Max() - 1e-6 ? $"The hole '{hole.Id}' is closed on the side of the screw (ADR-0881 item 3)."
+            : null;
     }
 
     // Item 6: a command that changes a part of a fixing alone says it, because its handler does not have the new parts to judge them.

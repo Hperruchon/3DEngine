@@ -25,11 +25,11 @@ A screw, its nut, its washers and its holes must change together. A group of com
 2. `SetHole` changes the diameter and the depth of a `Hole`, and the body follows. A hole of a fixing is a usual `Hole`.
 3. `AddFastening` is refused if the pieces and the holes do not make the fixing. A `direct` fixing has one screw and no nut, and its thread hole is
    0.70 to 0.85 of the screw. A `through` fixing has one screw and one nut. Each other hole goes through and is wider than the screw. All pieces have
-   the size of the screw. The hole of the other body is under the seat of the screw and of the nut. A sheet with no value refuses.
+   the size of the screw. The hole of the other body is under the seat of the screw and of the nut, and is open to the screw. A sheet with no value refuses.
 4. `SetFastening` changes the hold and the holes, with the same judge. `SetHardware` is refused if the fixing does not fit after it.
 5. `RemoveFastening` removes the record only. `RemoveHardware` and `RemoveFeature` refuse a piece or a hole that a fixing names.
    One group of commands places, changes or removes the whole fixing: all or nothing, and one undo.
-6. `GetFastenings` calculates the fault at each read, and names what is not judged: the common axis, the thread length, the free length, the offset, the strength.
+6. `GetFastenings` calculates the fault at each read, and names what is not judged: the common axis, the thread length, the free length, the offset, the side of a washer, the strength.
    `SetHole` on a hole of a fixing, and `RemoveBody` on its body, give the warning `W-FASTENING-NOT-JUDGED`.
 
 ## Alternatives

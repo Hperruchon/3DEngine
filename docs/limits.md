@@ -54,7 +54,7 @@ These rows of `docs/design/order.md` give them a place:
 - B17.15: the four commands of the named sizes.
 
 A fixing compares only the diameters of its holes, and says if a hole must go through (ADR-0881). It does not judge if the holes are in line, the length of thread,
-the free length, the offset or the strength: `GetFastenings` names these five as not judged. It holds a screw in the plastic or a screw with one nut, and no insert.
+the free length, the offset, the side of a washer or the strength: `GetFastenings` names these six as not judged. It holds a screw in the plastic or a screw with one nut, and no insert.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
