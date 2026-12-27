@@ -3,6 +3,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core;
 using Design.Core.Queries;
+using Client.App.Look;
 using Client.Core.Measuring;
 using Client.Core.Models;
 using Client.Core.Picking;
@@ -97,6 +98,14 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     // Complete when each search of edges that is in progress is complete.
     internal Task Searches => Task.WhenAll(_searches.Values.Select(search => search.Lines));
 
+    // Row B18.2: the shown colour of each body that has one, by the identifier of its mesh. A look or a material can change it
+    // with an event that names no body, so each event asks for one read in the next frame.
+    private Dictionary<string, System.Numerics.Vector4> _fills = new(StringComparer.Ordinal);
+    private int _looksToRead = 1;
+
+    // The colour of the body of the mesh, or null for the usual colour.
+    internal System.Numerics.Vector4? Fill(string meshId) => _fills.TryGetValue(meshId, out var fill) ? fill : null;
+
     public SessionBodies(ISessionHost host)
     {
         _host = host;
@@ -119,6 +128,7 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     // Inside the commit: no call of the session, and no wait.
     private void OnEvent(EventRecord record)
     {
+        Volatile.Write(ref _looksToRead, 1);
         if (record.Payload is not IReadOnlyDictionary<string, object?> payload
             || payload.GetValueOrDefault("bodyId") is not Guid bodyId)
             return;
@@ -198,7 +208,7 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
         // to a later frame, also when it is complete before the end of this one.
         TakeLines(meshes, device);
 
-        var changed = false;
+        var changed = Interlocked.Exchange(ref _looksToRead, 0) == 1 && ReadLooks();
         // Finding V48 of the codebase review of 2026-10-30 (TASK-0118): twenty changes of one body
         // in one frame gave twenty meshes. Each body.changed carries the whole state of the body, so
         // a change that a later change of the same body follows, with no other event of it between,
@@ -234,6 +244,16 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
         }
 
         return changed;
+    }
+
+    // True when a colour changed.
+    private bool ReadLooks()
+    {
+        var before = _fills;
+        _fills = _host.Session.Query<LooksInfo>(new GetLooksQuery()).GetAwaiter().GetResult().Result?.Looks
+            .Where(look => look.Colour is not null)
+            .ToDictionary(look => look.BodyId.ToString(), look => ShownColour.Fill(look.Colour!), StringComparer.Ordinal) ?? before;
+        return _fills.Count != before.Count || _fills.Except(before).Any();
     }
 
     // ADR-0121: each mesh whose search of edges is complete goes up again with its lines. The scene and the count of meshes

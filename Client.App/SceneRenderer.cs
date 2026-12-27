@@ -431,8 +431,10 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
             : null;
         var bent = _bent.Body?.ToString();
         _bentShows = false;
-        foreach (var record in _drawList.Records)
+        foreach (var drawn in _drawList.Records)
         {
+            // Row B18.2: the colour of the part, also on its kept part and its cap.
+            var record = drawn with { Fill = _bodies.Fill(drawn.MeshId) };
             // Row S8.11: the bent shape takes the place of its part. A part that is hidden has no record, and its bent shape does not show either.
             if (record.MeshId == bent)
             {

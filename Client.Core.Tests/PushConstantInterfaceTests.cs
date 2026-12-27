@@ -60,10 +60,13 @@ public class PushConstantInterfaceTests
 
     // ADR-0187 item 9 (phase R33, TASK-0470): the block of highlight.frag is one vector of four floats, the colour of the tint,
     // at the offset where RenderPipeline.Tint writes it, after the two matrices of mesh.vert.
-    [Fact]
-    public void The_Tint_Of_The_Highlight_Is_Four_Floats_After_The_Two_Matrices()
+    // Row B18.2 (TASK-1735): sun.frag has the same block, the colour of the part.
+    [Theory]
+    [InlineData("highlight.frag")]
+    [InlineData("sun.frag")]
+    public void The_Tint_Is_Four_Floats_After_The_Two_Matrices(string shader)
     {
-        var module = Read(ShaderLibrary.Load("highlight.frag"));
+        var module = Read(ShaderLibrary.Load(shader));
         var block = module.PushConstantBlock();
 
         var member = Assert.Single(block.Members);
