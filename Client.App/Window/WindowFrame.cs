@@ -658,6 +658,9 @@ internal sealed class WindowFrame(WindowTexts texts)
             return;
         }
 
+        // A card belongs to the space where it opened: the press closes it.
+        if (FunctionTool.Shown)
+            actions?.Add(new CloseFunctionAction());
         if (space == Space.Make)
             PartsList.Restore(_lists.Make);
         else if (before == Space.Make || Theme.Small(display))

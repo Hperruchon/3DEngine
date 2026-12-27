@@ -250,7 +250,7 @@ names. Do not read all of them.
 | [0253](0253-the-rule-of-a-gap-in-the-pair-check.md) | The rule of a gap in the pair check - each pair that is apart against the value of a requirement | Amended | Geometry, assembly, agent | 0182 | 0303, 0401, 0403 |
 | [0254](0254-assumptions-and-intended-contacts.md) | An assumption is a requirement of its kind, and an intended contact that no joint declares is a record of the Document | Accepted | Contracts, assembly, agent | 0182, 0226 | — |
 | [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Amended | Contracts, assembly | — | 0875 |
-| [0256](0256-the-check-of-a-screw.md) | The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it | Amended | Queries, assembly | — | 0401, 0305, 0875 |
+| [0256](0256-the-check-of-a-screw.md) | The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it | Amended | Queries, assembly | — | 0401, 0305, 0875, 0882 |
 | [0257](0257-the-window-draws-each-screw.md) | The window draws each screw as lines of two cylinders over the view, with the marks of the constraints | Accepted | Desktop, assembly | — | — |
 | [0258](0258-the-pdf-and-the-dxf-file-draw-the-dimension-lines.md) | The PDF and the DXF file draw the dimension lines and put the text of a dimension beside its line, as the SVG file | Accepted | Drawing, export | 0203 | — |
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
@@ -355,7 +355,7 @@ names. Do not read all of them.
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Amended | Contracts, calculation | 0812 | 0834 |
 | [0834](0834-the-path-of-a-wire.md) | A project keeps the drawn path of a wire, and its length is the length of the wire | Accepted | Contracts, calculation, queries | 0813 | — |
-| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816, 0837 |
+| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816, 0837, 0870 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Amended | Calculation, queries | — | 0410, 0412, 0415 |
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Amended | Contracts, calculation | 0613, 0615, 0814 | 0869 |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
@@ -390,9 +390,11 @@ names. Do not read all of them.
 | [0878](0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md) | A named size is a wish, and the step holds the number | Accepted | Clients, rendering | 0032 | — |
 | [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
 | [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
-| [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Accepted | Queries, assembly | 0255, 0256, 0873 | — |
+| [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Amended | Queries, assembly | 0255, 0256, 0873 | 0882 |
 | [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
 | [0881](0881-a-fixing-is-one-record.md) | A fixing is one record that names its pieces of hardware and its holes | Accepted | Contracts, assembly | — | — |
+| [0870](0870-the-page-fabriquer-takes-the-limits-of-a-person.md) | « Fabriquer » takes the filling, the plate and two limits, and the catch reads the filling of the box | Accepted | Checks, window | 0814 | — |
+| [0882](0882-the-force-that-a-screw-holds.md) | The force that a screw holds is the weakest of its modes of failure, with a low and a high side | Accepted | Queries, assembly | 0256, 0875 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

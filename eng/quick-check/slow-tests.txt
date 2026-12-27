@@ -88,3 +88,6 @@ Design.Tests.FreeForm.FreeFormCommandTests.A_crease_gives_the_radius_and_a_round
 Design.Tests.FreeForm.FreeFormCommandTests.A_free_form_is_saved_replayed_undone_and_made_exact_again | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
 Design.Tests.FreeForm.FreeFormCommandTests.A_new_size_that_spoils_the_skin_never_passes | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
 Design.Tests.FreeForm.FreeFormCommandTests.A_bad_cage_or_a_bad_name_is_refused_with_its_reason | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+
+# Box 1 from an empty project by hand, at the two sizes: one whole path, with the search of the travel and of the catch (B8.1).
+Client.App.Tests.BoxOneByHandTests.Box_1_Is_Drawn_By_Hand_And_Gives_The_Kept_Project | Design.Tests/Scenarios/box-1.3de Client.App/HollowArm.cs Client.App/LidArm.cs Client.App/LidPlan.Read.cs Client.App/WindowDispatch.Catch.cs Client.App/Window/MakingPage.cs Design.Core/Queries/CatchAnswer.cs

@@ -96,6 +96,30 @@ public sealed class WallChecksTests
         Assert.Contains($"Parois, Couvercle. {words}", screen.Ui.Pieces.CheckList.Texts);
     }
 
+    // P0.547: the smallest gap that « Fabriquer » asked has its line, with the size that decides.
+    [Theory]
+    [InlineData(0.05, true, false, "Jeu minimum. Pas vérifié.")]
+    [InlineData(1.9, false, false, "Jeu minimum. Bon.")]
+    [InlineData(1.9, false, false, "Jeu minimum. Pas vérifié.", RequirementRecord.Estimated)]
+    [InlineData(5, false, false, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
+    [InlineData(5, false, true, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
+    public async Task The_Smallest_Gap_Has_Its_Line(double least, bool touches, bool bought, string words, string status = RequirementRecord.Measured)
+    {
+        using var screen = await FitScreen.Open(1440, 900, false, button: false, functions: true);
+        if (!touches)
+        {
+            await screen.Remove(screen.Lid);
+            var block = await screen.Block("Bloc", 10, 10, 10, 75.2, 0, 0);
+            if (bought)
+                await screen.Send(new SetBodyRoleCommand { BodyId = block, Role = BodyRecord.Context });
+        }
+
+        await screen.Send(new AddRequirementCommand { Text = WindowTexts.Say("making.field-gap"), Value = least, Unit = "mm", Status = status });
+        await screen.Wait();
+        screen.Press(CheckList.CountsItem);
+        Assert.Equal(words, screen.Ui.Pieces.CheckList.Texts.Single(text => text.StartsWith("Jeu minimum", StringComparison.Ordinal)));
+    }
+
     // One part alone has the list. After a new limit no older word shows, and the walls start again.
     [Fact]
     public async Task A_New_Limit_Starts_The_Walls_Again()

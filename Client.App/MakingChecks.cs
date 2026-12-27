@@ -2,11 +2,15 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using Client.App.Ui;
+using Client.Core.Numeric;
 using Design.Contracts;
+using Design.Contracts.Making;
 using Design.Contracts.Data;
+using Design.Contracts.Requirements;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Export;
+using Design.Core.Features;
 using Design.Core.Queries;
 using Design.Values;
 
@@ -16,6 +20,9 @@ namespace Client.App;
 // project. No word of an older project shows. This class only puts their answers in words.
 internal sealed class MakingChecks
 {
+    // The fields of a part in the page.
+    public const string FillingKey = "filling", PlateKey = "plate", CornerKey = "corner", WallKey = "wall", GapKey = "gap";
+
     private const int StatesEach = 250;
 
     private (object Session, long Changes)? _key;
@@ -34,7 +41,11 @@ internal sealed class MakingChecks
     // For a test: the answer of the last frame.
     internal AnswerCard.Answer? Card { get; private set; }
 
-    private sealed record Known(MakingInfo Making, IReadOnlyList<LibrarySheet> Library, IReadOnlyList<DataSheetRecord> Sheets);
+    private sealed record Known(MakingInfo Making, IReadOnlyList<LibrarySheet> Library, IReadOnlyList<DataSheetEntry> Entries, IReadOnlyList<RequirementRecord> Requirements,
+        IReadOnlyDictionary<Guid, IReadOnlySet<Guid>> Chains)
+    {
+        public IEnumerable<DataSheetRecord> Sheets => Entries.Select(entry => entry.Sheet);
+    }
 
     // The answer of a part opens in the card.
     public void Ask(Guid body) => _asked = body;
@@ -59,6 +70,107 @@ internal sealed class MakingChecks
             ? new SetBodyProcessCommand { CommandId = Guid.NewGuid(), GroupId = group, BodyId = choice.Body, ProcessId = sheet, DownX = now?.Down?.X, DownY = now?.Down?.Y, DownZ = now?.Down?.Z }
             : new SetBodyMaterialCommand { CommandId = Guid.NewGuid(), GroupId = group, BodyId = choice.Body, MaterialId = sheet, Filling = now?.Filling });
         return commands;
+    }
+
+    // The pad of a value, with what the project has now.
+    public NumericPad Pad(SetMakingAction set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        var now = set.Key switch
+        {
+            FillingKey => [Making(set.Body)?.Filling is { } filling ? filling == MakingRecord.Full ? "100" : filling : null],
+            WallKey or GapKey => [Limit(set) is { } limit ? SessionDrives.Text(limit) : null],
+            _ => Sizes(set.Body, set.Key),
+        };
+        string[] names = now.Length == 1 ? [string.Empty] : ["X", "Y", "Z"];
+        return new(WindowTexts.Say(TextOf(set.Key)), set.Key == FillingKey ? "%" : "mm", [.. now.Select((text, index) => new PadField(names[index], text ?? string.Empty))]);
+    }
+
+    // The commands of a typed value, as one group; none for a number that is not possible. A limit of zero would pass each part, so it is not possible.
+    public IReadOnlyList<Command> Set(SetMakingAction set, Guid group)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        if (_known is not { } known || Making(set.Body) is not { } now || set.Values is not { } values
+            || values.Any(value => !double.IsFinite(value) || value < 0 || (value == 0 && set.Key != CornerKey) || (value > 100 && set.Key == FillingKey)))
+            return [];
+        switch (set.Key)
+        {
+            case FillingKey:
+                return now.MaterialId is not { } material ? []
+                    : [new SetBodyMaterialCommand { CommandId = Guid.NewGuid(), GroupId = group, BodyId = set.Body, MaterialId = material, Filling = values[0] == 100 ? MakingRecord.Full : SessionDrives.Text(values[0]) }];
+            case PlateKey or CornerKey:
+                return now.ProcessId is not { } process ? []
+                    : [.. Enumerable.Range(0, values.Length).Where(at => Typed(set.Body, KeysOf(set.Key)[at]) != SessionDrives.Text(values[at])).Select(at => new SetDataValueCommand
+                    {
+                        CommandId = Guid.NewGuid(), GroupId = group, SheetId = process, Key = KeysOf(set.Key)[at], Value = SessionDrives.Text(values[at]), Unit = "mm", State = "typed",
+                        Source = WindowTexts.Say("making.field-source"), Date = SessionDrives.Today(),
+                    })];
+            default:
+                // An old limit that another part still needs stays, and a limit that was not typed here stays too.
+                var old = Asked(set).Where(requirement => Says(requirement.Source, "making.field-source") && (set.Key == GapKey || known.Chains.All(part => part.Key == set.Body || !part.Value.Contains(requirement.References[0].Id))));
+                return
+                [
+                    .. old.Select(requirement => new RemoveRequirementCommand { CommandId = Guid.NewGuid(), GroupId = group, RequirementId = requirement.Id }),
+                    new AddRequirementCommand
+                    {
+                        CommandId = Guid.NewGuid(), GroupId = group, Text = WindowTexts.Say(TextOf(set.Key)), Value = values[0], Unit = "mm", Status = RequirementRecord.Measured,
+                        Measure = set.Key == WallKey ? RequirementRecord.Wall : null, References = set.Key == WallKey ? $"{RequirementReference.Body}:{set.Body}" : null, Source = WindowTexts.Say("making.field-source"),
+                    },
+                ];
+        }
+    }
+
+    // The gap that « Fabriquer » asked for the whole project. The project has no mark for it, so its text in one of the two languages tells it (ADR-0870).
+    public static bool AsksGap(RequirementRecord requirement)
+    {
+        ArgumentNullException.ThrowIfNull(requirement);
+        return requirement is { Kind: RequirementRecord.Requirement, Measure: null, Unit: "mm", Value: not null } && requirement.References is null or { Count: 0 } && Says(requirement.Text, "making.field-gap");
+    }
+
+    private static bool Says(string? text, string key)
+        => new[] { "fr", "en" }.Any(language => WindowTexts.Of(CultureInfo.GetCultureInfo(language)).Get(key) == text);
+
+    // The limits that the person typed for this part, or for the gaps of the project.
+    private IEnumerable<RequirementRecord> Asked(SetMakingAction set)
+        => (_known?.Requirements ?? []).Where(requirement => set.Key == GapKey ? AsksGap(requirement)
+            : requirement is { Kind: RequirementRecord.Requirement, Measure: RequirementRecord.Wall, Unit: "mm", References: [{ Kind: RequirementReference.Body } part] }
+                && _known!.Chains.GetValueOrDefault(set.Body)?.Contains(part.Id) == true);
+
+    // The largest one, because it decides.
+    private double? Limit(SetMakingAction set) => Asked(set).Max(requirement => requirement.Value);
+
+    public static string TextOf(string field) => field switch
+    {
+        FillingKey => "making.field-filling",
+        PlateKey => "making.field-plate",
+        CornerKey => "making.field-corner",
+        WallKey => "making.field-wall",
+        _ => "making.field-gap",
+    };
+
+    private string?[] Sizes(Guid body, string field)
+        => field == PlateKey ? [Typed(body, "plateX"), Typed(body, "plateY"), Typed(body, "plateZ")] : [Typed(body, "cornerX"), Typed(body, "cornerY")];
+
+    private static string[] KeysOf(string field) => field == PlateKey ? ["plateX", "plateY", "plateZ"] : ["cornerX", "cornerY"];
+
+    // A value of the process that holds with no condition: the checks read no other one for each printer.
+    private string? Typed(Guid body, string key)
+        => _known?.Entries.FirstOrDefault(entry => entry.Sheet.Id == Making(body)?.ProcessId)?.Values.LastOrDefault(value => value.Key == key && value.Condition is null)?.Value;
+
+    private List<MakingPage.Field> Fields(Guid body, WindowTexts texts)
+    {
+        var (fields, unknown, making) = (new List<MakingPage.Field>(), texts.Get("making.not-verified"), Making(body));
+        if (making is { MaterialId: not null })
+            fields.Add(new(FillingKey, making.Filling is not { } filling ? null : filling == MakingRecord.Full ? texts.Get("making.full") : $"{WindowTexts.Number(filling)} %", texts.Get("making.none")));
+        if (making is { ProcessId: not null })
+        {
+            fields.AddRange(new[] { PlateKey, CornerKey }.Select(field => new MakingPage.Field(field,
+                Sizes(body, field) is var sizes && sizes.All(size => size is not null) ? $"{string.Join(" × ", sizes.Select(size => WindowTexts.Number(size!)))} {WindowTexts.Say("drive.unit.mm")}" : null,
+                texts.Get("making.to-measure"))));
+        }
+
+        fields.AddRange(new[] { WallKey, GapKey }.Select(field => new MakingPage.Field(field, Limit(new(body, field)) is { } limit ? $"{WindowTexts.Number(SessionDrives.Text(limit))} {WindowTexts.Say("drive.unit.mm")}" : null, unknown)));
+        return fields;
     }
 
     // One time in each frame.
@@ -104,7 +216,9 @@ internal sealed class MakingChecks
                 var making = (await session.Query<MakingInfo>(new GetMakingQuery()).ConfigureAwait(false)).Result;
                 var library = (await session.Query<LibraryInfo>(new GetLibraryQuery()).ConfigureAwait(false)).Result;
                 var sheets = (await session.Query<DataSheetsInfo>(new GetDataSheetsQuery()).ConfigureAwait(false)).Result;
-                return making is null ? null : new Known(making, library?.Sheets ?? [], [.. (sheets?.Sheets ?? []).Select(sheet => sheet.Sheet)]);
+                var requirements = (await session.Query<RequirementsInfo>(new GetRequirementsQuery()).ConfigureAwait(false)).Result;
+                var chains = await session.Read((document, _) => FeatureList.Of(document) is var list ? LogOrder.Bodies(document).ToDictionary(body => body.Handle.Id, body => Dependants.Chain(list, body.Handle.Id)) : []).ConfigureAwait(false);
+                return making is null ? null : new Known(making, library?.Sheets ?? [], sheets?.Sheets ?? [], requirements?.Requirements ?? [], chains);
             });
             _reading = Task.Run(async () =>
             {
@@ -133,7 +247,10 @@ internal sealed class MakingChecks
             var making = Making(body.Id);
             var word = Word(body.Id);
             return new MakingPage.Part(body.Id, body.Label, Sheet(making?.ProcessId), Sheet(making?.MaterialId), word is { } known ? Say(known, texts) : null,
-                word == Verdict.Refused, word == Verdict.Good, _files.GetValueOrDefault(body.Id) == MadeState.Stale);
+                word == Verdict.Refused, word == Verdict.Good, _files.GetValueOrDefault(body.Id) == MadeState.Stale)
+            {
+                Fields = Bought(body.Id) ? [] : Fields(body.Id, texts),
+            };
         }).ToList();
         return new(!_ended, _ended && _info is null, parts, parts.Count(part => Word(part.Id) is Verdict.NotVerified), Choices(DataSheetRecord.Process));
     }
@@ -227,6 +344,7 @@ internal sealed class MakingChecks
             [
                 FitCard.With(texts.Get("making.row"), title, Say(Verdicts.Of(verdict), texts).ToLower(CultureInfo.CurrentUICulture)),
                 absent.Count > 0 ? FitCard.With(texts.Get("making.missing"), string.Join(", ", absent)) : reason is not null ? FitCard.With(texts.Get("making.why"), Reason(reason)) : null,
+                missing.Any(value => KeysOf(PlateKey).Concat(KeysOf(CornerKey)).Contains(value.Key)) ? texts.Get("making.measure-plate") : null,
                 numbers,
             ];
             return (Verdicts.Of(verdict), string.Join(' ', sentences.Where(sentence => !string.IsNullOrEmpty(sentence))));

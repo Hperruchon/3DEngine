@@ -33,7 +33,6 @@ internal sealed class FunctionTool
     private const float Radius = 6f;
 
     private Sheet? _sheet;
-    private bool _fresh;
     private IReadOnlyList<Mark> _marks = [];
 
     // The body of the question, or null. The ring and the card stay on this body.
@@ -60,7 +59,6 @@ internal sealed class FunctionTool
 
     public void Show(Guid? body, Sheet? sheet, IReadOnlyList<Mark> marks)
     {
-        _fresh |= sheet is not null && _sheet is null;
         (Body, _sheet, _marks) = (body, sheet, marks);
     }
 
@@ -105,9 +103,8 @@ internal sealed class FunctionTool
         var (at, pivot) = tall ? (new Vector2(display.X / 2f, display.Y - inset.W - 8f), new Vector2(0.5f, 1f)) : (new Vector2(display.X - inset.Z - 16f, display.Y / 2f), new Vector2(1f, 0.5f));
         ImGui.SetNextWindowPos(at, ImGuiCond.Always, pivot);
         ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, display.Y - inset.Y - inset.W - 16f));
-        if (_fresh)
+        if (Rectangle is null)
             ImGui.SetNextWindowFocus();
-        _fresh = false;
         ImGui.SetNextWindowBgAlpha(1f);
         ImGui.PushStyleColor(ImGuiCol.Border, Theme.Accent);
         if (ImGui.Begin("###FunctionTool", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))
@@ -146,9 +143,8 @@ internal sealed class FunctionTool
             : (new Vector2(display.X - inset.Z - 16f, display.Y - inset.W - 8f), Vector2.One);
         ImGui.SetNextWindowPos(at, ImGuiCond.Always, pivot);
         ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, display.Y - inset.Y - inset.W - 8f));
-        if (_fresh)
+        if (Rectangle is null)
             ImGui.SetNextWindowFocus();
-        _fresh = false;
         ImGui.SetNextWindowBgAlpha(1f);
         ImGui.PushStyleColor(ImGuiCol.Border, Theme.Accent);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8f, 8f));
@@ -254,9 +250,8 @@ internal sealed class FunctionTool
         var width = Math.Min(440f, display.X - inset.X - inset.Z - 16f);
         ImGui.SetNextWindowPos(new Vector2((display.X + inset.X - inset.Z) / 2f, display.Y - inset.W - 4f), ImGuiCond.Always, new Vector2(0.5f, 1f));
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        if (_fresh)
+        if (Rectangle is null)
             ImGui.SetNextWindowFocus();
-        _fresh = false;
         ImGui.SetNextWindowBgAlpha(1f);
         ImGui.PushStyleColor(ImGuiCol.Border, Theme.Accent);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8f, 8f));

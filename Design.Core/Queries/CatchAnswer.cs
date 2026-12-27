@@ -214,13 +214,15 @@ internal sealed class CatchAnswer
             _ => CatchWords.Across,
         };
 
-        // A hold is never better than the play of the lid, and never "good" with a filling that nobody named.
+        // A hold is never better than the play of the lid, and never "good" with a filling of the lid or of the box that nobody named.
         (Verdict, string?) Held(LowHigh pull, string? otherReason, double? things = 0)
         {
             var word = Catch.WordOfHold(pull, All(Pushed(things).HoldN));
             var reason = otherReason ?? Reason(word, changed => changed.HoldN.Low);
             if (word is Verdict.Good or Verdict.Depends && _matter is { Condition: "part", Filling: null })
                 (word, reason) = (Verdict.Depends, CatchWords.Filling);
+            else if (word == Verdict.Good && _reading.BoxFilling is { } filling)
+                (word, reason) = (Verdict.Depends, filling);
             return Verdicts.Worst([word, gapWord]) == word ? (word, reason) : (gapWord, gapWord == Verdict.NotVerified ? gap.Reason : CatchWords.SidePlay);
         }
 
