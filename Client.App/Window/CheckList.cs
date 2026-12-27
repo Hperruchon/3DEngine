@@ -129,9 +129,13 @@ internal sealed class CheckList(WindowTexts texts)
         var padding = 2f * ImGui.GetStyle().WindowPadding.X;
         var width = Math.Min(room.Z - room.X, Math.Max(Title() + Cells() + padding, _open ? 360f : 320f));
         var most = _open ? Math.Max(bottom, room.W) : room.W;
-        if (_open && !_front)
+        // The list can come while a finger is on a button, and the focus of a window ends the press of another one.
+        if (_open && !_front && !ImGui.IsAnyItemActive())
+        {
             ImGui.SetNextWindowFocus();
-        _front = _open;
+            _front = true;
+        }
+        _front &= _open;
         ImGui.SetNextWindowBgAlpha(1f);
         ImGui.SetNextWindowPos(new Vector2(room.X, room.Y), ImGuiCond.Always);
         ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, Math.Max(most - room.Y, LeastHeight)));
