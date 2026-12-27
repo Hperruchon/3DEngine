@@ -13,7 +13,10 @@ public static class SheetLibrary
         "component/wire-silicone-awg20", "component/xl330-m288", "component/xt30u",
         "fastener/insert-albany-county", "fastener/insert-ruthex-rx", "fastener/iso-10642", "fastener/iso-273", "fastener/iso-4017", "fastener/iso-4032",
         "fastener/iso-4762", "fastener/iso-7089", "fastener/iso-7380-1", "fastener/thread-forming-tx",
-        "material/6082-t6", "material/c24", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
+        "material/304", "material/316l", "material/42crmo4-qt", "material/5754-h22", "material/6060-t66", "material/6082-t6",
+        "material/7075-t6", "material/birch-plywood-18", "material/c24", "material/c45-n", "material/cu-etp-r240", "material/cuzn39pb3-r430",
+        "material/mdf-18", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
+        "material/s355jr", "material/ti-6al-4v",
         "process/bought", "process/common-machining", "process/desktop-print", "process/measured-print", "process/other-process",
         "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "tool/iso-2936", "transmission/other-transmission",
     ];

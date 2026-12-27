@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "7075-t6",
+  "version": 1,
+  "name": "Aluminium 7075 T6, sheet from 1.5 to 3 mm",
+  "maker": "Smiths Advanced Metals",
+  "reference": "7075 sheet, February 2022",
+  "values": [
+    {"key":"density","value":"2800","unit":"kg/m3","state":"sheet","source":"Smiths Advanced Metals 7075 sheet, February 2022. Typical value, 2.80 g/cm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"72000","unit":"MPa","state":"sheet","source":"Smiths Advanced Metals 7075 sheet, February 2022. Typical value, 72 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"72000","unit":"MPa","state":"sheet","source":"Smiths Advanced Metals 7075 sheet, February 2022. Typical value, 72 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"470","unit":"MPa","state":"sheet","source":"Smiths Advanced Metals 7075 sheet, February 2022. Smallest yield strength (0.2 %) from 1.5 to 3 mm thick, EN 485-2. A thick plate is much weaker: Gleich gives 240 to 460 for its T651 plates.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.33","unit":"1","state":"published","source":"ASM Material Data Sheet, 7075-T6. Typical value of the Aluminum Association. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.07","unit":"1","state":"sheet","source":"Smiths Advanced Metals 7075 sheet, February 2022. Smallest stretch at break on 50 mm from 1.5 to 3 mm thick, 7 %, EN 485-2.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"90","unit":"C","state":"sheet","source":"Gleich EN AW-7075, 3 May 2024, for a T651 plate. Highest temperature for a long time. The strength comes back after the cooling, and it is not the strength when the part is hot.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.0000234","unit":"1/K","state":"sheet","source":"Gleich EN AW-7075, 3 May 2024, for a T651 plate. Typical value, 23.4 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Smiths Advanced Metals, 7075 aluminium sheet","link":"https://smithsadvanced.com/assets/pdf/7075-aluminium-sheet.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"Gleich, EN AW-7075","link":"https://gleich.de/wp-content/uploads/2021/03/en_en_aw_7075-02-19.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"ASM Material Data Sheet, 7075-T6, copy of Quickparts","link":"https://quickparts.com/wp-content/uploads/2024/05/Aluminum-7075.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

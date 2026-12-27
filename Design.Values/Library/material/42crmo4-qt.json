@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "42crmo4-qt",
+  "version": 1,
+  "name": "Acier 42CrMo4 trempé et revenu, round bar from 25 to 100 mm",
+  "maker": "Ovako",
+  "reference": "42CrMo4 +QT, 3 February 2026",
+  "values": [
+    {"key":"density","value":"7800","unit":"kg/m3","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Typical value. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"210000","unit":"MPa","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Typical value, 210 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"210000","unit":"MPa","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Typical value, 210 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"600","unit":"MPa","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Quenched and tempered round bar. Smallest yield strength of the variants with these sizes: 600 for the variant 326C, 650 for the variants 6082 and 327A from 40 to 100 mm, 750 below 40 mm. The smallest one is here.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.3","unit":"1","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Typical value. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","value":"0.11","unit":"1","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Quenched and tempered. Stretch at break A5 of the variants 6082 and 327A: 11 % below 40 mm, 12 % from 40 to 100 mm. The smaller one is here. The page does not say that it is the smallest.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.000012","unit":"1/K","state":"sheet","source":"Ovako 42CrMo4, revised on 3 February 2026. Typical value from 20 to 300 C, 12 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Ovako, 42CrMo4","link":"https://www.ovako.com/media/165/42crmo4.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

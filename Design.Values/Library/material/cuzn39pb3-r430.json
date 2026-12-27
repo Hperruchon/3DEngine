@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "cuzn39pb3-r430",
+  "version": 1,
+  "name": "Laiton CuZn39Pb3 R430, rod from 2 to 60 mm",
+  "maker": "Alumeco",
+  "reference": "CW614N rods, 6 May 2025",
+  "values": [
+    {"key":"density","value":"8470","unit":"kg/m3","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Typical value at 20 C, 8.47 g/cm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"97000","unit":"MPa","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Typical value at 20 C. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"97000","unit":"MPa","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Typical value at 20 C. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"220","unit":"MPa","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Smallest yield strength (0.2 %) of the condition R430, EN 12164. The softer condition R360 has no smallest value.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.10","unit":"1","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Smallest stretch at break A of the condition R430, 10 %, EN 12164.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.0000214","unit":"1/K","state":"sheet","source":"Alumeco CW614N rods, 6 May 2025. Typical value from 20 to 300 C, 21.4 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Alumeco, CW614N rods","link":"https://www.metalcentergroup.fi/media/qdip1k4r/cw614n_rods.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}
