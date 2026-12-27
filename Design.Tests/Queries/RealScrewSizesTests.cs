@@ -99,6 +99,8 @@ public sealed class RealScrewSizesTests
     [InlineData("missing", "does not give")]
     [InlineData("length", "must be between them")]
     [InlineData("head", "breaks a rule")]
+    [InlineData("height", "smaller than the head of the standard")]
+    [InlineData("unread", "cannot read")]
     public async Task A_Size_That_Nobody_Can_Trust_Never_Passes(string change, string reason)
     {
         using var objects = new PlantedObjects();
@@ -111,13 +113,18 @@ public sealed class RealScrewSizesTests
             _ => text,
         };
         var sheet = await objects.Made(new AddDataSheetCommand { Sheet = text }, "sheetId");
-        if (change is "length" or "head")
+        if (change is "length" or "head" or "height")
         {
-            var (condition, low, high) = change == "length" ? ("12", "12.9", "13") : ("M3", "2.9", "5.68");
+            var (condition, low, high) = change switch { "length" => ("12", "12.9", "13"), "head" => ("M3", "2.9", "5.68"), _ => ("M3", null, "0.5") };
             await objects.Made(new SetDataValueCommand { SheetId = sheet, Key = change, Low = low, High = high, Unit = "mm", Condition = condition, State = "typed", Source = "A wrong value." }, "sheetId");
         }
 
-        var check = await Checked(objects, "M3", 3, 3.4, 2.5, 12.4, 12);
+        // A thread that is too short does not say "fail" when a body that nobody can read can hold the rest.
+        if (change == "unread")
+            await objects.MeshCube(-5, -5, -10, 10);
+        var check = await Checked(objects, "M3", 3, 3.4, 2.5, 12.4, change == "unread" ? 8 : 12, plastic: true);
+        var order = await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery { BodyIds = string.Join(',', check.Bodies.Select(body => body.BodyId).Distinct()) });
+        Assert.Contains(reason, order.Fault, StringComparison.Ordinal);
         Assert.Equal(Undecided, check.Outcome);
         Assert.Contains(reason, check.Fault, StringComparison.Ordinal);
     }

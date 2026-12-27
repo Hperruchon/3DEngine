@@ -198,7 +198,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         // ADR-0875 items 3 to 5: what the real sizes of the screw say.
         var bites = Bites(crossings);
         var needed = Needed * size.Diameter;
-        var isShort = longest > 0 && longest < needed - Bottom && plastic;
+        var isShort = longest > 0 && longest < needed - Bottom && plastic && unread.Count == 0;
         var real = bites ? "The screw bites in the piece under its head, so it cannot pull that piece against the next one."
             : isShort ? $"The thread holds on {Text(sure)} to {Text(longest)} mm, and a plastic needs {Text(needed)} mm."
             : longest > 0 && sure < needed - Bottom ? $"The thread holds on {Text(sure)} to {Text(longest)} mm. The check is sure only from {Text(needed)} mm."

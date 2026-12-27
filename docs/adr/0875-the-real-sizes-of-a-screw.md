@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 4. The thread must hold on 2 d in one body with the shortest screw. If the longest screw also holds on less, the answer is `fail` in PLA and PETG and `undecided` in another material.
    Between the two, the answer is `undecided`. The engagement in the result is the length of the shortest screw.
 5. A thread in the piece under the head, with another piece or a gap after it, is `fail`. A hole that is wider than the smallest face under the head is never `pass`.
-6. A doubt never gives `pass`. The answer is `undecided` with its reason for a missing size, an `unconfirmed` size and a typed size that breaks a rule. A `fail` stays `fail`.
+6. A doubt never gives `pass`. The answer is `undecided` with its reason for a missing size, an `unconfirmed` size and a typed size that breaks a rule or is a smaller head. A `fail` stays `fail`.
 7. `SetDataValue` does not refuse a typed size. Two sizes that depend on each other are typed one after the other, so a refusal can block a correct change.
 
 ## Alternatives
@@ -38,7 +38,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Consequences
 - Button heads, countersunk heads, the sizes M2, M2.5, M8 and more, and the lengths that are not in the sheet never give `pass`. Their sheets are missing or not confirmed.
 - 2 d is accepted in each material, also in wood. The free 0.6 d under the tip is not asked. Row B11.5 has these two rules.
-- A typed head that is smaller than the standard and breaks no rule is believed.
+- A typed face under the head, length or clearance hole that breaks no rule is believed.
+- `CheckAssemblyOrder` uses this check. It also becomes `undecided`, and it gives the reason of the screw.
 
 ## History
 - 2026-12-27 · TASK-1736 · Accepted for row B11.3.
