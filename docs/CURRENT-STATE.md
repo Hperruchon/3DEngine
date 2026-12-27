@@ -453,3 +453,12 @@ TASK-1714 corrected the bend of a moving wire (R-0715, ADR-0863). Now 3 of 3 goo
 The later scores are a weaker proof, because the agent saw the answers of the program. The task file names each change.
 TASK-1721 corrected the fuse that a card alone opens. Now the thirteen machines have their right word, with no second word, and both criteria are met.
 Proofs, local: the thirteen machines and the governance tests. This task changed no calculation, so it had no review.
+
+## v0.883 — The bend of a moving wire finds the best shape (P0.541, TASK-1714)
+
+`CheckWireMotion` said "it depends" on a good wire, because the search missed the best shape. The middle arc can now pass half a turn (ADR-0863). R-0715 is closed.
+The word "good" also needs a shape whose parts do not cross. A review found two travels with a false "good"; both are a test now.
+On 1600 random travels: 580 good, 364 before, and the 232 refused ones are the same. Some old designs go from "it depends" to "good".
+Limits: 46 of these travels have a clean shape and stay "it depends". One travel takes about 20 ms, and 218 ms at worst.
+Open: the shown radius can be too small (8.4 mm for 13.4 mm at one pose). The word is right there.
+Proofs, local: 55 tests of the wire and of the machines, two planted faults, and two reviews. The false "good" of the first is corrected, and the second has no finding.

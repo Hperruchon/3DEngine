@@ -1,7 +1,7 @@
 ---
 id: 1714
 title: The bend of a moving wire finds the best shape
-status: Active
+status: Done
 phase: P0.541
 opened: 2026-12-27
 depends-on: [1712]
@@ -46,7 +46,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Method
 
-- Self-review: read the diff of both calculation files. A shape proves "good" only with its length, its turns and no crossing.
+Self-review: read the diff of both calculation files. A shape proves "good" only with its length, its turns and no crossing.
 - Random scenes: 1500, with 68 misses in 500 before. Now one miss: a radius below the floor of the search, length / 1000. Seven results were above the dense search. A finer dense search agrees with the code on each one.
 - Second way: a walk along 5781 found shapes reaches the second clamp, with an error of 4e-13 at most.
 - Two old expected answers changed. "bend 40" goes from "it depends" to "good": the dense search gives at least 83.95 mm on the travel, and 80 is needed. "free", length 0: the angle and the radius of the finding changed, and the word did not.
@@ -61,4 +61,4 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 - Two planted faults, no wide arc and a turn below zero, each failed three tests.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.884
