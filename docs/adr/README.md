@@ -356,7 +356,7 @@ names. Do not read all of them.
 | [0834](0834-the-path-of-a-wire.md) | A project keeps the drawn path of a wire, and its length is the length of the wire | Accepted | Contracts, calculation, queries | 0813 | — |
 | [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816, 0837 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Amended | Calculation, queries | — | 0410, 0412 |
-| [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Accepted | Contracts, calculation | 0613, 0615, 0814 | — |
+| [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Amended | Contracts, calculation | 0613, 0615, 0814 | 0869 |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
 | [0818](0818-the-word-of-a-machine-at-rest.md) | A machine stands only when no small change of its place, of its masses or of its floor makes it fall | Accepted | Calculation, queries | — | — |
 | [0821](0821-the-ground-in-the-check-of-a-motion.md) | One run of a machine on its floor gives its numbers, and never the word "good" | Amended | Calculation, queries | — | 0829 |
@@ -382,6 +382,7 @@ names. Do not read all of them.
 | [0856](0856-github-tests-the-optimised-code.md) | GitHub tests the optimised code | Accepted | Process, tests | — | — |
 | [0859](0859-a-shallow-passage-is-not-verified.md) | A short and shallow overlap on the way is not verified | Accepted | Geometry, assembly, checks | 0200, 0239 | — |
 | [0864](0864-a-clip-is-a-rim-lid-with-two-arms.md) | A clip is a lid that is put on, with two arms that bend | Accepted | Geometry, checks, window | 0318 | — |
+| [0869](0869-a-slanted-lip-lies-on-its-slope.md) | The lip of a lid that slides can be slanted, so nothing hangs in the print | Accepted | Geometry, checks, window | 0616, 0618, 0816 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics
@@ -413,8 +414,8 @@ A withdrawn or superseded record leaves the repository (ADR-0293). Its number is
 
 Removed numbers: 0003, 0011, 0084, 0087, 0088, 0093, 0095, 0097, 0099, 0117, 0131, 0175, 0178.
 | [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Amended | Process, run | 0288, 0290 | 0824 |
-| [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Amended | Contracts, geometry, assembly | 0239 | 0620 |
+| [0616](0616-the-lid-that-slides-and-the-place-of-its-stop.md) | The lid that slides is made from its box, and the travel gives the place of its stop | Amended | Contracts, geometry, assembly | 0239 | 0620, 0869 |
 | [0617](0617-the-mirror-of-a-body.md) | The mirror of a body is a new part that follows its source, or the second half of one body | Accepted | Contracts, geometry | 0262 | — |
-| [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Accepted | Contracts, geometry, assembly | 0200, 0239 | — |
+| [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Amended | Contracts, geometry, assembly | 0200, 0239 | 0869 |
 | [0619](0619-the-turn-of-a-pivot-as-cells.md) | The travel of a pivot is cells of the turn, and a range is free only by a proof | Accepted | Kernel, queries, assembly | 0195, 0206, 0239 | — |
 | [0620](0620-the-hinge-of-a-lid-with-a-bought-pin.md) | A lid can turn on a bought pin, and a pressed pin does not stop a move along its axis | Accepted | Contracts, geometry, assembly | 0200, 0616 | — |

@@ -455,7 +455,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         if (faces.Count == 2 && fit.Function is not (FitRecord.Rest or FitRecord.NeverTouch))
             return Line(fit, FitReason.NoOppositeFace) with { Opposite = OppositeOf(bodyA, bodyB, a, b) };
 
-        return Placed(faces.Count == 2 ? OneSide(fit, a, b) : TwoSides(fit, a, b, faces[2], faces[3]), faces, bodyA, bodyB);
+        return Placed(faces.Count == 2 ? OneSide(fit, a, b) : Slanted(fit, faces, bodyA, bodyB) ?? TwoSides(fit, a, b, faces[2], faces[3]), faces, bodyA, bodyB);
     }
 
     private static FitLine Placed(FitLine line, List<FlatGap.Face> faces, Shape bodyA, Shape bodyB)
@@ -573,6 +573,72 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         return Word(fit, range, total.Middle, sides, fit.Function == FitRecord.NeverTouch ? sides.Min() : total.Middle) with { Size = size, Gap = new MeasuredGap(view.Normal, slotIsA) };
     }
 
+    // ADR-0869 (row B8.4): a part that two mirrored slopes hold down on a floor, as the ribs of a lid under two sloped lips. The gap is the height that the
+    // part can go up. A move of the part across opens one side as much as it closes the other, so the mean of the two sides gives the height.
+    // Null when the faces are not two such slopes, or when the function is not one of a part that slides.
+    private static FitLine? Slanted(FitRecord fit, List<FlatGap.Face> faces, Shape bodyA, Shape bodyB)
+    {
+        var (a, b, oppositeA, oppositeB) = (faces[0], faces[1], faces[2], faces[3]);
+        if (fit.Function is not (FitRecord.SlideFine or FitRecord.SlideWide) || Math.Abs(a.Normal.Dot(oppositeA.Normal)) > 0.9 || Look(oppositeA, oppositeB) is not null)
+            return null;
+        var between = FlatGap.Point.Middle([.. oppositeA.Pieces.SelectMany(piece => piece)]).Less(FlatGap.Point.Middle([.. a.Pieces.SelectMany(piece => piece)]));
+        var slotIsA = a.Normal.Dot(between) > 0;
+        var (one, two) = slotIsA ? (b, oppositeB) : (a, oppositeA);
+        var (part, slot) = slotIsA ? (bodyB, bodyA) : (bodyA, bodyB);
+        if (one.Normal.Dot(between) >= 0 || two.Normal.Dot(between) <= 0)
+            return null;
+
+        var up = FlatGap.Point.Unit(one.Normal.Less(-two.Normal));
+        var side = Side(a, b);
+        var other = Side(oppositeA, oppositeB);
+        if (side is null || other is null)
+            return Line(fit, FitReason.NotFacing);
+        if (!side.Value.Constant || !other.Value.Constant)
+            return Line(fit, FitReason.NotParallel);
+        if (FloorOf(part, slot, up) is not { } floor)
+            return Line(fit, FitReason.NotASlot);
+
+        var across = FlatGap.Point.Unit(two.Normal.Less(one.Normal));
+        var rise = one.Normal.Dot(up);
+        var ahead = (side.Value.Middle + other.Value.Middle) / (2 * rise);
+        var size = Highest([one, two], across) + Highest([one, two], -across);
+        IReadOnlyList<double> sides = [side.Value.Middle, other.Value.Middle];
+        var range = fit is { Minimum: { } low, Maximum: { } high } ? new FitRange(low, high) : FitTable.Range(FitResults.ClassOf(fit.Function)!, size);
+        if (range is null)
+            return Line(fit, FitReason.NoRange) with { Size = size, TotalGap = ahead + floor.Gap, SideGaps = sides };
+        var slopes = new Slopes(ahead, floor.Gap, two.Normal.Dot(across) / rise, Highest([one, two], up) - floor.Part, Highest(slotIsA ? [a, oppositeA] : [b, oppositeB], up) - floor.Slot);
+        return Word(fit, range, ahead + floor.Gap, sides, ahead + floor.Gap) with { Size = size, Gap = new MeasuredGap(up, slotIsA) { Slopes = slopes } };
+
+        static FlatGap.Span? Side(FlatGap.Face from, FlatGap.Face to)
+        {
+            var view = new FlatGap(from.Normal);
+            var common = view.Common(from, to);
+            return common.Count == 0 ? null : FlatGap.Over(common, at => view.Height(to, at) - view.Height(from, at));
+        }
+
+        static double Highest(FlatGap.Face[] all, FlatGap.Point way) => all.SelectMany(face => face.Pieces).SelectMany(piece => piece).Max(point => point.Dot(way));
+    }
+
+    // The first flat place where a part stops when it goes down: its gap, and the height of the part and of the slot there.
+    private static (double Gap, double Part, double Slot)? FloorOf(Shape part, Shape slot, FlatGap.Point up)
+    {
+        var view = new FlatGap(up);
+        (double Gap, double Part, double Slot)? found = null;
+        var floors = slot.Polygons.Where(face => face.Normal.Dot(up) > 1 - 1e-9).ToList();
+        foreach (var under in part.Polygons.Where(face => face.Normal.Dot(up) < -1 + 1e-9))
+        {
+            var from = view.Seen(under.Pieces[0][0]).Height;
+            foreach (var floor in floors)
+            {
+                var gap = from - view.Seen(floor.Pieces[0][0]).Height;
+                if (gap >= -FitTable.OnLimit && (found is null || gap < found.Value.Gap) && view.Common(under, floor).Count > 0)
+                    found = (gap, from, from - gap);
+            }
+        }
+
+        return found;
+    }
+
     // Item 5: the order is an overlap of the faces, the range, then what the function needs more.
     private static FitLine Word(FitRecord fit, FitRange range, double total, IReadOnlyList<double> sides, double decides)
     {
@@ -674,7 +740,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 return Unknown(FitReason.WorkLimit);
 
             // A round pin is larger than its facets, so its true surface can be nearer than what decides. A round hole is not.
-            var decides = fit.Function != FitRecord.NeverTouch ? line.SideGaps?.Max() ?? round!.Total / 2 : Math.Max(line.SideGaps?.Max() ?? 0, fit.Minimum!.Value);
+            var decides = line.Gap?.Slopes is { } slopes ? slopes.Ahead + slopes.Floor : fit.Function != FitRecord.NeverTouch ? line.SideGaps?.Max() ?? round!.Total / 2 : Math.Max(line.SideGaps?.Max() ?? 0, fit.Minimum!.Value);
             // Two bodies that turn or rest can be near along the axis. Each other flat function counts each direction there.
             var anywhere = fit.Function == FitRecord.NeverTouch || (round is null && decides > FitTable.OnLimit);
 
@@ -706,7 +772,9 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             var isFirst = first.Solid.Polygons.Any(polygon => polygon.Tag == Tag(fit.FaceA));
             var normal = FaceOf((isFirst ? first : second).Solid, Tag(fit.FaceA)).Normal;
             var (ahead, behind) = (decides, decides);
-            if (line.SideGaps is [var one, var two])
+            if (line.Gap?.Slopes is { } slopes)
+                (normal, ahead, behind) = (line.Gap.SlotIsA == true ? -line.Gap.Direction : line.Gap.Direction, line.SideGaps!.Min() * slopes.Along, slopes.Floor);
+            else if (line.SideGaps is [var one, var two])
                 (ahead, behind) = fit.Function != FitRecord.NeverTouch ? (one, two) : (Math.Max(one, fit.Minimum!.Value), Math.Max(two, fit.Minimum!.Value));
             TrueRoundSpace.Way a = new(normal, ahead, behind), b = new(-normal, ahead, behind);
             return isFirst ? (a, b) : (b, a);
@@ -835,7 +903,13 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             var own = Faces(fit).Select(Tag).ToList();
             var (shapeA, shapeB) = first.Solid.Polygons.Any(polygon => polygon.Tag == own[0]) ? (first, second) : (second, first);
             var normal = FaceOf(shapeA.Solid, own[0]).Normal;
-            for (var i = 0; i < line.SideGaps!.Count; i++)
+            var limits = line.SideGaps!;
+
+            // Under two slopes, the part goes up and down only. Its two pairs of slopes have their own number, so no other place counts with them.
+            var slopes = line.Gap?.Slopes;
+            if (slopes is not null)
+                (normal, limits) = (line.Gap!.SlotIsA == true ? -line.Gap.Direction : line.Gap.Direction, [slopes.Ahead, slopes.Floor]);
+            for (var i = 0; i < limits.Count; i++)
             {
                 var direction = i == 0 ? normal : -normal;
                 var view = new FlatGap(direction);
@@ -844,14 +918,17 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 {
                     foreach (var q in to)
                     {
-                        if ((p.Tag, q.Tag) == (own[2 * i], own[(2 * i) + 1]))
+                        if (slopes is null ? (p.Tag, q.Tag) == (own[2 * i], own[(2 * i) + 1]) : (p.Tag, q.Tag) == (own[0], own[1]) || (p.Tag, q.Tag) == (own[2], own[3]))
                             continue;
                         ct.ThrowIfCancellationRequested();
                         var common = view.Common(p, q);
                         if (common.Count == 0)
                             continue;
                         var gap = FlatGap.Over(common, at => view.Height(q, at) - view.Height(p, at));
-                        if (gap.High >= -FitTable.OnLimit && gap.Low < line.SideGaps[i] - FitTable.OnLimit)
+                        // A slope with another place of the other body: only the side of this slope counts.
+                        var side = slopes is null || i > 0 ? -1 : own.FindIndex(tag => tag == (line.Gap!.SlotIsA == true ? p.Tag : q.Tag));
+                        var limit = side >= 0 && side % 2 == (line.Gap!.SlotIsA == true ? 0 : 1) ? line.SideGaps![side / 2] * slopes!.Along : limits[i];
+                        if (gap.High >= -FitTable.OnLimit && gap.Low < limit - FitTable.OnLimit)
                             return true;
                     }
                 }

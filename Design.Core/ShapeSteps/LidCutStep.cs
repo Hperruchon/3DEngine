@@ -23,7 +23,7 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
     public override IReadOnlyDictionary<string, double>? Sizes => ((IEnumerable<(string Name, double? Value)>)
     [
         ("directionX", cut.DirectionX), ("directionY", cut.DirectionY), ("directionZ", cut.DirectionZ), .. LidPair.SlideSizes(cut), .. LidPair.HingeSizes(cut),
-        ("lidLengthExtra", cut.LidLengthExtra), ("lidWidthExtra", cut.LidWidthExtra), .. LidPair.CatchSizes(cut), .. LidPair.RimSizes(cut),
+        ("lipRise", cut.LipRise), ("lidLengthExtra", cut.LidLengthExtra), ("lidWidthExtra", cut.LidWidthExtra), .. LidPair.CatchSizes(cut), .. LidPair.RimSizes(cut),
     ]).Where(item => item.Value is not null).ToDictionary(item => item.Name, item => item.Value!.Value, StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, string> Words
@@ -41,6 +41,7 @@ internal sealed class LidCutStep(CutForLidCommand cut) : LaterStep(cut)
         GrooveHeight = set.GrooveHeight,
         LidThickness = set.LidThickness,
         LipThickness = set.LipThickness,
+        LipRise = set.LipRise,
         GapFunction = set.GapFunction,
         LidLengthExtra = set.LidLengthExtra,
         LidWidthExtra = set.LidWidthExtra,

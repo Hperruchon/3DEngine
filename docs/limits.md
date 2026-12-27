@@ -170,7 +170,7 @@ that bend (ADR-0864). It has numbers for its opening and closing force. An arm o
 20 mm of travel above the rim. No check says that the lid stays on the box when it turns over.
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. `lipRise` waits for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. `lipRise` makes its lip slanted (ADR-0869). With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false.
 A catch that is drawn by hand is "not verified" (ADR-0859): the checks do not know its arms. A small true stop of at most 1.125 mm on at most 10 mm of way is "not verified" too. A body pressed from two sides with no slit stays "refused", also a box that two hooks grip from outside. A lid with no catch can fall. `CreateLid` is refused after a move of the

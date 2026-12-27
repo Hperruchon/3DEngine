@@ -94,7 +94,7 @@ internal sealed class LidArm
             lines.AddRange(new[] { plan.Opened ? WindowTexts.Say("lid.fits-closed") : fit, Travel(plan, session, version, live) }.OfType<string>());
         else if (slide)
         {
-            lines.Add(WindowTexts.Say("lid.read-slide", LidPlan.Shown(plan.Slot(choice)), LidPlan.Shown(plan.Value(choice, LidField.Width)), LidPlan.Shown(LidPlan.SlideGap)));
+            lines.Add(WindowTexts.Say("lid.read-slide", LidPlan.Shown(plan.Slot(choice)), LidPlan.Shown(plan.Value(choice, LidField.Width)), LidPlan.Shown(choice.LipRise is null ? LidPlan.SlideGap : LidPlan.SlopeRoom)));
             lines.Add(WindowTexts.Say("lid.read-walls", LidPlan.Shown(plan.Wall), LidPlan.Shown(plan.WallOf(choice)), LidPlan.Shown(LidPlan.Rise(choice))));
         }
         else if (rim)

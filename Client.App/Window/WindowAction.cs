@@ -53,6 +53,9 @@ internal sealed record MakePictureAction : WindowAction;
 
 internal sealed record ShowMakingAction(Guid Body) : WindowAction;
 
+// Row B8.4: the lip of the lid of this box becomes slanted.
+internal sealed record SlantLipAction(Guid Box) : WindowAction;
+
 internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
 
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.

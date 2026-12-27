@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0239']
-amended-by: ['0620']
+amended-by: ['0620', '0869']
 enforced-by: Design.Tests/Lids/LidTests.cs
 notes: Row B5.2, TASK-1225. It adds three commands. No old project changes.
 ---

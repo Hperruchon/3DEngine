@@ -695,6 +695,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case LidFieldAction field:
                     OpenLidField(field.Field);
                     break;
+                case SlantLipAction slant:
+                    SlantLip(slant.Box);
+                    break;
                 case LidChoiceAction choice:
                     ChooseLid(choice);
                     break;

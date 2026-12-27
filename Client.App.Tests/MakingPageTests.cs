@@ -58,6 +58,44 @@ public sealed class MakingPageTests
         Settle(screen);
     });
 
+    // Row B8.4 (ADR-0869): the lip that hangs becomes slanted from its line in one step, and then nothing hangs. The lid stays the same part.
+    [Fact]
+    public void The_Lip_That_Hangs_Is_Slanted_From_Its_Card() => TestLanguage.In("fr", () =>
+    {
+        using var screen = new StartScreen(phone: false);
+        screen.Frames(3);
+        screen.Press(StartSheet.LidItem);
+        var (box, lid) = (screen.Live[0].Id, screen.Live[1].Id);
+        screen.Press(SpaceBar.SpaceItem(Space.Make));
+        foreach (var part in new[] { box, lid })
+        {
+            Choose(screen, part, MakingPage.ProcessItem, "desktop-print");
+            Choose(screen, part, MakingPage.MaterialItem, "pla-basic");
+        }
+
+        Why(screen, lid);
+        Assert.Null(screen.Card!.Does);
+        Why(screen, box);
+        Assert.Contains(screen.Card!.Rows, row => row.Text.Contains("dans le vide", StringComparison.Ordinal));
+        Assert.Equal("Mettre la lèvre en biais", screen.Card.Does?.Label);
+
+        screen.Do(screen.Card.Does!.Value.Action);
+        Assert.Null(screen.Line.Text);
+        Settle(screen);
+        var plan = LidPlan.Read(screen.Session, box)!;
+        Assert.Equal((lid, 1.4, plan.Loaded!.Groove + 0.1), (plan.Lid!.Value, plan.Loaded.Lip, plan.Loaded.LipRise!.Value));
+        Assert.Null(plan.Slanted);
+
+        Why(screen, box);
+        Until(screen, () => screen.Card!.Rows.Count > 0);
+        Assert.Null(screen.Card!.Does);
+        Assert.DoesNotContain(screen.Card.Rows, row => row.Text.Contains("dans le vide", StringComparison.Ordinal));
+        Assert.Contains(screen.Card.Rows, row => row.Text.Contains("Ce sera bon si ton imprimante tient la classe IT9, avec des couches de 0,08 mm.", StringComparison.Ordinal));
+
+        screen.Do(new UndoAction());
+        Assert.Null(LidPlan.Read(screen.Session, box)!.Loaded!.LipRise);
+    });
+
     private static List<(string, string? Process, string?)> Parts(StartScreen screen) => [.. screen.Page.Parts.Select(part => (part.Name, part.Process, part.Word))];
 
     // The page of a phone goes when the card opens.

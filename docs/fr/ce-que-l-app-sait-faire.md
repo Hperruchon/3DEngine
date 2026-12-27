@@ -57,7 +57,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer une rangée ou une grille déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
-| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Couvercle emboîté : une plaque, et un rebord qui entre dans l'ouverture. L'app calcule un seul jeu pour les quatre côtés, et le couvercle se retire tout droit | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |

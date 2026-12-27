@@ -40,6 +40,9 @@ Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core C
 # A lid on a hinge takes about one second to make (row B5.3), so the card has its slide for the other tests.
 Client.App.Tests.LidCardTests.A_Change_Of_Kind_Keeps_The_Lid | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs
 Client.App.Tests.LidCardTests.An_Open_Hinge_Follows_The_Box | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Client.App/LidArm.cs Client.App/WindowDispatch.Lid.cs Design.Core/Commands/CreateLidCommandHandler.cs Design.Core/Commands/CutForLidCommandHandler.cs
+Client.App.Tests.MakingPageTests.The_Lip_That_Hangs_Is_Slanted_From_Its_Card | Client.App/MakingChecks.cs Client.App/LidPlan.cs Client.App/WindowDispatch.Lid.cs Design.Core/Queries/PrintedSlopes.cs
+Client.App.Tests.LidPlanTests.A_Slanted_Lid_Stays_On_Its_Floor | Client.App/LidPlan.cs Client.App/LidPlan.Read.cs Design.Core/ShapeSteps/LidShape.cs Design.Core/ShapeSteps/LidPair.cs Design.Core/ShapeSteps/LidArms.cs
+Design.Tests.Lids.SlopedLipTests.The_Numbers_Of_M7_29 | Design.Core/ShapeSteps/LidShape.cs Design.Core/ShapeSteps/LidPair.cs Design.Core/ShapeSteps/LidArms.cs Design.Core/Queries/PrintedSlopes.cs Design.Core/Queries/MeasuredGap.cs Design.Core/Queries/CatchShape.cs Design.Core/Queries/CatchAnswer.cs
 
 # A whole part has three grids, and the finest one takes about one second (row S8.10).
 Design.Tests.Mechanics.CheckStrengthTests | Design.Mechanics/Solid Design.Core/Mechanics Design.Core/Analysis Design.Core/Commands/StrengthFaces.cs Design.Core/Queries/CheckStrengthQueryHandler.cs Design.Core/Queries/CheckBendingQueryHandler.cs

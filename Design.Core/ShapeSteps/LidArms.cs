@@ -34,6 +34,12 @@ internal sealed record LidFrame((int Index, int Sign) Way, (int Index, int Sign)
     public KernelSolid Bar(Guid feature, IReadOnlyList<(Rational Along, Rational Up)> contour, (Rational From, Rational To) across, Func<int, string> name, string ends)
         => Between(feature, [.. contour.Select(corner => Point(corner.Along, across.From, corner.Up))], [.. contour.Select(corner => Point(corner.Along, across.To, corner.Up))], name, ends + "-", ends + "+");
 
+    // The same solid along the way of the lid, from a contour across and up (ADR-0869).
+    public KernelSolid Rail(Guid feature, IReadOnlyList<(Rational Across, Rational Up)> contour, (Rational From, Rational To) along, Func<int, string> name, string ends)
+        => Between(feature, [.. contour.Select(corner => Point(along.From, corner.Across, corner.Up))], [.. contour.Select(corner => Point(along.To, corner.Across, corner.Up))], name, ends + End(-1), ends + End(1));
+
+    private string End(int side) => (side * Way.Sign > 0 ? "+" : "-") + "xyz"[Way.Index];
+
     private static KernelSolid Between(Guid feature, List<Vector3R> low, List<Vector3R> high, Func<int, string> name, string lowName, string highName)
     {
         var faces = new List<(string, Guid?, IReadOnlyList<Vector3R>)> { (lowName, null, [.. low.AsEnumerable().Reverse()]), (highName, null, high) };
@@ -86,6 +92,7 @@ internal sealed class LidArms
     private readonly Rational _plate;
     private readonly Rational _ledge;
     private readonly double _radius;
+    private readonly bool _sloped;
 
     private LidArms(CutForLidCommand cut, LidFrame frame, (Rational Back, Rational Front, Rational Edge) lid, (Rational Rim, Rational Ledge) up, Rational wall)
     {
@@ -104,6 +111,7 @@ internal sealed class LidArms
         _crest = Rational.FromDouble(cut.BumpCrest!.Value);
         _depth = Rational.FromDouble(cut.GrooveDepth!.Value);
         _radius = cut.ArmWidth!.Value / 2;
+        _sloped = cut.LipRise is not null;
     }
 
     // Items 1 and 3: the catch, null when the cut names none, or the code and the reason of a refusal. lid is the back, the front and half the
@@ -166,11 +174,11 @@ internal sealed class LidArms
     }
 
     // Item 4: the bumps that stay when the groove is cut. Each one goes into the side, the floor and the ceiling of the groove, so no face of
-    // it is on the plane of a face of the groove.
+    // it is on the plane of a face of the groove. ADR-0869: under a sloped lip the bump ends where the slope starts.
     public IEnumerable<KernelSolid> BumpTools(Guid cut)
     {
         var past = (_ledge - _rim) / 4;
-        return Sides.Select(side => Bump(side, cut, _depth / 2, (_rim - past, _ledge + past)));
+        return Sides.Select(side => Bump(side, cut, _depth / 2, (_rim - past, _sloped ? _ledge : _ledge + past)));
     }
 
     // The bump in the groove only, as the box holds it.
@@ -238,6 +246,11 @@ internal sealed class LidArms
     public Vector3R Across(int side) => _frame.Point(0, side, 0);
 
     public Vector3R Along => _frame.Point(1, 0, 0);
+
+    // ADR-0869: the ribs of a lid under a sloped lip start here, after the round end of each slit, and stay beside the notch of the finger.
+    public Rational RibsFrom => _end + (_arm / 2) + 1;
+
+    public static Rational RibsPast => Rational.FromDouble(FingerHalf);
 
     private (Rational From, Rational To) Through => (_rim - (_plate / 2), _rim + _plate + (_plate / 2));
 

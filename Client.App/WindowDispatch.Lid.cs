@@ -72,6 +72,12 @@ internal sealed partial class WindowDispatch
             _ui.Pieces.NumberPad.End(refused);
     }
 
+    private void SlantLip(Guid box)
+    {
+        if (LidPlan.Read(_host.Session, box) is { Slanted: { } choice } plan && SendLid(plan.Commands(choice, Guid.NewGuid()), "step.lid-set") is { } refused)
+            _line.Text = refused;
+    }
+
     private void TurnLid(bool open)
     {
         if (PlanNow() is { } plan)

@@ -19,11 +19,12 @@ internal sealed class MakingChecks
     private const int StatesEach = 250;
 
     private (object Session, long Changes)? _key;
-    private Task<(MakingCheckInfo? Check, IReadOnlyList<StrengthCheckInfo> Strength)>? _reading;
+    private Task<(MakingCheckInfo? Check, IReadOnlyList<StrengthCheckInfo> Strength, IReadOnlyList<Guid> FlatLips)>? _reading;
     private Task<Known?>? _knowing;
     private Known? _known;
     private MakingCheckInfo? _info;
     private IReadOnlyList<StrengthCheckInfo> _strength = [];
+    private IReadOnlyList<Guid> _flatLips = [];
     private IReadOnlyDictionary<Guid, MadeState> _files = new Dictionary<Guid, MadeState>();
     private long _restUntil, _filesAt;
     private bool _ended;
@@ -112,14 +113,16 @@ internal sealed class MakingChecks
                 var strength = check?.Catches.Count > 0 ? (await session.Query<StrengthChecksInfo>(new GetStrengthChecksQuery()).ConfigureAwait(false)).Result : null;
                 // After a long check the next one waits as long, so a joint that turns does not use a processor alone.
                 Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
-                return (check, strength?.Checks ?? []);
+                IReadOnlyList<Guid> flatLips = [.. (check?.Parts ?? []).Where(part => part.InAir is { Area: > 0 }).Select(part => part.BodyId)
+                    .Where(body => LidPlan.Read(session, body) is { Slanted: not null } plan && plan.Body == body)];
+                return (check, strength?.Checks ?? [], flatLips);
             });
         }
 
         if (_knowing is { IsCompletedSuccessfully: true } known)
             _known = known.Result;
         _ended = _key == (session, changes) && _reading is { IsCompleted: true };
-        (_info, _strength) = _ended && _reading!.IsCompletedSuccessfully ? _reading.Result : (null, []);
+        (_info, _strength, _flatLips) = _ended && _reading!.IsCompletedSuccessfully ? _reading.Result : (null, [], []);
         _ = _ended ? _reading!.Exception : null;
     }
 
@@ -209,7 +212,10 @@ internal sealed class MakingChecks
             shown.Add(new(FitCard.With(texts.Get("making.air"), FitCard.Length(air.Area)), false));
         if (_files.GetValueOrDefault(body) == MadeState.Stale)
             shown.Insert(0, new(texts.Get("making.old"), false));
-        return new(name, word is { } known ? FitCard.With(texts.Get("making.answer"), Say(known, texts)) : texts.Get("making.bought"), shown);
+        return new(name, word is { } known ? FitCard.With(texts.Get("making.answer"), Say(known, texts)) : texts.Get("making.bought"), shown)
+        {
+            Does = _flatLips.Contains(body) ? (texts.Get("making.slant"), new SlantLipAction(body)) : null,
+        };
 
         (Verdict, string) Row(string title, string verdict, string? reason, IReadOnlyList<MissingValue> missing, string? numbers)
         {
@@ -243,6 +249,8 @@ internal sealed class MakingChecks
             yield return texts.Get("making.no-height");
         if (line.Layers.FirstOrDefault(layer => layer.Verdict == Verdicts.Token(Verdict.Good)) is { } layer)
             yield return FitCard.With(texts.Get("making.try-layer"), FitCard.Length(layer.Layer));
+        if (line.Better is { } better)
+            yield return FitCard.With(texts.Get("making.try-class"), better.Class, FitCard.Length(better.Layer));
         if (line.PermittedDrop is { } drop)
             yield return FitCard.With(texts.Get("making.drop"), Hundredth(Math.Max(drop, 0)));
     }

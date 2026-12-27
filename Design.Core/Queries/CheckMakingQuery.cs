@@ -42,6 +42,9 @@ public sealed record PlateFace(Guid BodyId, DatumReference? Face, double Area, b
     public DatumReference? UnknownFace { get; init; }
 }
 
+// The coarsest class that the two parts can have in their sheets and that gives "good" with a usual thickness of the layers, in mm.
+public sealed record ClassChoice(string Class, double Layer);
+
 // The gap with one thickness of the layers, in mm. PrintedGaps are the gaps with no other error, and Worst is the gap between the worst parts.
 public sealed record LayerChoice(double Layer, IReadOnlyList<double> PrintedGaps, MadeRange Worst, string Verdict);
 
@@ -117,6 +120,9 @@ public sealed record MakingLine(string Verdict, string? Reason)
     // For a gap along the direction in which the layers go up. The gaps that the layers give with no other error: two of them when a face is in the middle of
     // a layer.
     public IReadOnlyList<double> PrintedGaps { get; init; } = [];
+
+    // For a slanted lip that no thickness makes good with the classes of the sheets. Null when no class of the sheets helps.
+    public ClassChoice? Better { get; init; }
 
     // What the word supposes: layers of one thickness. Null for a gap that has no height.
     public string? Supposes { get; init; }
