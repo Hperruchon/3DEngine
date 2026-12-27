@@ -117,7 +117,7 @@ internal sealed class MakingPage(WindowTexts texts)
                 _materials = true;
             foreach (var field in part.Fields)
             {
-                if (Next(FieldItem(field.Key), texts.Get($"making.field-{field.Key}"), field.Value ?? field.Empty, 12f, field.Value is null ? Theme.BarQuiet : Theme.BarText))
+                if (Next(FieldItem(field.Key), texts.Get(MakingChecks.TextOf(field.Key)), field.Value ?? field.Empty, 12f, field.Value is null ? Theme.BarQuiet : Theme.BarText))
                     actions.Add(new SetMakingAction(part.Id, field.Key));
             }
 

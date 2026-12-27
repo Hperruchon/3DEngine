@@ -80,10 +80,10 @@ internal sealed class MakingChecks
         {
             FillingKey => [Making(set.Body)?.Filling is { } filling ? filling == MakingRecord.Full ? "100" : filling : null],
             WallKey or GapKey => [Limit(set) is { } limit ? SessionDrives.Text(limit) : null],
-            _ => KeysOf(set.Key).Select(key => Typed(set.Body, key)).ToArray(),
+            _ => Sizes(set.Body, set.Key),
         };
         string[] names = now.Length == 1 ? [string.Empty] : ["X", "Y", "Z"];
-        return new(WindowTexts.Say($"making.field-{set.Key}"), set.Key == FillingKey ? "%" : "mm", [.. now.Select((text, index) => new PadField(names[index], text ?? string.Empty))]);
+        return new(WindowTexts.Say(TextOf(set.Key)), set.Key == FillingKey ? "%" : "mm", [.. now.Select((text, index) => new PadField(names[index], text ?? string.Empty))]);
     }
 
     // The commands of a typed value, as one group; none for a number that is not possible. A limit of zero would pass each part, so it is not possible.
@@ -100,9 +100,9 @@ internal sealed class MakingChecks
                     : [new SetBodyMaterialCommand { CommandId = Guid.NewGuid(), GroupId = group, BodyId = set.Body, MaterialId = material, Filling = values[0] == 100 ? MakingRecord.Full : SessionDrives.Text(values[0]) }];
             case PlateKey or CornerKey:
                 return now.ProcessId is not { } process ? []
-                    : [.. KeysOf(set.Key).Zip(values).Where(pair => Typed(set.Body, pair.First) != SessionDrives.Text(pair.Second)).Select(pair => new SetDataValueCommand
+                    : [.. Enumerable.Range(0, values.Length).Where(at => Typed(set.Body, KeysOf(set.Key)[at]) != SessionDrives.Text(values[at])).Select(at => new SetDataValueCommand
                     {
-                        CommandId = Guid.NewGuid(), GroupId = group, SheetId = process, Key = pair.First, Value = SessionDrives.Text(pair.Second), Unit = "mm", State = "typed",
+                        CommandId = Guid.NewGuid(), GroupId = group, SheetId = process, Key = KeysOf(set.Key)[at], Value = SessionDrives.Text(values[at]), Unit = "mm", State = "typed",
                         Source = WindowTexts.Say("making.field-source"), Date = SessionDrives.Today(),
                     })];
             default:
@@ -113,7 +113,7 @@ internal sealed class MakingChecks
                     .. old.Select(requirement => new RemoveRequirementCommand { CommandId = Guid.NewGuid(), GroupId = group, RequirementId = requirement.Id }),
                     new AddRequirementCommand
                     {
-                        CommandId = Guid.NewGuid(), GroupId = group, Text = WindowTexts.Say($"making.field-{set.Key}"), Value = values[0], Unit = "mm", Status = RequirementRecord.Measured,
+                        CommandId = Guid.NewGuid(), GroupId = group, Text = WindowTexts.Say(TextOf(set.Key)), Value = values[0], Unit = "mm", Status = RequirementRecord.Measured,
                         Measure = set.Key == WallKey ? RequirementRecord.Wall : null, References = set.Key == WallKey ? $"{RequirementReference.Body}:{set.Body}" : null, Source = WindowTexts.Say("making.field-source"),
                     },
                 ];
@@ -139,6 +139,18 @@ internal sealed class MakingChecks
     // The largest one, because it decides.
     private double? Limit(SetMakingAction set) => Asked(set).Max(requirement => requirement.Value);
 
+    public static string TextOf(string field) => field switch
+    {
+        FillingKey => "making.field-filling",
+        PlateKey => "making.field-plate",
+        CornerKey => "making.field-corner",
+        WallKey => "making.field-wall",
+        _ => "making.field-gap",
+    };
+
+    private string?[] Sizes(Guid body, string field)
+        => field == PlateKey ? [Typed(body, "plateX"), Typed(body, "plateY"), Typed(body, "plateZ")] : [Typed(body, "cornerX"), Typed(body, "cornerY")];
+
     private static string[] KeysOf(string field) => field == PlateKey ? ["plateX", "plateY", "plateZ"] : ["cornerX", "cornerY"];
 
     // A value of the process that holds with no condition: the checks read no other one for each printer.
@@ -153,11 +165,11 @@ internal sealed class MakingChecks
         if (making is { ProcessId: not null })
         {
             fields.AddRange(new[] { PlateKey, CornerKey }.Select(field => new MakingPage.Field(field,
-                KeysOf(field).Select(key => Typed(body, key)).ToList() is var sizes && sizes.All(size => size is not null) ? string.Join(" × ", sizes.Select(size => WindowTexts.Number(size!))) + " mm" : null,
+                Sizes(body, field) is var sizes && sizes.All(size => size is not null) ? $"{string.Join(" × ", sizes.Select(size => WindowTexts.Number(size!)))} {WindowTexts.Say("drive.unit.mm")}" : null,
                 texts.Get("making.to-measure"))));
         }
 
-        fields.AddRange(new[] { WallKey, GapKey }.Select(field => new MakingPage.Field(field, Limit(new(body, field)) is { } limit ? $"{WindowTexts.Number(SessionDrives.Text(limit))} mm" : null, unknown)));
+        fields.AddRange(new[] { WallKey, GapKey }.Select(field => new MakingPage.Field(field, Limit(new(body, field)) is { } limit ? $"{WindowTexts.Number(SessionDrives.Text(limit))} {WindowTexts.Say("drive.unit.mm")}" : null, unknown)));
         return fields;
     }
 

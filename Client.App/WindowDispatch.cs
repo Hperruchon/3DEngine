@@ -204,7 +204,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         }
 
         var group = Guid.NewGuid();
-        _ui.Pieces.NumberPad.End(Making.Set(set, group) is { Count: > 0 } commands ? SendUnit(commands, group, WindowTexts.Say($"making.field-{set.Key}")) : WindowTexts.Say("making.field-refused"));
+        _ui.Pieces.NumberPad.End(Making.Set(set, group) is { Count: > 0 } commands ? SendUnit(commands, group, WindowTexts.Say(MakingChecks.TextOf(set.Key))) : WindowTexts.Say("making.field-refused"));
     }
 
     private void Choose(ChooseMakingAction choice)
