@@ -3,8 +3,10 @@ using Design.Contracts;
 using Design.Contracts.Fasteners;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Making;
 using Design.Contracts.Schema;
 using Design.Core.Commands;
+using Design.Core.Data;
 using Design.Core.Fasteners;
 using Design.Core.Features;
 using Design.Kernel;
@@ -39,6 +41,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     // ADR-0875 items 3 and 4: the rules of the makers for a screw in plastic, as a part of the diameter.
     private const double Counterbore = 1.05;
     private const double Needed = 2;
+    private const double TipRoom = 0.6;
+
+    // The sheet of a wood for a building. No rule for a metric thread is for it.
+    private const string Wood = "c24";
 
     // The distance of the true face from a flat piece of a round face with no curve, as a torus, for one unit of the longest line of the piece. A face
     // with 8 pieces for a turn has tan(180 / 16 degrees) / 2, and each face with more pieces has less.
@@ -107,6 +113,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var crossings = new List<ScrewCrossing>();
         var (headBlocked, tipBlocked, held, open) = (false, false, false, false);
         var (sure, longest, plastic) = (0.0, 0.0, false);
+        var (wood, under) = (false, double.PositiveInfinity);
         var turn = size.Pitch - FitTable.OnLimit;
         var room = new Room(null, null, null);
         foreach (var other in LogOrder.Bodies(document))
@@ -145,6 +152,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             sure = Math.Max(sure, closed);
             if (whole > longest)
                 (longest, plastic) = (whole, IsPlastic(document, other));
+            wood |= whole > 0 && MaterialKey(document, other) == Wood;
 
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
             // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
@@ -167,11 +175,14 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 if (Math.Min(to, headTo) > Math.Max(from, headFrom))
                     headBlocked = true;
                 var (a, b) = (Math.Max(from, start), Math.Min(to, end));
-                if (b <= a)
-                    continue;
 
                 // Item 4: material that starts where a hole of the same body ends is the bottom of a blind hole.
-                if (holes.Any(hole => Math.Abs(hole.To - from) <= Bottom))
+                var isBottom = holes.Any(hole => Math.Abs(hole.To - from) <= Bottom);
+                if (isBottom && from >= end && IsPlastic(document, other))
+                    under = Math.Min(under, from - end);
+                if (b <= a)
+                    continue;
+                if (isBottom)
                     tipBlocked = true;
                 else
                     crossings.Add(new ScrewCrossing(other.Handle.Id, ScrewTable.Overlap, null, a, b));
@@ -203,6 +214,8 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             : isShort ? $"The thread holds on {Text(sure)} to {Text(longest)} mm, and a plastic needs {Text(needed)} mm."
             : longest > 0 && sure < needed - Bottom ? $"The thread holds on {Text(sure)} to {Text(longest)} mm. The check is sure only from {Text(needed)} mm."
             : !countersunk && place.HoleDiameter > sizes.Bearing ? $"The face under the head can be only {Text(sizes.Bearing)} mm wide, and the hole is {Text(place.HoleDiameter)} mm wide."
+            : wood ? "The thread is in wood, and no source gives the length that a metric thread needs there."
+            : under < (TipRoom * size.Diameter) - Bottom ? $"The hole has {Text(under)} mm free under the tip, and a plastic needs {Text(TipRoom * size.Diameter)} mm."
             : sizes.Doubt;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
@@ -217,7 +230,9 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 : "The head touches the material around it, so the check cannot say that the head goes into its place." : null)
             ?? (!held && open ? "The tapped hole is open on a side, so the check cannot say that the thread holds." : null)
             ?? (outcome == Fail && !bites && !isShort ? null : real);
-        return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, why);
+        var hold = outcome == Pass ? HoldOf(document, crossings, size, sizes, (sure, longest), countersunk, o, n) : null;
+        return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, why,
+            new ScrewHoldInfo(sure, longest, needed, hold?.Low, hold?.High, hold?.Weakest, hold?.Unsure ?? ["fit"]));
 
         // ADR-0875 item 3: a hole of 1.05 d just before the tapped hole of its body is the counterbore of a screw in plastic. It does not hold.
         string ClassOf(Hole hole, List<Hole> holes)
@@ -240,8 +255,67 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         return false;
     }
 
-    private static bool IsPlastic(Document document, BodyRecord body)
-        => MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id)?.Key is "pla-basic" or "petg-basic" or "petg-hf";
+    private static bool IsPlastic(Document document, BodyRecord body) => MaterialKey(document, body) is "pla-basic" or "petg-basic" or "petg-hf";
+
+    private static string? MaterialKey(Document document, BodyRecord body)
+        => MakingResults.Of(document, body).Making?.MaterialId is { } id ? DataSheetResults.Find(document, id)?.Key : null;
+
+    // ADR-0882: the hold of a screw that passes, when its thread is in one body only.
+    private static ScrewHold.Hold? HoldOf(Document document, List<ScrewCrossing> crossings, ScrewTable.Size size, ScrewSizes sizes,
+        (double Low, double High) engagement, bool countersunk, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)
+    {
+        var tapped = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).ToList();
+        if (tapped.Select(crossing => crossing.BodyId).Distinct().Count() != 1)
+            return null;
+        var first = crossings[0];
+        var parts = crossings.Where(crossing => crossing.BodyId == first.BodyId).ToList();
+        var (lidPull, lidIsFull) = PullOf(document, first.BodyId);
+        var (pull, isFull) = PullOf(document, tapped[0].BodyId);
+
+        // The least section of the first piece must go around the whole head. The cone of a countersunk head has no rule here, so it has no low side.
+        var isWhole = lidIsFull && !countersunk && first.From <= Touch && Reach(document, first, first.From, first.To, o, n) >= sizes.Head.Diameter / 2;
+        var lid = new ScrewHold.Lid(
+            Between(isWhole ? first.To - first.From : null, parts.Sum(part => part.To - part.From)),
+            LowHigh.Exact(first.HoleDiameter ?? 0), Between(countersunk ? null : sizes.Bearing, sizes.Head.Diameter), lidPull);
+
+        // A body is no round boss, so the nearest face gives a low side only.
+        var boss = 2 * Reach(document, tapped[0], tapped[0].From, tapped[^1].To, o, n);
+        var thread = new ScrewHold.Plastic(LowHigh.Exact(size.Diameter), Between(isFull ? engagement.Low : null, engagement.High),
+            Between(tapped.Min(part => part.HoleDiameter), tapped.Max(part => part.HoleDiameter)), Between(boss, null), pull);
+        return ScrewHold.Of(thread, lid, ScrewHold.Core(size));
+    }
+
+    private static LowHigh Between(double? low, double? high) => new(low, null, high, ValueState.Measured);
+
+    // The strength of the material of a body, and if the body is solid. A filling that is not full or not known gives no solid length.
+    private static (LowHigh Pull, bool IsFull) PullOf(Document document, Guid bodyId)
+    {
+        var making = MakingResults.Of(document, document.Bodies.First(body => body.Handle.Id == bodyId)).Making;
+        var values = making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } sheet ? DataValues.InEffect(sheet) : [];
+        return (ScrewHold.PullOf(Strength("strengthInPlane"), Strength("strengthAcross")), making?.Filling == MakingRecord.Full);
+
+        LowHigh Strength(string key) => values.FirstOrDefault(value => value.Key == key && value.Condition == MakingRecord.Full) is { } value
+            ? DataValues.Numbers(value, "MPa") : new LowHigh(null, null, null, ValueState.Unknown);
+    }
+
+    // The least distance from the axis to a face of the body of the crossing, between two places along the axis. The wall of the hole itself is not counted.
+    private static double Reach(Document document, ScrewCrossing crossing, double from, double to, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)
+    {
+        var body = document.Bodies.First(other => other.Handle.Id == crossing.BodyId);
+        var curves = KernelProjection.Curves(document, crossing.BodyId);
+        var space = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), from + Touch, to - Touch, 0);
+        var solid = MeasureTarget.SolidOf(document, body).Item1!;
+        var bent = BentFaces(solid);
+        return solid.Polygons
+            .Where(piece => curves.GetValueOrDefault(piece.Tag) is not { Kind: Drawing.SideCurveKind.Cylinder } wall || !About(wall, o, n)
+                || wall.Radius.ToDouble() > (crossing.HoleDiameter / 2) + Touch)
+            .Min(piece =>
+            {
+                var points = piece.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
+                // A flat piece of a round face is not on the true face.
+                return space.ConeRoom(points, piece.Plane.Normal.ToDoubles(), 0) - Slack(curves.GetValueOrDefault(piece.Tag), piece, points, bent).Before;
+            }) ?? 0;
+    }
 
     private static string Text(double number) => number.ToString("0.##", CultureInfo.InvariantCulture);
 
@@ -291,8 +365,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     {
         var curves = KernelProjection.Curves(document, body);
         var walls = curves.Values.Where(curve => curve.Kind != Drawing.SideCurveKind.Sphere && About(curve, o, n)).ToHashSet();
-        var bent = solid.Polygons.GroupBy(piece => piece.Tag)
-            .Where(face => face.Any(piece => !piece.Plane.Normal.Cross(face.First().Plane.Normal).IsZero)).Select(face => face.Key).ToHashSet();
+        var bent = BentFaces(solid);
         var slope = Slope(head, shank);
         var cone = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), Touch, head.Height, (head.Diameter / 2) - (slope * Touch));
         var least = new Room(null, null, null);
@@ -315,8 +388,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 continue;
             if (cone.ConeRoom(points, piece.Plane.Normal.ToDoubles(), shank / 2) is { } room)
             {
-                var (before, behind) = curve is not null ? Sagitta(curve, piece)
-                    : bent.Contains(piece.Tag) ? (Bent * Longest(points), Bent * Longest(points)) : (0, 0);
+                var (before, behind) = Slack(curve, piece, points, bent);
                 least = least.With(new Room(null, room - before, room + behind));
             }
         }
@@ -349,6 +421,13 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         => Math.Sqrt(points.SelectMany(_ => points, (a, b) => ((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z))).Max());
 
     // How far the true round face can be in front of its flat piece (a bar) and behind it (a hole).
+    private static (double Before, double Behind) Slack(
+        Drawing.SideCurve? curve, KernelPolygon piece, List<(double X, double Y, double Z)> points, HashSet<FaceTag> bent)
+        => curve is not null ? Sagitta(curve, piece) : bent.Contains(piece.Tag) ? (Bent * Longest(points), Bent * Longest(points)) : (0, 0);
+
+    private static HashSet<FaceTag> BentFaces(KernelSolid solid) => solid.Polygons.GroupBy(piece => piece.Tag)
+        .Where(face => face.Any(piece => !piece.Plane.Normal.Cross(face.First().Plane.Normal).IsZero)).Select(face => face.Key).ToHashSet();
+
     private static (double Before, double Behind) Sagitta(Drawing.SideCurve curve, KernelPolygon piece)
     {
         var (normal, radius) = (piece.Plane.Normal.ToDoubles(), curve.Radius.ToDouble());

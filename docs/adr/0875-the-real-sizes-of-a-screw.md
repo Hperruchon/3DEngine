@@ -1,13 +1,13 @@
 ---
 id: 0875
 title: The check of a screw reads the real sizes from the sheets, on the side that is worst
-status: Accepted
+status: Amended
 topic: Queries, assembly
 date: 2026-12-27
 supersedes: []
 superseded-by: []
 amends: ['0255', '0256', '0873']
-amended-by: []
+amended-by: ['0882']
 enforced-by: Design.Tests/Queries/RealScrewSizesTests.cs
 notes: Row B11.3, TASK-1736. No new field, no new code. Some old projects with screws get another answer.
 ---
@@ -37,9 +37,10 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Consequences
 - Button heads, countersunk heads, the sizes M2, M2.5, M8 and more, and the lengths that are not in the sheet never give `pass`. Their sheets are missing or not confirmed.
-- 2 d is accepted in each material, also in wood. The free 0.6 d under the tip is not asked. Row B11.5 has these two rules.
+- 2 d is accepted in each material, also in wood. The free 0.6 d under the tip is not asked. ADR-0882 changes both.
 - Other typed sizes that break no rule are believed, also a smooth head: M4 from 7.00 to 7.22 mm.
 - `CheckAssemblyOrder` uses this check. It also becomes `undecided`, and it gives the reason of the screw.
 
 ## History
 - 2026-12-27 · TASK-1736 · Accepted for row B11.3.
+- 2026-12-27 · TASK-1744 · ADR-0882 amends the consequences: wood, and the free space under the tip.

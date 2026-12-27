@@ -21,7 +21,14 @@ public sealed record ScrewCrossing(Guid BodyId, string Class, double? HoleDiamet
 // Bodies are in the order of From. Engagement is the length of the shortest screw of its size (ADR-0875) in tapped holes, and it also counts the part
 // where a hole is open on a side. HeadSeated is true when the hole at the seat is smaller than the head and no material is in the space of the
 // head (ADR-0305 item 3). TipBlocked is true when the shank reaches the end of a blind hole.
-public sealed record ScrewCheck(Guid ScrewId, string Outcome, IReadOnlyList<ScrewCrossing> Bodies, double Engagement, bool HeadSeated, bool TipBlocked, string? Fault);
+public sealed record ScrewCheck(Guid ScrewId, string Outcome, IReadOnlyList<ScrewCrossing> Bodies, double Engagement, bool HeadSeated, bool TipBlocked, string? Fault,
+    ScrewHoldInfo? Hold = null);
+
+// ADR-0882 (row B11.5): the force along its axis that the screw holds, in N, calculated and not measured, for a short time at room temperature. The engagements are the
+// thread that holds for sure and the longest thread, and Needed is the length that a plastic needs, in mm. LowN and HighN are null when no value proves them.
+// Weakest is the mode of failure (ScrewHold) that gives LowN, or HighN when LowN is null. Skipped gives each mode with no sure low side, or "fit" alone when the screw
+// does not pass, so no force is calculated.
+public sealed record ScrewHoldInfo(double EngagementLow, double EngagementHigh, double Needed, double? LowN, double? HighN, string? Weakest, IReadOnlyList<string> Skipped);
 
 // The result of CheckScrews: one check for each screw, in the order of the log.
 public sealed record ScrewChecksInfo(IReadOnlyList<ScrewCheck> Screws);

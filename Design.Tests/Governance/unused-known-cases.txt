@@ -19,6 +19,8 @@ Design.Core.Exact.LengthTolerance.Planes
 Design.Core.Exact.LengthTolerance.Relation((double X, double Y, double Z), double, (double X, double Y, double Z), double)
 Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, Design.Kernel.Brep Brep)>)
 Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, string Name, Design.Kernel.Brep Brep)>)
+Design.Core.Fasteners.ScrewHold.Hold.SafeTorque(double) : used by row B11.7
+Design.Core.Fasteners.ScrewHold.Hold.Word(Design.Values.LowHigh, bool) : used by row B11.18
 Design.Core.Features.KernelProjection.BooleanStore.Contains((System.Guid Document, System.Guid Step))
 Design.Core.Features.KernelProjection.BooleansKept
 Design.Core.Features.KernelProjection.ForksOpen
