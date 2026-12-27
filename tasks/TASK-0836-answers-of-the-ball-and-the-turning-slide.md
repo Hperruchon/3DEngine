@@ -1,7 +1,7 @@
 ---
 id: 0836
 title: The expected answers of the ball joint and the turning slide exist before their code
-status: Active
+status: Done
 phase: S11.0
 opened: 2026-12-27
 depends-on: [0835]
@@ -56,7 +56,7 @@ The cases JNT-1 to JNT-27 have one file each, with the inputs, the answers, the 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.866
 
 ## Method
 

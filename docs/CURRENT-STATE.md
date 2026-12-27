@@ -275,3 +275,15 @@ Proofs: window test of the typed motor with 0.00005 N·m, test of the words of t
 - Review by a fresh agent: no false "good". Three medium findings on the largest inertia are corrected, each with a case: the two sides of the efficiency, the limits that act at once, and two parts with one name.
 - Limits: a motor that is too weak with each rotor has no sentence of its own, and a joint with more than three masses that have a range gets no number. MOT-28 gives an energy that the window does not show; its test stays in `MotorTests`. The test robot has its legs 10 mm farther out than the page, so no servo is in the trunk.
 - "pas essayé sur son robot": `ENGINE_ROBOT_FILES` is not set. No run on a real phone, and the time there is not measured.
+
+## v0.866 — The expected answers of the ball joint and the turning slide exist (S11.0, TASK-0836)
+
+The cases JNT-1 to JNT-27 have one file each in `Design.Tests/Joints/Cases/`, before the code of the block S11: 185 answers and 67 planted errors.
+Two agents calculated them apart, each with its own program, first of all JNT-25 and JNT-26. All the numbers and the words of the sheet agree, except one sentence of JNT-11.
+The calculation found three rules of the sheet that could give a false "good", and the sheet is corrected:
+- A cell of a travel was free with no look at the tolerance of the check. At 1.5 mm, a true gap of 1 mm was free (JNT-13).
+- A ball got the facet distance of a cylinder. The one of a ball is two times larger (JNT-26).
+- A shallow cup could say that it holds its ball, and the direction of its frame went into the material (JNT-10, JNT-12).
+The list of the places that decide on a kind is older than the code, so S11.1 makes it again with a search.
+The second agent then compared the files. It found that two planted errors of JNT-26 did not show, and the case has a small range now. One agent only calculated this range.
+Limits: no code reads these files yet, and nothing here ran in the engine. The counts of cells come from two trial programs with simple shapes. The time of JNT-14 on the phone is not measured.
