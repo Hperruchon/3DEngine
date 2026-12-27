@@ -1,7 +1,7 @@
 ---
 id: 1729
 title: The library has twelve more plastics
-status: Active
+status: Done
 phase: P0.550
 opened: 2026-12-27
 depends-on: []
@@ -11,6 +11,7 @@ writes:
     - tasks/TASK-1729-the-library-has-twelve-more-plastics.md
     - Design.Values/Library/material/*.json
   modify:
+    - eng/test-floor.txt
     - tasks/TASK-1729-the-library-has-twelve-more-plastics.md
     - Design.Values/Library/SheetLibrary.cs
     - Client.App.Tests/MakingPageTests.cs
@@ -43,7 +44,7 @@ Out of scope: a new key, a calculation, and the metals and woods.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.880
 
 ## Method
 
