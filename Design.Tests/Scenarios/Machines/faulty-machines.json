@@ -62,7 +62,7 @@
       "answers": [ { "ask": "CheckElectric", "word": "not-verified", "allBut": "motion" }, { "ask": "CheckMotion", "word": "good" } ] },
     { "name": "good-moving-wire", "steps": [ "conditions", "base", "arm", "jointTo90", "supply", "cardOnArm", "cardWires", "movingWires" ],
       "why": "The clamps are 56.6 mm apart at 0 degrees and 80 mm at 90 degrees. The free wire has 95 mm. Its tube has a radius of at most 38.2 + 1.5 mm about z = 80, and the highest body is at z = 26. With both ends tangent to the circle, the smallest bend is 13 mm, more than two times 3 mm.",
-      "answers": [ { "ask": "CheckElectric", "word": "good" }, { "ask": "CheckWireMotion", "freeLength": 95, "word": "good", "today": "depends", "line": "bend" } ] },
+      "answers": [ { "ask": "CheckElectric", "word": "good" }, { "ask": "CheckWireMotion", "freeLength": 95, "word": "good" } ] },
     { "name": "motor-voltage-too-low", "sheets": { "supply": { "voltsLow": "6 V", "voltsHigh": "6.1 V" } }, "steps": [ "conditions", "base", "arm", "jointFree", "supply", "motor", "motorWires", "spin" ],
       "why": "The motor needs 9 V, and the supply gives at most 6.1 V. In the motion, 90 degrees in 0.25 s are 360 deg/s in the mean, and the strongest motor turns at most at 318 deg/s with 6.1 V.",
       "answers": [ { "ask": "CheckElectric", "word": "refused", "about": "M1" }, { "ask": "CheckMotion", "word": "refused", "line": "supply of the motor", "about": "D1" } ] },

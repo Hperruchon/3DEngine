@@ -388,6 +388,7 @@ names. Do not read all of them.
 | [0872](0872-the-limit-where-one-sharp-edge-ends.md) | The limit place of a point where one sharp edge ends is calculated on its ring | Accepted | Geometry, free form | — | — |
 | [0878](0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md) | A named size is a wish, and the step holds the number | Accepted | Clients, rendering | 0032 | — |
 | [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
+| [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

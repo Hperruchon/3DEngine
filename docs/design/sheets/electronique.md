@@ -275,7 +275,7 @@ From one row (V, I_stall, T_stall, I0, w0):
 **4.15 Wire through a joint.** L = free length between two clamps, c = straight distance.
 - `L < largest c`: refusé. This is certain. One pivot: use the triangle and the straight position if it is in the range. Several joints: sample, and add `distance to the axis * step / 2` for each joint.
 - Place: the wire always stays in the tube around the straight line with radius `sqrt(L*L - c*c)/2`. Tube plus half diameter touches no body: it cannot be caught. If it touches: ça dépend, name the body.
-- Bend: search a shape "straight, arc, straight, arc, straight" of length L, with equal straight ends, and for clamps in line the shape of three arcs. Largest radius found at least 2 R: bon. From R to 2 R: ça dépend. No shape, and clamps in one plane at least 4 R apart: refusé if L is below the shortest path of radius R. Else: ça dépend. Reason: the natural shape of a wire is up to 1.65 times tighter than such arcs (1,500 shapes calculated).
+- Bend: search a shape "straight, arc, straight, arc, straight" of length L, with equal straight ends, and the shape of three arcs, also with a middle arc over half a turn that does not cross itself (ADR-0863). Largest radius found at least 2 R: bon. From R to 2 R: ça dépend. No shape, and clamps in one plane at least 4 R apart: refusé if L is below the shortest path of radius R. Else: ça dépend. Reason: the natural shape of a wire is up to 1.65 times tighter than such arcs (1,500 shapes calculated).
 - Twist: show degrees for each metre. Compare only with the sheet of the wire.
 - Life: always "durée de vie inconnue".
 

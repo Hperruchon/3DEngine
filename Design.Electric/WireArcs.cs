@@ -20,17 +20,19 @@ public readonly record struct PlaneClamps(double X, double Y, double First, doub
 public readonly record struct WireBend(Verdict Word, double From, double To, double Radius);
 
 // The best shape of arcs between two clamps (section 4.15): a straight, an arc, a straight or a third arc, an arc and a straight, with one radius and two
-// equal end parts. The natural shape of the wire bends at most two times more than the best one, so a best radius of two times the limit is enough.
+// equal end parts. The middle one of three arcs can turn by more than half a turn (ADR-0863). The natural shape of the wire bends at most two times more
+// than the best one, so a best radius of two times the limit is enough.
 public static class WireArcs
 {
     private const double NaturalFactor = 2;
     private const double FullTurn = 2 * Math.PI;
     private const double Same = 1e-9;
 
-    // The arc at each end turns to the left (1) or to the right (-1). Three arcs: the middle one turns to the other side.
-    private readonly record struct Kind(int First, int Last, bool IsThree);
+    // The arc at each end turns to the left (1) or to the right (-1). Three arcs: the middle one turns to the other side, by at most half a turn or by more.
+    private readonly record struct Kind(int First, int Last, bool IsThree, bool IsWide = false);
 
-    private static readonly Kind[] Kinds = [new(1, 1, false), new(-1, -1, false), new(1, -1, false), new(-1, 1, false), new(1, 1, true), new(-1, -1, true)];
+    private static readonly Kind[] Kinds = [new(1, 1, false), new(-1, -1, false), new(1, -1, false), new(-1, 1, false), new(1, 1, true), new(-1, -1, true),
+        new(1, 1, true, true), new(-1, -1, true, true)];
 
     // From: the turn of the first arc. To: the turn of the last arc. Span and Toward: from the center of the first arc to the one of the last arc.
     private readonly record struct Shape(double Length, double From, double To, double Span, double Toward, double LastCenterToAxis);
@@ -38,14 +40,17 @@ public static class WireArcs
     // The largest radius of a shape with this length. Zero: no shape. A radius above a hundred lengths is a straight wire.
     private static double BestRadius(PlaneClamps clamps, double length)
     {
-        var (high, step) = (100 * length, 1.05);
+        // The arcs turn at least by the angle between the clamps, so this angle limits the radius.
+        var (high, step) = (length / Math.Max(0.01, Math.Abs(Signed(clamps.Last - clamps.First))), 1.05);
         if (Fits(high))
             return high;
         for (var radius = high / step; radius > length / 1000; radius /= step)
         {
-            if (!Fits(radius))
+            // Shapes with no end part can fit in a very small range of the radius: look at the radius between two steps that gives them the length.
+            var good = Array.ConvertAll(Kinds, Edge).Where(edge => edge > 0 && Fits(edge)).Append(Fits(radius) ? radius : 0).Max();
+            if (good == 0)
                 continue;
-            var (good, bad) = (radius, radius * step);
+            var bad = radius * step;
             for (var i = 0; i < 50; i++)
             {
                 var middle = (good + bad) / 2;
@@ -53,6 +58,23 @@ public static class WireArcs
             }
 
             return good;
+
+            double Edge(Kind kind)
+            {
+                var (low, high) = (radius, radius * step);
+                var isLong = IsLong(low);
+                if (isLong == IsLong(high))
+                    return 0;
+                for (var i = 0; i < 50; i++)
+                {
+                    var middle = (low + high) / 2;
+                    (low, high) = IsLong(middle) == isLong ? (middle, high) : (low, middle);
+                }
+
+                return low;
+
+                bool IsLong(double radius) => Of(clamps, kind, radius, 0)?.Length > length;
+            }
         }
 
         return 0;
@@ -87,7 +109,7 @@ public static class WireArcs
     private static bool HoldsAround(PlaneClamps start, double middle, double half, double least, double length)
     {
         var clamps = start.Turned(middle);
-        for (var radius = least; radius < 3 * least; radius *= 1.2)
+        for (var radius = least; radius < length; radius *= 1.2)
         {
             foreach (var kind in Kinds)
             {
@@ -116,13 +138,15 @@ public static class WireArcs
         if (kind.IsThree)
         {
             var (low, now, high) = ((shape.Span - move) / (4 * radius), shape.Span / (4 * radius), (shape.Span + move) / (4 * radius));
-            if (high >= 1)
+            if (high >= 1 || (kind.IsWide && low < 0.5))
                 return false;
             side += PlaneAngle.OfSine(high) - PlaneAngle.OfSine(now);
             var (first, last) = (Math.Abs(Signed(shape.Toward - clamps.First)) + turn, Math.Abs(Signed(clamps.Last - shape.Toward)) + turn + half);
             if (first > Math.PI || last > Math.PI)
                 return false;
-            slope = ((SineCosine.Of(first).Cosine + SineCosine.Of(last).Cosine) / Math.Sqrt(1 - (low * low))) - 2;
+            var sum = SineCosine.Of(first).Cosine + SineCosine.Of(last).Cosine;
+            // A wide middle arc grows with the end parts, and a small one shrinks.
+            slope = kind.IsWide ? 2 + (sum / Math.Sqrt(1 - (sum < 0 ? high * high : low * low))) : (sum / Math.Sqrt(1 - (low * low))) - 2;
             most = (radius * half) + (reach * half / Math.Sqrt(1 - (high * high)));
         }
         else if (kind.First != kind.Last)
@@ -148,9 +172,24 @@ public static class WireArcs
         var (dx, dy) = (-firstCosine - lastCosine, -firstSine - lastSine);
         var (square, along) = ((dx * dx) + (dy * dy), (x * dx) + (y * dy));
         var nearest = square > Same ? -along / square : 0;
-        if (kind.IsThree)
-            return Halve(0, Math.Clamp(nearest, 0, length / 2), false);
-        var space = kind.First == kind.Last ? 0 : (4 * radius * radius) - (x * x) - (y * y) + (square * nearest * nearest);
+        if (kind.IsThree && square > Same)
+        {
+            // The middle arc reaches from one center to the other one in one range of the end parts. In it, the length of the shape falls and then rises, or, with a
+            // wide middle arc, rises and then falls. It turns where the middle arc changes by 2 mm for one mm of the end parts.
+            var least = Math.Max(0, (x * x) + (y * y) - (square * nearest * nearest));
+            var room = (16 * radius * radius) - least;
+            if (room < 0)
+                return null;
+            var (reach, four) = (Math.Sqrt(room / square), 4 - square);
+            var turning = (2 * radius * radius * (four + Math.Sqrt((four * four) + (square * least / (radius * radius))))) - least;
+            var (first, last) = (Math.Max(0, nearest - reach), Math.Min(length / 2, nearest + reach));
+            if (first > last)
+                return null;
+            var at = Math.Clamp(nearest + ((kind.IsWide ? 1 : -1) * Math.Sqrt(Math.Max(0, turning) / square)), first, last);
+            return Halve(first, at, kind.IsWide) ?? Halve(at, last, !kind.IsWide);
+        }
+
+        var space = kind.IsThree || kind.First == kind.Last ? 0 : (4 * radius * radius) - (x * x) - (y * y) + (square * nearest * nearest);
         if (square <= Same || space <= 0)
             return Halve(0, length / 2, true);
 
@@ -162,15 +201,17 @@ public static class WireArcs
         {
             if (high < low)
                 return null;
-            for (var i = 0; i < 50 && IsLong(low) != IsLong(high); i++)
+            for (var i = IsLong(low) == IsLong(high) ? 50 : 0; i < 50; i++)
             {
                 var middle = (low + high) / 2;
                 (low, high) = IsLong(middle) == isRising ? (low, middle) : (middle, high);
             }
 
+            // With less than two radii between the end centers, the wire crosses itself in a wide middle arc.
             foreach (var end in new[] { low, high })
             {
-                if (Of(clamps, kind, radius, end) is { From: <= Math.PI + Same, To: <= Math.PI + Same } found && Math.Abs(found.Length - length) <= Same * length)
+                if (Of(clamps, kind, radius, end) is { From: >= 0 and <= Math.PI + Same, To: >= 0 and <= Math.PI + Same } found && !(kind.IsWide && found.Span < 2 * radius)
+                    && Math.Abs(found.Length - length) <= Same * length)
                     return end;
             }
 
@@ -201,10 +242,12 @@ public static class WireArcs
         var (straight, from, to) = (span, kind.First * (toward - clamps.First), kind.Last * (clamps.Last - toward));
         if (kind.IsThree)
         {
-            if (span > 4 * radius)
+            if (span > 4 * radius * (1 + Same))
                 return null;
-            var half = PlaneAngle.OfSine(span / (4 * radius));
-            (straight, from, to) = (2 * half * radius, from + half, to + half);
+            var half = PlaneAngle.OfSine(Math.Min(1, span / (4 * radius)));
+            half = kind.IsWide ? Math.PI - half : half;
+            // A turn below zero is no shape. It stays below zero, so the length has no jump while the end parts change.
+            (straight, from, to) = (2 * half * radius, Flat(Signed(from) + half), Flat(Signed(to) + half));
         }
         else if (kind.First != kind.Last)
         {
@@ -214,7 +257,8 @@ public static class WireArcs
             (straight, from, to) = (Math.Sqrt((span * span) - (4 * radius * radius)), from + lean, to + lean);
         }
 
-        (from, to) = (Turn(from), Turn(to));
+        if (!kind.IsThree)
+            (from, to) = (Turn(from), Turn(to));
         return new((2 * end) + straight + (radius * (from + to)), from, to, span, toward, Math.Sqrt((centerX * centerX) + (centerY * centerY)));
     }
 
@@ -223,6 +267,8 @@ public static class WireArcs
         var turn = angle - (FullTurn * Math.Floor(angle / FullTurn));
         return turn > FullTurn - Same ? 0 : turn;
     }
+
+    private static double Flat(double turn) => Math.Abs(turn) < Same ? 0 : turn;
 
     private static double Signed(double angle) => angle - (FullTurn * Math.Round(angle / FullTurn));
 }

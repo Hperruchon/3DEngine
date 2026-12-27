@@ -33,8 +33,8 @@ public readonly record struct ClampTravel(double FirstToAxis, double SecondToAxi
 
 public static class MovingWire
 {
-    // A travel that has no proof in a part of half a degree has none.
-    private const double SmallestHalf = Math.PI / 720;
+    // A travel that has no proof in a part of a quarter of a degree has none.
+    private const double SmallestHalf = Math.PI / 1440;
 
     // The wire stays in the tube with this radius around the straight line between its clamps.
     public static double TubeRadius(double length, double distance) => Math.Sqrt(Math.Max(0, (length - distance) * (length + distance))) / 2;
