@@ -2206,6 +2206,7 @@
   "wiring.say.current": "The current is too high.",
   "wiring.say.fuse": "The wire burns before the fuse. Use a smaller fuse or a thicker wire.",
   "wiring.say.fuse-current": "The fuse opens in normal use.",
+  "wiring.say.fuse-current-still": "With the motors stopped, the fuse already opens.",
   "wiring.say.fuse-cuts": "This fuse does not cut a voltage this high.",
   "wiring.say.fuse-far": "The fuse is too far from the plus of the source.",
   "wiring.say.fuse-long": "This fuse lets too much current pass for this wire. Use a smaller fuse or a thicker wire.",

@@ -2206,6 +2206,7 @@
   "wiring.say.current": "Le courant est trop fort.",
   "wiring.say.fuse": "Le fil brûle avant le fusible. Mets un fusible plus petit ou un fil plus gros.",
   "wiring.say.fuse-current": "Le fusible saute pendant la marche normale.",
+  "wiring.say.fuse-current-still": "Moteurs arrêtés, le fusible saute déjà.",
   "wiring.say.fuse-cuts": "Ce fusible ne coupe pas une tension aussi haute.",
   "wiring.say.fuse-far": "Le fusible est trop loin du plus de la source.",
   "wiring.say.fuse-long": "Ce fusible laisse passer trop de courant pour ce fil. Mets un fusible plus petit ou un fil plus gros.",

@@ -397,10 +397,14 @@ internal sealed class PowerCheck
 
             Verdict Word(double current) => FuseCheck.NormalCurrent(models, current, check._air);
             var word = Word(careful);
-            if (word == Verdict.Refused)
+            // The machine is at rest with its power on before it moves. A second source or a number that nobody knows can lower this current.
+            var still = island is { HasMotor: true, Sources.Count: 1, Missing.Count: 0 } ? state.Low!.LeastAmpsWithStillMotors(i) : 0;
+            var opensAtRest = Word(still) == Verdict.Refused;
+            if (word == Verdict.Refused && !opensAtRest)
                 word = island.HasMotor ? Verdict.Depends : state.Low!.Current(i, double.MaxValue).Together is { } solved && Word(Math.Abs(solved)) == Verdict.Refused ? Verdict.Refused : Verdict.NotVerified;
             var judged = Capped(island.Unknown(new(word, []), at => at.Careful[i] is { } one ? Word(one) >= word ? 1 : -1 : null));
-            check._lines.OfPart("fuse-current", judged.Word, part, null, new("A", careful, High: models[0].Amps) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
+            opensAtRest &= judged.Word == Verdict.Refused;
+            check._lines.OfPart("fuse-current", judged.Word, part, null, new("A", opensAtRest ? still : careful, High: models[0].Amps, Situation: opensAtRest ? "motors-still" : null) { Limit = judged.Limit, LimitOf = judged.LimitOf }, judged.Inputs);
         }
 
         // The highest voltage of the sources of the circuit is across an open switch or an open fuse.

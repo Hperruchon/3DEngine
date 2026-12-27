@@ -65,13 +65,10 @@ internal static class FaultyMachines
         var (wrong, lines) = (new List<string>(), new List<string>());
         foreach (var answer in commands ? [] : machine.GetProperty("answers").EnumerateArray().ToArray())
         {
-            // "today" is a known limit of the program: "word" stays the right one, and the test fails when the program changes.
-            var (ask, word) = (Text(answer, "ask")!, Text(answer, "today") ?? Text(answer, "word")!);
+            var (ask, word) = (Text(answer, "ask")!, Text(answer, "word")!);
             var (verdict, said) = await Ask(session, ids, answer, ask);
             lines.AddRange(said.Where(line => line.Word != "good").Select(line => $"{ask}: {line.Word}, {line.Kind}: {line.Text} [{Named(ids, line.About)}] {string.Join(" ", line.Numbers)}"));
-            if (Text(answer, "today") is not null)
-                lines.Add($"{ask}: KNOWN LIMIT, the right word is {Text(answer, "word")}, and the program says {verdict}");
-            var found = word == "good" || Text(answer, "allBut") is not null ? said.All(line => line.Word == "good" || line.Kind == Text(answer, "allBut")) : said.Any(line => line.Word == (Text(answer, "todayLine") ?? word) && Fits(answer, line, ids));
+            var found = word == "good" || Text(answer, "allBut") is not null ? said.All(line => line.Word == "good" || line.Kind == Text(answer, "allBut")) : said.Any(line => line.Word == word && Fits(answer, line, ids));
             if (verdict != word || !found)
                 wrong.Add($"{ask}: {word} {Text(answer, "line")} {Text(answer, "about")} expected; the program says {verdict}");
         }

@@ -41,13 +41,13 @@ Row S6.7. A fresh agent writes thirteen machines with sensors, moving wires and 
 ## Acceptance criteria
 
 - [x] The answers are committed before the first question to the program.
-- [ ] Each fault is found with the right word and place, no fault is "good", and each good machine is accepted.
+- [x] Each fault is found with the right word and place, no fault is "good", and each good machine is accepted.
 
 ## Method
 
 - Self-review: the frozen commit 42052335 holds the machines, the answers and the judge; before it, only the commands ran. The second commit changes inputs, answers and the judge, and no calculation.
 - Score of the frozen files: 6 of 10 faults with the right word and place, 0 of 3 good machines, no fault "good". After the corrections: 10 of 10, 2 of 3, no fault "good". The program was visible then, so this second score is a weaker proof.
-- The second criterion stays open: `CheckWireMotion` says "it depends" for the bend of good-moving-wire. The stop condition of the row names this case (R-0715).
-- Changed answers: `CheckElectric` is "not verified" with a motor by design (the two good arms, and the battery, whose time is judged by `CheckMotion`). Two lines name the motor D1 and not its component M1 (voltage too low, missing number). good-moving-wire and fuse-too-small keep the right word, with the word of today beside it (R-0715, and `docs/limits.md` for the fuse).
+- First, the second criterion stayed open: `CheckWireMotion` said "it depends" for the bend of good-moving-wire. The stop condition of the row names this case (R-0715).
+- Changed answers: `CheckElectric` is "not verified" with a motor by design (the two good arms, and the battery, whose time is judged by `CheckMotion`). Two lines name the motor D1 and not its component M1 (voltage too low, missing number). good-moving-wire and fuse-too-small kept the right word, with the word of that day beside it, until TASK-1714 and TASK-1721.
 - Changed inputs: the direction of J2; the two sides of each value and mass; the filling; the pin `in` of the card; the order of the fast turn; the motor at 13 V; the fuse of 4 A and the wire of the good arm; the card of 2.5 A and the 14 s of the small fuse; a fuse behind the battery.
-- After TASK-1714: good-moving-wire is "good" with no second word, so 3 of 3 good machines are accepted. The criterion stays open: `CheckElectric` still says "it depends" for fuse-too-small (`docs/limits.md`), and only `CheckMotion` refuses it.
+- After TASK-1714: good-moving-wire is "good" with no second word, so 3 of 3 good machines are accepted. After TASK-1721: `CheckElectric` refuses fuse-too-small. The 13 machines have their right word with no second word, so the criterion is met.
