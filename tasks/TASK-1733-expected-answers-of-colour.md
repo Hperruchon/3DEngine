@@ -1,7 +1,7 @@
 ---
 id: 1733
 title: The expected answers COL-1 to COL-11 for the colour and the texture of a part
-status: Active
+status: Done
 phase: B18.0
 opened: 2026-12-27
 depends-on: []
@@ -39,4 +39,4 @@ Self-review: the case files agree with part 1 of the sheet. A second agent did n
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.874

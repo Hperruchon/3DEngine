@@ -356,3 +356,12 @@ Proofs: SIZE-7 to SIZE-10 and SIZE-12 to SIZE-15, the kept old projects and the 
 Review: one reviewer accepted the ADR and found no false "good". Its two inputs with a removed step are corrected and are test cases.
 TASK-1738 (B17.18) merges with this task: its five codes are in `/schema/diagnostics` only with these commands.
 Open faults: none known.
+
+## v0.873 — The expected answers COL-1 to COL-11 for the colour and the texture of a part (B18.0, TASK-1733)
+
+The files in Design.Tests/Look/Cases/ give the expected answers before the code of B18.1 to B18.5.
+The numbers of COL-5, COL-6, COL-7 and COL-9 were calculated in two ways and agree with the sheet.
+COL-11 differs from the sheet: a hole cannot change the box of a box part; the case uses a cut that keeps the longest side.
+COL-4 reads the rule literally: a blue part united with a part with no colour gives no colour and I-LOOK-DROPPED.
+COL-6: the planted fault with no rounding stops at exactly 0.10, so floating noise can hide it in a B18.2 test.
+No test reads these files yet. No second agent calculated the numbers again.
