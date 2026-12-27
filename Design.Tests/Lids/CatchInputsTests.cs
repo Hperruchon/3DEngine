@@ -44,6 +44,7 @@ public sealed class CatchInputsTests
             [new(Id(30), FitRecord.SlideFine, new(Id(31), "+x", Id(32)), new(Id(33), "+x", Id(34)), new(Id(35), "+x", Id(36)), new(Id(37), "+x", Id(38)), 0.1, 0.4, "a source")], ["a body"], false)
         {
             Clip = new(new(5, 2, 34, 10, 2.4, 5, 0.8), 0.3, 80, new(0, 0, 1), new(0, 1, 0), "a word"),
+        BoxFilling = "a word",
         };
     }
 
@@ -85,6 +86,7 @@ public sealed class CatchInputsTests
             ("a body far away", new RemoveBodyCommand { BodyId = far }, false),
             ("the things on the lid", Asked("Lid", "21"), true),
             ("the filling of the lid", new SetBodyMaterialCommand { BodyId = lid, MaterialId = material, Filling = "15" }, true),
+            ("the filling of the box", new SetBodyMaterialCommand { BodyId = box, MaterialId = material, Filling = "5" }, true),
             ("the material of the box", new SetBodyMaterialCommand { BodyId = box }, true),
             ("a weighed lid", new SetBodyMassCommand { BodyId = lid, Mass = "18", MassLow = "18", MassHigh = "18", State = "measured", Source = "Written for the test." }, true),
             ("the process of the box", new SetBodyProcessCommand { BodyId = box, ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 }, true),

@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0401', '0305', '0875']
+amended-by: ['0401', '0305', '0875', '0882']
 enforced-by: Design.Tests/Queries/CheckScrewsTests.cs
 notes: Row K18, TASK-0572. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
@@ -77,3 +77,4 @@ The query changes no record of `Design.Contracts`.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends items 3, 5 and 6: one whole turn in one hole, and the space of the head and of the shank beside the axis.
 - 2026-12-26 · TASK-1231 · Item 5: the cone of a countersunk head.
 - 2026-12-27 · TASK-1736 · ADR-0875 amends items 3, 5 and 6: the real sizes of the sheets, and a thread of 2 d.
+- 2026-12-27 · TASK-1744 · ADR-0882 amends the answer: it also gives the force that the screw holds.

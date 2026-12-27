@@ -116,10 +116,10 @@ internal sealed partial class WindowDispatch
             _actions.Select(next.Body);
     }
 
-    // The filling of the lid: full, or a percent that the pad asks.
+    // The filling of the two parts of the catch: full, or a percent that the pad asks. The page « Fabriquer » gives each part its own.
     private void Fill(FillingAction filling)
     {
-        if (Catch.Now is not { Plan.Lid: { } lid } now || now.Of(lid) is not { MaterialId: { } material })
+        if (Catch.Now is not { Plan: { Lid: { } lid } plan } now || now.Of(lid) is not { MaterialId: not null })
             return;
         if (!filling.Full && filling.Percent is null)
         {
@@ -127,8 +127,12 @@ internal sealed partial class WindowDispatch
             return;
         }
 
-        var refused = SendLid([new SetBodyMaterialCommand { CommandId = Guid.NewGuid(), GroupId = Guid.NewGuid(), BodyId = lid, MaterialId = material, Filling = filling.Full ? MakingRecord.Full : filling.Percent!.Value.ToString(CultureInfo.InvariantCulture) }],
-            "step.filling");
+        var group = Guid.NewGuid();
+        var wanted = filling.Full ? MakingRecord.Full : filling.Percent!.Value.ToString(CultureInfo.InvariantCulture);
+        // The kernel refuses a command that changes nothing, and with it the whole group.
+        SetBodyMaterialCommand[] commands = [.. new[] { lid, plan.Body }.Select(body => now.Of(body)).Where(making => making?.MaterialId is not null && making.Filling != wanted)
+            .Select(making => new SetBodyMaterialCommand { CommandId = Guid.NewGuid(), GroupId = group, BodyId = making!.BodyId, MaterialId = making.MaterialId!.Value, Filling = wanted })];
+        var refused = commands.Length == 0 ? null : SendLid(commands, "step.filling");
         if (filling.Full)
             _line.Text = refused;
         else

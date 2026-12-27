@@ -1,5 +1,6 @@
 using Client.App.Ui;
 using Client.Vulkan;
+using Design.Contracts.Requirements;
 using Design.Core.Commands;
 
 namespace Client.App.Tests;
@@ -96,6 +97,44 @@ public sealed class MakingPageTests
         Assert.Null(LidPlan.Read(screen.Session, box)!.Loaded!.LipRise);
     });
 
+    // P0.547: a number that is not possible changes nothing, and a new limit takes the place of the old one of the part alone.
+    [Fact]
+    public void A_Typed_Value_Is_Possible_Or_Changes_Nothing() => TestLanguage.In("fr", () =>
+    {
+        using var screen = new StartScreen(false);
+        screen.Frames(3);
+        screen.Press(StartSheet.LidItem);
+        screen.Press(SpaceBar.SpaceItem(Space.Make));
+        screen.Ui.Pieces.PartsList.Open = true;
+        Settle(screen);
+        var (box, lid) = (screen.Live[0].Id, screen.Live[1].Id);
+        Choose(screen, box, MakingPage.MaterialItem, "pla-basic");
+        Choose(screen, box, MakingPage.ProcessItem, "desktop-print");
+        IEnumerable<string?> Fields(Guid part) => [.. screen.Page.Parts.Single(line => line.Id == part).Fields.Select(field => field.Value)];
+        void Set(Guid part, string key, params double[] values)
+        {
+            screen.Do(new SetMakingAction(part, key, values));
+            Settle(screen);
+        }
+
+        foreach (var (key, values) in new (string, double[])[] { ("filling", [0]), ("filling", [101]), ("plate", [256, 0, 250]), ("corner", [-1, 28]), ("wall", [0]), ("gap", [double.NaN]) })
+            Set(box, key, values);
+        Assert.Equal([null, null, null, null, null], Fields(box));
+
+        Set(box, "filling", 15);
+        Set(box, "wall", 5);
+        Set(lid, "wall", 1);
+        Set(box, "wall", 2);
+        Assert.Equal(["15 %", null, null, "2 mm", null], Fields(box));
+        Assert.Equal(["1 mm", null], Fields(lid));
+
+        // A limit with another source is not removed, and the largest one decides.
+        screen.Send(new AddRequirementCommand { Text = "Norme", Value = 3, Unit = "mm", Status = RequirementRecord.Measured, Measure = RequirementRecord.Wall, References = $"{RequirementReference.Body}:{box}", Source = "norme" });
+        Settle(screen);
+        Set(box, "wall", 1);
+        Assert.Equal("3 mm", Fields(box).ElementAt(3));
+    });
+
     private static List<(string, string? Process, string?)> Parts(StartScreen screen) => [.. screen.Page.Parts.Select(part => (part.Name, part.Process, part.Word))];
 
     // The page of a phone goes when the card opens.
@@ -110,25 +149,25 @@ public sealed class MakingPageTests
     {
         Line(screen, part);
         if (screen.Card is null)
-            screen.Press(MakingPage.WhyItem);
+            BoxOneByHandTests.Reach(screen, MakingPage.WhyItem);
         Settle(screen);
     }
 
     private static void Line(StartScreen screen, Guid part)
     {
         Open(screen);
-        screen.Press(MakingPage.LineItem(part));
+        BoxOneByHandTests.Reach(screen, MakingPage.LineItem(part));
         Settle(screen);
     }
 
     private static void Choose(StartScreen screen, Guid part, string item, string key)
     {
         Line(screen, part);
-        screen.Press(item);
+        BoxOneByHandTests.Reach(screen, item);
         if (item == MakingPage.MaterialItem)
             MaterialsToolTests.Give(screen, key);
         else
-            screen.Press(MakingPage.ChoiceItem(key));
+            BoxOneByHandTests.Reach(screen, MakingPage.ChoiceItem(key));
         Assert.Null(screen.Line.Text);
         Settle(screen);
     }

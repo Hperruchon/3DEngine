@@ -90,7 +90,7 @@ internal static class CatchCard
             case CatchWords.Falls when word == Verdict.Good:
                 return Say("catch.holds", Down(Of(CatchWords.Times)!.Low!.Value, 1));
             case CatchWords.Falls when word == Verdict.Depends:
-                return line.Reason == CatchWords.Filling ? texts.Get("catch.depends-filling") : Say("catch.depends", why);
+                return line.Reason == CatchWords.Filling ? texts.Get("catch.depends-filling") : line.Reason == CatchWords.LowFilling ? Say("strength.not-verified", texts.Get(Why(line.Reason))) : Say("catch.depends", why);
             case CatchWords.Falls:
                 return line.Reason == CatchWords.NoCatch && Of(CatchWords.Slides) is { Low: { } from, High: { } to } ? Say("catch.slides", Near(from), Near(to))
                     : line.Reason == CatchWords.NothingBends && Of(CatchWords.Stuck) is { Low: { } stuck } ? Say("catch.nothing-bends", Down(stuck, 2)) : texts.Get("catch.weak");

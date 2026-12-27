@@ -11,13 +11,14 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class CatchToolTests
 {
-    // Each state of the card: the catch, the filling of the lid (null = no material, "" = not known), the load, and the sentence. The numbers are those
+    // Each state of the card: the catch, the filling of the lid (null = no material, "" = not known, "lid/box" for the two), the load, and the sentence. The numbers are those
     // of the cases of S4.6. A picture needs a card of graphics, so the last state has the only one here.
     [Theory]
     [InlineData(true, null, null, "Pas vérifié. Il manque la matière du couvercle.", "Choisir")]
     [InlineData(true, "full", "23", "Bon. Le couvercle ne tombe pas, même boîte retournée. Il tient au moins 2,7 fois son poids.", null)]
-    [InlineData(true, "", null, "Ça dépend : le couvercle tient, mais de peu. Le remplissage décide. Dis comment tu imprimes.", null)]
+    [InlineData(true, "", null, "Ça dépend : le remplissage décide. Dis comment tu imprimes la boîte et le couvercle.", null)]
     [InlineData(true, "20", null, "Pas vérifié. Je n’ai pas de mesure pour une pièce remplie à moins de 25 %.", null)]
+    [InlineData(true, "full/5", null, "Pas vérifié. Je n’ai pas de mesure pour une pièce remplie à moins de 25 %.", null)]
     [InlineData(false, "full", null, "Refusé. Le couvercle glisse dès que tu penches la boîte de 7 à 21 degrés.", "Ajouter un cran")]
     public void Each_State_Has_Its_Sentence(bool held, string? filling, string? load, string sentence, string? does) => TestLanguage.In("fr", () =>
     {
@@ -143,8 +144,8 @@ public sealed class CatchToolTests
         if (filling is not null)
         {
             var sheet = screen.Sent(new AddDataSheetCommand { Sheet = screen.Query<LibraryInfo>(new GetLibraryQuery()).Sheets.Single(one => one.Key == "pla-basic").Text }, "sheetId");
-            screen.Send(new SetBodyMaterialCommand { BodyId = plan.Lid!.Value, MaterialId = sheet, Filling = filling.Length == 0 ? null : filling });
-            screen.Send(new SetBodyMaterialCommand { BodyId = plan.Body, MaterialId = sheet, Filling = MakingRecord.Full });
+            screen.Send(new SetBodyMaterialCommand { BodyId = plan.Lid!.Value, MaterialId = sheet, Filling = filling.Length == 0 ? null : filling.Split('/')[0] });
+            screen.Send(new SetBodyMaterialCommand { BodyId = plan.Body, MaterialId = sheet, Filling = filling.Contains('/', StringComparison.Ordinal) ? filling.Split('/')[1] : MakingRecord.Full });
         }
 
         if (load is not null)

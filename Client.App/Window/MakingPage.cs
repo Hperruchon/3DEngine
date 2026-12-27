@@ -24,7 +24,13 @@ internal sealed class MakingPage(WindowTexts texts)
     private bool _materials;
 
     // Word is null while the check runs.
-    public sealed record Part(Guid Id, string Name, string? Process, string? Material, string? Word, bool Fails, bool Good, bool Stale);
+    public sealed record Part(Guid Id, string Name, string? Process, string? Material, string? Word, bool Fails, bool Good, bool Stale)
+    {
+        public IReadOnlyList<Field> Fields { get; init; } = [];
+    }
+
+    // A value that the person types for the part. An empty one shows in grey what to do, never a number.
+    public sealed record Field(string Key, string? Value, string Empty);
 
     // Sheet is null for a sheet of the library that the project does not have.
     public sealed record Choice(string Name, string Family, string Key, Guid? Sheet);
@@ -32,6 +38,8 @@ internal sealed class MakingPage(WindowTexts texts)
     public sealed record State(bool Running, bool Stopped, IReadOnlyList<Part> Parts, int NotVerified, IReadOnlyList<Choice> Processes);
 
     public static string LineItem(Guid part) => $"Making part {part}";
+
+    public static string FieldItem(string key) => $"Making field {key}";
 
     public static string ChoiceItem(string key) => $"Making choice {key}";
 
@@ -66,7 +74,7 @@ internal sealed class MakingPage(WindowTexts texts)
         var notes = Notes(state).ToList();
         var foot = least + 16f + (notes.Count * 18f);
         var head = side + 12f;
-        var open = state.Parts.Any(part => part.Id == _selected) ? (small ? 3 : 2) + (_family is null ? 0 : state.Processes.Count) : 0;
+        var open = state.Parts.FirstOrDefault(part => part.Id == _selected) is { } chosen ? (small ? 3 : 2) + chosen.Fields.Count + (_family is null ? 0 : state.Processes.Count) : 0;
         var content = head + foot + 8f + (MathF.Max(state.Parts.Count, 1) * high) + (open * least);
         var top = safe.Y + (small ? Theme.Low(display) ? 58f : 64f : 72f);
         var room = display.Y - safe.W - under - top - 8f;
@@ -107,6 +115,12 @@ internal sealed class MakingPage(WindowTexts texts)
             Sheets(ProcessItem, "making.process", part.Process, DataSheetRecord.Process, state.Processes);
             if (Next(MaterialItem, texts.Get("making.material"), part.Material ?? texts.Get("making.none"), 12f, Theme.BarText))
                 _materials = true;
+            foreach (var field in part.Fields)
+            {
+                if (Next(FieldItem(field.Key), texts.Get(MakingChecks.TextOf(field.Key)), field.Value ?? field.Empty, 12f, field.Value is null ? Theme.BarQuiet : Theme.BarText))
+                    actions.Add(new SetMakingAction(part.Id, field.Key));
+            }
+
             if (small && Next(WhyItem, texts.Get("making.reasons"), null, 12f, Theme.BarText))
             {
                 actions.Add(new ShowMakingAction(part.Id));

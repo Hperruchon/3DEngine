@@ -518,3 +518,31 @@ A head or a nut on the inner side, a turned screw and a thread hole closed towar
 Limits: the common axis, the thread length, the free length, the offset, the side of a washer and the strength are not judged. A sheet with no smallest head (ISO 10642, 7380-1, 4017) is refused.
 Proofs: C34, the cases of `FasteningTests` and the kept old projects. A review and a second look found faults. They are corrected; no review read the last correction.
 Open: the window comes with B11.18, and the pocket of a nut with B11.7.
+
+## v0.891 — « Fabriquer » takes the filling, the plate and two limits (P0.547, TASK-1726)
+
+Choice (ADR-0870): the catch is not « Bon » when the filling of the box is unknown, below 25 %, or without a value. The wall of the box carries the force of the catch.
+An old project with no filling of the box changes from « Bon » to « Ça dépend » on the line of the hold. One field gives the word back.
+« Fabriquer » has fields for the filling of each part, the plate, the smallest wall and the smallest gap. An empty field gives no word « Bon », and the app proposes no value.
+A tap on a space closes the card of a tool. Before, each frame of the window took the focus back.
+A review found two false words « Bon » of the smallest gap: a body that is not printed did not count, and an estimated limit was accepted. Each is corrected with its case. A typed limit replaces only a limit that was typed in « Fabriquer ».
+Limits: the text of the smallest gap tells which limit it is. The errors of the printer have no field. Only undo empties a typed value.
+Proofs: the tests of the catch, the page, the walls and box 1, the governance tests, the window tests, and the write-set check.
+
+## v0.892 — Box 1 is drawn by hand and gives each word of the sheet (B8.1, TASK-1722)
+
+A window test draws box 1 from an empty project at the size of the PC and of the phone. Both give the kept project Design.Tests/Scenarios/box-1.3de.
+The test presses the real buttons for the new box, the hollow, the lid, the catch and the save. A person can thus reach them.
+The volumes, travel, order, walls, plate and catch agree with the sheet. Five lines say « Bon » and none says « Refusé ». The smallest gap says « Pas vérifié », as the sheet expects.
+P0.547 repaired the lacks 1, 3, 4, 5 and 6 of the table in the task file. The lack 2 stays open.
+Limit: the process is given after the check of the catch. An unmeasured printer gives « Ça dépend » for the catch, and the sheet names no printer.
+Proofs: the test at the two sizes, the governance tests, and the write-set check.
+
+## v0.893 — The check of a screw gives the force that it holds, in six modes, with a low and a high side (B11.5, TASK-1744)
+
+The check of a screw gives the force of each of the six modes of failure, and the weakest one decides (ADR-0882).
+Only the low side of the hold against the high side of the load can say "good". A missing, unconfirmed or typical value never does.
+Limits: a body with no material counts as plastic for the room under the tip, so an old project can go from "pass" to "undecided". A chamfered exit near the tip can give "undecided". A gap or a chamfer between the lid and the thread removes the high side of the lid.
+Proofs: the cases C16 to C19 and C33; two planted faults caught; a second calculation outside the repository on 300,000 random screws, 0 differences, before the review (the calculation of the hold did not change after it).
+A review by another agent found a false "pass" (material under the tip in a second hole or in another body) and two other faults. All three are corrected, each with a test. A second look found three more: another screw under the tip, an own sheet with the key of the metal (both a false "pass"), and a plate in the slot of a lid. They are corrected, each with a test that fails on the old code. No review followed this last correction.
+Not checked: a cone at the bottom of the hole, the making tolerance of the hole, two close screws side by side, a truly rotated screw, other platforms.

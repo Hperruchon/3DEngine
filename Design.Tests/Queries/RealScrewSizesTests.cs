@@ -22,16 +22,24 @@ public sealed class RealScrewSizesTests
     private static string Library(string key) => SheetLibrary.Texts().Single(text => DataSheetText.Read(text).Sheet!.Key == key);
 
     // A lid with a hole, on a block with a counterbore of 1.2 and a tapped hole that ends at the depth. The seat is the top of the lid, at t = 0.
-    private static async Task<ScrewCheck> Checked(PlantedObjects objects, string size, double lid, double hole, double tap, double depth, double length, bool plastic = false)
+    // A filling gives the material and that filling to the two pieces. A pilot is a thin hole that goes deeper, and a gap is between the lid and the block.
+    // The materials "my-pla" and "my-6082-t6" are sheets of the owner with the values of pla-basic. The second one has the key of the metal.
+    internal static async Task<ScrewCheck> Checked(PlantedObjects objects, string size, double lid, double hole, double tap, double depth, double length, bool plastic = false,
+        string? filling = null, string material = "pla-basic", double half = 10, double pilot = 0, double gap = 0)
     {
         var plate = await objects.Made(new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = lid });
         var holed = await objects.Made(new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = lid / 2, Diameter = hole });
-        var face = -lid / 2;
-        var block = await objects.Cut(await objects.Block(-10, 10, -10, 10, face - 40, face), await objects.Bar(tap, 0, 0, face - depth, face + 1), await objects.Bar(tap * 1.4, 0, 0, face - 1.2, face + 1));
+        var face = (-lid / 2) - gap;
+        var block = await objects.Cut(await objects.Block(-half, half, -half, half, face - 40, face), await objects.Bar(tap, 0, 0, face - depth, face + 1), await objects.Bar(tap * 1.4, 0, 0, face - 1.2, face + 1));
+        if (pilot > 0)
+            block = await objects.Cut(block, await objects.Bar(pilot, 0, 0, face - 41, face + 1));
         if (plastic)
         {
-            var material = await objects.Made(new AddDataSheetCommand { Sheet = Library("pla-basic") }, "sheetId");
-            await objects.Made(new SetBodyMaterialCommand { BodyId = block, MaterialId = material });
+            var text = material is "my-pla" or "my-6082-t6" ? Library("pla-basic").Replace("\"pla-basic\"", material == "my-pla" ? "\"my-pla\"" : "\"6082-t6\"", StringComparison.Ordinal) : Library(material);
+            var sheet = await objects.Made(new AddDataSheetCommand { Sheet = text }, "sheetId");
+            await objects.Made(new SetBodyMaterialCommand { BodyId = block, MaterialId = sheet, Filling = filling });
+            if (filling is not null)
+                await objects.Made(new SetBodyMaterialCommand { BodyId = holed, MaterialId = sheet, Filling = filling });
         }
 
         await objects.Made(new AddScrewCommand
