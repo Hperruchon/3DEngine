@@ -1,7 +1,7 @@
 ---
 id: 1723
 title: The lip of a lid that slides can be slanted, so nothing hangs in the print
-status: Active
+status: Done
 phase: B8.4
 opened: 2026-12-27
 depends-on: []
@@ -77,7 +77,7 @@ Row B8.4: the option « lèvre en biais à 45° » of the lid that slides. Nothi
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.867
 
 ## Method
 

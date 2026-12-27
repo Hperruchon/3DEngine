@@ -287,3 +287,13 @@ The calculation found three rules of the sheet that could give a false "good", a
 The list of the places that decide on a kind is older than the code, so S11.1 makes it again with a search.
 The second agent then compared the files. It found that two planted errors of JNT-26 did not show, and the case has a small range now. One agent only calculated this range.
 Limits: no code reads these files yet, and nothing here ran in the engine. The counts of cells come from two trial programs with simple shapes. The time of JNT-14 on the phone is not measured.
+
+## v0.866 — The lip of a lid that slides can be slanted, so that it prints without a support (B8.4, TASK-1723)
+
+Choice (ADR-0869): the optional field `lipRise` makes the lower face of each side lip a slope, and two ribs of the lid go under it. The window offers it on the card of a lip that hangs.
+Reason: a flat lip hangs in the air when the box is printed. An absent `lipRise` is the flat lip of today, so box 1 and the old projects keep their design.
+The gap is measured across the slope with the errors of the widths and the stairs of the layers. The hold counts the push of the slope on the arms.
+Limits: the box is 0.83 mm higher. The gap is good with IT9 and layers of 0.08 mm, and it depends with IT11. A size that an agent changes without the window makes the check refuse until a size changes in the window.
+Limit: a flat lid with a raised grip can give the reason "arm-shape" in place of "box-shape". Both are "not verified".
+Proofs (local): the case M7-29, two planted faults, 34 random lids against a separate calculation, and a review by another agent with no finding.
+Open: no test holds the three refusals of the ribs (too low, too high, no room). No print was made.

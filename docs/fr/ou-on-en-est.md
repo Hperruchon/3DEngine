@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 27 décembre 2026, à la version v0.866.
+Mis à jour le 26 décembre 2026, à la version v0.866.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -75,6 +75,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Arrêt « boîtes 1 » | Pas encore réussi. Les 12 défauts sont refusés, avec le bon mot et les bonnes pièces. Mais une bonne boîte est refusée à tort, et l'autre a un « pas vérifié » de trop. [La page de l'arrêt](arret-boites-1.md) |
 | Arrêt « machines 1 » | Prêt à essayer. Aucun défaut n'est dit « bon », et chaque bonne machine est acceptée. Téléphone : pas essayé. [La page de l'arrêt](arret-machines-1.md) |
 | La patte et le robot tenu | Dans Animer, « Jouer » donne le mot d'une patte à deux moteurs, puis d'un robot de 28 pièces et 18 moteurs tenu par son socle. La carte nomme le moteur le plus chargé en premier, et elle dit « Tenu par son socle, sans toucher le sol ». Pour ce robot, le calcul prend environ 20 secondes sur le PC. Rien n'est essayé sur ton robot ni sur un vrai téléphone |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
