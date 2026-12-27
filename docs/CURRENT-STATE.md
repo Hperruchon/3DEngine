@@ -462,3 +462,12 @@ On 1600 random travels: 580 good, 364 before, and the 232 refused ones are the s
 Limits: 46 of these travels have a clean shape and stay "it depends". One travel takes about 20 ms, and 218 ms at worst.
 Open: the shown radius can be too small (8.4 mm for 13.4 mm at one pose). The word is right there.
 Proofs, local: 55 tests of the wire and of the machines, two planted faults, and two reviews. The false "good" of the first is corrected, and the second has no finding.
+
+## v0.884 — A fuse that the card alone opens is refused with a motor in the circuit (P0.544, TASK-1721)
+
+`CheckElectric` refuses a fuse when the least current of the circuit, with each motor at rest, already opens it. The text says so, with the place and the two numbers.
+Reason: the machine is at rest with its power on before it moves, so this current is real.
+Limits: with a second source, such as the output of a regulator, or with a missing number, this rule does not refuse. It never gives "good".
+The two slow tests of the moving wire have their line in `slow-tests.txt`.
+Proofs, local: four cases on the bound, the second source and the missing number, the thirteen machines of S6.7 with no second word, and the governance tests.
+The change only makes a word stricter, so it had no review by another agent.

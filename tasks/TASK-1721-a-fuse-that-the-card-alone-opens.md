@@ -1,7 +1,7 @@
 ---
 id: 1721
 title: A fuse that the card alone opens is refused with a motor in the circuit
-status: Active
+status: Done
 phase: P0.544
 opened: 2026-12-27
 depends-on: [1712, 1714]
@@ -42,11 +42,11 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Method
 
-- Self-review: the first commit changes only the list of slow tests. The second one adds one bound to the fuse line: the least current with each motor at 0 A. It only makes the word stricter, so it had no review by another agent.
+Self-review: the first commit changes only the list of slow tests. The second one adds one bound to the fuse line: the least current with each motor at 0 A. It only makes the word stricter, so it had no review by another agent.
 - The case of a motor that brakes left the acceptance. The machine is at rest with its power on before it moves, so this current is real.
 - The line says "motors-still" only when its word is "refused". A circuit with a part that has no model stays "not-verified".
 - Limit: the output of a regulator or of a card counts as a second source.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.885
