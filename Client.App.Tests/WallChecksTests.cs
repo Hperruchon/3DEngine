@@ -98,16 +98,19 @@ public sealed class WallChecksTests
 
     // P0.547: the smallest gap that « Fabriquer » asked has its line, with the size that decides.
     [Theory]
-    [InlineData(0.05, true, "Jeu minimum. Pas vérifié.")]
-    [InlineData(1.9, false, "Jeu minimum. Bon.")]
-    [InlineData(5, false, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
-    public async Task The_Smallest_Gap_Has_Its_Line(double least, bool touches, string words)
+    [InlineData(0.05, true, false, "Jeu minimum. Pas vérifié.")]
+    [InlineData(1.9, false, false, "Jeu minimum. Bon.")]
+    [InlineData(5, false, false, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
+    [InlineData(5, false, true, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
+    public async Task The_Smallest_Gap_Has_Its_Line(double least, bool touches, bool bought, string words)
     {
         using var screen = await FitScreen.Open(1440, 900, false, button: false, functions: true);
         if (!touches)
         {
             await screen.Remove(screen.Lid);
-            await screen.Block("Bloc", 10, 10, 10, 75.2, 0, 0);
+            var block = await screen.Block("Bloc", 10, 10, 10, 75.2, 0, 0);
+            if (bought)
+                await screen.Send(new SetBodyRoleCommand { BodyId = block, Role = BodyRecord.Context });
         }
 
         await screen.Send(new AddRequirementCommand { Text = WindowTexts.Say("making.field-gap"), Value = least, Unit = "mm", Status = RequirementRecord.Measured });

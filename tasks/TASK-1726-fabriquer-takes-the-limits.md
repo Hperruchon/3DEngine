@@ -16,6 +16,7 @@ writes:
     - Client.App.Tests/CatchToolTests.cs
     - Client.App.Tests/MakingPageTests.cs
     - Client.App.Tests/WallChecksTests.cs
+    - Client.App/CatchCard.cs
     - Client.App/MakingChecks.cs
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
@@ -71,4 +72,4 @@ Status: Active
 
 The pictures of « Fabriquer » at 1440x900 and 360x640 are readable, with the fields empty and filled.
 
-Self-review: box 1 gets its printer after the check of the catch. The sheet names no printer, and an unmeasured printer gives « Ça dépend ». The lack 2 stays open.
+Self-review: box 1 gets its printer after the check of the catch. The sheet names no printer, and an unmeasured printer gives « Ça dépend ». The lack 2 stays open. Another agent read the first commit and found no false « Bon » in the catch. It found one in the smallest gap: a body that is not printed did not count. This, the lost limits of other sources, and two texts are corrected. Each corrected word has its test case, but not the help text of a refused number.

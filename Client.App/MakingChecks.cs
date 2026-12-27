@@ -106,8 +106,8 @@ internal sealed class MakingChecks
                         Source = WindowTexts.Say("making.field-source"), Date = SessionDrives.Today(),
                     })];
             default:
-                // An old limit that another part still needs stays.
-                var old = Asked(set).Where(requirement => set.Key == GapKey || known.Chains.All(part => part.Key == set.Body || !part.Value.Contains(requirement.References[0].Id)));
+                // An old limit that another part still needs stays, and a limit that was not typed here stays too.
+                var old = Asked(set).Where(requirement => Says(requirement.Source, "making.field-source") && (set.Key == GapKey || known.Chains.All(part => part.Key == set.Body || !part.Value.Contains(requirement.References[0].Id))));
                 return
                 [
                     .. old.Select(requirement => new RemoveRequirementCommand { CommandId = Guid.NewGuid(), GroupId = group, RequirementId = requirement.Id }),
@@ -124,9 +124,11 @@ internal sealed class MakingChecks
     public static bool AsksGap(RequirementRecord requirement)
     {
         ArgumentNullException.ThrowIfNull(requirement);
-        return requirement is { Kind: RequirementRecord.Requirement, Measure: null, Unit: "mm", Value: not null }
-            && new[] { "fr", "en" }.Any(language => WindowTexts.Of(CultureInfo.GetCultureInfo(language)).Get("making.field-gap") == requirement.Text);
+        return requirement is { Kind: RequirementRecord.Requirement, Measure: null, Unit: "mm", Value: not null } && requirement.References is null or { Count: 0 } && Says(requirement.Text, "making.field-gap");
     }
+
+    private static bool Says(string? text, string key)
+        => new[] { "fr", "en" }.Any(language => WindowTexts.Of(CultureInfo.GetCultureInfo(language)).Get(key) == text);
 
     // The limits that the person typed for this part, or for the gaps of the project.
     private IEnumerable<RequirementRecord> Asked(SetMakingAction set)

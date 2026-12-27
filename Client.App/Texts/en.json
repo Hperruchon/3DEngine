@@ -648,7 +648,7 @@
   "making.field-filling": "Filling",
   "making.field-gap": "Minimum gap",
   "making.field-plate": "Plate",
-  "making.field-refused": "Give a possible number, more than 0. A filling goes up to 100 %.",
+  "making.field-refused": "Give a number above 0. Only the corner accepts 0. A filling goes up to 100 %.",
   "making.field-source": "typed in Make",
   "making.field-wall": "Minimum wall",
   "making.files": "Get the files",

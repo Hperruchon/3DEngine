@@ -1,5 +1,6 @@
 using Client.App.Ui;
 using Client.Vulkan;
+using Design.Contracts.Requirements;
 using Design.Core.Commands;
 
 namespace Client.App.Tests;
@@ -126,6 +127,12 @@ public sealed class MakingPageTests
         Set(box, "wall", 2);
         Assert.Equal(["15 %", null, null, "2 mm", null], Fields(box));
         Assert.Equal(["1 mm", null], Fields(lid));
+
+        // A limit with another source is not removed, and the largest one decides.
+        screen.Send(new AddRequirementCommand { Text = "Norme", Value = 3, Unit = "mm", Status = RequirementRecord.Measured, Measure = RequirementRecord.Wall, References = $"{RequirementReference.Body}:{box}", Source = "norme" });
+        Settle(screen);
+        Set(box, "wall", 1);
+        Assert.Equal("3 mm", Fields(box).ElementAt(3));
     });
 
     private static List<(string, string? Process, string?)> Parts(StartScreen screen) => [.. screen.Page.Parts.Select(part => (part.Name, part.Process, part.Word))];

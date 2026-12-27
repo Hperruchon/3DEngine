@@ -648,7 +648,7 @@
   "making.field-filling": "Remplissage",
   "making.field-gap": "Jeu minimum",
   "making.field-plate": "Plateau",
-  "making.field-refused": "Donne un nombre possible, plus grand que 0. Un remplissage va jusqu’à 100 %.",
+  "making.field-refused": "Donne un nombre plus grand que 0. Seul le coin accepte 0. Un remplissage va jusqu’à 100 %.",
   "making.field-source": "tapé dans Fabriquer",
   "making.field-wall": "Paroi minimum",
   "making.files": "Récupérer les fichiers",
