@@ -434,7 +434,7 @@ Limits: `Design.Mechanics` itself is not changed, so S11.6 and S11.7 must decide
 The places that read a motor, a spring or a transmission with its data sheet have no test of their own with an unknown kind: the search and the compiler hold them.
 Proofs: case JNT-09 on 25 places of the calculation and 10 places of the window, and two planted errors that four tests found (local).
 
-## v0.881 — A person gives a colour to a part, and the view « Couleurs » shows each part in its own colour (B18.3, TASK-1742)
+## v0.882 — A person gives a colour to a part, and the view « Couleurs » shows each part in its own colour (B18.3, TASK-1742)
 
 A selected part has the card « Couleur »: seven colours, another colour, the same parts in one undo, and the colour of the material again.
 The view « Couleurs » gives each part a different colour on the screen and writes nothing in the project.
@@ -445,7 +445,7 @@ Proofs: the governance tests and all the window tests, local. Pictures looked at
 Limits: one part at a time. Part 8 of the view has the colour of part 1 until B18.4. On a phone on its side, « Couleurs » needs a scroll of the list.
 Not tried on a real phone. Nobody looked at a picture of the proposal of `SetBodyLook` by the assistant.
 
-## v0.882 — Ten faulty machines and three good ones for the motion with electricity (S6.7, TASK-1712)
+## v0.883 — Ten faulty machines and three good ones for the motion with electricity (S6.7, TASK-1712)
 
 A fresh agent wrote thirteen machines and their answers, and committed them before the first run. No fault got the word "good" in either run.
 Frozen answers: 6 of 10 faults with the right word and place, 0 of 3 good machines accepted. After the corrections of inputs and answers: 10 of 10, and 2 of 3.
@@ -454,7 +454,7 @@ The later scores are a weaker proof, because the agent saw the answers of the pr
 TASK-1721 corrected the fuse that a card alone opens. Now the thirteen machines have their right word, with no second word, and both criteria are met.
 Proofs, local: the thirteen machines and the governance tests. This task changed no calculation, so it had no review.
 
-## v0.883 — The bend of a moving wire finds the best shape (P0.541, TASK-1714)
+## v0.884 — The bend of a moving wire finds the best shape (P0.541, TASK-1714)
 
 `CheckWireMotion` said "it depends" on a good wire, because the search missed the best shape. The middle arc can now pass half a turn (ADR-0863). R-0715 is closed.
 The word "good" also needs a shape whose parts do not cross. A review found two travels with a false "good"; both are a test now.
@@ -463,7 +463,7 @@ Limits: 46 of these travels have a clean shape and stay "it depends". One travel
 Open: the shown radius can be too small (8.4 mm for 13.4 mm at one pose). The word is right there.
 Proofs, local: 55 tests of the wire and of the machines, two planted faults, and two reviews. The false "good" of the first is corrected, and the second has no finding.
 
-## v0.884 — A fuse that the card alone opens is refused with a motor in the circuit (P0.544, TASK-1721)
+## v0.885 — A fuse that the card alone opens is refused with a motor in the circuit (P0.544, TASK-1721)
 
 `CheckElectric` refuses a fuse when the least current of the circuit, with each motor at rest, already opens it. The text says so, with the place and the two numbers.
 Reason: the machine is at rest with its power on before it moves, so this current is real.
@@ -472,7 +472,7 @@ The two slow tests of the moving wire have their line in `slow-tests.txt`.
 Proofs, local: four cases on the bound, the second source and the missing number, the thirteen machines of S6.7 with no second word, and the governance tests.
 The change only makes a word stricter, so it had no review by another agent.
 
-## v0.885 — The check of a screw reads the real sizes from the sheets (B11.3, TASK-1736)
+## v0.886 — The check of a screw reads the real sizes from the sheets (B11.3, TASK-1736)
 
 `CheckScrews` reads the sizes of a screw from the `fastener` sheets and takes the worst side of each size (ADR-0875).
 A missing size, an `unconfirmed` size, a typed size that breaks a rule and a head smaller than the standard give `undecided` with the reason, never `pass`.
@@ -482,7 +482,7 @@ Limits: other typed sizes that break no rule are believed, also a smooth head (M
 Proofs, local on win-x64: 1223 tests of the changed files, the governance and the pipeline; 380 random screws against a judge before the corrections; four planted faults caught.
 One review by another agent found a false `pass` (typed height of 0.5 mm), a wrong reason and a wrong `fail`. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test; nobody else looked at the last correction.
 
-## v0.886 — A box or a cylinder becomes a free form that a person pulls and creases (B9.3, TASK-1740)
+## v0.887 — A box or a cylinder becomes a free form that a person pulls and creases (B9.3, TASK-1740)
 
 FreeBase, MoveCagePoints, SetCageCrease and UnfreeBase edit the base of a body, as a new size does (ADR-0879). GetCage gives the points, the faces and the edges.
 The log holds the pulls and the creases as numbers. No record is added to the saved file, and the skin is made again from the log.
@@ -491,3 +491,11 @@ Limits: only a box or a cylinder that no later shape step uses. Each exact step 
 Proofs: the cases C3, C7, C15, C31, C32 and C35, save, open, undo and redo with the same bits, the governance tests and the write-set check.
 Another agent reviewed the range one time: a pull after a too large size stopped with an exception, and two low findings. All are corrected, two with a test.
 Open: the skin and its check take about 2 s in a debug build. The accesses, wires, exports and a repeat of a free body have no proof of their own.
+
+## v0.888 — The names of the materials follow the language, and a phone shows more of them (P0.551, TASK-1745)
+
+Each library sheet has a window text "material.name.m-<key>", in French and in English. The sheets do not change: projects hold copies.
+A sheet that a person made keeps its name, also with the key of a library sheet.
+On a phone the list and the choice take the whole height. The sheet and compare pages stay low. "Matières" has the icon "sphere".
+Limits: messages and files of Design.Core keep the sheet name. "sphere" is also the icon of the new sphere, in the Draw space.
+Proofs (local): one test for the names and for four sheets at 360x640; all window tests (1797), governance tests (1024); pictures at three sizes.

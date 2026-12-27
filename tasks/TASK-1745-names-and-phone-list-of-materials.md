@@ -1,7 +1,7 @@
 ---
 id: 1745
 title: The names of the materials follow the language, and a phone shows more of them
-status: Active
+status: Done
 phase: P0.551
 opened: 2026-12-27
 depends-on: []
@@ -11,6 +11,9 @@ writes:
     - tasks/TASK-1745-names-and-phone-list-of-materials.md
     - Client.App/MaterialNames.cs
   modify:
+    - eng/test-floor.txt
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
     - Client.App/**
     - Client.App.Tests/MaterialsToolTests.cs
     - Client.App.Tests/MakingPageTests.cs
@@ -44,7 +47,7 @@ The page « Matières » showed names that mix French and English. A phone showe
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.888
 
 ## Method
 
