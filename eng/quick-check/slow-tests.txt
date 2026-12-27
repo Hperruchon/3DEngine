@@ -76,3 +76,7 @@ Client.App.Tests.MaterialsToolTests | Client.App/Window/MaterialsTool.cs Client.
 Client.App.Tests.ColourCardTests.The_Card_Colours_The_Part_And_Its_Copies | Client.App/Window/ColourCard.cs Client.App/WindowDispatch.Colour.cs Client.App/Look Design.Core/Queries/GetLooksQueryHandler.cs
 # Thirteen machines with their circuits: 25 seconds together, at most 6 seconds for one (row S6.7).
 Design.Tests.Scenarios.FaultyMachinesTests.Each_Machine_Has_Its_Word_And_Its_Place | Design.Tests/Scenarios/FaultyMachines.cs Design.Tests/Scenarios/Machines Design.Core/Mechanics Design.Core/Wiring Design.Electric Design.Mechanics
+
+# The bend of a wire against its natural shape and against small steps of its end parts: 5 and 2 seconds (TASK-1714).
+Design.Tests.Electric.MovingWireTests.The_Best_Arcs_Bend_At_Least_Half_As_Much_As_The_Natural_Shape | Design.Electric/WireArcs.cs Design.Electric/MovingWire.cs
+Design.Tests.Electric.MovingWireTests.The_Word_On_The_Bend_Holds_At_Each_Angle_Of_The_Travel | Design.Electric/WireArcs.cs Design.Electric/MovingWire.cs
