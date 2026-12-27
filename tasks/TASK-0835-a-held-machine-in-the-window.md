@@ -1,0 +1,56 @@
+---
+id: 0835
+title: A leg and a held robot get their word in the window
+status: Active
+phase: S4.4
+opened: 2026-12-27
+depends-on: [0823]
+governed-by: [0289, 0290, 0614, 0808, 0809, 0824]
+writes:
+  create:
+    - tasks/TASK-0835-a-held-machine-in-the-window.md
+    - Client.App.Tests/HeldMachineTests.cs
+  modify:
+    - Client.App/MotionCard.cs
+    - Client.App/Texts/fr.json
+    - Client.App/Texts/en.json
+    - Client.App.Tests/MotionCardTests.cs
+    - Design.Core/Mechanics/MotionCheck.cs
+    - Design.Mechanics/Motors/Transmission.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Mechanics/MotorTests.cs
+    - Design.Tests/Mechanics/MotorWordTests.cs
+    - Design.Tests/Mechanics/SeveralMotorsTests.cs
+    - eng/quick-check/readers.txt
+    - eng/quick-check/slow-tests.txt
+    - eng/test-floor.txt
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Mechanics/Cases/**
+---
+
+# TASK-0835 — A leg and a held robot get their word in the window
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Goal
+
+A person plays a leg with two motors, then a robot of 28 bodies that its base holds. The card names the worst motor first.
+It says that the base holds the machine and that no part touches the floor.
+
+## Acceptance criteria
+
+- [ ] The card of a held machine with no floor says « Tenu par son socle, sans toucher le sol ». The card of a machine on a floor does not.
+- [ ] The leg of cases 25 to 28 and 50 gets its word in the window, with the knee first.
+- [ ] A motor with no rotor inertia stays « pas vérifié ». The card gives the largest inertia with which this motor still follows (case 50).
+- [ ] The test robot of 28 bodies gets its word in the window, on the PC and at the size of the phone.
+- [ ] `ENGINE_ROBOT_FILES` is not set: "pas essayé sur son robot".
+- [ ] No code of `unused-known-cases.txt` waits for this row.
+
+## Progress
+
+- 2026-12-27 · Branch opened.
