@@ -1,7 +1,7 @@
 ---
 id: 1740
 title: A box or a cylinder becomes a free form that a person pulls and creases
-status: Active
+status: Done
 phase: B9.3
 opened: 2026-12-27
 depends-on: [1730]
@@ -48,4 +48,4 @@ Four commands and one query for a free base, with the log as the only record. Ou
 Self-review: each file was read again. The saved form, the identifiers and the old bodies do not change.
 Another agent reviewed the range one time: one medium and two low findings, corrected with two test cases.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.887

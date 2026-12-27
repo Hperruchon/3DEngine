@@ -481,3 +481,13 @@ Old answers can change from `pass` to `undecided` or `fail`. ADR-0875 and `docs/
 Limits: other typed sizes that break no rule are believed, also a smooth head (M4 from 7.00 to 7.22 mm). `CheckToolAccess` and `GetScrews` still use the nominal head.
 Proofs, local on win-x64: 1223 tests of the changed files, the governance and the pipeline; 380 random screws against a judge before the corrections; four planted faults caught.
 One review by another agent found a false `pass` (typed height of 0.5 mm), a wrong reason and a wrong `fail`. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test; nobody else looked at the last correction.
+
+## v0.886 — A box or a cylinder becomes a free form that a person pulls and creases (B9.3, TASK-1740)
+
+FreeBase, MoveCagePoints, SetCageCrease and UnfreeBase edit the base of a body, as a new size does (ADR-0879). GetCage gives the points, the faces and the edges.
+The log holds the pulls and the creases as numbers. No record is added to the saved file, and the skin is made again from the log.
+A cage that crosses itself, points inward or leaves the limits is refused with a reason. A new size that spoils the skin leaves the last shape with a fault.
+Limits: only a box or a cylinder that no later shape step uses. Each exact step after it is refused until B9.4, and the checks say "not verified" until B9.5. No window until B9.6.
+Proofs: the cases C3, C7, C15, C31, C32 and C35, save, open, undo and redo with the same bits, the governance tests and the write-set check.
+Another agent reviewed the range one time: a pull after a too large size stopped with an exception, and two low findings. All are corrected, two with a test.
+Open: the skin and its check take about 2 s in a debug build. The accesses, wires, exports and a repeat of a free body have no proof of their own.
