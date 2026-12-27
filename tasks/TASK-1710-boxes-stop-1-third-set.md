@@ -1,7 +1,7 @@
 ---
 id: 1710
 title: Boxes stop 1, the third set of the two boxes
-status: Active
+status: Done
 phase: B5.9
 opened: 2026-12-27
 depends-on: []
@@ -59,7 +59,8 @@ Self-review: no product code changed. The two corrected answers are named here a
 
 ## Outcome
 
+Status: Done · the commit that closes this task · v0.855
+
 Score of set 3: faults refused with the right parts and number 6 of 6 and 6 of 6; "good" on a fault 0; good objects refused 0.
 The drawn catch of box 1 is "not-verified", as the frozen answers say.
 
-Status: Active
