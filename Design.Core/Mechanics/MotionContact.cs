@@ -3,6 +3,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Core.Analysis;
+using Design.Core.Commands;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Mechanics;
@@ -57,7 +58,7 @@ internal sealed class MotionContact
         var contact = new MotionContact();
         contact.isFree = reading.IsFree;
         contact.own.UnionWith(reading.Bodies.Select(body => body.Id));
-        contact.hasFreeJoint = reading.Joints.Where((joint, place) => joint.Link.Kind != JointKind.Fixed && !orders.Joints.ContainsKey(place)).Any();
+        contact.hasFreeJoint = reading.Joints.Where((joint, place) => JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: true) && !orders.Joints.ContainsKey(place)).Any();
         contact.floor = reading.Floor is null || reading.IsFree || reading.Held.Count == 0 ? null : new FloorWalk(document, backend, reading, orders);
         contact.fault = contact.Prepare(document, backend, reading, orders, intendedPairs, ct);
         return contact;
@@ -177,7 +178,7 @@ internal sealed class MotionContact
             for (var at = 0; at < chain.Count; at++)
             {
                 var link = reading.Joints[joints[chain[at]].Place].Link;
-                if (link.Kind != JointKind.Pivot)
+                if (!JointKinds.Of(link.Kind, @fixed: false, pivot: true, slider: false))
                 {
                     levers[at] = (chain[at], 1000);
                     continue;
@@ -211,8 +212,8 @@ internal sealed class MotionContact
         bool IsNear(Moment one, Moment two)
         {
             double Change(int joint) => Math.Abs(one.Values[joint] - two.Values[joint]);
-            return Enumerable.Range(0, joints.Count).All(joint => joints[joint].Kind != JointKind.Pivot || Change(joint) <= Turn)
-                && one.Levers.All(corner => corner.Sum(item => Change(item.Joint) * item.Lever) <= Step * (1 - corner.Sum(item => joints[item.Joint].Kind == JointKind.Pivot ? Change(item.Joint) : 0)));
+            return Enumerable.Range(0, joints.Count).All(joint => !JointKinds.Of(joints[joint].Kind, @fixed: false, pivot: true, slider: false) || Change(joint) <= Turn)
+                && one.Levers.All(corner => corner.Sum(item => Change(item.Joint) * item.Lever) <= Step * (1 - corner.Sum(item => JointKinds.Of(joints[item.Joint].Kind, @fixed: false, pivot: true, slider: false) ? Change(item.Joint) : 0)));
         }
     }
 
@@ -272,7 +273,7 @@ internal sealed class MotionContact
         var time = (times[index].Before + times[index].Time) / 2;
         return new(Line, Verdict.Refused, $"the body {pair.BodyIdA} and the body {pair.BodyIdB} are at the same place",
             [new("instant", time, "s"), .. joints.Select(joint => new ResultNumber($"place of the joint {joint.Id}",
-                joint.Kind == JointKind.Pivot ? Value(joint.Order, time) / SineCosine.Degree : Value(joint.Order, time) * 1000, joint.Kind == JointKind.Pivot ? "deg" : "mm"))]);
+                JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false) ? Value(joint.Order, time) / SineCosine.Degree : Value(joint.Order, time) * 1000, JointKinds.Of(joint.Kind, @fixed: "mm", pivot: "deg", slider: "mm")))]);
     }
 
     private static double Value(JointOrder order, double time) => order.Wanted(time, time)!.Value.Value;
@@ -280,7 +281,7 @@ internal sealed class MotionContact
     // The rounding of m to mm must not pass a stop.
     private static string Text(Guid id, JointKind kind, double value)
     {
-        if (kind != JointKind.Pivot)
+        if (!JointKinds.Of(kind, @fixed: false, pivot: true, slider: false))
             return string.Create(CultureInfo.InvariantCulture, $"{id}:{Math.Round(value * 1000, 9):R}");
         var (sine, cosine) = SineCosine.Of(value);
         return string.Create(CultureInfo.InvariantCulture, $"{id}:{cosine:R}:{sine:R}");

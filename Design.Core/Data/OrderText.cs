@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Design.Contracts.Joints;
 using Design.Core.Commands;
 using Design.Core.Persistence;
 using Design.Values;

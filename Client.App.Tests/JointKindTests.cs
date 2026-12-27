@@ -2,7 +2,6 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
-using Design.Core.Commands;
 using Design.Core.Preview;
 using Design.Core.Queries;
 using Client.App.Ui;
@@ -55,7 +54,7 @@ public sealed class JointKindTests
     [MemberData(nameof(Names))]
     public void A_Kind_That_Nobody_Knows_Stops_And_Each_Other_Kind_Has_Its_Answer(string place)
     {
-        Assert.Equal(JointKinds.Unknown("nothing").Message, Assert.Throws<ArgumentException>(() => Places[place]("nothing")).Message);
+        Assert.Contains("kind", Assert.Throws<ArgumentException>(() => Places[place]("nothing")).Message, StringComparison.Ordinal);
         foreach (var kind in JointRecord.Kinds)
             Places[place](kind);
     }

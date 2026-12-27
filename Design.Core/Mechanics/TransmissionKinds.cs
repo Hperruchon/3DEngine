@@ -1,5 +1,4 @@
 using System.Globalization;
-using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core.Commands;
 using Design.Mechanics.Motors;

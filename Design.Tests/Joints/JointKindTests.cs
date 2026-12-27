@@ -11,6 +11,7 @@ using Design.Core.Hosting;
 using Design.Core.Mechanics;
 using Design.Core.Queries;
 using Design.Core.Wiring;
+using Design.Mechanics.Motion;
 using Design.Tests.Governance;
 
 namespace Design.Tests.Joints;
@@ -109,6 +110,10 @@ public sealed partial class JointKindTests
             await Places[place](kind);
     }
 
+    [Fact]
+    public void A_Kind_Of_A_Motion_That_Nobody_Knows_Stops()
+        => Assert.Throws<ArgumentException>(() => JointKinds.Of((JointKind)3, @fixed: 0, pivot: 1, slider: 2));
+
     // The search of the day. CatchReading looks for sliders and says "several joints" for each other kind, so a new kind gives a doubt.
     private const string OnlyDoubt = "Design.Core/Queries/CatchReading.cs";
 
@@ -121,6 +126,8 @@ public sealed partial class JointKindTests
     [InlineData("if (joint.Kind != Contracts.Joints.JointRecord.Pivot) Move();")]
     [InlineData("if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider)) Stop();")]
     [InlineData("if (joint is { State: JointRecord.Tight, Kind: JointRecord.Fixed }) Hold();")]
+    [InlineData("var unit = link.Kind == JointKind.Pivot ? \"deg\" : \"mm\";")]
+    [InlineData("if (joint is { Link.Kind: not JointKind.Fixed }) Move();")]
     [InlineData("if (add.Kind == \"slider\") Move();")]
     [InlineData("var turns = kind switch { JointRecord.Pivot => 1, _ => 0 };")]
     [InlineData("switch (kind) { case JointRecord.Pivot: Turn(); break; default: Move(); break; }")]
@@ -130,10 +137,10 @@ public sealed partial class JointKindTests
         => Compared().Matches(text).Select(match => match.Value)
             .Concat(Arm().Matches(text).Where(arm => !(Default().Match(text, arm.Index) is { Success: true } rest && rest.Groups["throws"].Success)).Select(arm => arm.Value));
 
-    [GeneratedRegex("""([!=]=\s*|\bis\s+(not\s+)?\(?|\bKind:\s*|\bor\s+)((\w+\.)*JointRecord\.(Fixed|Pivot|Slider|Planar)\b(?!( or [\w.]+)*(:|\s*=>))|"(pivot|slider|planar)")""")]
+    [GeneratedRegex("""([!=]=\s*|\bis\s+(not\s+)?\(?|\bKind:\s*(not\s+)?|\bor\s+)((\w+\.)*Joint(Record|Kind)\.(Fixed|Pivot|Slider|Planar)\b(?!( or [\w.]+)*(:|\s*=>))|"(pivot|slider|planar)")""")]
     private static partial Regex Compared();
 
-    [GeneratedRegex(@"\bJointRecord\.(Fixed|Pivot|Slider|Planar)(\s*=>|:)")]
+    [GeneratedRegex(@"\bJoint(Record|Kind)\.(Fixed|Pivot|Slider|Planar)(\s*=>|:)")]
     private static partial Regex Arm();
 
     [GeneratedRegex(@"(\b_\s*=>|\bdefault:)\s*(?<throws>throw\b)?")]

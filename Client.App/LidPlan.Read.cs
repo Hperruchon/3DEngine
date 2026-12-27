@@ -1,5 +1,4 @@
 using Design.Contracts;
-using Design.Contracts.Joints;
 using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Features;

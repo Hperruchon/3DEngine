@@ -1,6 +1,5 @@
 using Design.Contracts;
 using Design.Contracts.Data;
-using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core.Commands;
 using Design.Core.Data;

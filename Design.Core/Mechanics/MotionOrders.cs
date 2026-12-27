@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Design.Core.Commands;
 using Design.Core.Data;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
@@ -246,7 +247,7 @@ internal sealed record MotionOrders(IReadOnlyDictionary<int, JointOrder> Joints,
         return null;
     }
 
-    private static double Unit(MachineJoint joint) => joint.Link.Kind == JointKind.Pivot ? SineCosine.Degree : 0.001;
+    private static double Unit(MachineJoint joint) => JointKinds.Of(joint.Link.Kind, @fixed: 0.001, pivot: SineCosine.Degree, slider: 0.001);
 
     // In rad/s or m/s.
     private static double SpeedUnit(string unit) => unit switch

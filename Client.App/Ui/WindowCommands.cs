@@ -1,7 +1,6 @@
 using Client.Core.Models;
 using Client.Core.Numeric;
 using Client.Core.Sketching;
-using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;

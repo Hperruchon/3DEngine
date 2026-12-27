@@ -1,5 +1,4 @@
 using System.Numerics;
-using Design.Contracts.Joints;
 using Design.Core.Commands;
 using ImGuiNET;
 

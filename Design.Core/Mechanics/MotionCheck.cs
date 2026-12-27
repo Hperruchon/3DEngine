@@ -1,6 +1,7 @@
 using System.Globalization;
 using Design.Contracts.Mechanics;
 using Design.Core.Analysis;
+using Design.Core.Commands;
 using Design.Core.Data;
 using Design.Core.Persistence;
 using Design.Core.Queries;
@@ -126,9 +127,9 @@ internal sealed class MotionCheck
         drives = [.. machine.Joints.Select((_, joint) => IsMoving(joint) ? new Drive(machine, joint, volts) : null)];
     }
 
-    private bool IsMoving(int joint) => machine.Joints[joint].Link.Kind != JointKind.Fixed;
+    private bool IsMoving(int joint) => JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: false, pivot: true, slider: true);
 
-    private bool IsPivot(int joint) => machine.Joints[joint].Link.Kind == JointKind.Pivot;
+    private bool IsPivot(int joint) => JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: false, pivot: true, slider: false);
 
     private JointOrder OrderOf(int joint) => wanted[joint];
 
@@ -594,13 +595,13 @@ internal sealed class MotionCheck
     // In m or rad.
     private double? GapOf(int joint) => GapOf(motion, machine.Joints[joint].Link.Kind);
 
-    private static double? GapOf(MotionRecord motion, JointKind kind) => kind == JointKind.Pivot ? motion.AllowedTurn is { } turn ? MachineDrives.Number(turn, "deg", "deg") * SineCosine.Degree : null : motion.AllowedGap / 1000;
+    private static double? GapOf(MotionRecord motion, JointKind kind) => JointKinds.Of(kind, @fixed: false, pivot: true, slider: false) ? motion.AllowedTurn is { } turn ? MachineDrives.Number(turn, "deg", "deg") * SineCosine.Degree : null : motion.AllowedGap / 1000;
 
     // How far a joint can be from its order in a motion that is good, in m or rad.
     internal static double MostLate(MotionRecord motion, MotionOrders orders, int joint, JointKind kind)
         => Math.Max(GapOf(motion, kind) ?? 0, orders.Joints.TryGetValue(joint, out var order) ? (motion.AcceptedDelay ?? 0) * TopSpeed(order) : 0);
 
-    private double SmallestGap() => new[] { GapOf(machine.Joints.ToList().FindIndex(joint => joint.Link.Kind == JointKind.Pivot) is var pivot and >= 0 ? pivot : 0), motion.AllowedGap / 1000 }
+    private double SmallestGap() => new[] { GapOf(machine.Joints.ToList().FindIndex(joint => JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: false)) is var pivot and >= 0 ? pivot : 0), motion.AllowedGap / 1000 }
         .Where(gap => gap > 0).Append(SmallGap).Min()!.Value;
 
     // The joint can be anywhere in the play. With a play and no gap that the motion permits, nobody knows if it is too much.
@@ -724,7 +725,7 @@ internal sealed class MotionCheck
                 || point.Volts < point.Limits.GetValueOrDefault("voltsLow")?.Value * (1 - Same) || point.Volts > point.Limits.GetValueOrDefault("voltsHigh")?.Value * (1 + Same))
                 return (null, OtherVoltage);
             var transmission = transmissions.SingleOrDefault();
-            if (transmission is null && machine.Joints[joint].Link.Kind == JointKind.Slider)
+            if (transmission is null && JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: false, pivot: false, slider: true))
                 return (null, NoTransmission);
             if (transmission is { Forward: null } or { Back: null })
                 return (null, MechanicsWords.NoEfficiency);

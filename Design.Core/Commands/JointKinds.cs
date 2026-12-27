@@ -1,4 +1,5 @@
 using Design.Contracts.Joints;
+using Design.Mechanics.Motion;
 
 namespace Design.Core.Commands;
 
@@ -14,6 +15,15 @@ public static class JointKinds
         JointRecord.Slider => slider,
         JointRecord.Planar => planar,
         _ => throw Unknown(kind),
+    };
+
+    // The same for the kinds of a motion, where a planar joint counts as fixed (MachineTree.Values).
+    public static T Of<T>(JointKind kind, T @fixed, T pivot, T slider) => kind switch
+    {
+        JointKind.Fixed => @fixed,
+        JointKind.Pivot => pivot,
+        JointKind.Slider => slider,
+        _ => throw Unknown(kind.ToString()),
     };
 
     public static ArgumentException Unknown(string kind) => new($"The kind '{kind}' is not a kind of a joint.", nameof(kind));

@@ -72,7 +72,7 @@ internal static class MachineReader
         foreach (var spring in drives.Springs)
         {
             var joint = tree.Joints[spring.Joint];
-            if (joint.Link.Kind == JointKind.Pivot && MachineTree.OfTurn(spring.FreePlace, joint.Now, joint.Low, joint.High) is { } best)
+            if (JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: false) && MachineTree.OfTurn(spring.FreePlace, joint.Now, joint.Low, joint.High) is { } best)
                 find(MachineWords.TurnNotKnown, best, [spring.Id, joint.JointId!.Value]);
         }
 

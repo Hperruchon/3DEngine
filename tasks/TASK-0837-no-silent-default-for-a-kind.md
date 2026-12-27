@@ -26,6 +26,13 @@ writes:
     - Design.Core/Mechanics/MachineDrives.cs
     - Design.Core/Mechanics/MachineReader.cs
     - Design.Core/Mechanics/MachineTree.cs
+    - Design.Core/Mechanics/GroundScene.cs
+    - Design.Core/Mechanics/MotionCheck.cs
+    - Design.Core/Mechanics/MotionContact.cs
+    - Design.Core/Mechanics/MotionGround.cs
+    - Design.Core/Mechanics/MotionOrders.cs
+    - Design.Core/Mechanics/StanceCheck.cs
+    - Design.Core/Queries/CheckStrengthQueryHandler.cs
     - Design.Core/Mechanics/SensorSettings.cs
     - Design.Core/Mechanics/TransmissionKinds.cs
     - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -84,10 +91,12 @@ The two new kinds of S11.2 cannot pass a check in silence. Today an unknown kind
 ## Progress
 
 - 2026-12-27 · Branch opened. The search finds the places in `Design.Core` and in `Client.App`.
-- 2026-12-27 · `JointKinds.Of` takes one answer for each kind, so a new kind in it stops the compiler at each place that did not decide. The search of the day found 25 files in
-  `Design.Core` and 15 in `Client.App`. 24 and 15 of them change.
+- 2026-12-27 · `JointKinds.Of` takes one answer for each kind, so a new kind in it stops the compiler at each place that did not decide. The search of the day found 26 files in
+  `Design.Core` and 15 in `Client.App`. 25 and 15 of them change.
 - 2026-12-27 · `Design.Core/Queries/CatchReading.cs` stays as it is, because the open branch of B8.1 changes it. It looks for sliders, and each other kind gives "several joints", so a doubt.
 - 2026-12-27 · Two planted errors, a silent default in `GetFreeMotions` and in `JointTree.InLimits`: four tests failed. Restored from a saved copy.
+- 2026-12-27 · Review: the motion reads its own list of kinds (`JointKind` of `Design.Mechanics`), and each kind that is not a pivot counted as a slider at eight places. A second form of
+  `JointKinds.Of` takes this list, seven more files use it, and the search of the test reads both lists.
 
 ## Outcome
 
