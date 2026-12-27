@@ -254,7 +254,7 @@ public sealed class CheckStrengthTests : IDisposable
                 var now = (await project.Session.Runs.Get(run!.Id))!;
                 if (now.State is not (RunState.Waiting or RunState.Running))
                     return now;
-                if (isStopped && now.Partial is not null)
+                if (isStopped && now.State == RunState.Running) // not later: a quick computer can end the calculation before the stop
                     project.Session.Runs.Stop(run.Id);
                 await Task.Delay(1);
             }

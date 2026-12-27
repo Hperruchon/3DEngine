@@ -168,3 +168,9 @@ Local result on Windows. New diagnostic codes: none. Open entries: R-0201, which
 R-0709 and R-0711 closed: `docs/limits.md` names both cases, as their exits ask.
 The run of GitHub of `1eebb81d` (v0.851) is green on Windows, macOS and Linux. Its job of the write set is red for `5dd9ce4a` only, a commit with no task (`docs/design/order.md`, section 2, step 14).
 `done.json` now holds S6.6, which its own closing left out.
+
+## v0.854 — The test of a stopped calculation stops it at its start (P0.540, TASK-1709)
+
+The job of Windows on GitHub was red at `d879f9d9` (v0.853). `CheckStrengthTests` waited for a first partial answer before the stop, and the calculation ended first. The test now stops the calculation as soon as it runs. The app does not change.
+The test passed 16 runs of 16 on Windows, four at a time, with 2, 4, 8 and 28 processors. The proof on GitHub is the next run.
+The job of macOS did not start in that run, because GitHub had no free computer.
