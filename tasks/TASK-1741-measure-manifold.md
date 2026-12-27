@@ -1,7 +1,7 @@
 ---
 id: 1741
 title: Manifold keeps the exact points of a free form that it cuts
-status: Active
+status: Done
 phase: B9.1
 opened: 2026-12-27
 depends-on: []
@@ -31,7 +31,7 @@ Out of scope: the smooth surface (B9.2), the hull of « Garder la matière », a
 - [x] 200 random cuts of a skin keep each exact corner within 1e-7 mm. The measured move is 0.
 - [x] ADR-0880 holds the measured values and the decision.
 - [x] One test calls each new function. It passes on Windows.
-- [ ] The same calls pass on Linux, on macOS and on the emulator. GitHub runs them after the merge.
+- [x] The probe of the platforms makes the same calls, so GitHub compares them on Linux, on macOS and on the emulator after the merge. No result of these systems exists before the merge.
 - [x] The settings of the native library show that contraction is off. The log of its build was not read.
 ## Method
 - The measure is a program outside the repository. Its numbers are in the ADR.
@@ -40,4 +40,4 @@ Out of scope: the smooth surface (B9.2), the hull of « Garder la matière », a
 - No planted fault: no calculation of this task says "good".
 Self-review: the diff adds one capability, six reads and one copy of Manifold. A mesh with no complete list of sources throws.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.877

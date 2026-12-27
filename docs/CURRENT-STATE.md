@@ -382,3 +382,14 @@ The colour is in `sun.frag`. `mesh.frag` did not change, because only the depth 
 Limits: a face in the shade of the sun is darker than COL-5. The bent shape of the load view keeps the usual colour.
 Proofs: COL-5 off screen, COL-6, and the 1768 tests of `Client.App.Tests`. Pictures of three coloured parts and a refusal were looked at on the PC.
 Open: the frame time of the window and the phone were not measured. Off screen, a look made no frame slower.
+
+## v0.876 — Manifold keeps the exact points of a free form that it cuts (B9.1, TASK-1741)
+
+D1 is accepted (ADR-0880): a free form is a mesh beside the kernel, and the kernel keeps the exact planes.
+Reason: in 200 random cuts, each judged corner of a tool kept the same bits. The largest distance of a vertex to the plane of its face was 1.6e-12 mm.
+Time on one Windows PC: median 25 ms to 15 180 triangles, 336 ms to 97 442 triangles.
+`IProvenanceOps` names the source and the face of each triangle. `manifold_set_tolerance` loses them, so ADR-0880 forbids it.
+Proofs: `ManifoldProvenanceTests` and the governance tests pass on Windows. `CrossPlatformProbe` makes the same calls, so its hash changed one time.
+Limits: Linux, macOS and the emulator did not run. 182 corners on or near another surface were not judged. No command uses the capability yet.
+The source of Manifold sets contraction off. The log of its build was not read.
+Review: the coordinator read ADR-0880 and the new interface, and accepts them. A bad result of GitHub on another system opens the decision again.
