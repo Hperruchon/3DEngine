@@ -44,6 +44,7 @@ The owner asked for this on 2026-12-27. A standard command needs no test of its 
 
 ## Progress
 
+- 2026-12-27 · Another agent reviewed the change and accepted ADR-0885. Its input is a case: an absent optional parameter. The first form of the case did not compile; it is corrected.
 - 2026-12-27 · Injection, removed after: a new command `CreateGear` with a correct declaration gives 25 more cases with no line of test, all good.
 - 2026-12-27 · Injection: its sizes with no bound, or with "at least 0": 2 cases fail. No line in the catalog: 1 case fails.
 - 2026-12-27 · Injection: two sizes exchanged in `Encode`: 10 cases fail. No check of "above" in the bus: 44 cases fail.

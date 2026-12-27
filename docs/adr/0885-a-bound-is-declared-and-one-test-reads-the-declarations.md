@@ -1,7 +1,7 @@
 ---
 id: 0885
 title: A parameter declares its bound, and one test reads each declaration
-status: Proposed
+status: Accepted
 topic: Contracts, workflow
 date: 2026-12-27
 supersedes: []
@@ -27,7 +27,7 @@ Each handler declares its parameters, and tests repeated the same refusals and t
 5. `AllCommandsTests` finds the handlers and reads their declarations. A new command needs no line of test. The expected bounds come from the geometry: a length that has the name of a size is above zero. The table `OtherBounds` in the test holds each exception with its reason.
 
 ## What is still repeated
-`Encode` and `Create` copy each parameter by hand: about 3,100 lines in 152 commands (1,600 and 1,490). The test compares each parameter through the log, and it found no fault in them.
+`Encode` and `Create` copy each parameter by hand: about 3,100 lines in 153 commands (1,600 and 1,490). The test compares each parameter through the log, and it found no fault in them.
 
 A Roslyn source generator can write the two methods from the declaration. It keeps the fixed order, because the catalog stays by hand, and it works on Android, because it runs in the compiler. It removes at most these 3,100 lines. It adds a project, a set of rules for the names and types that differ, and code that a reader does not see. The advice is no for now: the test already finds a forgotten or an exchanged parameter. Look at it again when a fault of this type passes, or when the declaration changes for another reason.
 
@@ -39,4 +39,5 @@ A Roslyn source generator can write the two methods from the declaration. It kee
 - The text of a refused size changes. Its code does not change, except for the next item.
 - `CreateBox` accepted an infinite size in memory, and gave `E-IO-NOT-ENCODABLE` with a file. It now gives `E-GEOM-INVALID-PARAM`, as each other shape. A log cannot hold an infinite number, so no old project changes.
 - When a command has two faults, the bound can now come before a fault of the document, such as a body that does not exist.
+- A length whose name has no word of a size, such as a distance or a pitch, asks for no declaration.
 - The bus does not check the bounds of a query. A query keeps its hand checks.

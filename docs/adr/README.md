@@ -396,7 +396,7 @@ names. Do not read all of them.
 | [0870](0870-the-page-fabriquer-takes-the-limits-of-a-person.md) | « Fabriquer » takes the filling, the plate and two limits, and the catch reads the filling of the box | Accepted | Checks, window | 0814 | — |
 | [0882](0882-the-force-that-a-screw-holds.md) | The force that a screw holds is the weakest of its modes of failure, with a low and a high side | Accepted | Queries, assembly | 0256, 0875 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
-| [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Proposed | Contracts, workflow | 0013 | — |
+| [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Accepted | Contracts, workflow | 0013 | — |
 
 ## Topics
 

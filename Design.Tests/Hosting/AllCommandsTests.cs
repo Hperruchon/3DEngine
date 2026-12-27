@@ -123,6 +123,24 @@ public class AllCommandsTests
         Assert.Equal((command.CommandId, command.ExpectedDocumentVersion), (read.CommandId, read.ExpectedDocumentVersion));
     }
 
+    public static IEnumerable<object[]> Optionals()
+        => Declared.SelectMany(one => one.Value.Where(field => !field.Value.Required).Select(field => new object[] { one.Key, field.Key }));
+
+    [Theory]
+    [MemberData(nameof(Optionals))]
+    public void An_Absent_Optional_Parameter_Is_Accepted(string name, string parameter)
+    {
+        var raw = Samples(name);
+        raw.Remove(parameter);
+        var bound = ParameterBinder.Bind(Declared[name], raw);
+        Assert.True(bound.IsSuccess, bound.FirstMessage);
+
+        if (Commands.FirstOrDefault(one => $"{one.CommandName}@{one.SchemaVersion}" == name) is { } handler)
+            ((ICommandEncoder)handler).Encode(handler.Create(new CommandInput(bound.Values!, Guid.NewGuid(), null)));
+        else
+            Queries.Single(one => $"{one.QueryName}@{one.SchemaVersion}" == name).Create(new QueryInput(bound.Values!, Guid.Empty));
+    }
+
     // The bounds from the geometry, and not from the declarations: a size of a solid is above zero, so a length with a word of a
     // size in its name has that bound with no line here. A line here gives another bound, or says who checks the value.
     private static readonly IReadOnlyDictionary<string, (double? Above, double? AtLeast)> OtherBounds = Others(
