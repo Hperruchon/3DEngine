@@ -630,3 +630,13 @@ Proofs: 61 cases pass in 58 s on this PC. Three planted faults were found: a sta
 Limits: one fact at a time. The design moves but does not turn. `CheckStrength` is not reached, and 18 optional arguments are not given: both stand in lists, and a new one fails by its name.
 The class stands in the slow list with `@design`. No product file changes and no old test leaves.
 En français : un nouveau calcul reçoit les vérifications communes sans code de test à écrire.
+
+## v0.903 — The common test of the screens compares each shown number and each shown "good" with the answers (P0.561, TASK-1755)
+
+Choice: EachScreenTests records the answers of the queries of a screen. A number with a unit that no answer or parameter gives is a fault (ADR-0884).
+It makes all answers good, opens the screen, and then makes none good: a "good" or an old number that stays is a fault. A new screen needs no change.
+Proofs: a wrong factor in the fit card (2 cases), the word "not verified" forced to "good" (2) and an old answer kept by the Make checks (16) fail. 218 cases pass, also on 2 processors.
+Limits: only "good" is compared, not the three other words. A mark without text, a calculation that never ends and a swapped field with the same number are not seen. A read outside the queries is not recorded. Sizes that the function tool and the hollow tool propose are excepted by name.
+UiLibraryGateTests permits this one test file by its name (ADR-0027 item 8).
+Open: the class takes 1 min 9 s to 1 min 59 s, above the 60 s that were asked. About 52 s are true calculations.
+En français : l'essai commun compare maintenant chaque nombre avec unité et chaque « Bon » affiché avec les réponses des calculs. Il ne compare pas encore « Refusé », « Ça dépend » et « Pas vérifié ».

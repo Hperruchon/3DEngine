@@ -1,7 +1,7 @@
 ---
 id: 1755
 title: The common test of the screens compares each shown number and each shown "good" with the answers
-status: Active
+status: Done
 phase: P0.561
 opened: 2026-12-27
 depends-on: [1752]
@@ -49,7 +49,7 @@ product only.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.903
 
 ## Method
 
