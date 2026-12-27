@@ -32,7 +32,7 @@ calculation refused the first one with "not done yet". So « Arrête quand le ca
    passes its limit before that, there is no motion to calculate, and the reason stays the sensor.
 6. A turn with no stop, a move that starts before the stop, and a released motor stay "not verified".
 7. The window plays a turn that waits for a sensor with the longest wait, and it shows no place past the limit. Only the
-   calculation refuses such a turn, because the sensor can touch earlier.
+   calculation refuses such a turn, and each move after it until a "go to", because the sensor can touch earlier.
 
 ## Alternatives considered
 

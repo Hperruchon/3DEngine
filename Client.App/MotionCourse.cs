@@ -22,7 +22,7 @@ internal sealed class MotionCourse
     private readonly Dictionary<int, string> _refused = [];
     private readonly List<Mark> _marks = [];
 
-    // One part of the way of a joint. Free is the row of a turn with no end. A turn and its stop have their joint, and they show no place past its limits.
+    // One part of the way of a joint. Free is the row of a turn with no end. Joint: the piece shows no place past the limits of this joint.
     private sealed record Piece(double Begin, double End, Func<double, double> Place, double Speed = 0, int? Free = null, OrderJoint? Joint = null);
 
     public sealed record Mark(double Time, int Row);
@@ -49,8 +49,10 @@ internal sealed class MotionCourse
                 row[line[0]!] = index;
         }
 
-        // The last wait for a sensor. It can end earlier than the window shows, so only the calculation knows if a turn before it passes a limit (S6.11).
+        // The latest end of a wait for a sensor. The wait can end earlier than the window shows, so the place of a joint that turned before this end is not known until it goes to a
+        // place again. Only the calculation knows if such a joint passes a limit (S6.11).
         var sensor = double.NegativeInfinity;
+        var unknown = new HashSet<Guid>();
         var count = 0;
         var end = List(orders, 0);
         foreach (var (id, pieces) in course._pieces)
@@ -87,7 +89,7 @@ internal sealed class MotionCourse
                     course._marks.Add(new(time, at));
                     // The window does not know when a sensor touches, so it shows the longest wait.
                     if (Number(order, "for") is null)
-                        sensor = Math.Max(sensor, time);
+                        sensor = Math.Max(sensor, time + Number(order, "atMost")!.Value);
                     return time + (Number(order, "for") ?? Number(order, "atMost"))!.Value;
                 case "switch":
                     course._marks.Add(new(time, at));
@@ -141,26 +143,34 @@ internal sealed class MotionCourse
 
             if (what == "turnAt")
             {
-                var (speed, rise) = (Speed(order), duration ?? 0);
-                pieces.Add(new(time, time + rise, gone => from + (gone < rise ? speed * gone * gone / (2 * rise) : speed * (gone - (rise / 2))), speed, at, joint));
+                var (first, speed, rise) = (before is { Free: not null } ? before.Speed : 0, Speed(order), duration ?? 0);
+                // A joint that changes its direction goes farthest where it rests.
+                if (first * speed < 0 && !unknown.Contains(joint.Id))
+                    Limits(joint, from + (first * first * rise / (2 * (first - speed))), at);
+                pieces.Add(new(time, time + rise, gone => from + (gone < rise ? (first * gone) + ((speed - first) * gone * gone / (2 * rise)) : ((first + speed) * rise / 2) + (speed * (gone - rise))), speed, at, joint));
                 return time + rise;
             }
 
             var to = Number(order, "to") ?? from + Number(order, "by")!.Value;
-            Limits(joint, to, at);
+            if (OrderWords.Member(order, "to") is not null)
+                unknown.Remove(joint.Id);
+            if (!unknown.Contains(joint.Id))
+                Limits(joint, to, at);
             var way = Math.Abs(to - from);
             var asked = OrderWords.Member(order, "speed") is null ? (double?)null : Math.Abs(Speed(order));
             course.Watching |= duration is null && asked is null;
             // The top speed of a move is one and a half times its mean speed.
             var takes = duration ?? 1.5 * way / (asked ?? (joint.Turns ? WatchTurn : WatchMove));
             if (takes > 0)
-                pieces.Add(new(time, time + takes, gone => from + ((to - from) * Thirds(gone / takes))));
+                pieces.Add(new(time, time + takes, gone => from + ((to - from) * Thirds(gone / takes)), Joint: unknown.Contains(joint.Id) ? joint : null));
             return time + takes;
         }
 
         void FreeLimits(OrderJoint joint, Piece turn, double time, int at)
         {
-            if (sensor < turn.Begin)
+            if (sensor > turn.Begin)
+                unknown.Add(joint.Id);
+            if (!unknown.Contains(joint.Id))
                 Limits(joint, turn.Place(time - turn.Begin), at);
         }
 

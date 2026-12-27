@@ -135,6 +135,7 @@ public sealed class MotionSensorTests
             ("then it comes back", $"{TurnOn},{Wait},{TurnOff},{Rest},{{'do':'moveTo','axis':'joint:@','to':'0','unit':'deg','in':'1'}}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 2.3, 0),
             ("a wait more before the stop", $"{TurnOn},{Wait},{{'do':'wait','for':'0.05'}},{TurnOff}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 1.05, 76.5),
             ("the other way: 9 + 27, then 9 - 9 in 0.4 s, 0.3 s back, and 9 to stop", $"{TurnOn},{Wait},{other},{Rest},{TurnOff}", Touch(0.5), Verdict.Good, MotionOrders.TouchesInTime, 1.4, 0),
+            ("a speed that is almost zero is still a turn", $"{TurnOn},{Wait},{TurnOn.Replace("'90'", "'-0.000000000000000001'")},{TurnOff}", Touch(0.8), Verdict.Good, MotionOrders.TouchesInTime, 1.2, 72),
             ("its own place, at 45 degrees", $"{TurnOn},{Wait},{TurnOff}", From(45), Verdict.Depends, MotionOrders.OnJoint, 0.8, 54),
             ("past the limit of the joint", $"{TurnOn},{Wait},{TurnOff}", Touch(0.9), Verdict.Refused, MotionOrders.OutOfStops, 0, 0),
             ("past the limit, and back before the end", $"{TurnOn},{Wait},{other},{Rest},{TurnOff}", Touch(0.95), Verdict.Refused, MotionOrders.OutOfStops, 0, 0),
@@ -157,6 +158,8 @@ public sealed class MotionSensorTests
             Assert.True(Math.Abs(one.End - orders.End) < 1e-6, $"{one.Case}: {orders.End}");
             var order = orders.Joints.Values.Single();
             Assert.True(Math.Abs(one.Place - (order.Wanted(orders.End, orders.End)!.Value.Value / SineCosine.Degree)) < 1e-4, one.Case);
+            // Each planned end is the end of an order: the rest inside a change of direction is not one.
+            Assert.Equal(one.Word == Verdict.Refused ? 0 : one.Case.StartsWith("then it", StringComparison.Ordinal) ? 2 : 1, order.Ends.Count());
             // The second way: the sum of the speeds of many short steps is the place, so the place has no jump.
             const int Steps = 20_000;
             var sum = Enumerable.Range(0, Steps).Sum(step => order.Wanted((step + 0.5) * orders.End / Steps, (step + 0.5) * orders.End / Steps)!.Value.Speed) * orders.End / Steps;

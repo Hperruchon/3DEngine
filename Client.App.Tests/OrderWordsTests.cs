@@ -93,6 +93,24 @@ public sealed class OrderWordsTests
         Assert.Equal((end, watching, place), (Math.Round(course.End, 9), course.Watching, Math.Round(course.At(Carriage.Id, time)!.Value, 9)));
     }
 
+    // Row S6.11, by hand. Roue 2 is at 350 degrees and can go from 300 to 380. When a sensor ends a turn, the place after it is not known, so the window refuses no move until « va à ».
+    // A turn can change the speed of a joint that turns: 350 + 9 at 0.2 s, + 90 x 0.2 / 2 = 9 at the rest, - 9 at 0.6 s, then - 90 x 0.1 / 2 = 4.5 to stop.
+    [Theory]
+    [InlineData("Roue 2 tourne à 60 °/s en 0,2 s\nAttends Butée, au plus 2 s\nArrête Roue 2 en 0,2 s\nRoue 2 tourne de 10° en 1 s")]
+    [InlineData("Roue 2 tourne à 60 °/s en 0,2 s\nAttends Butée, au plus 2 s\nArrête Roue 2 en 0,2 s\nRoue 2 va à 390° en 1 s", 3)]
+    [InlineData("En même temps :\n  L’un après l’autre :\n    Attends 1 s\n    Roue 2 tourne à 60 °/s en 0,2 s\n  Attends Butée, au plus 5 s\nArrête Roue 2 en 0,2 s")]
+    [InlineData("Roue 2 tourne à 90 °/s en 0,2 s\nRoue 2 tourne à -90 °/s en 0,4 s\nArrête Roue 2 en 0,1 s")]
+    [InlineData("Roue 2 tourne à 90 °/s en 0,2 s\nRoue 2 tourne à -90 °/s en 2 s\nArrête Roue 2 en 0,1 s", 1)]
+    public void Only_A_Known_Place_Past_A_Limit_Is_Refused(string text, params int[] rows) => TestLanguage.In("fr", () =>
+    {
+        var read = OrderWords.Read(text, Joints, [new(Guid.NewGuid(), "Butée")]);
+        Assert.Empty(read.Faults);
+        var course = MotionCourse.Of(read.Orders, OrderWords.Rows(read.Orders, Joints), Joints);
+        Assert.Equal(rows, course.Refused.Keys.Order());
+        if (text.Contains("-90 °/s en 0,4 s", StringComparison.Ordinal))
+            Assert.Equal([359, 368, 359, 354.5], new[] { 0.2, 0.4, 0.6, 0.7 }.Select(time => Math.Round(course.At(Right.Id, time)!.Value, 9)));
+    });
+
     // Row S6.11: the sensor can end the wait before the limit, so only the calculation refuses this turn. The bar shows the longest wait, and no place past the limit of 380 degrees.
     [Theory]
     [InlineData("Attends Butée, au plus 2 s", true)]

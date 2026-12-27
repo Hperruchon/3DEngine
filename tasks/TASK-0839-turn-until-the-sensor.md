@@ -60,10 +60,10 @@ A person writes « tourne à 90 °/s en 0,2 s », « attends Butée, au plus 2 s
 
 ## Acceptance criteria
 
-- [ ] An arm that turns, waits for its sensor and stops in time is good, and its place is the one calculated by hand.
-- [ ] No touch in time, a stop past the limit of the joint, and a motor that is too weak are refused.
-- [ ] A turn with no stop or with no time is not verified, and the card says what to add.
-- [ ] The window plays a turn that waits for a sensor.
+- [x] An arm that turns, waits for its sensor and stops in time is good, and its place is the one calculated by hand.
+- [x] No touch in time, a stop past the limit of the joint, and a motor that is too weak are refused.
+- [x] A turn with no stop or with no time is not verified, and the card says what to add.
+- [x] The window plays a turn that waits for a sensor.
 
 ## Progress
 
@@ -71,3 +71,11 @@ A person writes « tourne à 90 °/s en 0,2 s », « attends Butée, au plus 2 s
 - 2026-12-27 · Two planted errors, each found by the case table: with no check of the limits, a turn past the stop was "good"; with a wrong place at the end of the turn, the places by hand did not agree.
 - 2026-12-27 · A motor of 60 deg/s for a turn at 90 deg/s is refused too. The calculation takes 16 s, so this case is not in the tests. A strong motor that is a little too slow takes 34 s with a
   normal move also, and gets no "good" (`docs/limits.md` has this time).
+
+## Method
+
+- Judgement: a turn is a place in time (ADR-0415), and the row is cut from S6.8, because the stop needs a frozen commit that has the function.
+- Weakest: the window before the calculation. It does not know when a sensor touches, so after such a turn it refuses no move until a "go to". The calculation judges the list.
+- Self-review: a fresh agent read the changed calculation and the course of the window, and it judged without the tests. It found no false "good". It found two medium findings and one low to medium
+  finding in the window: a move after the turn, a sensor in another line of a group, and a joint that changes its speed. It found two low findings in `TurnTo`: the rest inside a change of
+  direction was a planned end, and a speed that is almost zero gave an exception. The five are corrected, and each input is a case of a test. It did not read `MotionGround.cs` whole.

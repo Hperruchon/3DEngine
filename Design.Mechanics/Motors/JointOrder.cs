@@ -16,8 +16,8 @@ public sealed class JointOrder
     }
 
     // From and To are places. For a speed, To is the speed. Enters and Leaves are the speeds at the two ends of a part that turns with its place known: the
-    // speed changes evenly between them.
-    private sealed record Part(double Start, double End, Kind Kind, double From, double To, double Enters = 0, double Leaves = 0);
+    // speed changes evenly between them. Reverses: the joint rests at the end only to change its direction, and no order ends there.
+    private sealed record Part(double Start, double End, Kind Kind, double From, double To, double Enters = 0, double Leaves = 0, bool Reverses = false);
 
     private readonly Part[] parts;
 
@@ -46,10 +46,13 @@ public sealed class JointOrder
         var last = parts[^1];
         if (last.Kind != Kind.Place)
             throw new InvalidOperationException("After a speed or a release, nobody knows the place where the turn starts.");
-        if (last.Leaves * speed < 0)
+        var toRest = last.Leaves * speed < 0 ? duration * (last.Leaves / (last.Leaves - speed)) : 0;
+        // A rest that has the same double as an end of the order is not cut.
+        if (last.End + toRest > last.End && last.End + toRest < last.End + duration)
         {
-            var toRest = duration * (last.Leaves / (last.Leaves - speed));
-            return TurnTo(0, toRest).TurnTo(speed, duration - toRest);
+            var rests = TurnTo(0, toRest);
+            rests.parts[^1] = rests.parts[^1] with { Reverses = true };
+            return rests.TurnTo(speed, duration - toRest);
         }
 
         if (last.Leaves == 0 && speed == 0)
@@ -77,7 +80,7 @@ public sealed class JointOrder
         ? new[] { part.Start + (part.End - part.Start) / 3, part.Start + (part.End - part.Start) / 3 * 2, part.End } : [part.End]).Where(time => time > 0);
 
     // The planned ends of the moves and of the turns: the joint comes to rest.
-    public IEnumerable<double> Ends => parts.Where(part => Moves(part) || (Runs(part) && part.Leaves == 0)).Select(part => part.End);
+    public IEnumerable<double> Ends => parts.Where(part => Moves(part) || (Runs(part) && part.Leaves == 0 && !part.Reverses)).Select(part => part.End);
 
     public double LargestAcceleration => parts.Where(part => Moves(part) || Runs(part)).Select(part => Math.Abs(AccelerationOf(part))).DefaultIfEmpty(0).Max();
 
