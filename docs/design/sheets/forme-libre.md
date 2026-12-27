@@ -70,6 +70,7 @@ Write each sum as `v + Σ w (p − v)`. Reason: a flat face then stays flat bit 
 | Vertex with 2 creases | `v + ((e1−v) + (e2−v)) / 8` |
 | Vertex with more than 2 creases | does not move |
 | Limit, smooth | `v + (4Σ(e−v) + Σ(q−v)) / (N(N+5))`, q = opposite corner of each face |
+| Limit, 1 sharp edge | no short mask: the rules above, 100 times on the ring of the point (ADR-0872) |
 | Limit, 2 creases | `v + ((e1−v) + (e2−v)) / 6` |
 | Limit, corner | v |
 
@@ -85,7 +86,7 @@ Write each sum as `v + Σ w (p − v)`. Reason: a flat face then stays flat bit 
 The decision record names this rule R1. It never changes, because a replay must give the same mesh. A better rule gets a new name and a new field.
 
 1. `dev(L)` = the largest distance from a limit point of level L+1 to the triangles of its own parent face at level L. For a point on an edge, take the nearer of its two faces.
-2. `e(L) = c × dev(L)`. The factor c depends on the largest number of edges at one cage point.
+2. `e(L) = c × dev(L)`. The factor c depends on the largest number of edges at one cage point. The number of corners of a face does not change it (measured to 64 corners, ADR-0872).
 
 | Edges at one point | Factor c | Largest measured |
 | --- | --- | --- |

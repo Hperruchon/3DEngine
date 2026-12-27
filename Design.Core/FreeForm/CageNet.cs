@@ -113,10 +113,44 @@ internal sealed class CageNet
         var toOpposite = new Vector3D[Points.Length];
         for (var i = 0; i < Corners.Length; i++)
             toOpposite[Corners[i]] += Points[Corners[i ^ 2]] - Points[Corners[i]];
+        // The corner of each such point that comes before a given neighbour.
+        var turn = Enumerable.Range(0, Corners.Length).Where(i => creased[Corners[i]] == 1).ToDictionary(i => (Corners[i], Corners[Beside(i, 1)]));
+        var ends = turn.Values.Where(i => _cornerCreases[i] > 0).ToDictionary(i => Corners[i], i => AtTheEndOfACrease(i, count[Corners[i]], turn));
         return [.. Points.Select((point, v) => count[v] == 0 || creased[v] > 2 ? point
             : creased[v] == 2 ? point + Divided(toCreased[v], 6)
+            : creased[v] == 1 ? ends[v]
             : point + Divided(toEdges[v] * 4 + toOpposite[v], (double)count[v] * (count[v] + 5)))];
     }
+
+    // One sharp edge ends here, so the smooth limit mask is not correct (ADR-0872). The point and its ring follow the rules of Refine.
+    // The ring is held as steps from the point, and it becomes at least a third smaller each time: after 100 times no bit is left.
+    private Vector3D AtTheEndOfACrease(int corner, int count, Dictionary<(int, int), int> turn)
+    {
+        var point = Points[Corners[corner]];
+        var (edges, faces, moved) = (new Vector3D[count], new Vector3D[count], default(Vector3D));
+        for (var i = 0; i < count; i++)
+        {
+            (edges[i], faces[i]) = (Points[Corners[Beside(corner, 1)]] - point, Points[Corners[corner ^ 2]] - point);
+            corner = turn[(Corners[corner], Corners[Beside(corner, 3)])];
+        }
+        for (var time = 0; time < 100; time++)
+        {
+            var sum = default(Vector3D);
+            for (var i = 0; i < count; i++)
+                sum += edges[i];
+            for (var i = 0; i < count; i++)
+                sum += faces[i] = Divided(edges[i] + edges[(i + 1) % count] + faces[i], 4);
+            var step = Divided(sum, (double)count * count);
+            moved += step;
+            for (var i = 0; i < count; i++)
+                edges[i] = (i == 0 ? Divided(edges[0], 2) : Divided(edges[i] + faces[i - 1] + faces[i], 4)) - step;
+            for (var i = 0; i < count; i++)
+                faces[i] -= step;
+        }
+        return point + moved;
+    }
+
+    private static int Beside(int corner, int steps) => (corner & ~3) | ((corner + steps) & 3);
 
     private (int[] Count, int[] Creased, Vector3D[] ToEdges, Vector3D[] ToCreased) AroundEachPoint()
     {

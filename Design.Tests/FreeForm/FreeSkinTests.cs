@@ -120,6 +120,32 @@ public sealed class FreeSkinTests
             }
     }
 
+    // The numbers come from a separate program (review of TASK-1730). Faces of 5, 4 and 3 corners, creases 255 and 2 at point 7,
+    // and one sharp edge that ends at the points 0 and 1.
+    [Fact]
+    public void A_cage_with_mixed_faces_and_creases_has_the_places_of_a_separate_program()
+    {
+        var points = new Vector3D[]
+        {
+            new(0, 0, 0), new(30, -4, 0), new(40, 20, 2), new(18, 36, 0), new(-8, 22, -3), new(2, 1, 25), new(28, 0, 22), new(37, 19, 27),
+            new(17, 33, 24), new(-6, 20, 20), new(15, 14, 48),
+        };
+        int[][] faces = [[4, 3, 2, 1, 0], [0, 1, 6, 5], [1, 2, 7, 6], [2, 3, 8, 7], [3, 4, 9, 8], [4, 0, 5, 9], [5, 6, 10], [6, 7, 10], [7, 8, 10], [8, 9, 10], [9, 5, 10]];
+        var levels = Levels(new Cage(points, faces, new Dictionary<(int, int), int> { [(0, 1)] = Cage.Sharp, [(2, 7)] = Cage.Sharp, [(7, 8)] = Cage.Sharp, [(7, 10)] = 2 }));
+        foreach (var (level, volume) in new[] { (1, 17128.455998993748), (2, 18989.642517295884), (4, 19631.615347234274) })
+        {
+            var places = FreeSkin.Places(levels, level);
+            Assert.Equal(volume, Volume(levels, level), 1e-8);
+            foreach (var (point, place) in new (int, Vector3D)[]
+                { (0, new(6.785, 4.583, 4.7655)), (7, new(36.291666666666664, 19.625, 25.833333333333332)), (8, new(16.548714759535656, 27.09867330016583, 23.153192371475953)) })
+                Assert.InRange((places[point] - place).Length(), 0, 1e-11);
+        }
+        // One sharp edge of a cube of 40 mm. With the smooth limit, the point 0 moved by 0.28 mm between the levels.
+        var cube = Levels(new Cage([.. Cube((_, _) => 0).Net.Points.Select(p => p * 40)], [.. Cube((_, _) => 0).Net.Corners.Chunk(4)], new Dictionary<(int, int), int> { [(0, 1)] = Cage.Sharp }));
+        Assert.InRange((FreeSkin.Places(cube, 2)[0] - FreeSkin.Places(cube, 5)[0]).Length(), 0, 1e-12);
+        Assert.InRange(Distance(cube, 2, 5), 0, FreeSkin.Factor(cube[0]) * FreeSkin.Deviation(cube, 2));
+    }
+
     [Fact]
     public void A_form_that_is_too_large_stops_at_the_last_level_and_says_its_estimate()
     {
@@ -140,6 +166,7 @@ public sealed class FreeSkinTests
         Assert.All(
             [
                 ([.. points[..6], new(double.NaN, 0, 0)], whole, none),
+                ([.. points[..6], new(-1.1e9, 0, 0)], whole, none),
                 (points, [], none),
                 (points, whole[..3], none),
                 (points, [.. whole[..3], [0, 2, 3]], none),

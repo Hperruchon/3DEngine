@@ -9,6 +9,9 @@ public sealed class Cage
     public const int Sharp = 255;
     public const int MostCorners = 12_500;
 
+    // The numbers of the calculation stay finite.
+    private const double Farthest = 1e9;
+
     /// <param name="creases">The value of an edge, by its two points with the smaller index first. An edge that is not here has 0.</param>
     public Cage(IReadOnlyList<Vector3D> points, IReadOnlyList<IReadOnlyList<int>> faces, IReadOnlyDictionary<(int, int), int> creases)
     {
@@ -26,8 +29,8 @@ public sealed class Cage
     /// <summary>Why these points, faces and creases are not a cage. Null when they are one.</summary>
     public static string? Fault(IReadOnlyList<Vector3D> points, IReadOnlyList<IReadOnlyList<int>> faces, IReadOnlyDictionary<(int, int), int> creases)
     {
-        if (points.Any(point => !(double.IsFinite(point.X) && double.IsFinite(point.Y) && double.IsFinite(point.Z))))
-            return "A point is not a number.";
+        if (points.Any(point => !(Math.Abs(point.X) <= Farthest && Math.Abs(point.Y) <= Farthest && Math.Abs(point.Z) <= Farthest)))
+            return $"A point is not a number, or it is more than {Farthest} mm from the origin.";
         if (faces.Count == 0 || faces.Sum(face => (long)face.Count) > MostCorners)
             return $"The cage has no face, or more than {MostCorners} face corners.";
         // At each point, the step around it: from the point before it on a face to the point after it.
