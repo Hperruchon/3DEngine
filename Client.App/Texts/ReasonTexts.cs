@@ -214,6 +214,12 @@ internal static class ReasonTexts
         Codes.NamedSizeCircle => "reason.namedsize-circle",
         Codes.NamedSizeLimit => "reason.namedsize-limit",
         Codes.NamedSizeCount => "reason.namedsize-count",
+        Codes.NamedSizeName => "reason.namedsize-name",
+        Codes.NamedSizeUsed => "reason.namedsize-used",
+        Codes.NamedSizeField => "reason.namedsize-field",
+        Codes.NamedSizeLinked => "reason.namedsize-linked",
+        Codes.NamedSizeNotFound => "reason.namedsize-not-found",
+        Codes.NamedSizeNotFollowed => "reason.namedsize-not-followed",
         _ => null,
     };
 }

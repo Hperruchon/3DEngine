@@ -45,7 +45,7 @@ names. Do not read all of them.
 | [0029](0029-selection-and-hide-gestures.md) | The selection, the hide gestures and the frame of the camera in the desktop | Amended | Rendering, clients | 0025, 0026, 0027 | 0034, 0053, 0075, 0109, 0124, 0309 |
 | [0030](0030-document-file-in-the-desktop.md) | The document file in the desktop and for an agent | Amended | Persistence, deployment | — | 0061, 0071, 0080, 0090, 0102, 0294 |
 | [0031](0031-undo-and-redo.md) | Undo and redo as commands of the log | Amended | Contracts, runtime | 0006, 0021 | 0032, 0033, 0037, 0045, 0051, 0071, 0080, 0188 |
-| [0032](0032-numeric-pad-and-evaluator.md) | The numeric pad, the expression evaluator and the keys of undo and redo | Amended | Clients, rendering | 0026, 0031 | 0034, 0076, 0098 |
+| [0032](0032-numeric-pad-and-evaluator.md) | The numeric pad, the expression evaluator and the keys of undo and redo | Amended | Clients, rendering | 0026, 0031 | 0034, 0076, 0098, 0878 |
 | [0033](0033-sketch-model.md) | The sketch model in the engine | Amended | Contracts, sketch | 0012, 0021, 0031 | 0035, 0045, 0051, 0052, 0297 |
 | [0034](0034-sketch-tools.md) | The sketch tools of the desktop | Amended | Clients, sketch | 0026, 0029, 0032 | 0041, 0053, 0085, 0096 |
 | [0035](0035-sketch-solver.md) | The constraint solver of a sketch | Amended | Sketch, determinism | 0033 | 0052, 0156 |
@@ -386,6 +386,7 @@ names. Do not read all of them.
 | [0873](0873-the-sheets-of-screws-and-tools.md) | The library has the sheets of the screws, nuts, washers, inserts and hexagon keys | Accepted | Contracts, calculation | 0604 | — |
 | [0876](0876-the-hardware-as-data-of-the-project.md) | A piece of hardware is a record of the project, with its sheet, its size and its place | Accepted | Contracts, assembly | 0197 | — |
 | [0872](0872-the-limit-where-one-sharp-edge-ends.md) | The limit place of a point where one sharp edge ends is calculated on its ring | Accepted | Geometry, free form | — | — |
+| [0878](0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md) | A named size is a wish, and the step holds the number | Accepted | Clients, rendering | 0032 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

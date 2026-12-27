@@ -11,6 +11,7 @@ using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
+using Design.Contracts.Sizes;
 using Design.Contracts.Strength;
 using Design.Contracts.View;
 using Design.Contracts.Wiring;
@@ -99,6 +100,8 @@ internal static class OldProjectContent
             Floor = document.Records<FloorRecord>().SingleOrDefault(),
             MotionConditions = document.Records<MotionConditionsRecord>().SingleOrDefault(),
             MotionTrials = document.Records<MotionTrialRecord>().OrderBy(trial => trial.Id).ToList(),
+            NamedSizes = document.Records<NamedSizeRecord>().OrderBy(size => size.Id).ToList(),
+            SizeLinks = document.Records<SizeLinkRecord>().OrderBy(link => link.Id).ToList(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),

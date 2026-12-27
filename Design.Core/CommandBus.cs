@@ -239,6 +239,10 @@ public sealed class CommandBus
                 DiagnosticCodes.CommandFieldMissing,
                 $"The command '{command.Name}' has no value for its required field '{missing}'."), stopwatch);
 
+        // ADR-0878 item 3 (row B17.4, TASK-1739): a number that a formula gives has no other source. An entry of a log is not tested.
+        if (handler is Persistence.ICommandEncoder encoder && Sizes.SizeTable.Linked(command, encoder, _document) is { } linked)
+            return Reject(command, linked, stopwatch);
+
         // 2. Optimistic version check
         if (command.ExpectedDocumentVersion is { } expected && expected != _document.Version)
         {
@@ -289,7 +293,7 @@ public sealed class CommandBus
             if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
                 return refused;
 
-            edits = Follow.WithMechanics(Follow.WithWirePaths(command, Follow.WithContactShapes(command, Follow.WithMakings(command, StepFollow.WithFaults(StepFollow.WithOrigins(edits))))));
+            edits = Follow.WithSizeLinks(command, Follow.WithMechanics(Follow.WithWirePaths(command, Follow.WithContactShapes(command, Follow.WithMakings(command, StepFollow.WithFaults(StepFollow.WithOrigins(edits)))))));
             Follow.Remember(command, edits);
             kept = true;
             var (result, events) = Commit(command, [edits], reversal: false, handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);

@@ -13,6 +13,7 @@ using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Requirements;
 using Design.Contracts.Sketch;
+using Design.Contracts.Sizes;
 using Design.Contracts.Strength;
 using Design.Contracts.View;
 using Design.Contracts.Wiring;
@@ -66,6 +67,7 @@ public sealed class OldProjectTests : IDisposable
         [typeof(ScrewRecord)] = "Screws", [typeof(HardwareRecord)] = "Hardware", [typeof(FitRecord)] = "Fits", [typeof(DataSheetRecord)] = "DataSheets", [typeof(MakingRecord)] = "Makings",
         [typeof(MotorRecord)] = "Motors", [typeof(SpringRecord)] = "Springs", [typeof(TransmissionRecord)] = "Transmissions",
         [typeof(MotionRecord)] = "Motions", [typeof(FloorRecord)] = "Floor", [typeof(MotionConditionsRecord)] = "MotionConditions",
+        [typeof(NamedSizeRecord)] = "NamedSizes", [typeof(SizeLinkRecord)] = "SizeLinks",
         [typeof(MotionTrialRecord)] = "MotionTrials", [typeof(ContactShapeRecord)] = "ContactShapes",
         [typeof(ComponentRecord)] = "Components", [typeof(ConnectionRecord)] = "Connections", [typeof(PinOrderRecord)] = "PinOrders",
         [typeof(ElectricConditionsRecord)] = "ElectricConditions", [typeof(StrengthCheckRecord)] = "StrengthChecks", [typeof(WirePathRecord)] = "WirePaths",

@@ -456,6 +456,14 @@ public static class DiagnosticCodes
     public const string NamedSizeLimit = Design.Values.SizeFormula.OverLimit;
     public const string NamedSizeCount = Design.Values.SizeFormula.NotWhole;
 
+    // ADR-0878 (row B17.4, TASK-1739): the named sizes and the formulas of the steps.
+    public const string NamedSizeName = "E-NAMEDSIZE-NAME";
+    public const string NamedSizeUsed = "E-NAMEDSIZE-USED";
+    public const string NamedSizeField = "E-NAMEDSIZE-FIELD";
+    public const string NamedSizeLinked = "E-NAMEDSIZE-LINKED";
+    public const string NamedSizeNotFound = "E-NAMEDSIZE-NOT-FOUND";
+    public const string NamedSizeNotFollowed = "W-NAMEDSIZE-NOT-FOLLOWED";
+
     // ADR-0315 (row B5.12, TASK-0693): the refusals of a tongue and of its groove.
     public const string TongueInvalid = "E-TONGUE-INVALID";
     public const string TongueNoRoom = "E-TONGUE-NO-ROOM";

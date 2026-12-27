@@ -261,6 +261,17 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.CheckPairInvalid,      "Error",   "CHECK"), // phase K11, TASK-0436
         new(DiagnosticCodes.CheckWorkLimit,        "Error",   "CHECK"), // phase P0.174, TASK-0438
         new(DiagnosticCodes.CheckLimitInvalid,     "Error",   "CHECK"), // ADR-0252 item 2, phase K30b, TASK-0568
+        new(DiagnosticCodes.NamedSizeFormula, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeUnit, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeCircle, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeLimit, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeCount, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeName, "Error", "NAMEDSIZE"), // ADR-0878, TASK-1739
+        new(DiagnosticCodes.NamedSizeUsed, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeField, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeLinked, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeNotFound, "Error", "NAMEDSIZE"),
+        new(DiagnosticCodes.NamedSizeNotFollowed, "Warning", "NAMEDSIZE"),
     };
 
     public static IResult Handle() => Results.Json(Codes, ApiJson.Options);

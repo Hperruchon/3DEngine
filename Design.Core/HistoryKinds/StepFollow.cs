@@ -72,6 +72,10 @@ internal sealed class StepFollow(Document document, RecordKinds kinds, IGeometry
     public IReadOnlyList<RecordEdit> WithWirePaths(Command command, IReadOnlyList<RecordEdit> edits)
         => WirePathFollow.With(document, kinds, command, edits);
 
+    // ADR-0878 item 8 (row B17.4, TASK-1739): the formulas of a step that goes.
+    public IReadOnlyList<RecordEdit> WithSizeLinks(Command command, IReadOnlyList<RecordEdit> edits)
+        => SizeLinkFollow.With(document, kinds, command, edits);
+
     // ADR-0807 item 4 (row S3.2, TASK-1626): what the step does to the motors, the springs and the transmissions of its joints.
     public IReadOnlyList<RecordEdit> WithMechanics(IReadOnlyList<RecordEdit> edits) => MechanicsFollow.With(document, kinds, edits);
 

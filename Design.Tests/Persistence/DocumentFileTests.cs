@@ -136,6 +136,10 @@ public sealed class DocumentFileTests : IDisposable
         ["SetMotion"] = new SetMotionCommand { MotionId = Guid.NewGuid(), MotionName = "Marche", Orders = "[]", HeldBodyIds = "a,b", WeightX = 1, WeightY = 0, WeightZ = 0 },
         ["SetMotionConditions"] = new SetMotionConditionsCommand { Gravity = 1.62, FrictionLow = 0.5, FrictionHigh = 2, AcceptedDelay = 0.2 },
         ["AddMotionTrial"] = new AddMotionTrialCommand { TrialName = "T", MotionId = Guid.NewGuid(), ResultKey = "k" },
+        ["AddNamedSize"] = new AddNamedSizeCommand { SizeName = "paroi", Kind = "length", Formula = "3,20" },
+        ["SetNamedSize"] = new SetNamedSizeCommand { NamedSizeId = Guid.NewGuid(), SizeName = "p", Formula = "{q} / 3" },
+        ["RemoveNamedSize"] = new RemoveNamedSizeCommand { NamedSizeId = Guid.NewGuid(), Users = "keep" },
+        ["SetSizeFormula"] = new SetSizeFormulaCommand { TargetId = Guid.NewGuid(), Field = "distance", Formula = "{p}" },
         ["RemoveMotionTrial"] = new RemoveMotionTrialCommand { TrialId = Guid.NewGuid() },
         ["RemoveMotion"] = new RemoveMotionCommand { MotionId = Guid.NewGuid() },
         ["SetFloor"] = new SetFloorCommand { Height = -0.1 - 0.2, NormalX = 0.5, NormalY = 0, NormalZ = 1, Surface = "steel" }, // ADR-0810, TASK-1632

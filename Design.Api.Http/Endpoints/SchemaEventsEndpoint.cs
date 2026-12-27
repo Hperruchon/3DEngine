@@ -298,6 +298,11 @@ internal static class SchemaEventsEndpoint
         new("motion-conditions.removed", Fields(("conditionsId", "guid"))), // ADR-0854 item 1, TASK-1700
         new("motion-trial.created", Fields(("trialId", "guid"), ("name", "string"), ("motionId", "guid"), ("resultKey", "string"))), // ADR-0854 item 3, TASK-1700
         new("motion-trial.removed", Fields(("trialId", "guid"))), // ADR-0854 item 3, TASK-1700
+        new("named-size.created", Fields(("namedSizeId", "guid"), ("name", "string"), ("formula", "string"), ("kind", "string"))), // ADR-0878 item 1, TASK-1739
+        new("named-size.changed", Fields(("namedSizeId", "guid"), ("name", "string"), ("formula", "string"), ("kind", "string"))), // ADR-0878 item 1, TASK-1739
+        new("named-size.removed", Fields(("namedSizeId", "guid"))), // ADR-0878 item 1, TASK-1739
+        new("size-link.changed", Fields(("linkId", "guid"), ("targetId", "guid"), ("field", "string"), ("formula", "string"))), // ADR-0878 item 1, TASK-1739
+        new("size-link.removed", Fields(("linkId", "guid"))), // ADR-0878 item 1, TASK-1739
         new("floor.changed", Fields(("floorId", "guid"), ("height", "number"), ("normalX", "number"), ("normalY", "number"), ("normalZ", "number"), ("surface", "string"))), // ADR-0810 item 1, TASK-1632
         new("floor.removed", Fields(("floorId", "guid"))), // ADR-0810 item 1, TASK-1632
         new("contact-shape.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid"), ("kind", "string")), StringComparer.Ordinal)
