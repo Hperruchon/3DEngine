@@ -118,7 +118,7 @@ public sealed class MakingPageTests
     {
         Open(screen);
         screen.Press(MakingPage.LineItem(part));
-        screen.Frames(2);
+        Settle(screen);
     }
 
     private static void Choose(StartScreen screen, Guid part, string item, string key)

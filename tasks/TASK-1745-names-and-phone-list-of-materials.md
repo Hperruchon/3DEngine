@@ -13,6 +13,7 @@ writes:
   modify:
     - Client.App/**
     - Client.App.Tests/MaterialsToolTests.cs
+    - Client.App.Tests/MakingPageTests.cs
     - docs/CURRENT-STATE.md
     - docs/fr/choix-faits-sans-toi.md
   forbid:
@@ -38,6 +39,8 @@ The page « Matières » showed names that mix French and English. A phone showe
 
 - 2026-12-27 · The names are texts of the window, so no sheet changes: a project holds a copy of each sheet that it uses.
 - 2026-12-27 · The list takes the whole height on a phone. The sheet of a material and the compare page keep the low height.
+
+- GitHub (Windows, 2026-12-27): `The_Lip_That_Hangs_Is_Slanted_From_Its_Card` pressed a choice before the page had its processes. The test now waits for the page after each line that it opens.
 
 ## Outcome
 
