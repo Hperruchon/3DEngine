@@ -1,7 +1,7 @@
 ---
 id: 1752
 title: One test opens each screen of the window, and Back closes the camera card and the colour card
-status: Active
+status: Done
 phase: P0.558
 opened: 2026-12-27
 depends-on: []
@@ -11,6 +11,9 @@ writes:
     - tasks/TASK-1752-one-test-for-each-screen.md
     - Client.App.Tests/EachScreenTests.cs
   modify:
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
     - Client.App.Tests/OldProjectWindowTests.cs
     - Client.App.Tests/ResponsiveLayoutTests.cs
     - Client.App.Tests/StartScreen.cs
@@ -49,7 +52,7 @@ The owner asked for this on 2026-12-27. A new tool, page or card gets the common
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.899
 
 ## Method
 
