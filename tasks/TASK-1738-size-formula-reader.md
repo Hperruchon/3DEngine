@@ -1,7 +1,7 @@
 ---
 id: 1738
 title: The reader of the formulas of the named sizes
-status: Active
+status: Done
 phase: B17.18
 opened: 2026-12-27
 depends-on: [1732]
@@ -42,4 +42,4 @@ Read a formula, with exact fractions, names, units and limits. Out of scope: the
 Self-review: the diff has only the files of the row. The limits, a lone surrogate, 64 parentheses and an empty text have a case.
 - Two planted faults failed the test: the French comma read as a separator, and a sum that ignores the units. `UnusedGateTests` asks for no line: it counts a call `Read` that it cannot bind as a use. A line would fail the gate. B17.4 is the user.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.872

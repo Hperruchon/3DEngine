@@ -335,3 +335,13 @@ Correction: the volume of TURN-24 is 4806.636760. The sheet had 4806.636759.
 Correction: the constant of the gap of a turned shape was 0.0012045 in the sheet. It is 0.0012258, the value for the widest permitted step. With the old one TURN-23 could answer "bon" by error.
 Open: the sheet gives no code for SKT-16 (a curve that crosses a line) and for SIZE-5 (7/2 in a count).
 Limit: no test reads the files yet. The rows B17.1 to B17.19 read them. The registry already had the areas and the prefixes.
+
+## v0.871 — The formulas of the named sizes are read with exact fractions (B17.18, TASK-1738)
+
+`SizeFormula.Read` in `Design.Values` reads names, units, `min` and `max`. A fault has a code and a position. A bad text throws nothing.
+The number pad keeps `Expression`: it calculates in doubles, with `sqrt` and `pi`, on the render side, and it has no names and no units.
+The new code `E-NAMEDSIZE-COUNT` refuses a value that is not whole in a field that counts, for example 7/2.
+Limits: 64 characters (an id counts as one), 200 sizes in one formula, 512 bits. No command and no window use the reader before B17.4.
+B17.4 also compares the names (capitals, Form C) and holds the 200 sizes of a project.
+Proofs: SIZE-3 to SIZE-6 and the bits and characters of SIZE-15, 2000 random sums against decimal numbers, two planted faults.
+Open: `UnusedGateTests` does not see that only a test calls `SizeFormula.Read`, thus it does not remind B17.4.
