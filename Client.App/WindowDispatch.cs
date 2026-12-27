@@ -469,6 +469,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case AddMaterialAction material:
                     AddMaterial(material);
                     break;
+                case NamedSizeAction size:
+                    SendNamedSize(size.Work);
+                    break;
                 case OpenBalanceAction:
                     if (!_ui.Pieces.FloorTool.Open)
                         _ui.Pieces.FloorTool.Toggle();
@@ -1097,6 +1100,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         }
 
         _ui.Pieces.NumberPad.End(rejection);
+        // The number has a formula: the page says which size it follows, and offers to change it or to detach the number.
+        if (rejection?.Contains(Design.Core.DiagnosticCodes.NamedSizeLinked, StringComparison.Ordinal) == true)
+        {
+            _ui.Pieces.NumberPad.Close();
+            _ui.Pieces.OpenSizes(true);
+        }
+
         _steps.Forget();
     }
 

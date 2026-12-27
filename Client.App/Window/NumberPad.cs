@@ -29,6 +29,7 @@ internal sealed class NumberPad(WindowTexts texts)
     }
 
     internal const string SheetKey = "Put on sheet";
+    internal const string FormulaKey = "Pad formula";
     private const string Name = "Pad", DeleteKey = "Delete", ClearKey = "Clear", NextKey = "Next", ApplyKey = "Apply", CancelKey = "Cancel";
     private const float WideWidth = 620f, KeyMargin = 2f, LeastScale = 0.66f;
 
@@ -72,6 +73,9 @@ internal sealed class NumberPad(WindowTexts texts)
 
     // One pad at a time: what closes when this pad opens.
     public Action Opened { get; set; } = () => { };
+
+    // Shows the numbers of the part, where one takes a formula (B17.15).
+    public Action Formula { get; set; } = () => { };
 
     // True when the open pad changes a value of the selected body, which can go on a sheet.
     public bool OfBody => Pad is not null && _scope == Scope.Body;
@@ -300,7 +304,7 @@ internal sealed class NumberPad(WindowTexts texts)
         if (!_compact)
             ImGui.TextUnformatted(pad.Title);
         var fields = pad.Fields;
-        var columns = fields.Count + (frame.OnSheet is null ? 0 : 1);
+        var columns = fields.Count + (frame.OnSheet is null ? 0 : 1) + (OfBody ? 1 : 0);
         var width = _compact ? MathF.Floor((ImGui.GetContentRegionAvail().X - ((columns - 1) * ImGui.GetStyle().ItemSpacing.X)) / columns) : 0f;
         for (var index = 0; index < fields.Count; index++)
         {
@@ -309,6 +313,19 @@ internal sealed class NumberPad(WindowTexts texts)
             if (ImGui.Selectable($"{fields[index].Name} = {fields[index].Text}  {pad.Unit}##field{index}", pad.Active == index, ImGuiSelectableFlags.None, new Vector2(width, frame.Least)))
                 pad.Select(index);
             Mark(items, fields[index].Name);
+        }
+
+        if (OfBody)
+        {
+            if (_compact)
+                ImGui.SameLine();
+            var pressed = ImGui.Button(texts.Get("sizes.formula"), new Vector2(_compact ? width : ImGui.GetContentRegionAvail().X, frame.Least));
+            Mark(items, FormulaKey);
+            if (pressed)
+            {
+                Close();
+                Formula();
+            }
         }
 
         if (frame is not { OnSheet: { } sheetValue, Flat: { } flat })
@@ -341,13 +358,13 @@ internal sealed class NumberPad(WindowTexts texts)
     }
 
     // The height of the pad with a number of lines of keys.
-    private static float Need(NumericPad pad, PadFrame frame, int lines, float width, bool compact)
+    private float Need(NumericPad pad, PadFrame frame, int lines, float width, bool compact)
     {
         var style = ImGui.GetStyle();
         var (gap, row) = (style.ItemSpacing.Y, frame.Least + style.ItemSpacing.Y);
         var text = ImGui.GetTextLineHeight() + gap;
         return (2f * style.WindowPadding.Y) + (compact ? row : text + (pad.Fields.Count * row)) + text
             + (pad.Message is null ? 0f : ImGui.CalcTextSize(pad.Message, false, width - (2f * style.WindowPadding.X)).Y + gap)
-            + (compact || frame.OnSheet is null ? 0f : row) + 1f + gap + (lines * row) - gap;
+            + (compact || frame.OnSheet is null ? 0f : row) + (compact || !OfBody ? 0f : row) + 1f + gap + (lines * row) - gap;
     }
 }

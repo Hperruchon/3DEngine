@@ -78,7 +78,7 @@ internal sealed class StartScreen : IDisposable
             {
                 version = document.Version;
                 var numbers = LogOrder.PartNumbers(document);
-                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible, null, body.Origin, numbers.GetValueOrDefault(body.Origin?.Id ?? body.Handle.Id)), body.Placement ?? BodyPlacement.Identity)).ToList();
+                return document.Bodies.Select(body => (new LiveBody(body.Handle.Id, body.Kind, body.Name, body.Visible, body.Fault, body.Origin, numbers.GetValueOrDefault(body.Origin?.Id ?? body.Handle.Id)), body.Placement ?? BodyPlacement.Identity)).ToList();
             }).GetAwaiter().GetResult();
             if (version == _version)
                 return;
@@ -393,6 +393,7 @@ internal sealed class StartScreen : IDisposable
         // Row S7.13: the floor and « Équilibre ».
         _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
         _dispatch.ShowMaterials(Steps.LogCount ?? 0);
+        _dispatch.ShowNamedSizes(Steps.LogCount ?? 0);
         // Row S3.8: the motion and its play bar.
         Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false, Width, Height);
         Ui.ShowStatus(new SessionStatus(Steps.LogCount, true));
@@ -518,7 +519,7 @@ internal sealed class StartScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Ma", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Balance ", StringComparison.Ordinal) || item.StartsWith("Order ", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
+        var least = !_phone && (BarHand.Holds(item) || item == StartSheet.BackItem) ? 30f : !_phone && (item.StartsWith("Pr", StringComparison.Ordinal) || item.StartsWith("Ma", StringComparison.Ordinal) || item.StartsWith("Drive ", StringComparison.Ordinal) || item.StartsWith("Balance ", StringComparison.Ordinal) || item.StartsWith("Order ", StringComparison.Ordinal) || item.StartsWith("Size", StringComparison.Ordinal) || item.StartsWith("Wiring", StringComparison.Ordinal)) ? Theme.Pointer - 1 : _phone ? 47.5f : Ui.LeastControlHeight - 1;
         Assert.True(box.Y >= 0 && box.W <= Height && box.X >= 0 && box.Z <= Width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Tap(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }

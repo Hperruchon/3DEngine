@@ -191,7 +191,7 @@ internal sealed unsafe class LibraryContext : IDisposable
 
     // ADR-0800 item 6: the characters of the atlas, as pairs of a first and a last character: Latin-1, then œ and Œ, the curved
     // quotes and the three dots. Dear ImGui takes Latin-1 only when a font gives no range. A zero ends the list.
-    private static readonly ushort[] Characters = [0x0020, 0x00FF, 0x0152, 0x0153, 0x2018, 0x201D, 0x2026, 0x2026, 0];
+    private static readonly ushort[] Characters = [0x0020, 0x00FF, 0x0152, 0x0153, 0x0192, 0x0192, 0x2018, 0x201D, 0x2026, 0x2026, 0x2192, 0x2192, 0];
 
     public void Dispose()
     {

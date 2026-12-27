@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 110 of the 153 commands and 51 of the 74 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 43 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 114 of the 153 commands and 53 of the 75 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -42,7 +42,6 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid:
   `RemoveFastening`, `SetHole`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
-- named sizes: `AddNamedSize`, `SetNamedSize`, `RemoveNamedSize`, `SetSizeFormula`;
 - `NoOp`, which changes nothing and is for the tests.
 
 These rows of `docs/design/order.md` give them a place:
@@ -50,8 +49,7 @@ These rows of `docs/design/order.md` give them a place:
 - B6.6: `MirrorBody`, `SetMirror`;
 - B9.6: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`;
 - S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- B11.18: the screws, the hardware, the fixings and `SetHole`;
-- B17.15: the four commands of the named sizes.
+- B11.18: the screws, the hardware, the fixings and `SetHole`.
 
 A fixing compares only the diameters of its holes, and says if a hole must go through (ADR-0881). It does not judge if the holes are in line, the length of thread,
 the free length, the offset, the side of a washer or the strength: `GetFastenings` names these six as not judged. It holds a screw in the plastic or a screw with one nut, and no insert.

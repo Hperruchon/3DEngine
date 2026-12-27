@@ -658,6 +658,9 @@ internal sealed record OpenBalanceAction : WindowAction;
 // P0.548: a material of the person, as the text of its data sheet.
 internal sealed record AddMaterialAction(string Text) : WindowAction;
 
+// B17.15: a change of the named sizes. The page saw a copy with the change first, when a part can change.
+internal sealed record NamedSizeAction(NamedSizes.Work Work) : WindowAction;
+
 // Row S7.13: one step of the person on the floor, or on a part that touches it.
 internal abstract record FloorAction : WindowAction;
 
