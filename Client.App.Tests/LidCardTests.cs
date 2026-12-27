@@ -24,10 +24,10 @@ public sealed class LidCardTests
 
         // The card opens on the slide, whole on the display, and nothing is in the document before « Créer ».
         AssertCard(screen);
-        Assert.Equal(["Glissière", "Emboîté", "Charnière", "Longueur\n104,8 mm", "Largeur\n62,87 mm", "Épaisseur\n2,4 mm", "Hauteur du rebord\n2,4 mm", "Rainure, de chaque côté\n1,6 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
+        Assert.Equal(["Glissière", "Emboîté", "Clip", "Charnière", "Longueur\n104,8 mm", "Largeur\n62,87 mm", "Épaisseur\n2,4 mm", "Hauteur du rebord\n2,4 mm", "Rainure, de chaque côté\n1,6 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
         Tap(screen, "Tenu par un cran");
         Tap(screen, "Charnière");
-        Assert.Equal(["Glissière", "Emboîté", "Charnière", "Longueur", "Largeur", "Épaisseur", "S'ouvre jusqu'à", "Créer"], Labels(screen).Select(label => label.Split('\n')[0].Replace('’', '\'')));
+        Assert.Equal(["Glissière", "Emboîté", "Clip", "Charnière", "Longueur", "Largeur", "Épaisseur", "S'ouvre jusqu'à", "Créer"], Labels(screen).Select(label => label.Split('\n')[0].Replace('’', '\'')));
         AssertCard(screen);
         Tap(screen, "Glissière");
         Tap(screen, "Libre");

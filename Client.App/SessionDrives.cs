@@ -96,7 +96,7 @@ internal sealed class SessionDrives
         {
             case UseMotorAction use:
                 var before = known.Motors.FirstOrDefault(motor => motor.Motor.JointId == use.Joint)?.Motor;
-                if ((use.Sheet ?? (use.Typed is { } typed ? NewSheet(Typed(typed, use.Origin)) : known.Library.FirstOrDefault(sheet => sheet.Family == DataSheetRecord.Component && sheet.Key == use.Key) is { } library
+                if ((use.Sheet ?? (use.Typed is { } typed ? NewSheet(Typed(typed, use.Origin, use.Model)) : known.Library.FirstOrDefault(sheet => sheet.Family == DataSheetRecord.Component && sheet.Key == use.Key) is { } library
                     ? NewSheet(library.Text) : null)) is not { } chosen)
                     break;
                 // The sheet of the old motor stays in the project with its numbers.
@@ -138,7 +138,7 @@ internal sealed class SessionDrives
             case SetDriveValueAction set:
                 commands.Add(new SetDataValueCommand
                 {
-                    CommandId = Guid.NewGuid(), GroupId = group, SheetId = set.Sheet, Key = set.Key, Value = Text(set.Value!.Value), Unit = set.Unit, Condition = set.Condition, State = set.Origin,
+                    CommandId = Guid.NewGuid(), GroupId = group, SheetId = set.Sheet, Key = set.Key, Value = Text(set.Value!.Value), Low = Side(set.Value.Value, -set.Spread), High = Side(set.Value.Value, set.Spread), Unit = set.Unit, Condition = set.Condition, State = set.Origin,
                     Source = Source(set.Origin), Date = Today(),
                 });
                 break;
@@ -164,29 +164,42 @@ internal sealed class SessionDrives
         }
     }
 
-    // The four numbers of a voltage have its condition, so the calculation knows that they go together. A number that the person did not type is not there.
-    private static string Typed(IReadOnlyDictionary<string, double> typed, string origin)
+    // The four numbers of a voltage have its condition, so the calculation knows that they go together. A number that the person did not type is not there,
+    // and with no spread between two motors of the series a value has no sides.
+    private static string Typed(IReadOnlyDictionary<string, double> typed, string origin, string? model)
     {
         var volts = typed["volts"];
+        double? spread = typed.TryGetValue(DriveWords.Spread, out var percent) ? percent : null;
         return NewText(DataSheetRecord.Component, "motor", WindowTexts.Say("drive.typed-motor", DriveWords.Number(volts)),
         [
-            Value("voltsLow", volts, "V", null, origin), Value("voltsHigh", volts, "V", null, origin),
-            .. DriveWords.MotorValues.Where(line => typed.ContainsKey(line.Key)).Select(line => Value(line.Key, typed[line.Key], line.Unit, $"{Text(volts)} V", origin)),
-        ]);
+            Value("voltsLow", volts, "V", null, origin, 0), Value("voltsHigh", volts, "V", null, origin, 0),
+            .. DriveWords.MotorValues.Concat(DriveWords.RareMotorValues).Where(line => typed.ContainsKey(line.Key))
+                .Select(line => Value(line.Key, typed[line.Key], line.Unit, $"{Text(volts)} V", origin, spread)),
+        ], string.IsNullOrWhiteSpace(model) ? null : model.Trim());
     }
 
-    private static string NewText(string family, string kind, string name, JsonObject[] values) => new JsonObject
+    private static string NewText(string family, string kind, string name, JsonObject[] values, string? model = null)
     {
-        ["format"] = 1, ["family"] = family, ["kind"] = kind, ["key"] = $"typed-{Guid.NewGuid():n}", ["version"] = 1, ["name"] = name, ["values"] = new JsonArray([.. values]),
-    }.ToJsonString();
+        var sheet = new JsonObject
+        {
+            ["format"] = 1, ["family"] = family, ["kind"] = kind, ["key"] = $"typed-{Guid.NewGuid():n}", ["version"] = 1, ["name"] = name, ["values"] = new JsonArray([.. values]),
+        };
+        if (model is not null)
+            sheet["reference"] = model;
+        return sheet.ToJsonString();
+    }
 
-    private static JsonObject Value(string key, double number, string unit, string? condition, string origin)
+    private static JsonObject Value(string key, double number, string unit, string? condition, string origin, double? spread = null)
     {
         var value = new JsonObject { ["key"] = key, ["value"] = Text(number), ["unit"] = unit, ["state"] = origin, ["source"] = Source(origin), ["date"] = Today() };
         if (condition is not null)
             value["condition"] = condition;
+        if (spread is not null)
+            (value["low"], value["high"]) = (Side(number, -spread), Side(number, spread));
         return value;
     }
+
+    private static string? Side(double number, double? percent) => percent is { } part ? Text(number * (1 + (part / 100))) : null;
 
     private static string Source(string origin) => WindowTexts.Say(origin switch { "sheet" => "drive.source.sheet", "measured" => "drive.source.measured", _ => "drive.source.supposed" });
 

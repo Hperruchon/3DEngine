@@ -21,6 +21,9 @@ internal sealed record CatchReading(
     StrengthCheckRecord Check, CatchBody? Lid, CatchBody? Box, BodyDirection? WayOut, bool HasOtherJoint, CatchMatter Matter, LowHigh Friction, bool IsFrictionFromLibrary,
     IReadOnlyList<FitRecord> Fits, IReadOnlyList<string> Holders, bool HasContact)
 {
+    // The clips of the lid, or null for a lid with no clip (ADR-0864).
+    public LidClipReading? Clip { get; init; }
+
     // The number of the method of the calculation: another number makes each kept result out of date.
     private const int Method = 2;
 
@@ -34,10 +37,11 @@ internal sealed record CatchReading(
         var joints = document.Joints.Where(joint => joint.ParentBodyId == lid.Handle.Id || joint.ChildBodyId == lid.Handle.Id).ToList();
         var slider = joints.Where(joint => joint.Kind == JointRecord.Slider && ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId)).ToList();
         List<FitRecord> fits = [.. FitResults.All(document).OrderBy(fit => fit.Id)];
-        return new(check, CatchBody.Of(document, lid), CatchBody.Of(document, box), WayOutOf(document, lid, box, slider), joints.Count > slider.Count || slider.Count > 1,
+        var clip = LidClipReading.Of(document, lid, box);
+        return new(check, CatchBody.Of(document, lid), CatchBody.Of(document, box), clip?.Up ?? WayOutOf(document, lid, box, slider), joints.Count > slider.Count || slider.Count > 1,
             CatchMatter.Of(document, lid), friction, isFromLibrary,
             fits, [.. fits.SelectMany(fit => new[] { fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB }).Select(face => face is null ? "" : HoldersOf(document, face))],
-            ContactResults.Of(document, GroupResults.Identity(lid), GroupResults.Identity(box)) is not null);
+            ContactResults.Of(document, GroupResults.Identity(lid), GroupResults.Identity(box)) is not null) { Clip = clip };
     }
 
     private static string HoldersOf(Document document, DatumReference face)
@@ -97,6 +101,18 @@ internal sealed record CatchReading(
         });
         List(Holders, key.Add);
         Flag(HasContact);
+        // Last, and only for a clip, so that the kept result of another catch keeps its key.
+        if (Clip is { } clip)
+        {
+            Text(clip.Fault);
+            key.Add(clip.Gap);
+            key.Add(clip.OpeningLength);
+            Direction(clip.Up);
+            Direction(clip.Side);
+            foreach (var size in (double[])[clip.Sizes.Plate, clip.Sizes.Thick, clip.Sizes.High, clip.Sizes.Wide, clip.Sizes.Bar, clip.Sizes.Window, clip.Sizes.Bump])
+                key.Add(size);
+        }
+
         return key;
 
         void Add(Guid id) => key.Add(id.ToString("N"));

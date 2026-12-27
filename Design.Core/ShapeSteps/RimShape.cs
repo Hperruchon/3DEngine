@@ -26,13 +26,19 @@ internal sealed class RimShape : ILidPair
     private readonly KernelProjection.Placement _placed;
     private readonly (Guid Block, Guid Room) _owners;
 
+    // Row B5.10: the two clips of the kind "clip", or null.
+    public LidClip? Clip { get; private init; }
+
+    // From the frame of the box before its moves to the frame of the body.
+    public KernelProjection.Placement Placed => _placed;
+
     private RimShape(
         Func<List<(KernelSolid Solid, bool Adds)>> box, Func<List<(KernelSolid Solid, bool Adds)>> lid, KernelProjection.Placement placed, (Guid Block, Guid Room) owners)
         => (_box, _lid, _placed, _owners) = (new(box), new(lid), placed, owners);
 
     public IEnumerable<(string Element, SideCurve Curve)> BoxCurves => [];
 
-    public IEnumerable<(string Element, SideCurve Curve)> LidCurves => [];
+    public IEnumerable<(string Element, SideCurve Curve)> LidCurves => Clip?.Rounds() ?? [];
 
     public static (RimShape? Shape, string? Code, string? Message) Of(CutForLidCommand cut, FeatureGraph graph)
     {
@@ -46,14 +52,15 @@ internal sealed class RimShape : ILidPair
             return Invalid($"The lid closes the one open face of the body, and '{cut.OpenFace}' is not that face: the open faces are '{hollow.Hollow.OpenFaces}'.");
         if (cut.GapFunction != FitRecord.DropIn)
             return Invalid($"The function '{cut.GapFunction}' is not the gap of a lid that is put on; the function is '{FitRecord.DropIn}'.");
-        // Item 5: the catch is only a word of this cut until row B5.10 makes it, so it has no size.
-        if (cut.Catch is not (null or CutForLidCommand.NoCatch or CutForLidCommand.Arms))
+        // The catch of a rim is only a word of the cut, with no size (ADR-0318, item 5). The clips are a kind of their own (ADR-0864).
+        var clips = cut.Kind == CutForLidCommand.Clip;
+        if (cut.Catch is not (null or CutForLidCommand.NoCatch) && (clips || cut.Catch != CutForLidCommand.Arms))
             return Invalid($"The catch '{cut.Catch}' is not made for a lid of the kind '{cut.Kind}'.");
-        (string Name, double? Value)[] own = [("lidThickness", cut.LidThickness), ("rimDepth", cut.RimDepth), ("rimThickness", cut.RimThickness)];
-        if (LidPair.SizeFault(cut, own, LidPair.SlideSizes(cut).Where(size => size.Name != "lidThickness").Concat(LidPair.HingeSizes(cut)).Concat(LidPair.CatchSizes(cut))) is { } fault)
+        (string Name, double? Value)[] own = [("lidThickness", cut.LidThickness), ("rimDepth", cut.RimDepth), ("rimThickness", cut.RimThickness), .. LidPair.CatchSizes(cut).Where(size => clips && size.Name != "notchDepth")];
+        if (LidPair.SizeFault(cut, own, LidPair.SlideSizes(cut).Where(size => size.Name != "lidThickness").Concat(LidPair.HingeSizes(cut)).Concat(LidPair.CatchSizes(cut).Where(size => !clips || size.Name == "notchDepth"))) is { } fault)
             return Invalid(fault);
         if (cut.Gap is { } typed && !(double.IsFinite(typed) && typed >= 0))
-            return Invalid("The value gap must be a finite number of zero or more for a lid of the kind 'rim'.");
+            return Invalid($"The value gap must be a finite number of zero or more for a lid of the kind '{cut.Kind}'.");
         var up = LidShape.Axis(cut.OpenFace);
         if (LidShape.Way(cut, placed, up.Index) is not { } way)
             return Invalid($"The direction gives the length of the lid. It must be along one of the four sides of the open face '{cut.OpenFace}', in the frame of the body.");
@@ -87,10 +94,15 @@ internal sealed class RimShape : ILidPair
         if (Small(top - rim) || Small(thick) || Small(plate))
             return NoRoom("The plate or the rim of the lid is too small beside the box.");
 
+        var (clip, tight) = clips ? LidClip.Of(cut, frame, (roomSide, roomEnd), top, low + wall, gap) : (null, null);
+        if (tight is not null)
+            return NoRoom(tight);
+
         List<(KernelSolid, bool)> Body() =>
         [
             (frame.Box(BlockKey, (-side, side), (-end, end), (low, top)), true),
             (frame.Box(RoomKey, (-roomSide, roomSide), (-roomEnd, roomEnd), (low + wall, top + wall)), false),
+            .. (clip?.Bumps(RoomKey) ?? []).Select(bump => (bump, true)),
         ];
 
         // The rim goes into the plate, so no two faces are on one plane before the plate takes it.
@@ -98,14 +110,16 @@ internal sealed class RimShape : ILidPair
         [
             (frame.Box(RimKey, (-rimSide, rimSide), (-rimEnd, rimEnd), (rim, top + (plate / 2))), true),
             (frame.Box(RoomKey, (-rimSide + thick, rimSide - thick), (-rimEnd + thick, rimEnd - thick), (rim - plate, top)), false),
+            .. (clip?.Slots(RoomKey) ?? []).Select(slot => (slot, false)),
             (frame.Box(BlockKey, (-lidSide, lidSide), (-lidEnd, lidEnd), (top, top + plate)), true),
+            .. clip?.Arms(BlockKey) ?? [],
         ];
-        return (new RimShape(Body, Lid, placed, inside ? (hollow.Hollow.CommandId, box.CommandId) : (box.CommandId, hollow.Hollow.CommandId)), null, null);
+        return (new RimShape(Body, Lid, placed, inside ? (hollow.Hollow.CommandId, box.CommandId) : (box.CommandId, hollow.Hollow.CommandId)) { Clip = clip }, null, null);
     }
 
-    // The last solid is the room, and the step keeps that boolean. The faces of the box keep their names.
+    // The step keeps the boolean of the room. The bumps of the clips come after it. The faces of the box keep their names.
     public KernelSolid? Box(Guid document, CutForLidCommand cut)
-        => KernelProjection.Boolean(document, cut, _box.Value[0].Solid, _box.Value[1].Solid) is { } result
+        => KernelProjection.Boolean(document, cut, _box.Value[0].Solid, _box.Value[1].Solid) is { } room && LidPair.Made([(room, true), .. _box.Value.Skip(2)]) is { } result
             ? HollowShape.Moved(result.Retagged(tag => new(tag.Feature == BlockKey ? _owners.Block : _owners.Room, tag.Element)), _placed)
             : null;
 

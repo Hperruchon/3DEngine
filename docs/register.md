@@ -124,7 +124,7 @@ lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` 
 Progress 2026-12-26: TASK-1639 calculated this point again. The factor 1.31 to 1.37 is for a given force, and the law of the arms has a given overlap with the force of a perfect
 clamp. The real end gives way, so the largest factor is 1.29 in the range of the law, and 1.3 stays. The reviewer
 calculated it in a second way, a plane calculation with a real round and a given overlap: 1.08 for box 1, 1.20 at L/t 17.2 and 0.94 at 6.25. So 1.3 is the high side.
-The smaller round and the tooth of B5.10 stay open.
+Progress 2026-12-27: B5.10 puts the slope of the clip on the wall of the box, so its arm is in the law (ADR-0864). The smaller round stays open.
 
 ### R-0702 · Two joints that hit their stops in turn often get no number
 - class: debt

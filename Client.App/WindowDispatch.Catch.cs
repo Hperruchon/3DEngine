@@ -64,6 +64,13 @@ internal sealed partial class WindowDispatch
         }
 
         var asks = CatchCard.AsksFilling(answer);
+        // A lid with clips goes straight up: a tilted box shows nothing of it.
+        if (!asks && plan.Loaded?.Kind == CutForLidCommand.Clip)
+        {
+            tool.Show(body, null);
+            return null;
+        }
+
         var motion = asks ? null : CatchCard.At(answer, Catch.Tilt);
         var tilt = motion is { } moves && Catch.Tilt > 0 ? TiltOf(plan, lid, moves) : null;
         tool.Show(body, new(pieces.Texts.Get(asks ? "catch.how-filled" : motion switch { CatchCard.Motion.Stays => "catch.stays", CatchCard.Motion.Slides => "catch.out", _ => "catch.trembles" }),

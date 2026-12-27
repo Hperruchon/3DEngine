@@ -41,7 +41,10 @@ public sealed class CatchInputsTests
         return new(
             new(Id(1), "Lid", StrengthCheckRecord.Catch, Id(2), Id(3), "20"), Body(10), Body(20), new(1, 0, 0), false,
             new("a word", "full", "full", Range(18), Range(1200), Range(2000), Range(0.3), Range(0.02)), Range(0.2), true,
-            [new(Id(30), FitRecord.SlideFine, new(Id(31), "+x", Id(32)), new(Id(33), "+x", Id(34)), new(Id(35), "+x", Id(36)), new(Id(37), "+x", Id(38)), 0.1, 0.4, "a source")], ["a body"], false);
+            [new(Id(30), FitRecord.SlideFine, new(Id(31), "+x", Id(32)), new(Id(33), "+x", Id(34)), new(Id(35), "+x", Id(36)), new(Id(37), "+x", Id(38)), 0.1, 0.4, "a source")], ["a body"], false)
+        {
+            Clip = new(new(5, 2, 34, 10, 2.4, 5, 0.8), 0.3, 80, new(0, 0, 1), new(0, 1, 0), "a word"),
+        };
     }
 
     // The proof of the row: each change is made in a project, and an undo gives the same key again. The changes are in four parts, so each part is quick.

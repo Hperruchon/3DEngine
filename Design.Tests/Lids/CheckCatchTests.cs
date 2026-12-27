@@ -58,7 +58,7 @@ public sealed class CheckCatchTests
 
     private static void Near(double wanted, double found, double tolerance) => Assert.True(Math.Abs(wanted - found) <= tolerance, $"{found} and not {wanted}");
 
-    private static async Task<Guid> Process(PlantedObjects objects, params Guid[] bodies)
+    internal static async Task<Guid> Process(PlantedObjects objects, params Guid[] bodies)
     {
         var library = await objects.Asked<LibraryInfo>(new GetLibraryQuery());
         var print = await objects.Made(new AddDataSheetCommand { Sheet = library.Sheets.Single(sheet => sheet.Key == "desktop-print").Text }, "sheetId");

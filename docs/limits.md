@@ -165,11 +165,12 @@ parent of a joint, so the pin is the parent. The two holes are for a pin of the 
 open box fall (row B11.15). The check of the functions says "not verified" when a round face is near the pair in the direction of the function (ADR-0299 item 6.2).
 
 With the kind `rim`, `CutForLid` makes a lid that is put on: a plate, and a rim that goes into the opening (ADR-0318). One gap is on the four sides. An opening with a side of more than
-500 mm, or much longer than wide, has no such gap: type one. Its function is then not "good". `catch` = `arms` is only a word until row B5.10: no hook is made, and the force is not verified. The card adds
+500 mm, or much longer than wide, has no such gap: type one. Its function is then not "good". With this kind `catch` = `arms` is only a word: no hook is made, and the force is not verified. The kind `clip` is the same lid with two arms
+that bend (ADR-0864). It has numbers for its opening and closing force. An arm of a lid that is printed flat bends across its layers: "not verified". The sizes of the arms do not follow a small box: the card refuses it. The card adds
 20 mm of travel above the rim. No check says that the lid stays on the box when it turns over.
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. The clip waits for the row B5.10, and `lipRise` for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. `lipRise` waits for B8.4. With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false.
 A catch that is drawn by hand is "not verified" (ADR-0859): the checks do not know its arms. A small true stop of at most 1.125 mm on at most 10 mm of way is "not verified" too. A body pressed from two sides with no slit stays "refused", also a box that two hooks grip from outside. A lid with no catch can fall. `CreateLid` is refused after a move of the

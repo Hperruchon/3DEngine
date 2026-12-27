@@ -13,9 +13,16 @@ internal sealed class DriveWords(WindowTexts texts)
     // The three origins that a person can give to a number, from the weakest one, and the text of each.
     public static readonly string[] Origins = ["supposed", "sheet", "measured"];
 
-    // The values of a motor that a person reads and types, with the unit of the pad. Each other value stays in the sheet.
+    // The key of the spread that the person types, in percent. It gives the low and the high side of each value, and it is no value of the sheet.
+    public const string Spread = "spread";
+
+    // The values of a motor that a person reads and types, with the unit of the pad: first those that the check of a motion needs, then the rare ones.
+    // Each other value stays in the sheet.
     public static readonly (string Key, string Unit)[] MotorValues =
-        [("stallTorque", "N.m"), ("stallAmps", "A"), ("freeSpeed", "1/min"), ("freeAmps", "A"), ("ratedTorque", "N.m")];
+        [("stallTorque", "N.m"), ("stallAmps", "A"), ("freeSpeed", "1/min"), ("freeAmps", "A"), ("ratedTorque", "N.m"),
+            ("gearRatio", "1"), ("gearLimit", "N.m"), ("rotorInertia", "kg.mm2"), ("holdFriction", "N.m"), ("slideFriction", "N.m"), ("play", "deg")];
+
+    public static readonly (string Key, string Unit)[] RareMotorValues = [("ratedAmps", "A"), ("shortTorque", "N.m"), ("shortTime", "s")];
 
     public static (string Key, string Unit)[] SpringValues(bool turns) => turns ? [("turnStiffness", "N.m/rad"), ("largestTorque", "N.m")] : [("stiffness", "N/mm"), ("largestForce", "N")];
 
@@ -33,6 +40,7 @@ internal sealed class DriveWords(WindowTexts texts)
         "N.m" => "N·m",
         "N" => "N",
         "A" => "A",
+        "V" => "V",
         "%" => "%",
         "deg" => "°",
         "deg/s" => "°/s",
@@ -40,17 +48,28 @@ internal sealed class DriveWords(WindowTexts texts)
         "N/mm" => WindowTexts.Say("drive.unit.stiffness"),
         "N.m/rad" => WindowTexts.Say("drive.unit.turn-stiffness"),
         "1/min" => WindowTexts.Say("drive.rpm"),
+        "s" => "s",
+        "kg.mm2" => WindowTexts.Say("drive.unit.inertia"),
         "1" => string.Empty,
         _ => null,
     };
 
     public string Name(string key) => texts.Get(key switch
     {
+        "model" => "drive.model",
         "stallTorque" => "drive.stall-torque",
         "stallAmps" => "drive.stall-amps",
         "freeSpeed" => "drive.free-speed",
         "freeAmps" => "drive.free-amps",
         "ratedTorque" => "drive.rated-torque",
+        "gearRatio" => "drive.gear-ratio",
+        "gearLimit" => "drive.gear-limit",
+        "rotorInertia" => "drive.rotor-inertia",
+        "holdFriction" => "drive.hold-friction",
+        "slideFriction" => "drive.slide-friction",
+        "ratedAmps" => "drive.rated-amps",
+        "shortTorque" => "drive.short-torque",
+        "shortTime" => "drive.short-time",
         "stiffness" or "turnStiffness" => "drive.stiffness",
         "largestForce" => "drive.largest-force",
         "largestTorque" => "drive.largest-torque",

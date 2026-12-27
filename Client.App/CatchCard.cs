@@ -96,7 +96,9 @@ internal static class CatchCard
                     : line.Reason == CatchWords.NothingBends && Of(CatchWords.Stuck) is { Low: { } stuck } ? Say("catch.nothing-bends", Down(stuck, 2)) : texts.Get("catch.weak");
             case CatchWords.Opens:
                 var (opening, closing) = (Of(CatchWords.OpeningForce)!, Of(CatchWords.ClosingForce)!);
-                return word == Verdict.Good ? Say("catch.opens", Up(opening.High!.Value, 1))
+                return word == Verdict.Good && now.Plan!.Loaded?.Kind == CutForLidCommand.Clip
+                    ? Say("catch.opens-closes", Down(opening.Low!.Value, 1), Up(opening.High!.Value, 1), Down(closing.Low!.Value, 1), Up(closing.High!.Value, 1))
+                    : word == Verdict.Good ? Say("catch.opens", Up(opening.High!.Value, 1))
                     : word == Verdict.Depends ? Say("catch.opens-depends", why) : Say("catch.opens-refused", Down(Math.Max(opening.Low ?? 0, closing.Low ?? 0), 1));
             case CatchWords.Breaks:
                 var (stretch, limit) = (Of(CatchWords.Stretch)!, Of(CatchWords.Limit)!);

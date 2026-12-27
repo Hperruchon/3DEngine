@@ -30,6 +30,17 @@ public sealed class CatchToolTests
         Assert.Equal(load is not null ? CheckList.Sign.Good : held ? CheckList.Sign.NotVerified : CheckList.Sign.Refused, CatchCard.SignOf(screen.Catch));
     });
 
+    // Row B5.10: the clip has its forces on the same card, and a lid that goes straight up has no slider.
+    [Fact]
+    public void A_Clip_Has_Its_Forces_On_The_Card() => TestLanguage.In("fr", () =>
+    {
+        using var screen = new StartScreen(phone: true);
+        Open(screen, held: false, MakingRecord.Full, "10", CutForLidCommand.Clip);
+        Assert.StartsWith("Ça dépend", screen.Catch.Card!.Sentence, StringComparison.Ordinal);
+        Assert.Contains(screen.Catch.Card.Rows, row => row.Text.Replace('\u00a0', ' ') == "Bon. À la main : de 0,1 à 10,8 N pour ouvrir, de 0 à 12,1 N pour fermer.");
+        Assert.Null(screen.Tilted);
+    });
+
     // 24 g is more than the sure load, so the whole answer is not good. A change of the document takes the old answer away at once.
     [VulkanImageFact]
     public void A_Load_Over_The_Sure_One_Depends() => TestLanguage.In("fr", () =>
@@ -120,14 +131,14 @@ public sealed class CatchToolTests
     }
 
     // The box 100 x 60 x 30 of the cases with its lid, in PLA, then the button « Le cran tient-il ? » of the card of the lid.
-    private static void Open(StartScreen screen, bool held, string? filling, string? load)
+    private static void Open(StartScreen screen, bool held, string? filling, string? load, string kind = CutForLidCommand.Slide)
     {
         var box = screen.Sent(new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 30 }, "bodyId");
         screen.Actions.Select(screen.Sent(new HollowBodyCommand { BodyId = box, Thickness = 2.4, OpenFaces = "+z", Keep = HollowBodyCommand.Inside }, "bodyId"));
         screen.Do(new LidAction(screen.Actions.Selection!.Value));
         screen.SettleLid();
         var plan = LidPlan.Read(screen.Session, screen.Actions.Selection!.Value)!;
-        screen.Do(new LidChoiceAction(plan.Start with { Held = held }, Make: true));
+        screen.Do(new LidChoiceAction(plan.As(plan.Start with { Held = held }, kind), Make: true));
         plan = LidPlan.Read(screen.Session, box)!;
         if (filling is not null)
         {

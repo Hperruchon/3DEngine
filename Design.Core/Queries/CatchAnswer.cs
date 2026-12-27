@@ -69,12 +69,15 @@ internal sealed class CatchAnswer
         if (_reading.Friction is not { Low: >= 0, High: not null, State: > ValueState.Unconfirmed })
             return Stop(_reading.Box!.HasMaterial ? CatchWords.MissingValue : CatchWords.NoMaterial);
 
+        if (_reading.Clip is { } clip)
+            return OfClip(clip);
+
         var shape = new CatchShape(_parts.Lid, _parts.Box, Vector3R.FromDoubles(way.X, way.Y, way.Z), _ct);
         if (shape.Reason is { } fault)
             return Stop(fault);
         if (_reading.IsFrictionFromLibrary)
             _unverified.Add(CatchWords.LibraryFriction);
-        var gap = GapOf(shape);
+        var gap = GapOf(shape.Play, shape.BoxWidth, shape.LidWidth);
         if (gap.Play is not { High: { } widest } play)
             return Stop(CatchWords.NoError, gap.Line);
         if (!shape.IsHeld(widest))
@@ -93,7 +96,7 @@ internal sealed class CatchAnswer
             return stuck.Low > 0 ? Info([Line(CatchWords.Falls, Verdict.Refused, CatchWords.NothingBends, number), gap.Line], _unverified) : Info([NotKnown(CatchWords.ArmShape, number), gap.Line], _unverified);
         }
 
-        if (LayersFault(shape) is { } layers)
+        if (LayersFault(shape.Normal) is { } layers)
             return Stop(layers, gap.Line);
         if (Around(shape.Length, _parts.LidMade) is not { } length || Around(shape.Along, _parts.LidMade) is not { } along || HeightOf(shape.Across) is not { } across)
             return Stop(CatchWords.NoError, gap.Line);
@@ -113,17 +116,88 @@ internal sealed class CatchAnswer
         return Info(Decide(shape, arms, WeightKg(), gap.Line), _unverified);
     }
 
+    // The slope of the bump that a clip step draws, in degrees from the way of the lid.
+    private const double ClipFace = 45;
+
+    // Two equal clips on two opposite sides (ADR-0864). Its sizes come from the step that drew them.
+    private CatchCheckInfo OfClip(LidClipReading clip)
+    {
+        if (clip.Fault is { } fault)
+            return Stop(fault);
+        if (_reading.IsFrictionFromLibrary)
+            _unverified.Add(CatchWords.LibraryFriction);
+        var gap = GapOf(clip.Gap, clip.OpeningLength, clip.OpeningLength - clip.Gap);
+        if (gap.Play is not { High: not null } play)
+            return Stop(CatchWords.NoError, gap.Line);
+        if (LayersFault((clip.Side.X, clip.Side.Y, clip.Side.Z)) is { } layers)
+            return Stop(layers, gap.Line);
+        var (plate, thick, high, wide, bar, window, height) = clip.Sizes;
+
+        // The law bends the arm alone. The bar below the window, with free ends, must bend at most 1 % of it, and its stretch must be the smaller one.
+        if (window * window * window * wide > 0.01 * 16 * bar * high * high * high || window * wide > 4 * bar * high)
+            return Stop(CatchWords.ArmShape, gap.Line);
+        // From this angle a pull does not open the clip.
+        if (!(Catch.LockDegrees(_reading.Friction).Low > ClipFace))
+            return Stop(CatchWords.Friction, gap.Line);
+
+        // The box makes the bump, and the lid makes the step between its rim and its arm.
+        if (Around(height, _parts.BoxMade) is not { } bump || Around(thick / 2, _parts.LidMade) is not { } step || Around(high, _parts.LidMade) is not { } length
+            || Around(thick, _parts.LidMade) is not { } along || HeightOf(wide / 2) is not { } leg || Around(plate, _parts.LidMade) is not { } body)
+            return Stop(CatchWords.NoError, gap.Line);
+        return Info(Decide(null, new Clip
+        {
+            LengthMm = length,
+            AlongBendMm = along,
+            AcrossBendMm = leg.Times(LowHigh.Exact(2)),
+            RootRadiusMm = LowHigh.Exact(thick / 2),
+            UndercutMm = bump.Plus(step).Minus(LowHigh.Exact(thick / 2)),
+            // The two clips share the play, so one of them has at most half of it, wherever the lid is.
+            PlayMm = play.DividedBy(LowHigh.Exact(2)),
+            PrintedCornersMm = PrintedCorners,
+            SlopeIsOnTheOtherPart = true,
+            BodyMm = body,
+            FaceDegrees = LowHigh.Exact(ClipFace),
+            StiffnessMPa = _matter.Stiffness!,
+            SideContraction = _matter.SideContraction!,
+            Friction = _reading.Friction,
+        }, WeightKg(), gap.Line), _unverified);
+    }
+
+    // The value of a clip that helps a word most when it goes to the middle of its two sides, as SideArms.Decides.
+    private static string ClipReason(Clip clip, Func<Catch, double?> margin)
+    {
+        static LowHigh Middle(LowHigh number) => number is { Low: { } low, High: { } high } ? new((low + high) / 2, (low + high) / 2, (low + high) / 2, number.State) : number;
+        return ((string Word, Clip Clip)[])
+        [
+            (CatchWords.Bump, clip with { UndercutMm = Middle(clip.UndercutMm) }),
+            (CatchWords.SidePlay, clip with { PlayMm = LowHigh.Exact(0) }),
+            (CatchWords.Stiffness, clip with { StiffnessMPa = Middle(clip.StiffnessMPa) }),
+            (CatchWords.Friction, clip with { Friction = Middle(clip.Friction) }),
+            (CatchWords.Corners, clip with { PrintedCornersMm = Middle(clip.PrintedCornersMm) }),
+            (CatchWords.Length, clip with { LengthMm = Middle(clip.LengthMm) }),
+            (CatchWords.Along, clip with { AlongBendMm = Middle(clip.AlongBendMm) }),
+            (CatchWords.Across, clip with { AcrossBendMm = Middle(clip.AcrossBendMm) }),
+        ] is var changed ? changed.MaxBy(item => margin(item.Clip) ?? double.NegativeInfinity).Word : "";
+    }
+
     // No word comes from a part that the check cannot read. The line of the gap stays, because it is right without the catch.
     private CatchCheckInfo Stop(string reason, params CatchLine[] rest) => Info([NotKnown(reason), .. rest], _unverified);
 
-    private List<CatchLine> Decide(CatchShape shape, SideArms arms, LowHigh mass, CatchLine gap)
+    // Shape is null for a clip.
+    private List<CatchLine> Decide(CatchShape? shape, Catch arms, LowHigh mass, CatchLine gap)
     {
-        var (weight, hold) = (Catch.WeightN(mass), arms.HoldN);
+        // The lid can lie against one side, so only one of the two clips is sure, and the two together are the most.
+        LowHigh All(LowHigh number) => arms is Clip ? new(number.Low, null, number.High * 2, number.State) : number;
+        var weight = Catch.WeightN(mass);
+        // The weight of a lid that is put on does not rub.
+        var presses = arms is Clip ? LowHigh.Exact(0) : weight;
+        var hold = All(arms.HoldN);
         var gapWord = Verdicts.Of(gap.Verdict);
-        var law = shape.Length < 6.25 * shape.Along && !SideArms.IsInRange(shape.Length, shape.Along) ? CatchWords.TooShort : CatchWords.OutsideLaw;
+        var law = shape is null ? arms.LengthMm.Value < 3 * arms.AlongBendMm.Value ? CatchWords.TooShort : CatchWords.OutsideLaw
+            : shape.Length < 6.25 * shape.Along && !SideArms.IsInRange(shape.Length, shape.Along) ? CatchWords.TooShort : CatchWords.OutsideLaw;
 
         // The value that decides, for a word that is not "good". Margin is larger for a better word.
-        string Reason(Verdict word, Func<SideArms, double?> margin) => word == Verdict.NotVerified ? law : arms.Decides(margin) switch
+        string Reason(Verdict word, Func<Catch, double?> margin) => word == Verdict.NotVerified ? law : arms is Clip clip ? ClipReason(clip, margin) : ((SideArms)arms).Decides(margin) switch
         {
             CatchInput.Stiffness => CatchWords.Stiffness,
             CatchInput.Friction => CatchWords.Friction,
@@ -155,18 +229,22 @@ internal sealed class CatchAnswer
         }
 
         var (falls, why) = Held(weight, null);
-        var work = arms.WorkMJ(weight, LowHigh.Exact(shape.Hook), LowHigh.Exact(shape.Crest), LowHigh.Exact(shape.Way));
-        var (opening, closing) = (arms.OpeningN(weight), arms.ClosingN(weight));
+        var work = shape is null ? null : ((SideArms)arms).WorkMJ(weight, LowHigh.Exact(shape.Hook), LowHigh.Exact(shape.Crest), LowHigh.Exact(shape.Way));
+        var (opening, closing) = (All(arms.OpeningN(presses)), All(arms.ClosingN(presses)));
         var (opens, closes) = (Bar.Word(opening, Hand), Bar.Word(closing, Hand));
         var hand = Verdicts.Worst([opens, closes]);
         var stretch = arms.Stretch;
+        // The law of a clip gives no speed.
+        CatchNumber[] speeds = arms is not SideArms sides || work is null ? [] :
+        [
+            Number(CatchWords.Slow, Safe(heavy => sides.SureAcceleration(heavy, false)), "m/s2"), Number(CatchWords.AtOnce, Safe(heavy => sides.SureAcceleration(heavy, true)), "m/s2"),
+            Number(CatchWords.FlatSpeed, Safe(heavy => sides.SpeedThatOpens(heavy, work, false)), "m/s"), Number(CatchWords.DownSpeed, Safe(heavy => sides.SpeedThatOpens(heavy, work, true)), "m/s"),
+        ];
         var breaks = Bar.Word(stretch, _matter.StretchLimit!);
         return
         [
-            Line(CatchWords.Falls, falls, why, Number(CatchWords.Hold, hold, "N"), Number(CatchWords.Weight, weight, "N"), Number(CatchWords.Times, Safe(hold.DividedBy), "1"),
-                Number(CatchWords.Slow, Safe(heavy => arms.SureAcceleration(heavy, false)), "m/s2"), Number(CatchWords.AtOnce, Safe(heavy => arms.SureAcceleration(heavy, true)), "m/s2"),
-                Number(CatchWords.FlatSpeed, Safe(heavy => arms.SpeedThatOpens(heavy, work, false)), "m/s"), Number(CatchWords.DownSpeed, Safe(heavy => arms.SpeedThatOpens(heavy, work, true)), "m/s")),
-            Line(CatchWords.Opens, hand, Reason(hand, changed => -(opens == hand ? changed.OpeningN(weight) : changed.ClosingN(weight)).High),
+            Line(CatchWords.Falls, falls, why, [Number(CatchWords.Hold, hold, "N"), Number(CatchWords.Weight, weight, "N"), Number(CatchWords.Times, Safe(hold.DividedBy), "1"), .. speeds]),
+            Line(CatchWords.Opens, hand, Reason(hand, changed => -(opens == hand ? changed.OpeningN(presses) : changed.ClosingN(presses)).High),
                 Number(CatchWords.OpeningForce, opening, "N"), Number(CatchWords.ClosingForce, closing, "N"), Number(CatchWords.Hand, Hand, "N")),
             Line(CatchWords.Breaks, breaks, breaks == Verdict.Depends && stretch.High is null ? CatchWords.SlitEnd : Reason(breaks, changed => -changed.Stretch.High),
                 Number(CatchWords.Stretch, stretch, "1"), Number(CatchWords.Limit, _matter.StretchLimit!, "1")),
@@ -176,14 +254,14 @@ internal sealed class CatchAnswer
     }
 
     // The things in the box lie on the lid of a box that is upside down (docs/design/objects.md, section 3.4).
-    private CatchLine Contents(SideArms arms, LowHigh lid, LowHigh weight, Func<LowHigh, string?, (Verdict, string?)> held)
+    private CatchLine Contents(Catch arms, LowHigh lid, LowHigh weight, Func<LowHigh, string?, (Verdict, string?)> held)
     {
-        var sure = Number(CatchWords.SureMass, arms.SureMassKg(weight).Times(LowHigh.Exact(1000)), "g");
+        CatchNumber[] sure = arms is SideArms sides ? [Number(CatchWords.SureMass, sides.SureMassKg(weight).Times(LowHigh.Exact(1000)), "g")] : [];
         if (_reading.Check.ContentsMass is not { } grams || DecimalText.Read(grams) is not { } typed)
-            return Line(CatchWords.Contents, Verdict.Depends, CatchWords.Load, sure);
+            return Line(CatchWords.Contents, Verdict.Depends, CatchWords.Load, [.. sure]);
         var things = Units.Read(null, typed, null, ValueState.Typed, "g", "kg") is { Value: { } mass, State: var state } ? new LowHigh(mass, mass, mass, state) : throw new InvalidOperationException("A mass in grams has a value.");
         var (word, reason) = held(new(weight.Low, null, weight.Plus(Catch.WeightN(things)).High, weight.State), CatchWords.Load);
-        var numbers = new List<CatchNumber> { sure };
+        var numbers = new List<CatchNumber>(sure);
         if (Catch.WorstTiltDegrees(lid, things, ThingsFriction, _reading.Friction) is { } tilt)
         {
             numbers.Add(new(CatchWords.WorstTilt, tilt, tilt, "deg"));
@@ -208,7 +286,7 @@ internal sealed class CatchAnswer
     }
 
     // The arms bend in the plane of the layers. For another direction the sheet has no stretch that the layers stand.
-    private string? LayersFault(CatchShape shape)
+    private string? LayersFault((double X, double Y, double Z) normal)
     {
         if (_matter.Condition is null && !_parts.LidMade.Layered)
             return null;
@@ -217,7 +295,7 @@ internal sealed class CatchAnswer
             _unverified.Add(CatchWords.Layers);
             return null;
         }
-        var (x, y, z) = shape.Normal;
+        var (x, y, z) = normal;
         if (Math.Abs(x * down.X + y * down.Y + z * down.Z) < 1 - 1e-6)
             return CatchWords.LayersAcross;
 
@@ -265,29 +343,29 @@ internal sealed class CatchAnswer
 
     // The play of the two sides, and its word. The check of the gaps gives the word when the project has a function for this gap. Play is null when
     // a process does not give its error.
-    private (LowHigh? Play, CatchLine Line) GapOf(CatchShape shape)
+    private (LowHigh? Play, CatchLine Line) GapOf(double play, double boxWidth, double lidWidth)
     {
-        var drawn = LowHigh.Exact(shape.Play);
+        var drawn = LowHigh.Exact(play);
         var isMade = _parts.LidMade.ProcessId is not null && _parts.BoxMade.ProcessId is not null;
-        var made = isMade && _parts.BoxMade.ErrorOf(MadePart.Inside, shape.BoxWidth, []).Error?.Worst is { } slot && _parts.LidMade.ErrorOf(MadePart.Outside, shape.LidWidth, []).Error?.Worst is { } plate
+        var made = isMade && _parts.BoxMade.ErrorOf(MadePart.Inside, boxWidth, []).Error?.Worst is { } slot && _parts.LidMade.ErrorOf(MadePart.Outside, lidWidth, []).Error?.Worst is { } plate
             ? drawn.Plus(slot).Minus(plate) : null;
 
         var (word, limits) = _parts.Gaps(_ct).Result switch
         {
-            FitsCheckInfo fits => FitWord([.. fits.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], shape.Play),
-            MakingCheckInfo making => FitWord([.. making.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], shape.Play),
+            FitsCheckInfo fits => FitWord([.. fits.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], play),
+            MakingCheckInfo making => FitWord([.. making.Lines.Select(line => (line.FitId, line.BodyIdA, line.BodyIdB, line.TotalGap, line.Minimum, line.Maximum, line.Verdict))], play),
             _ => (Verdict.NotVerified, null),
         };
 
         // Nobody typed the function of this gap, so the range of a wide slide judges it, and a play that is too large only depends.
-        var range = limits ?? FitTable.Range(FitTable.Wide, shape.BoxWidth);
+        var range = limits ?? FitTable.Range(FitTable.Wide, boxWidth);
         if (!isMade && range is not null)
         {
             _unverified.Add(CatchWords.Process);
-            made = new(Math.Min(range.Minimum, shape.Play), null, Math.Max(range.Maximum, shape.Play), ValueState.Chosen);
+            made = new(Math.Min(range.Minimum, play), null, Math.Max(range.Maximum, play), ValueState.Chosen);
         }
-        word ??= (isMade ? made : drawn) is not { Low: { } low, High: { } high } play || range is null ? Verdict.NotVerified
-            : range.VerdictOf(play) == Verdict.Good ? Verdict.Good
+        word ??= (isMade ? made : drawn) is not { Low: { } low, High: { } high } between || range is null ? Verdict.NotVerified
+            : range.VerdictOf(between) == Verdict.Good ? Verdict.Good
             : high < 0 ? Verdict.Refused : Verdict.Depends;
         return (made, Line(CatchWords.Gap, word.Value, word == Verdict.NotVerified ? CatchWords.NoError : CatchWords.SidePlay,
             Number(CatchWords.DrawnPlay, drawn, "mm"), Number(CatchWords.MadePlay, made ?? new(null, null, null, ValueState.Unknown), "mm")));

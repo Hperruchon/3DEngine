@@ -25,7 +25,7 @@ Téléphone : pas essayé.
 2. Donne une matière ou un poids à chaque pièce qui bouge. Pour un poids pesé, demande à l'agent.
 3. Dans « Assembler », choisis l'articulation, puis « Choisir un moteur », ou « Taper ses valeurs » avec la fiche du vendeur.
 4. Dans « Animer », ajoute un mouvement court, d'une demi-seconde, puis appuie sur « Jouer ».
-5. Lis la carte. Avec un moteur tapé, attends-toi à « Pas vérifié » : la fenêtre ne demande pas encore toutes les valeurs utiles.
+5. Lis la carte. Avec un moteur tapé, donne aussi le modèle exact et l'écart entre moteurs, et dis d'où viennent les nombres. S'il manque une valeur, la carte dit « Pas vérifié » et la nomme.
 6. Note ce que la carte demande et ce que tu ne comprends pas.
 
 ## Le score
@@ -54,7 +54,7 @@ sa réponse avant de le lancer, et elle était juste.
 
 ## Ce que l'app ne sait pas
 
-- Elle affiche la part du moteur moyen. Un moteur plus faible de la même série travaille plus : 48 % au lieu de 29 % dans un cas.
+- Un moteur plus faible de la même série travaille plus : 48 % au lieu de 29 % dans un cas. La carte affiche maintenant les deux parts.
 - Le choc contre une butée n'est pas essayé ici : l'app refuse l'ordre avant de le calculer.
 - La fiche du servo STS3215 ne donne pas tout. Seule, elle donne « pas vérifié ». Pour le bras, j'ai ajouté des valeurs inventées.
 - Quand le moteur est en retard, la carte ne vérifie pas encore si les pièces se touchent.
@@ -92,5 +92,3 @@ Rien de nouveau avec cet arrêt.
 1. As-tu trouvé seul pourquoi le chariot est en retard ? Quelle phrase t'a aidé ?
 2. Combien de temps le calcul prend-il sur ton téléphone ? Est-ce trop long ?
 3. Quelle réponse as-tu eue pour ton articulation ?
-4. La carte doit-elle aussi montrer la part du moteur le plus faible ?
-5. Veux-tu pouvoir taper dans la fenêtre toutes les valeurs d'un moteur ?

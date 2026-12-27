@@ -19,7 +19,7 @@ public sealed class RimCardTests
         Settle(screen);
         Tap(screen, "Emboîté");
         AssertCard(screen);
-        Assert.Equal(["Glissière", "Emboîté", "Charnière", "Longueur\n104,8 mm", "Largeur\n64,8 mm", "Épaisseur\n2,4 mm", "Rebord dans la boîte\n5 mm", "Jeu du rebord\n0,35 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
+        Assert.Equal(["Glissière", "Emboîté", "Clip", "Charnière", "Longueur\n104,8 mm", "Largeur\n64,8 mm", "Épaisseur\n2,4 mm", "Rebord dans la boîte\n5 mm", "Jeu du rebord\n0,35 mm", "Libre", "Tenu par un cran", "Créer"], Labels(screen));
         Assert.StartsWith("Le rebord entre de 5 mm, la boîte monte d’autant et le dedans ne change pas. Pour entrer facilement, le jeu va de 0,17 à 0,52 mm.", string.Join('\n', screen.Ui.Pieces.FunctionTool.Lines));
 
         Make(screen);
@@ -34,7 +34,7 @@ public sealed class RimCardTests
         Assert.Equal((0, 0, 25), (Math.Round(open.Dx - closed.Dx, 6), Math.Round(open.Dy - closed.Dy, 6), Math.Round(open.Dz - closed.Dz, 6)));
         Tap(screen, "Fermer le couvercle");
 
-        // The catch has no force before the row B5.10, and a gap of 0 is refused.
+        // The catch of this lid is a word with no size (ADR-0864), and a gap of 0 is refused.
         Tap(screen, "Tenu par un cran");
         Assert.Contains("Sa force : pas vérifié.", Fit(screen));
         Number(screen, LidField.Gap, "0");
@@ -50,9 +50,9 @@ public sealed class RimCardTests
         HollowBox(screen);
         screen.Do(new LidAction(screen.Actions.Selection!.Value));
         Make(screen);
-        foreach (var kind in new[] { CutForLidCommand.Rim, CutForLidCommand.Slide })
+        foreach (var kind in new[] { CutForLidCommand.Rim, CutForLidCommand.Clip, CutForLidCommand.Slide })
         {
-            screen.Do(new LidChoiceAction(Plan(screen).Loaded! with { Kind = kind }));
+            screen.Do(new LidChoiceAction(Plan(screen).As(Plan(screen).Loaded!, kind)));
             screen.SettleLid();
             Assert.Null(screen.Line.Text);
             Assert.Equal(kind, Plan(screen).Loaded!.Kind);

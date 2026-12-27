@@ -218,3 +218,22 @@ The owner said yes on 2026-12-27: a hook drawn by hand stays "not-verified" (R-0
 
 The job of Windows on GitHub was red at `d11d8b833` (v0.856): in `CheckMotionTests.A_Stop_Ends_The_Work_At_Once` the calculation ended before the stop. The test used a timer that needs a free thread of the pool, and the calculation uses the pool. The stop now comes from its own thread, one time. The app does not change.
 The new form passed 16 runs of 16 on Windows with 1, 2, 4 and 8 processors. The old form did not fail here in 9 runs, so the cause is probable. The proof on GitHub is the next run.
+
+## v0.860 — A lid that holds only by a clip gets its sizes and its two forces (B5.10, TASK-1715)
+
+The closing "clip" cuts two arms with a window and a bump of the box. The answer gives the force to open and to close, low and high (ADR-0864). It uses the law, the sheets and the card of "Held by a catch". No saved field and no code is new.
+The low side is one clip and the high side is two clips, because the lid can lie against one side.
+In PLA, an arm of 34 x 10 x 2 mm with an undercut of 0.8 mm opens from 0.12 to 10.78 N and closes from 0 to 12.05 N: good by hand. The words for a fall and for the contents stay "depends".
+The drawn clip of 10 x 2.4 x 10 mm with an undercut of 2.0 mm is refused by the force (at least 69.4 N against 22.2 N). Its line "breaks" is "depends", because the print errors can make the undercut smaller. "It breaks" for exact sizes is STR-15.
+Limits: the sizes of the clip are fixed, a box that is too small is refused with a sentence, and an arm printed flat is "not verified". The check of the bar below the window uses the drawn sizes.
+Proofs: `ClipTests`, two planted faults that it caught, and a second calculation of both clips by another agent, with no false "good".
+
+## v0.861 — A motor that the person types gets a real answer (P0.543, TASK-1720)
+
+The card of a typed motor now asks for the exact model, the spread between two motors, and each value that `CheckMotion` needs. The rare values are under « Plus ». The commands accepted these values before.
+A typed motor can give « Bon », « Refusé », « Ça dépend » or « Pas vérifié ». A missing value is named and never invented. Without the spread, the answer is « Ça dépend ».
+The motion card shows the share of the weakest motor beside the average one. `MotionCheck` has one more number, and no rule that gives a word changed. Thus no review and no planted fault.
+Also corrected: « Jouer » gave no card when a part with a joint stayed selected (`Client.App/Ui/AppWindow.cs`).
+Limits: typed springs and transmissions still have no two sides. Their best answer is « Ça dépend ».
+Open fault: near the limit (stall torque 0.00005 N·m), the card says that the app has no sentence for the reason. Its cause is not known.
+Proofs, local: build with no warning; governance and motion tests, 1196 passed; all window tests, 1746 passed and 1 failed. The failed case was an error of the new test. After its correction, the 36 tests of the drive card, the motion card and the texts passed. The pictures were read at 1440 x 900 and 360 x 640.
