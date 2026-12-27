@@ -202,6 +202,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         return Ask(DialogPurpose.ExportNotice, filter, "wiring.notice.file", extension, bytes(name), file => WindowTexts.Say("wiring.notice.saved", file));
     }
 
+    // ADR-0889: the list to buy, as a table.
+    public FileOutcome ExportShopping(byte[] table)
+        => Ask(DialogPurpose.ExportNotice, "wiring.notice.filter.csv", "shopping.file", ".csv", table, file => WindowTexts.Say("shopping.saved", file));
+
     // Row B7.8 (TASK-0697): the picture of a view. The message names the view.
     public FileOutcome ExportPicture(byte[] picture, string view)
         => Ask(DialogPurpose.ExportPicture, "making.picture.filter", "making.picture.file", ".png", picture, file => WindowTexts.Say("making.picture.saved", file, view));

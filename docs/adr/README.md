@@ -256,12 +256,12 @@ names. Do not read all of them.
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
 | [0260](0260-the-word-goes-avoids-the-proposal.md) | The word "goes" on a body that a proposal removes moves up past each text and control of the proposal that it meets | Accepted | Agent, window | 0218 | — |
 | [0261](0261-a-ring-that-turns.md) | A ring of a body with no room for each tool turns, so a swipe along it shows the tools that the small ring leaves out | Amended | Clients, rendering | 0119, 0122, 0202 | 0309 |
-| [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Amended | Contracts, assembly | — | 0617 |
-| [0263](0263-a-pattern-of-a-body.md) | A linear, a grid and a radial pattern of a body give instances of the body in one step | Accepted | Assembly | — | — |
+| [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Amended | Contracts, assembly | — | 0617, 0889 |
+| [0263](0263-a-pattern-of-a-body.md) | A linear, a grid and a radial pattern of a body give instances of the body in one step | Amended | Assembly | — | 0889 |
 | [0264](0264-the-access-of-a-tool.md) | A query checks that a cylinder of a tool on the axis of a screw is free of each body | Amended | Assembly | — | 0401, 0305 |
 | [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Amended | Assembly | — | 0286, 0609 |
 | [0266](0266-drag-a-face-to-change-its-value.md) | A drag of the arrow of a selected face changes the size of its box or cylinder, or the distance of its extrude | Accepted | Window | — | — |
-| [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Accepted | Assembly | — | — |
+| [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Amended | Assembly | — | 0889 |
 | [0268](0268-export-step-from-the-window.md) | The window exports the live bodies as one STEP file with "Export STEP..." | Accepted | Window, clients | — | — |
 | [0269](0269-the-name-of-a-body-in-the-step-file.md) | The solid of a body in the STEP file has the name of the body | Accepted | Export | — | — |
 | [0270](0270-exact-cylinders-in-the-step-file.md) | A whole ring of a cylinder of the design is one cylindrical face in the STEP file | Amended | Export | — | 0272 |
@@ -397,6 +397,7 @@ names. Do not read all of them.
 | [0882](0882-the-force-that-a-screw-holds.md) | The force that a screw holds is the weakest of its modes of failure, with a low and a high side | Accepted | Queries, assembly | 0256, 0875 | — |
 | [0886](0886-the-tests-are-checked-by-their-names.md) | The tests are checked by their names, and no file holds their number | Accepted | Pipeline | 0275, 0290 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
+| [0889](0889-the-list-to-buy-counts-each-copy.md) | The list to buy counts the hardware of each copy, and one writer makes each table | Accepted | Assembly, clients | 0262, 0263, 0267 | — |
 | [0884](0884-a-common-behaviour-is-tested-at-its-mechanism.md) | A common behaviour is tested at its common mechanism | Accepted | Process, run | 0802, 0824 | — |
 | [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Accepted | Contracts, workflow | 0013 | — |
 

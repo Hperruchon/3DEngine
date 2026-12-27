@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 114 of the 153 commands and 53 of the 75 queries
+**Promise 8, the same commands for all.** The window sends 114 of the 153 commands and 54 of the 76 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 

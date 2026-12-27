@@ -1,13 +1,13 @@
 ---
 id: 0267
 title: An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module
-status: Accepted
+status: Amended
 topic: Assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0889']
 enforced-by: Design.Tests/Assembly/BookcaseScenarioTests.cs
 notes: Row R28, TASK-0583. ADR-0157 item 12 asks for the scenario. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---

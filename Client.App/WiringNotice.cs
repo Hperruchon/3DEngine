@@ -131,11 +131,10 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
 
     private string Motors() => string.Join(", ", info.Motors.Select(motor => motor.Component));
 
-    private static string Number(double value) => WindowTexts.Number(value.ToString("0.###", CultureInfo.InvariantCulture));
+    private static string Number(double value) => CsvTable.Number(value);
 
     private byte[] Table()
     {
-        var comma = CultureInfo.CurrentUICulture.NumberFormat.NumberDecimalSeparator == ",";
         var rows = new List<string?[]> { new[]
         {
             "wiring.notice.column-number", "wiring.notice.column-step", "wiring.notice.column-from", "wiring.notice.column-pin", "wiring.notice.column-to", "wiring.notice.column-pin",
@@ -153,14 +152,10 @@ internal sealed class WiringNotice(WindowTexts texts, WiringStepsInfo info, stri
 
         if (Missing() is { } missing)
             rows.Add([null, null, null, null, null, null, null, null, null, missing]);
-        var text = string.Concat(rows.Select(row => string.Join(comma ? ';' : ',', row.Select(Cell)) + "\r\n"));
-        // The mark tells the table program that the letters are UTF-8.
-        return [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(text)];
+        return CsvTable.Bytes(rows);
 
         static string Plug(WiringEnd end) => end.Connector is { } plug ? $"{end.Component} {plug}" : end.Component;
 
-        // A table program calculates a cell that starts with one of these signs, and a name can come from a file of another person.
-        static string Cell(string? value) => value is null ? "" : $"\"{(value.Length > 1 && "=+-@\t\r".Contains(value[0]) ? "'" : "")}{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
     }
 
     private sealed class Sheet

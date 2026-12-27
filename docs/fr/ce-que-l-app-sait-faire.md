@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code de la version v0.888, le 27 décembre 2026.
 
-L'app compte 153 commandes, qui changent le dessin, et 75 questions, qui le lisent ou le vérifient. La fenêtre utilise 114
-commandes et 53 questions. Le reste passe par l'agent.
+L'app compte 153 commandes, qui changent le dessin, et 76 questions, qui le lisent ou le vérifient. La fenêtre utilise 114
+commandes et 54 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -109,6 +109,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Fiches fournies avec l'app pour douze autres plastiques. À imprimer : ABS, ASA, TPU 95A, PC, PA6 et PETG avec fibre de carbone, PLA Pro. En plaques et barres : POM-C, PMMA, PA6, PC et PE-HD | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
 | Page « Matières » : chercher une matière, lire ses chiffres et leur source, en comparer deux ou trois, en donner une à une pièce, ou créer la sienne | Fenêtre |
+| Liste à acheter : compter les vis, les écrous et les pièces achetées, copies comprises, voir l'écrou qui manque, et enregistrer le tableau CSV | Fenêtre |
 | Une image de 1920 x 1080 depuis une vue gardée, avec sa lumière et son ombre, sans aucun bouton dessus | Fenêtre |
 | Sens de pose d'une pièce vers le bas, et erreurs de taille d'un procédé | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Fenêtre |

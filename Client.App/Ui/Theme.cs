@@ -713,6 +713,8 @@ internal sealed class ToolLines(WindowTexts texts, string name)
 
     private bool Line(Row row, Vector2 at, Vector2 size, float text, IDictionary<string, Vector4> items)
     {
+        // A test of the window stops here: the other texts of the line would be lost with no word.
+        System.Diagnostics.Debug.Assert(!row.Whole || row is { Under: null, Right: null, Cells: null }, $"The line « {row.Text} » is Whole and does not draw its other texts.");
         // A row out of sight is no place for a finger.
         var middleY = at.Y + (size.Y / 2f) - ImGui.GetWindowPos().Y;
         var seen = middleY > 0f && middleY < ImGui.GetWindowHeight();

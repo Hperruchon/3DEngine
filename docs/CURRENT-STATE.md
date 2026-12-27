@@ -640,3 +640,18 @@ Limits: only "good" is compared, not the three other words. A mark without text,
 UiLibraryGateTests permits this one test file by its name (ADR-0027 item 8).
 Open: the class takes 1 min 9 s to 1 min 59 s, above the 60 s that were asked. About 52 s are true calculations.
 En français : l'essai commun compare maintenant chaque nombre avec unité et chaque « Bon » affiché avec les réponses des calculs. Il ne compare pas encore « Refusé », « Ça dépend » et « Pas vérifié ».
+
+## v0.904 — The list to buy, with its one CSV writer, on the PC and on the phone (B11.8, TASK-1756)
+
+`GetShoppingList` counts each screw, nut and bought part with its copies, and names each missing nut (ADR-0889). It opens in "Fabriquer", in the list "Plus", and its button saves a CSV beside the project.
+The notice of the wiring and this list use one CSV writer, `CsvTable`. The older records 0262, 0263 and 0267 did not count a copy: a person who buys needs each copy.
+Limits: the list never says that it is complete. A screw in a tight hole with no thread counts as held, so a missing nut is not named there. A screw that reaches the bottom of a blind hole gives "to verify". A copy that is made independent is a new part. The wrong size of a hole belongs to `CheckScrews`. The answer takes about 0.5 s for each piece.
+Proofs: case C24 (rail 4, 8 and 12 screws; the clamp with and without its nut), the common tests of the queries and of the screens, and one look at the page with real lines on 1440 x 900 and 360 x 640, with the saved table read back.
+Open fault: the common test of the screens reads the data of a line and not its drawing. It did not see that the counts were not drawn, and this was found by eye.
+
+## v0.905 — The tests of the window end in time on a slow machine (P0.562, TASK-1757)
+
+GitHub found on v0.903 two tests that failed on macOS because the machine is slow: `EachScreenTests` opened all the screens a second time in one test, and `NamedSizesTests` read the page before its answer came. The app has no fault there.
+The last case of `EachScreenTests` now checks that each piece is reached, and the other test waits for both answers. A line of the window that is drawn whole and has other texts now stops the test (found by eye in B11.8).
+Limit: the check of the pieces runs only when all the cases run together.
+En français : deux tests trop lents sur les Mac de GitHub sont réparés, et un nombre qui ne s'affiche pas dans une ligne arrête maintenant le test.

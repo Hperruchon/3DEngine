@@ -91,6 +91,8 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public MaterialsTool MaterialsTool { get; } = new(texts);
 
+    public ShoppingTool ShoppingTool { get; } = new(texts);
+
     public NamedSizes NamedSizes { get; } = new(texts);
 
     public FloorMarks FloorMarks { get; } = new();
@@ -249,14 +251,14 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (home || waits)
             return safe;
         var small = Theme.Small(display);
-        return safe + new Vector4(!small && WiringTool.Open ? WiringTool.Room : !small && (DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || NamedSizes.Open) ? ToolLines.Room : !small && OrdersTool.Open ? OrdersTool.Room : !small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
+        return safe + new Vector4(!small && WiringTool.Open ? WiringTool.Room : !small && (DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || ShoppingTool.Open || NamedSizes.Open) ? ToolLines.Room : !small && OrdersTool.Open ? OrdersTool.Room : !small && PartsList.Open ? SpaceBar.Current == Space.Make ? MakingPage.Room : PartsList.Room : 0f, small ? TopBar.SmallRoom : TopBar.WideRoom, 0f, Bottom(display));
     }
 
     // A phone has no room for the bars over an open number pad. The bars wait then, and they come back after the answer.
     public static bool Waits(Vector2 display, bool pad) => pad && Theme.Small(display);
 
     // True for a point that belongs to the bars. An open menu takes each point, so a press beside it closes it and reaches no part.
-    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || DriveTool.Column.Covers(x, y) || FloorTool.Column.Covers(x, y) || MaterialsTool.Column.Covers(x, y) || NamedSizes.Column.Covers(x, y) || OrdersTool.Covers(x, y) || PlayBar.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
+    public bool Covers(double x, double y) => MakingPage.Covers(x, y) || WiringTool.Covers(x, y) || DriveTool.Column.Covers(x, y) || FloorTool.Column.Covers(x, y) || MaterialsTool.Column.Covers(x, y) || ShoppingTool.Column.Covers(x, y) || NamedSizes.Column.Covers(x, y) || OrdersTool.Covers(x, y) || PlayBar.Covers(x, y) || ProposalPanel.Covers(x, y) || CommandField.Covers(x, y) || ToolRing.Covers(x, y) || HiddenChip.Covers(x, y) || FrameAxes.Covers(x, y) || SpaceBar.Covers(x, y) || TopBar.Covers(x, y) || ViewControls.Covers(x, y) || PartsList.Covers(x, y) || HistoryList.Covers(x, y) || DrawingPage.Covers(x, y);
 
     // Escape, and Back of a phone: first an open menu closes, then the front thing of the window closes, and last the person comes back to
     // « Dessiner ». True when the menu keeps the keys of the frame.
@@ -340,6 +342,12 @@ internal sealed class WindowFrame(WindowTexts texts)
             return true;
         }
 
+        if (ShoppingTool.Open)
+        {
+            ShoppingTool.Close();
+            return true;
+        }
+
         if (NamedSizes.Open)
         {
             NamedSizes.Back();
@@ -378,6 +386,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             DriveTool.Column.Hide();
             FloorTool.Column.Hide();
             MaterialsTool.Column.Hide();
+            ShoppingTool.Column.Hide();
             NamedSizes.Column.Hide();
             OrdersTool.Hide();
             PlayBar.Hide();
@@ -394,7 +403,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             Summary = CheckList.Summary,
             Commands = [.. shown.Commands, ("History", () => Steps(shown.Display)), ("Ring only", () => Choose(_choices with { RingOnly = !_choices.RingOnly }, actions)),
                 .. shown.Bodies.Count > 1 ? [("Stop at contact", () => Choose(_choices with { StopAtContact = !_choices.StopAtContact }, actions))] : Array.Empty<(string, Action)>()],
-            On = [.. shown.On, .. WiringTool.Open ? ["wire"] : Array.Empty<string>(), .. DriveTool.Open is { } drive ? [drive] : Array.Empty<string>(), .. FloorTool.Open ? ["balance"] : Array.Empty<string>(), .. MaterialsTool.Open ? ["materials"] : Array.Empty<string>(), .. NamedSizes.Open ? ["named-sizes"] : Array.Empty<string>(), .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
+            On = [.. shown.On, .. WiringTool.Open ? ["wire"] : Array.Empty<string>(), .. DriveTool.Open is { } drive ? [drive] : Array.Empty<string>(), .. FloorTool.Open ? ["balance"] : Array.Empty<string>(), .. MaterialsTool.Open ? ["materials"] : Array.Empty<string>(), .. ShoppingTool.Open ? ["shopping"] : Array.Empty<string>(), .. NamedSizes.Open ? ["named-sizes"] : Array.Empty<string>(), .. HistoryList.Open ? ["History"] : Array.Empty<string>(), .. _choices.RingOnly ? ["Ring only"] : Array.Empty<string>(), .. _choices.StopAtContact ? ["Stop at contact"] : Array.Empty<string>()],
         };
         if (state.Sketching != _sketching || !state.RingMay)
             ToolRing.Close();
@@ -456,11 +465,15 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (SpaceBar.Current != Space.Check)
             FloorTool.Close();
         if (SpaceBar.Current != Space.Make)
+        {
             MaterialsTool.Close();
+            ShoppingTool.Close();
+        }
+
         if (SpaceBar.Current != Space.Animate)
             OrdersTool.Close();
         // The sizes stay in each space. A tool that opens after them takes their column.
-        if (WiringTool.Open || DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || OrdersTool.Open)
+        if (WiringTool.Open || DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || ShoppingTool.Open || OrdersTool.Open)
             NamedSizes.Close();
         if (parts)
         {
@@ -515,6 +528,12 @@ internal sealed class WindowFrame(WindowTexts texts)
             MakingPage.Hide();
             MaterialsTool.Draw(state, TopBar.SmallRoom, under, MakingPage.Shown?.Parts.FirstOrDefault(part => part.Id == state.Selection) is { } chosen ? (chosen.Id, chosen.Name, chosen.Material) : null, NumberPad.OpenLocal, actions, items);
         }
+        else if (ShoppingTool.Open)
+        {
+            PartsList.Hide();
+            MakingPage.Hide();
+            ShoppingTool.Draw(state, TopBar.SmallRoom, under, actions, items);
+        }
         else if (OrdersTool.Open)
         {
             PartsList.Hide();
@@ -537,7 +556,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             PlayBar.Draw(state.Display, state.Safe, Theme.Small(state.Display) ? SpaceBar.SpacesHeight : 14f, OrdersTool.Open, items);
         else
             PlayBar.Hide();
-        HistoryList.Draw(state, WiringTool.Box ?? DriveTool.Column.Box ?? FloorTool.Column.Box ?? MaterialsTool.Column.Box ?? NamedSizes.Column.Box ?? OrdersTool.Box ?? MakingPage.Box ?? PartsList.Box, bottom, actions, items);
+        HistoryList.Draw(state, WiringTool.Box ?? DriveTool.Column.Box ?? FloorTool.Column.Box ?? MaterialsTool.Column.Box ?? ShoppingTool.Column.Box ?? NamedSizes.Column.Box ?? OrdersTool.Box ?? MakingPage.Box ?? PartsList.Box, bottom, actions, items);
         if (PartsList.TakeChange())
             Keep(SpaceBar.Current == Space.Make ? _lists with { Make = PartsList.Open } : _lists with { Parts = PartsList.Open }, actions);
         if (ViewControls.HintShown)
@@ -575,7 +594,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         return list;
     }
 
-    private bool ToolOpen => WiringTool.Open || DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || NamedSizes.Open || OrdersTool.Open;
+    private bool ToolOpen => WiringTool.Open || DriveTool.Open is not null || FloorTool.Open || MaterialsTool.Open || ShoppingTool.Open || NamedSizes.Open || OrdersTool.Open;
 
     // B17.15: the numbers of the selected part, to give one a formula. Linked: at the number that a person tried to change.
     public void OpenSizes(bool linked)
@@ -590,6 +609,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         DriveTool.Close();
         FloorTool.Close();
         MaterialsTool.Close();
+        ShoppingTool.Close();
         NamedSizes.Close();
         OrdersTool.Close();
     }
