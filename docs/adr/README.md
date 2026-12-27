@@ -41,7 +41,7 @@ names. Do not read all of them.
 | [0025](0025-observe-a-cut.md) | The first demonstration, a device with no window, and an image test | Amended | Rendering, boundary | 0009, 0017, 0022 | 0029, 0094 |
 | [0026](0026-intent-layer.md) | Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse | Amended | Rendering, clients | 0023 | 0027, 0029, 0032, 0034, 0038, 0041, 0241, 0309 |
 | [0027](0027-text-and-panels.md) | Text and panels through Dear ImGui, drawn by a first-party renderer | Amended | Rendering, clients | 0026 | 0029, 0061, 0072, 0091, 0802 |
-| [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049, 0297 |
+| [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049, 0297, 0879 |
 | [0029](0029-selection-and-hide-gestures.md) | The selection, the hide gestures and the frame of the camera in the desktop | Amended | Rendering, clients | 0025, 0026, 0027 | 0034, 0053, 0075, 0109, 0124, 0309 |
 | [0030](0030-document-file-in-the-desktop.md) | The document file in the desktop and for an agent | Amended | Persistence, deployment | — | 0061, 0071, 0080, 0090, 0102, 0294 |
 | [0031](0031-undo-and-redo.md) | Undo and redo as commands of the log | Amended | Contracts, runtime | 0006, 0021 | 0032, 0033, 0037, 0045, 0051, 0071, 0080, 0188 |
@@ -390,6 +390,7 @@ names. Do not read all of them.
 | [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
 | [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
 | [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Accepted | Queries, assembly | 0255, 0256, 0873 | — |
+| [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

@@ -190,7 +190,7 @@ internal static class MeshSolidCheck
     }
 
     // True when two triangles share more than points and more than their one common edge.
-    private static bool Meet(NearestPoints.Piece p, NearestPoints.Piece q)
+    internal static bool Meet(NearestPoints.Piece p, NearestPoints.Piece q)
     {
         var fromQ = Sides(p, q);
         if (fromQ.All(side => side.IsZero))

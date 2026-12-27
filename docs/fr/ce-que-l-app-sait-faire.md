@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code de la version v0.836, le 26 décembre 2026.
 
-L'app compte 145 commandes, qui changent le dessin, et 72 questions, qui le lisent ou le vérifient. La fenêtre utilise 109
+L'app compte 149 commandes, qui changent le dessin, et 73 questions, qui le lisent ou le vérifient. La fenêtre utilise 109
 commandes et 51 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -46,6 +46,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Retrouver un contour sur une photo | Fenêtre |
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
 | Trou : une touche sur une face plate, puis le diamètre et la profondeur | Fenêtre |
+| Forme libre : une boîte ou un cylindre devient une peau lisse, tenue par une cage de points. On tire un point, un bord ou une face, et un bord peut rester vif. Les parois, les jeux et la masse de cette forme restent « pas vérifié » | Agent |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
 | Pièce en miroir, liée à la première, ou moitié de pièce complétée par son miroir | Agent |
 | Chanfrein plat sur des arêtes droites et d'équerre (« Arrondir », puis « Biseau »), une touche par arête | Fenêtre |

@@ -46,7 +46,7 @@ internal static class MeasureTarget
         var bodyId = record.Handle.Id;
         if (!record.HasExactSolid())
             return (null, new ErrorDetail(DiagnosticCodes.MeshUnsupported,
-                $"The body '{bodyId}' is a mesh body of an STL file, which the owned kernel does not hold."));
+                $"The body '{bodyId}' is {record.MeshName()}, which the owned kernel does not hold."));
         if (record.OwnFault() is { } fault)
             return (null, new ErrorDetail(DiagnosticCodes.GeomBodyFaulted,
                 $"The body '{bodyId}' has the fault {fault.Code}, so its solid comes from an earlier state and it has no measure."));

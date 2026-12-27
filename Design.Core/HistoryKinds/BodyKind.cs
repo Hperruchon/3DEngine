@@ -7,13 +7,15 @@ internal sealed class BodyKind : RecordKind<BodyRecord>
 {
     public override string Name => "body";
 
-    public override string Decisions => "ADR-0021 items 1 and 2, ADR-0028 item 6";
+    public override string Decisions => "ADR-0021 items 1 and 2, ADR-0028 item 6, ADR-0879";
 
     // ADR-0021 item 6: a command consumes a body. ADR-0031 item 6: an Undo removes each body that its step created.
     public override string RemovedByCommand => "body.consumed";
 
-    // ADR-0028 item 6: a change keeps the kind of the body.
-    protected override bool Keeps(BodyRecord before, BodyRecord after) => before.Kind == after.Kind;
+    // ADR-0028 item 6: a change keeps the kind of the body. ADR-0879: a box or a cylinder becomes free, and becomes exact again.
+    protected override bool Keeps(BodyRecord before, BodyRecord after)
+        => before.Kind == after.Kind || (before.Kind == ExactSolid.FreeKind && after.Kind is "Box" or "Cylinder")
+            || (after.Kind == ExactSolid.FreeKind && before.Kind is "Box" or "Cylinder");
 
     protected override Dictionary<string, object?> CreatedFields(BodyRecord body) => new()
     {

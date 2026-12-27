@@ -60,7 +60,7 @@ public sealed class GetFaceAtQueryHandler : IQueryHandler
         // ADR-0083 item 4 (TASK-0258): a mesh body has no named faces.
         if (!record.HasExactSolid())
             return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(
-                DiagnosticCodes.MeshUnsupported, $"The body '{at.BodyId}' is a mesh body of an STL file, which has no named faces (ADR-0083 item 4).")));
+                DiagnosticCodes.MeshUnsupported, $"The body '{at.BodyId}' is {record.MeshName()}, which has no named faces (ADR-0083 item 4).")));
 
         var (reference, frame, reason) = FaceFinder.Find(document, at.BodyId, (at.X, at.Y, at.Z), (at.Nx, at.Ny, at.Nz));
         if (reference is null)

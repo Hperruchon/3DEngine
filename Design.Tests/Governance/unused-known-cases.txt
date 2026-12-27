@@ -26,9 +26,6 @@ Design.Core.Features.KernelProjection.ForksOpen
 Design.Core.Features.KernelProjection.IsBooleanKept(System.Guid, System.Guid)
 Design.Core.Features.KernelProjection.IsKept(System.Guid, System.Guid)
 Design.Core.Features.KernelProjection.SolidsKept
-Design.Core.FreeForm.Cage : used by row B9.3
-Design.Core.FreeForm.CageNet : used by row B9.3
-Design.Core.FreeForm.FreeSkin : used by row B9.3
 Design.Core.Geometry.InProcessMeshBackend
 Design.Core.Persistence.DocumentJournal.ForTest(string, string, System.IO.Stream, System.Func<string, System.IO.FileMode, System.IO.Stream>, System.Action<string>)
 Design.Core.Proposing.Proposals.Accept(System.Guid, System.Threading.CancellationToken)

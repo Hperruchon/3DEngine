@@ -84,7 +84,7 @@ public sealed class RotateCommandHandler : ICommandHandler, ICommandEncoder
         // ADR-0112 item 1: a mesh body of an STL file does not move, so it does not turn.
         if (!source.HasExactSolid())
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
-                DiagnosticCodes.MeshUnsupported, $"The body '{rotate.BodyId}' is a mesh body of an STL file, which does not turn (ADR-0112 item 1).")));
+                DiagnosticCodes.MeshUnsupported, $"The body '{rotate.BodyId}' is {source.MeshName()}, which does not turn (ADR-0112 item 1).")));
 
         // ADR-0227 item 6 (phase K32, TASK-0539, the answer Q2 A): the joint gives the place of its tight child, so a Rotate of the
         // child is refused, as a PlaceBody of the child is.

@@ -426,6 +426,9 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
             return solid is null ? (null, error) : (new Part(id, record, solid, null, solid.Polygons.Count), null);
         }
 
+        // ADR-0879: the triangles of a free form are near its skin, not on it. A gap or a clash from them can be false.
+        if (record.Kind == ExactSolid.FreeKind)
+            return (null, new ErrorDetail(DiagnosticCodes.FreeUnsupported, $"The body '{id}' is not checked. {ExactSolid.FreeText}"));
         if (backend.TryGet<ITessellationOps>() is not { } ops)
             return (null, new ErrorDetail(DiagnosticCodes.GeomCapMissing, "Active backend does not implement ITessellationOps; cannot give the triangles of a mesh body."));
         try

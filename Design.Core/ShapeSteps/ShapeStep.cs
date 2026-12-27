@@ -3,6 +3,7 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
+using Design.Core.FreeForm;
 using Design.Core.Queries;
 using Design.Core.Sketch;
 using Design.Kernel;
@@ -101,6 +102,12 @@ internal abstract class ShapeStep(Command command)
     // ADR-0606 item 11: the values in effect of a row, or null for each other step.
     public RepeatShapeCommand? Row => (this as RepeatStep)?.Values;
 
+    /// <summary>True for the first shapes that have a cage (ADR-0879).</summary>
+    public bool CanBeFree => this is IFreeableStep;
+
+    /// <summary>The free form after the edit, or the reason of a refusal. Null when the step is no free form.</summary>
+    public (Command? Free, ErrorDetail? Fault)? FreeEdit(Command edit) => (this as FreedStep)?.Change(edit);
+
     // ADR-0609 item 1: the command of the step after the edit, or null when that edit does not change this step.
     public Command? Edited(Command edit)
         => edit is not RemoveFeatureCommand ? Resized(edit) : Removable ? new RemovedFeature(Command, Operands[0]) : null;
@@ -175,4 +182,14 @@ internal abstract class ShapeStep(Command command)
 
     // ADR-0180 item 14: the solid of revolution that the step takes away from its first body, or null for a step that takes none.
     public abstract CutMass.Removal? Removal { get; }
+}
+
+/// <summary>A step whose body can become free: it knows the start grid of its cage (B9.3, ADR-0879).</summary>
+internal interface IFreeableStep
+{
+    /// <summary>The kind of the body that this step makes.</summary>
+    string BodyKind { get; }
+
+    /// <summary>The start grid of the cage with these counts, or the reason why there is none.</summary>
+    (StartGrid? Grid, ErrorDetail? Fault) Grid(long x, long y, long z);
 }

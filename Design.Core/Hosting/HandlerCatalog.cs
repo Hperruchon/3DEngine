@@ -73,6 +73,7 @@ public static class HandlerCatalog
         new SetExtrudeDistanceCommandHandler(),
         // ADR-0245 item 1 (phase P12, TASK-0558): the size of a box or a cylinder in effect.
         new SetBoxSizeCommandHandler(),
+        new FreeBaseCommandHandler(), new UnfreeBaseCommandHandler(), new MoveCagePointsCommandHandler(), new SetCageCreaseCommandHandler(), // ADR-0879
         new SetCylinderSizeCommandHandler(),
         new SetConeSizeCommandHandler(),
         new SetSphereSizeCommandHandler(),
@@ -213,6 +214,7 @@ public static class HandlerCatalog
         new CheckScrewsQueryHandler(), // ADR-0256, TASK-0572
         new CheckToolAccessQueryHandler(), // ADR-0264, TASK-0580
         new GetBodyDependantsQueryHandler(), // ADR-0246 item 3, TASK-0559
+        new GetCageQueryHandler(), // ADR-0879
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524
         new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500

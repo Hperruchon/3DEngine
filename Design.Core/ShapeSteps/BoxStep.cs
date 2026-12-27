@@ -4,13 +4,14 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
+using Design.Core.FreeForm;
 using Design.Core.Queries;
 using Design.Core.Sketch;
 using Design.Kernel;
 
 namespace Design.Core.ShapeSteps;
 
-internal sealed class BoxStep(CreateBoxCommand box) : FirstStep(box)
+internal sealed class BoxStep(CreateBoxCommand box) : FirstStep(box), IFreeableStep
 {
     // ADR-0051 item 1: the names of the faces.
     private static readonly IReadOnlyList<string> Faces = ["+x", "-x", "+y", "-y", "+z", "-z"];
@@ -21,7 +22,13 @@ internal sealed class BoxStep(CreateBoxCommand box) : FirstStep(box)
         => new Dictionary<string, double>(StringComparer.Ordinal) { ["sizeX"] = box.SizeX, ["sizeY"] = box.SizeY, ["sizeZ"] = box.SizeZ };
 
     public override Command? Resized(Command size)
-        => size is SetBoxSizeCommand set ? box with { SizeX = set.SizeX, SizeY = set.SizeY, SizeZ = set.SizeZ } : null;
+        => size is SetBoxSizeCommand set ? box with { SizeX = set.SizeX, SizeY = set.SizeY, SizeZ = set.SizeZ }
+            : size is FreeBaseCommand free ? new FreedBase(box, FreeFormRecord.Start(free.CellsX, free.CellsY, free.CellsZ)) : null;
+
+    public string BodyKind => "Box";
+
+    public (StartGrid? Grid, ErrorDetail? Fault) Grid(long x, long y, long z)
+        => StartGrid.OfBox(new(box.SizeX, box.SizeY, box.SizeZ), x, y, z);
 
     // P0.295: the solid of the handle has the first size of the box. With a new size in effect, the step runs again with that size, also
     // when the edit has another target.

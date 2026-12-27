@@ -9,6 +9,7 @@ public sealed class SizeFieldsTests
 {
     private static readonly Dictionary<string, string> NoFormula = new()
     {
+        ["SetCageCrease"] = "The crease of a free form is a number of rounds of the calculation, and not a size of a part.",
         ["SetContactShape"] = "The points of a rough shape for a motion are not sizes of a part.",
         ["SetFit"] = "The wanted play between two parts is a wish of a check. It moves no shape.",
         ["SetFloor"] = "The height of the floor is a place for a motion, not a size of a part.",

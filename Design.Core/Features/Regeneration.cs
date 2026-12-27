@@ -213,7 +213,7 @@ internal static class Regeneration
                 if (failure is not null)
                     Fail(end, failure);
                 else if (stepChanged)
-                    Changed.Add(end with { Geometry = key, Fault = null });
+                    Changed.Add(end with { Geometry = key, Fault = null, Kind = ExactSolid.Kind(end.Kind, edit.Primitive is { } sized && sized.CommandId == end.Handle.Id ? sized : list.CreatorBefore(end.Handle.Id, place)) });
             }
         }
 

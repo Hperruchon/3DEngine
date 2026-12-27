@@ -40,7 +40,8 @@ internal static class UnreadBodies
     {
         // An instance of an STL model has the triangles of its source.
         var shape = document.Bodies.FirstOrDefault(source => source.Handle.Id == body.Source) ?? body;
-        if (shape.HasExactSolid() || body.Fault is not null || backend.TryGet<IGeometryQuery>() is not { } query)
+        // ADR-0879: the mesh of a free form is near its skin, not on it, so a zone near it stays undecided.
+        if (shape.HasExactSolid() || shape.Kind == ExactSolid.FreeKind || body.Fault is not null || backend.TryGet<IGeometryQuery>() is not { } query)
             return null;
         try
         {
@@ -55,5 +56,5 @@ internal static class UnreadBodies
     // The text for a person: each body that the check did not read, or null when there is none.
     public static string? Text(IReadOnlyCollection<Guid> bodies)
         => bodies.Count == 0 ? null
-            : $"The check cannot read these bodies, because they are an STL model or have a fault: {string.Join(", ", bodies.Select(id => $"'{id}'"))}.";
+            : $"The check cannot read these bodies, because they are an STL model or a free form, or have a fault: {string.Join(", ", bodies.Select(id => $"'{id}'"))}.";
 }
