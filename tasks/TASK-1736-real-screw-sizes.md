@@ -1,7 +1,7 @@
 ---
 id: 1736
 title: The check of a screw reads the real sizes from the sheets
-status: Active
+status: Done
 phase: B11.3
 opened: 2026-12-27
 depends-on: []
@@ -13,6 +13,7 @@ writes:
     - Design.Core/Fasteners/ScrewSizes.cs
     - Design.Tests/Queries/RealScrewSizesTests.cs
   modify:
+    - eng/test-floor.txt
     - docs/**
     - tasks/TASK-1736-real-screw-sizes.md
     - Design.Core/Data/FastenerRules.cs
@@ -42,4 +43,4 @@ Out of scope: the records (B11.4), wood and the free space under the tip (B11.5)
 - Review by another agent: a false `pass` with a typed height of 0.5 mm, a wrong reason in `CheckAssemblyOrder`, and a `fail` with an unread body. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test.
 Self-review: a doubt changes only a `pass`, and a `fail` stays. `Design.Contracts` does not change.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.886

@@ -471,3 +471,13 @@ Limits: with a second source, such as the output of a regulator, or with a missi
 The two slow tests of the moving wire have their line in `slow-tests.txt`.
 Proofs, local: four cases on the bound, the second source and the missing number, the thirteen machines of S6.7 with no second word, and the governance tests.
 The change only makes a word stricter, so it had no review by another agent.
+
+## v0.885 — The check of a screw reads the real sizes from the sheets (B11.3, TASK-1736)
+
+`CheckScrews` reads the sizes of a screw from the `fastener` sheets and takes the worst side of each size (ADR-0875).
+A missing size, an `unconfirmed` size, a typed size that breaks a rule and a head smaller than the standard give `undecided` with the reason, never `pass`.
+The thread must hold on 2 d. A plastic with less gives `fail`, but not when a body on the way is unread. `CheckAssemblyOrder` gives the reason of the screw.
+Old answers can change from `pass` to `undecided` or `fail`. ADR-0875 and `docs/fr/choix-faits-sans-toi.md` say it.
+Limits: other typed sizes that break no rule are believed, also a smooth head (M4 from 7.00 to 7.22 mm). `CheckToolAccess` and `GetScrews` still use the nominal head.
+Proofs, local on win-x64: 1223 tests of the changed files, the governance and the pipeline; 380 random screws against a judge before the corrections; four planted faults caught.
+One review by another agent found a false `pass` (typed height of 0.5 mm), a wrong reason and a wrong `fail`. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test; nobody else looked at the last correction.
