@@ -10,7 +10,7 @@ namespace Design.Core.Queries;
 // ADR-0881 item 6 (row B11.6, TASK-1743). The query gives no error and writes nothing to the log.
 public sealed class GetFasteningsQueryHandler : IQueryHandler
 {
-    private static readonly IReadOnlyList<string> NotJudged = ["same-axis", "thread-engagement", "free-length", "strength"];
+    private static readonly IReadOnlyList<string> NotJudged = ["same-axis", "thread-engagement", "free-length", "offset", "strength"];
 
     public string QueryName => "GetFastenings";
     public int SchemaVersion => 1;

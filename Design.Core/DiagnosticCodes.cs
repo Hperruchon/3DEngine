@@ -328,6 +328,7 @@ public static class DiagnosticCodes
     public const string FasteningIdInUse = "E-FASTENING-ID-IN-USE";
     public const string FasteningNotFound = "E-FASTENING-NOT-FOUND";
     public const string FasteningInvalid = "E-FASTENING-INVALID";
+    public const string FasteningNotJudged = "W-FASTENING-NOT-JUDGED";
 
     // ADR-0298 item 2 (row B1.1, TASK-0659): the commands of the function of a gap.
     public const string FitIdInUse = "E-FIT-ID-IN-USE";

@@ -51,6 +51,7 @@ public sealed class SetHoleCommandHandler : ICommandHandler, ICommandEncoder
         if (set.Depth is null && ShapeSteps.ShapeStepList.Of(Features.FeatureList.Of(document).Creator(set.HoleId))?.Hole is { Depth: not null }
             && FaceReaders.Record(document, face => face.FeatureId == set.HoleId && face.Element == HoleTool.Bottom) is { } reader)
             return MechanicsResults.Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names the bottom of the Hole '{set.HoleId}', and a hole with no depth has none. Change it or remove it first.");
-        return PrimitiveSize.Apply(set, document, backend, set.HoleId, "Hole", "holeId", PrimitiveSize.Feature);
+        return FasteningResults.Warned(
+            PrimitiveSize.Apply(set, document, backend, set.HoleId, "Hole", "holeId", PrimitiveSize.Feature), document, fixing => fixing.CutIds.Contains(set.HoleId));
     }
 }

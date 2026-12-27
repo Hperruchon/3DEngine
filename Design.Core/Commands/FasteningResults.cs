@@ -3,8 +3,10 @@ using Design.Contracts;
 using Design.Contracts.Data;
 using Design.Contracts.Fasteners;
 using Design.Contracts.Handlers;
+using Design.Contracts.Sketch;
 using Design.Core.Data;
 using Design.Core.Features;
+using Design.Core.Queries;
 using Design.Core.ShapeSteps;
 
 namespace Design.Core.Commands;
@@ -72,14 +74,14 @@ internal static class FasteningResults
         var narrow = cuts.GroupBy(cut => cut.Body, cut => cut.Hole).ToDictionary(body => body.Key, body => body.MinBy(hole => hole.Diameter));
         if (!narrow.TryGetValue(fastening.HeadBodyId, out var headHole) || !narrow.TryGetValue(fastening.HoldBodyId, out var holdHole))
             return "Each of the two bodies needs one hole of the fixing or more (ADR-0881 item 3).";
-        if (Sizes(document, screw, "diameter") is not { } thread)
+        if (Sizes(document, screw, "diameter").High is not { } thread)
             return $"The data sheet '{screw.SheetId}' gives no diameter for the size '{screw.Size}'.";
-        if (headHole.Depth is not null || headHole.Diameter <= thread.High)
-            return $"The hole of {Mm(headHole.Diameter)} mm under the head must go through and be wider than the screw of {Mm(thread.High)} mm (ADR-0881 item 3).";
-        if (fastening.Hold == FasteningRecord.Through && (holdHole.Depth is not null || holdHole.Diameter <= thread.High))
-            return $"The hole of {Mm(holdHole.Diameter)} mm at the nut must go through and be wider than the screw of {Mm(thread.High)} mm (ADR-0881 item 3).";
-        if (fastening.Hold == FasteningRecord.Direct && (holdHole.Diameter < DirectLow * thread.High || holdHole.Diameter > DirectHigh * thread.High))
-            return $"The hole of {Mm(holdHole.Diameter)} mm that takes the thread must be from {Mm(DirectLow * thread.High)} to {Mm(DirectHigh * thread.High)} mm for the screw of {Mm(thread.High)} mm (ADR-0881 item 3).";
+        if (headHole.Depth is not null || headHole.Diameter <= thread)
+            return $"The hole of {Mm(headHole.Diameter)} mm under the head must go through and be wider than the screw of {Mm(thread)} mm (ADR-0881 item 3).";
+        if (fastening.Hold == FasteningRecord.Through && (holdHole.Depth is not null || holdHole.Diameter <= thread))
+            return $"The hole of {Mm(holdHole.Diameter)} mm at the nut must go through and be wider than the screw of {Mm(thread)} mm (ADR-0881 item 3).";
+        if (fastening.Hold == FasteningRecord.Direct && (holdHole.Diameter < DirectLow * thread || holdHole.Diameter > DirectHigh * thread))
+            return $"The hole of {Mm(holdHole.Diameter)} mm that takes the thread must be from {Mm(DirectLow * thread)} to {Mm(DirectHigh * thread)} mm for the screw of {Mm(thread)} mm (ADR-0881 item 3).";
 
         foreach (var piece in pieces)
         {
@@ -90,18 +92,45 @@ internal static class FasteningResults
             var hole = body == fastening.HeadBodyId ? headHole : holdHole;
             if (piece.Hole.FeatureId != hole.Id || piece.Hole.Element != HoleTool.Wall)
                 return $"The {piece.Kind} '{piece.Id}' is not in the narrowest hole of the fixing in its body (ADR-0881 item 3).";
-            if (HardwareResults.Place(document, GroupResults.Body(document, body)!, piece).Fault is { } noPlace)
+            // A nut that is turned over holds the same way, and a screw that is turned over points out of the parts.
+            var (frame, _, noPlace) = HardwareResults.Place(document, GroupResults.Body(document, body)!, piece.Kind == HardwareRecord.Screw ? piece : piece with { Flip = false });
+            if (frame is null)
                 return noPlace;
-            if (Outside(document, piece) is not { } outside)
-                return $"The data sheet '{piece.SheetId}' gives no width of the {piece.Kind} for the size '{piece.Size}'.";
-            if (outside.Low <= hole.Diameter)
-                return $"The {piece.Kind} of {Mm(outside.Low)} mm goes through its hole of {Mm(hole.Diameter)} mm (ADR-0881 item 3).";
-            if (piece.Seat.Element == HoleTool.Bottom && ShapeStepList.Of(list.Creator(piece.Seat.FeatureId))?.Hole is { } seat && seat.Diameter < outside.High)
-                return $"The hole of {Mm(seat.Diameter)} mm around the {piece.Kind} is too small: the {piece.Kind} can be {Mm(outside.High)} mm wide (ADR-0881 item 3).";
+            var (far, farHole) = body == fastening.HeadBodyId ? (fastening.HoldBodyId, holdHole) : (fastening.HeadBodyId, headHole);
+            if (piece.Kind != "washer" && !Ahead(document, GroupResults.Body(document, far)!, farHole.Id, frame))
+                return $"The {piece.Kind} '{piece.Id}' is on the wrong side: the hole of the other body must be under its seat (ADR-0881 item 3).";
+            var (low, high) = Outside(document, piece);
+            if (low is null || high is null)
+                return $"The data sheet '{piece.SheetId}' gives no {(low is null ? "smallest" : "largest")} width of the {piece.Kind} for the size '{piece.Size}'.";
+            if (low <= hole.Diameter)
+                return $"The {piece.Kind} of {Mm(low.Value)} mm goes through its hole of {Mm(hole.Diameter)} mm (ADR-0881 item 3).";
+            if (piece.Seat.Element == HoleTool.Bottom && ShapeStepList.Of(list.Creator(piece.Seat.FeatureId))?.Hole is { } seat && seat.Diameter <= high)
+                return $"The hole of {Mm(seat.Diameter)} mm around the {piece.Kind} is too small: the {piece.Kind} can be {Mm(high.Value)} mm wide (ADR-0881 item 3).";
         }
 
         return null;
     }
+
+    // The whole wall of the hole is on the side where the shank goes. A wall that a later step removed, or a body with no exact faces, is not ahead.
+    private static bool Ahead(Document document, BodyRecord body, Guid hole, DatumFrame seat)
+    {
+        var wall = MeasureTarget.SolidOf(document, body.Handle.Id).Solid?.Polygons
+            .Where(polygon => polygon.Tag.Feature == hole && polygon.Tag.Element == HoleTool.Wall).SelectMany(polygon => polygon.Vertices).ToList();
+        return wall is { Count: > 0 } && wall.TrueForAll(vertex =>
+        {
+            var (x, y, z) = vertex.ToDoubles();
+            return ((x - seat.Origin.X) * seat.Normal.X) + ((y - seat.Origin.Y) * seat.Normal.Y) + ((z - seat.Origin.Z) * seat.Normal.Z) >= -1e-6;
+        });
+    }
+
+    // Item 6: a command that changes a part of a fixing alone says it, because its handler does not have the new parts to judge them.
+    public static CommandHandlerResult Warned(CommandHandlerResult result, Document document, Func<FasteningRecord, bool> touched)
+        => result.Error is not null ? result : result with
+        {
+            Diagnostics = [.. result.Diagnostics, .. ((IDocumentView)document).Records<FasteningRecord>().Where(touched).OrderBy(one => one.Id).Select(one => new Diagnostic(
+                Severity.Warning, DiagnosticCodes.FasteningNotJudged, $"The fixing '{one.Id}' uses what this command changes, and is not judged again here. GetFastenings says if it still fits.",
+                Data: new Dictionary<string, object?> { ["fasteningId"] = one.Id }))],
+        };
 
     // The origin of the chain of the live body that has the hole: each later step of the body makes a new handle.
     private static Guid? LiveBody(Document document, FeatureList list, Guid handle)
@@ -117,22 +146,24 @@ internal static class FasteningResults
     }
 
     // The smallest and the largest width across the axis. A hexagon has its corners at 2 / sqrt(3) of its flats: the sheet gives only the smallest corner.
-    private static (double Low, double High)? Outside(Document document, HardwareRecord piece) => piece.Kind switch
+    private static (double? Low, double? High) Outside(Document document, HardwareRecord piece) => piece.Kind switch
     {
-        HardwareRecord.Screw => Sizes(document, piece, "head"),
+        HardwareRecord.Screw when Sizes(document, piece, "head") is var head && head != (null, null) => head,
         "washer" => Sizes(document, piece, "outside"),
-        _ => Sizes(document, piece, "flats") is { } flats ? (flats.Low, flats.High * 2 / Math.Sqrt(3)) : null,
+        _ => Corners(Sizes(document, piece, "flats")),
     };
 
-    // The two sides of a value of the sheet over each line of the size, or null when one line has no number.
-    private static (double Low, double High)? Sizes(Document document, HardwareRecord piece, string key)
+    private static (double? Low, double? High) Corners((double? Low, double? High) flats) => (flats.Low, flats.High * 2 / Math.Sqrt(3));
+
+    // The two sides of a value of the sheet over the lines of the size: a line can give one side only ("M3, smallest"). A side is null when no line gives it.
+    private static (double? Low, double? High) Sizes(Document document, HardwareRecord piece, string key)
     {
         if (DataSheetResults.Find(document, piece.SheetId) is not { } record || DataSheetText.Read(record.Text).Sheet is not { } sheet)
-            return null;
+            return default;
         var values = sheet.Values.Where(value => value.Key == key && value.Condition?.Split(',')[0] == piece.Size).ToList();
-        var low = values.Select(value => Number(value.Low ?? value.Value)).ToList();
-        var high = values.Select(value => Number(value.High ?? value.Value)).ToList();
-        return values.Count == 0 || low.Contains(null) || high.Contains(null) ? null : (low.Min()!.Value, high.Max()!.Value);
+        var low = values.Select(value => value.Low ?? value.Value).OfType<string>().Select(Number).ToList();
+        var high = values.Select(value => value.High ?? value.Value).OfType<string>().Select(Number).ToList();
+        return (low.Contains(null) ? null : low.Min(), high.Contains(null) ? null : high.Max());
     }
 
     private static double? Number(string? text)

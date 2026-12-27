@@ -41,6 +41,6 @@ A person places, changes and removes a fixing as one thing (`vis-montage`, secti
 - [x] An old project keeps its bytes and its answers.
 ## Method
 The plan names `CutForHardware`. This task uses `Hole` and adds `SetHole` (ADR-0881).
-Self-review: SetHole did not rebuild its body at first, and the part `Hole` of a step gave the id of its face. The tests hold both.
+Self-review: SetHole did not rebuild its body at first, and the part `Hole` of a step gave the id of its face. The tests hold both. The review found a false "no fault" (a head on the inner side), a wrong refusal of a screw sheet with one side of a width, and a change with no warning. Each one is corrected and has its case.
 ## Outcome
 Status: Active
