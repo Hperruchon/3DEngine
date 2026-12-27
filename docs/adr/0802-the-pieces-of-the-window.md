@@ -1,13 +1,13 @@
 ---
 id: 0802
 title: The new window is made of pieces, and the old window can only become shorter
-status: Accepted
+status: Amended
 topic: Clients, layout
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0027']
-amended-by: []
+amended-by: ['0884']
 enforced-by: Design.Tests/Governance/WindowPiecesGateTests.cs
 notes: Row P0.289, TASK-1604. Section 5.1 of docs/design/order.md.
 ---
@@ -24,7 +24,7 @@ Milestone 2 replaces each of its screens. Two complete windows with a switch bet
 ## Decision
 
 1. **A piece.** Each file of `Client.App/Window/` holds one class with the name of the file: its state, its drawing and nothing else.
-   Its test is `Client.App.Tests/<Name>Tests.cs`. A small type of the piece is nested in its class.
+   A small type of the piece is nested in its class.
 2. **The frame.** `WindowFrame` holds each piece. A piece never uses another piece, the frame or the head (item 4). A piece gets each
    other value as an argument. Drawing with no state that several pieces share is in `Ui/Theme.cs`.
 3. **The actions.** `Window/WindowAction.cs` (before: `Ui/PanelAction.cs`) holds what a piece asks from the host. Each piece can use it.
