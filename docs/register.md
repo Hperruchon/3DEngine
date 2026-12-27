@@ -464,4 +464,4 @@ Closed 2026-12-27 (Resolve): `docs/limits.md` names the case, as the exit asks. 
 Closed 2026-12-27 (Resolve): `docs/limits.md` keeps the limit, as the exit asks. The answer stays "it depends".
 
 ### R-0715 · The bend of a moving wire misses a shape of three arcs
-Closed 2026-12-27 (Resolve): `Bend` finds the shape of 22.05 mm (ADR-0863), and good-moving-wire is "good" with no line "today".
+Closed 2026-12-27 (Resolve): `Bend` finds the shape of 22.05 mm (ADR-0863), and good-moving-wire is "good" with no line "today". The second clamp of the case is at (40, 0): the first text of this entry said (0, 40), and this was wrong.

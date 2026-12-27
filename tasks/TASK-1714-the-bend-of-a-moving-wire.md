@@ -46,11 +46,16 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Method
 
-- Self-review: read the diff of both calculation files. Each found shape passes one check of its length, its turns and its crossing.
+- Self-review: read the diff of both calculation files. A shape proves "good" only with its length, its turns and no crossing.
 - Random scenes: 1500, with 68 misses in 500 before. Now one miss: a radius below the floor of the search, length / 1000. Seven results were above the dense search. A finer dense search agrees with the code on each one.
 - Second way: a walk along 5781 found shapes reaches the second clamp, with an error of 4e-13 at most.
 - Two old expected answers changed. "bend 40" goes from "it depends" to "good": the dense search gives at least 83.95 mm on the travel, and 80 is needed. "free", length 0: the angle and the radius of the finding changed, and the word did not.
 - One new line of my own, "bend 50", had a wrong predicted number. The word was right. The dense search confirmed the number of the code.
+- Review by another agent, one time, three findings. (1) A wire that crosses itself gave "good" (4 of 164 random good travels). Corrected: the
+  proof also shows that the parts stay apart. Its two inputs are a test, on a short part of each travel. (2) The documents and the test had the wrong place of the second clamp.
+  Corrected to (40, 0). (3) Open: the shown radius can be too small, 8.4 mm for 13.4 mm at one pose. That shape crosses itself, and the word is right.
+- After the correction, 1600 random travels against the search of the reviewer: 580 good, none with only crossing shapes at 13 poses. The refused ones
+  are the same 232. 46 travels with a clean shape at these poses go back to "it depends".
 - Two planted faults, no wide arc and a turn below zero, each failed three tests.
 
 ## Outcome

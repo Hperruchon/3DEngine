@@ -117,7 +117,7 @@ public static class WireArcs
                     continue;
                 for (var (change, i) = (end, 0); i < 12; change /= 2, i++)
                 {
-                    if (Holds(clamps, kind, shape, radius, half, change))
+                    if (Holds(clamps, kind, shape, radius, half, change, end))
                         return true;
                 }
             }
@@ -126,7 +126,7 @@ public static class WireArcs
         return false;
     }
 
-    private static bool Holds(PlaneClamps clamps, Kind kind, Shape shape, double radius, double half, double change)
+    private static bool Holds(PlaneClamps clamps, Kind kind, Shape shape, double radius, double half, double change, double end)
     {
         // The movement of one center against the other one, and the change of the direction between them.
         var reach = shape.LastCenterToAxis + change;
@@ -160,7 +160,78 @@ public static class WireArcs
             return false;
         if (!kind.IsThree)
             slope = 2 - SineCosine.Of(shape.From - side).Cosine - SineCosine.Of(shape.To - side - half).Cosine;
-        return slope > 0 && slope * change >= most;
+        return slope > 0 && slope * change >= most
+            && IsApart(clamps, kind, shape, radius, end, ((reach + radius + end + change) * half) + change + (radius * ((5 * side) + half)), (4 * side) + half);
+    }
+
+    // True: the wire does not cross itself, also when each point moves by at most "move" and the turn between two points changes by at most "turn".
+    // A loop of a smooth line turns by at least half a turn, so only two parts with this turn between them can cross (ADR-0863).
+    private static bool IsApart(PlaneClamps clamps, Kind kind, Shape shape, double radius, double end, double move, double turn)
+    {
+        const double Step = Math.PI / 36;
+        var middle = shape.Length - (2 * end) - (radius * (shape.From + shape.To));
+        var total = shape.From + shape.To + (kind.IsThree ? middle / radius : 0);
+        if (total + turn < Math.PI)
+            return true;
+        List<(double X, double Y, double Turned)> points = [(clamps.X, clamps.Y, 0)];
+        var (direction, turned) = (clamps.First, 0.0);
+        Straight(end);
+        Arc(shape.From, kind.First);
+        if (kind.IsThree)
+            Arc(middle / radius, -kind.First);
+        else
+            Straight(middle);
+        Arc(shape.To, kind.Last);
+        Straight(end);
+
+        // An arc of one step is at most radius * step² / 8 from its chord.
+        var least = 2 * (move + (radius * Step * Step / 8));
+        for (var i = 0; i + 1 < points.Count; i++)
+        {
+            for (var j = points.Count - 2; j > i && points[j + 1].Turned - points[i].Turned + turn >= Math.PI; j--)
+            {
+                if (Between(points[i], points[i + 1], points[j], points[j + 1]) <= least)
+                    return false;
+            }
+        }
+
+        return true;
+
+        void Straight(double length) => Add(length, 0);
+
+        void Arc(double angle, int side)
+        {
+            var count = (int)Math.Ceiling(angle / Step);
+            for (var i = 0; i < count; i++)
+            {
+                direction += side * angle / count / 2;
+                Add(2 * radius * SineCosine.Of(angle / count / 2).Sine, angle / count);
+                direction += side * angle / count / 2;
+            }
+        }
+
+        void Add(double length, double angle)
+        {
+            var (sine, cosine) = SineCosine.Of(direction);
+            points.Add((points[^1].X + (length * cosine), points[^1].Y + (length * sine), turned += angle));
+        }
+    }
+
+    // The distance between two straight parts: zero when they cross, else the least one from an end to the other part.
+    private static double Between((double X, double Y, double) a, (double X, double Y, double) b, (double X, double Y, double) c, (double X, double Y, double) d)
+    {
+        return Side(a, b, c) * Side(a, b, d) <= 0 && Side(c, d, a) * Side(c, d, b) <= 0 ? 0 : Math.Min(Math.Min(To(a, c, d), To(b, c, d)), Math.Min(To(c, a, b), To(d, a, b)));
+
+        static double Side((double X, double Y, double) a, (double X, double Y, double) b, (double X, double Y, double) p) => ((b.X - a.X) * (p.Y - a.Y)) - ((b.Y - a.Y) * (p.X - a.X));
+
+        static double To((double X, double Y, double) p, (double X, double Y, double) a, (double X, double Y, double) b)
+        {
+            var (x, y) = (b.X - a.X, b.Y - a.Y);
+            var square = (x * x) + (y * y);
+            var at = square == 0 ? 0 : Math.Clamp((((p.X - a.X) * x) + ((p.Y - a.Y) * y)) / square, 0, 1);
+            var (dx, dy) = (a.X + (at * x) - p.X, a.Y + (at * y) - p.Y);
+            return Math.Sqrt((dx * dx) + (dy * dy));
+        }
     }
 
     // The length of the two equal end parts that gives the shape its length, or null.
