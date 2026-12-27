@@ -395,6 +395,7 @@ internal sealed class StartScreen : IDisposable
         // Row S7.13: the floor and « Équilibre ».
         _dispatch.ShowFloor(Steps.LogCount ?? 0, Width, Height);
         _dispatch.ShowMaterials(Steps.LogCount ?? 0);
+        _dispatch.ShowShopping(Steps.LogCount ?? 0);
         _dispatch.ShowNamedSizes(Steps.LogCount ?? 0);
         // Row S3.8: the motion and its play bar.
         Posed = _dispatch.ShowMotion(Steps.LogCount ?? 0, pulls: false, Width, Height);

@@ -127,7 +127,14 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
             commands.Add((_texts.Get("tool.materials"), () =>
             {
                 pieces.SpaceBar.Go(Space.Make);
+                pieces.ShoppingTool.Close();
                 pieces.MaterialsTool.Toggle();
+            }));
+            commands.Add((_texts.Get("tool.shopping"), () =>
+            {
+                pieces.SpaceBar.Go(Space.Make);
+                pieces.MaterialsTool.Close();
+                pieces.ShoppingTool.Toggle();
             }));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));

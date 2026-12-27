@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0617']
+amended-by: ['0617', '0889']
 enforced-by: Design.Tests/Commands/InstanceTests.cs
 notes: Row P20, first part P20a, TASK-0578. The owner answered Q0 to Q4 with "all a" on 2026-12-18. The session split the row in P20a and P20b.
 ---

@@ -659,6 +659,8 @@ internal sealed record OpenBalanceAction : WindowAction;
 internal sealed record AddMaterialAction(string Text) : WindowAction;
 
 // B17.15: a change of the named sizes. The page saw a copy with the change first, when a part can change.
+internal sealed record ExportShoppingAction(byte[] Table) : WindowAction;
+
 internal sealed record NamedSizeAction(NamedSizes.Work Work) : WindowAction;
 
 // Row S7.13: one step of the person on the floor, or on a part that touches it.

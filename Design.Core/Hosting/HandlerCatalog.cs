@@ -234,6 +234,7 @@ public static class HandlerCatalog
         new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetHardwareQueryHandler(), // ADR-0876 item 4, TASK-1737
+        new GetShoppingListQueryHandler(), // ADR-0889, TASK-1756
         new GetFasteningsQueryHandler(), // ADR-0881 item 6, TASK-1743
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627

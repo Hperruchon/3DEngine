@@ -469,6 +469,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case AddMaterialAction material:
                     AddMaterial(material);
                     break;
+                case ExportShoppingAction shopping:
+                    if (_projects is not null)
+                        Report(_projects.ExportShopping(shopping.Table));
+                    break;
                 case NamedSizeAction size:
                     SendNamedSize(size.Work);
                     break;

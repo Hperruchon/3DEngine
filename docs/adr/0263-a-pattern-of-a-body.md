@@ -1,13 +1,13 @@
 ---
 id: 0263
 title: A linear, a grid and a radial pattern of a body give instances of the body in one step
-status: Accepted
+status: Amended
 topic: Assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0889']
 enforced-by: Design.Tests/Commands/PatternTests.cs
 notes: Row K21, TASK-0579. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
