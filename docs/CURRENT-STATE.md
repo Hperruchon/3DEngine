@@ -213,3 +213,8 @@ Smallest margins of box 1: sides of the lid 0, height of the lid 0 (both at erro
 With the desktop printer of the library, the two gaps are "depends".
 Older tests already prove the five other faults of M7-11 (layer 0.20, new name, old file, pocket 6.74, mirrored part); the task file names them.
 The owner said yes on 2026-12-27: a hook drawn by hand stays "not-verified" (R-0201, item 2).
+
+## v0.859 — The test of a stopped motion asks for the stop from its own thread (P0.542, TASK-1719)
+
+The job of Windows on GitHub was red at `d11d8b833` (v0.856): in `CheckMotionTests.A_Stop_Ends_The_Work_At_Once` the calculation ended before the stop. The test used a timer that needs a free thread of the pool, and the calculation uses the pool. The stop now comes from its own thread, one time. The app does not change.
+The new form passed 16 runs of 16 on Windows with 1, 2, 4 and 8 processors. The old form did not fail here in 9 runs, so the cause is probable. The proof on GitHub is the next run.

@@ -1,7 +1,7 @@
 ---
 id: 1719
 title: The test of a stopped motion asks for the stop one time
-status: Active
+status: Done
 phase: P0.542
 opened: 2026-12-27
 depends-on: []
@@ -37,7 +37,7 @@ The job of Windows on GitHub was red at v0.856: the stop of the test came after 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.859
 
 ## Method
 
