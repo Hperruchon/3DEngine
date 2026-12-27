@@ -203,7 +203,7 @@ The emulator did not run, because this PC has none. The speed on the phone is no
 - The card gives the share of the average motor, and a weak motor of the same box uses more. The page asks the owner about it.
 - Open: this stop is the last one of its group, so the reading of section 7 of `docs/design/order.md` is due in its own task.
 
-## v0.858 — Ten faults of the making by a fresh agent, and the margins of box 1 (B7.11) (B7.11, TASK-1718)
+## v0.858 — Ten faults of the making by a fresh agent, and the margins of box 1 (B7.11, TASK-1718)
 
 A fresh agent wrote 19 cases for the check of the making and committed them before the first run (`MakingFaultsTests`).
 First run: 10 of 13 faults and 2 of 3 good parts. The other gaps had no material, and the app correctly said "not-verified".
