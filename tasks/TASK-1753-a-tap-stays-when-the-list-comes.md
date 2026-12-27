@@ -1,7 +1,7 @@
 ---
 id: 1753
 title: A tap is not lost when the list of the checks comes at the same time
-status: Active
+status: Done
 phase: P0.559
 opened: 2026-12-27
 depends-on: []
@@ -29,7 +29,7 @@ GitHub found on v0.900 that a tap on « Équilibre » opened nothing. The open l
 ## Acceptance criteria
 
 - [x] The list waits for the end of a press before it takes the focus.
-- [x] `FloorToolTests` passes 200 times on one or two processors. Before the change it failed 9 times in 240.
+- [x] `FloorToolTests` passes 200 times on one or two processors. Before the change it failed at least 9 times in 240.
 
 ## Progress
 
@@ -38,7 +38,7 @@ GitHub found on v0.900 that a tap on « Équilibre » opened nothing. The open l
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.901
 
 ## Method
 

@@ -612,3 +612,11 @@ Members that only a removed test used left the product code. 27 decisions say UN
 Limits: no test now for the optimised build of CI (ADR-0856), the time limit of the agent replay and some states of the preview queue. The common test of the screens is P0.558: it does not see a wrong result, so the wiring notice, the sketch, the actions on a body and the drawing page keep their tests.
 Proofs on this PC: clean build with 0 warnings; governance and pipeline tests; command and HTTP tests; Client.App.Tests one time, before the last removal of three unused counters. No full quick check, no review.
 En français : les anciens tests qui répétaient une protection déjà présente sont partis. Ceux qui évitent une perte de travail, un changement non accepté ou un faux « bon » restent. Un test commun ouvre chaque écran (P0.558).
+
+## v0.901 — A tap is not lost when the list of the checks comes at the same time (P0.559, TASK-1753)
+
+Fault found by GitHub on v0.900 (Windows), in FloorToolTests: the open list of the checks took the focus of the window when it came, and that ended the press on another button.
+Change: the list waits until no button is held. One file, Client.App/Window/CheckList.cs.
+Proofs on this PC: the test failed at least 9 times in 240 on one or two processors before the change, and 0 times in 200 after it.
+Limit: the test sees the fault only when the answer comes during the tap. SaveNotice takes the focus in the same way; no fault was seen there.
+En français : un appui sur un bouton pouvait se perdre quand la liste des contrôles arrivait au même moment. C'est corrigé.
