@@ -16,7 +16,7 @@ public sealed class SetSphereSizeCommandHandler : ICommandHandler, ICommandEncod
         new Dictionary<string, FieldSchema>
         {
             ["sphereId"] = new("guid", Required: true),
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -52,10 +52,6 @@ public sealed class SetSphereSizeCommandHandler : ICommandHandler, ICommandEncod
         CancellationToken ct)
     {
         var set = (SetSphereSizeCommand)command;
-        if (!PrimitiveSize.Valid(set.Radius))
-            return Task.FromResult(PrimitiveSize.Failure(
-                DiagnosticCodes.GeomInvalidParam, "SetSphereSize requires a radius that is finite and greater than zero."));
-
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.SphereId, "CreateSphere", "sphereId"));
     }
 }

@@ -76,7 +76,7 @@ Then ask for the "feu vert" one time. This message must also name:
 1. Another agent writes the expected answers in an "answers" task and commits them first. There is one answers task for each milestone.
 2. The programmer writes the code in its own task. This task has the folder of its answers in `forbid`. One task cannot write and forbid the same path (`WriteSetGateTests`, "No_Task_Forbids_A_Path_That_It_Also_Writes"), so the two tasks stay separate. One branch can hold commits of both, because the judge reads the task line of each commit. If an expected answer looks wrong, a third agent calculates it again: `order.md` section 2, step 8.
 3. Put an error in the code on purpose. A test must fail. Restore the code from a saved copy.
-4. Run the tests, `eng/write-set-check` and `eng/repo-gates`. Update the exact counts of `eng/test-floor.txt`.
+4. Run the tests, `eng/write-set-check` and `eng/repo-gates`. If a test disappears by decision, put the field `removed-tests` in the task file (ADR-0886).
 5. Push the branch. While a check or a review runs, take another package whose needs are done, on a second branch from `main`. Never build on a branch that is not merged.
 6. A fresh agent reviews the change. It must read each changed check, calculation and file format.
 7. Merge: the merge rule of `order.md`, section 2.

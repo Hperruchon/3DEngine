@@ -169,7 +169,7 @@ public sealed class RoundTests
 
     private static string Edge(Guid body, string a, string b) => $"{Face(body, a)},{Face(body, b)}";
 
-    // RND-49, 50, 51 and 61, and the values of RND-56 that are numbers: a radius with no room, and one that is no length.
+    // RND-49, 50, 51 and 61: a radius with no room. AllCommandsTests has the radius that is no length (RND-56).
     [NativeManifoldFact]
     public async Task The_Box_Refuses_A_Radius_Out_Of_The_Law()
     {
@@ -180,9 +180,6 @@ public sealed class RoundTests
             var step = Case(id)["steps"]![0]!;
             await Refused(objects, box, Edges(box, step["edges"]!), (double)step["radius"]!, (string)Case(id)["expected"]!["code"]!);
         }
-
-        foreach (var radius in new[] { 0, -1, double.NaN, double.PositiveInfinity, 0.0009 })
-            await Refused(objects, box, Edge(box, "+y", "+z"), radius, (string)Case("RND-56")["expected"]!["code"]!);
 
         // Two rounds of 14.999 leave a part of the face between them.
         var body = await Rounded(objects, box, $"{Edge(box, "+y", "+z")}|{Edge(box, "+y", "-z")}", 14.999);

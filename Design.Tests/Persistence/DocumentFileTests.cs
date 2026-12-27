@@ -429,12 +429,12 @@ public sealed class DocumentFileTests : IDisposable
         DocumentFile.Create(session, path);
 
         var result = await session.Apply(new NoOpCommand { Echo = "a\uD800b" });
-        var infinite = await session.Apply(new CreateBoxCommand { SizeX = double.PositiveInfinity, SizeY = 1, SizeZ = 1 });
+        var infinite = new TranslateCommand { BodyId = Guid.NewGuid(), Dx = double.PositiveInfinity, Dy = 0, Dz = 0 };
         session.Close();
 
         Assert.Equal(DiagnosticCodes.IoNotEncodable, result.Error!.Code);
         Assert.Equal(0, result.DocumentVersion);
-        Assert.Equal(DiagnosticCodes.IoNotEncodable, infinite.Error!.Code);
+        Assert.Null(EntryCodec.Entry(1, new BackendIdentity("managed", "1"), infinite, new TranslateCommandHandler().Encode(infinite), null, out _));
         Assert.Single(File.ReadAllLines(path));
     }
 

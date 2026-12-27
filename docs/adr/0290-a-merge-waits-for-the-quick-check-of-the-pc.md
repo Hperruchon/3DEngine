@@ -7,7 +7,7 @@ date: 2026-12-24
 supersedes: []
 superseded-by: []
 amends: ['0074', '0275', '0280']
-amended-by: ['0614']
+amended-by: ['0614', '0886']
 enforced-by: Design.Tests/Pipeline/QuickCheckTests.cs
 notes: Phase P0.292, TASK-0643. The owner, 2026-12-24 - merge as soon as the quick tests pass on his PC.
 ---
@@ -32,8 +32,8 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
 1. **The condition of a merge.** A task merges to `main` when the quick check passed on the PC with the newest `main` taken in, when
    the write-set check passed, and after the review of another agent when the change needs one (ADR-0614). It does not wait for GitHub.
 2. **The quick check.** `node eng/quick-check/quick-check.js` builds, then it runs these parts at the same time: the gates of the
-   repository in four parts, each test project that the change touches, and a comparison of the number of tests with
-   `eng/test-floor.txt`. A test project is touched when it references a changed project, directly or through another project. A test
+   repository in four parts, each test project that the change touches, and the check of the names of the tests
+   (`eng/count-tests.js`, ADR-0886). A test project is touched when it references a changed project, directly or through another project. A test
    that reads files of the repository as text runs when one of these files changes (`eng/quick-check/readers.txt`). A change of
    other documents runs the gates only. A file that no rule knows runs each test. A part that ran no test fails, and so does a part
    with a skipped test, except the tests that need files of the owner.
@@ -75,3 +75,4 @@ fault until the run on GitHub. A run on `main` is the only proof on Linux, macOS
 - 2026-12-24 · TASK-0643 · Accepted, from the words of the owner of 2026-12-24.
 - 2026-12-24 · TASK-0645 · Item 3: the owner removed the slow tests of the engine, and small tests hold their rules.
 - 2026-12-25 · TASK-1223 · Only some changes need another agent (ADR-0614).
+- 2026-12-27 · TASK-1750 · Item 2: the names of the tests replace their number (ADR-0886).

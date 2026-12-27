@@ -8,7 +8,10 @@ namespace Design.Contracts.Schema;
 // ADR-0060: a number or an integer parameter of a command or of a query declares its unit kind, in Unit or in
 // UnitBy and not in both. The unit is metadata only: no host converts a value, and
 // nothing new enters the log. The wire does not write an absent member.
-public sealed record FieldSchema(string Type, bool Required = false, string? Unit = null, UnitByField? UnitBy = null);
+//
+// ADR-0885: Above and AtLeast are the bound of a number. The CommandBus refuses a value that is not finite, that is not above
+// Above or that is below AtLeast, with E-GEOM-INVALID-PARAM, before the handler runs.
+public sealed record FieldSchema(string Type, bool Required = false, string? Unit = null, UnitByField? UnitBy = null, double? Above = null, double? AtLeast = null);
 
 // ADR-0060 item 3: the unit of a number that depends on the value of a string
 // parameter of the same command. Units gives the unit for each value of Field; a

@@ -486,12 +486,6 @@ public sealed class EditTests
 
         var set = new SetRoundCommand { RoundId = round, Edges = corner, Radius = 3 };
         var cut = new SetChamferCommand { ChamferId = chamfer, Edges = Edges(box, new JsonArray("-x/-y")), Size = 2 };
-        foreach (var bad in new[] { 0, -1, 0.0005, double.NaN, double.PositiveInfinity })
-        {
-            Assert.Contains("radius", (await Refused(objects, set with { Radius = bad }, DiagnosticCodes.GeomInvalidParam)).Message, StringComparison.Ordinal);
-            Assert.Contains("size", (await Refused(objects, cut with { Size = bad }, DiagnosticCodes.GeomInvalidParam)).Message, StringComparison.Ordinal);
-        }
-
         Assert.Contains("RemoveFeature", (await Refused(objects, set with { Edges = " " }, DiagnosticCodes.GeomInvalidParam)).Message, StringComparison.Ordinal);
         await Refused(objects, set with { Edges = "+x/+y" }, DiagnosticCodes.GeomInvalidParam);
         await Refused(objects, set with { Edges = Edges(box, new JsonArray("+x/-x")) }, DiagnosticCodes.EdgeInvalid);

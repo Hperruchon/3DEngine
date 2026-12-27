@@ -18,8 +18,8 @@ public sealed class CreateCylinderCommandHandler : ICommandHandler, ICommandEnco
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["height"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["height"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -63,14 +63,6 @@ public sealed class CreateCylinderCommandHandler : ICommandHandler, ICommandEnco
         CancellationToken ct)
     {
         var create = (CreateCylinderCommand)command;
-
-        if (!(double.IsFinite(create.Radius) && create.Radius > 0 && double.IsFinite(create.Height) && create.Height > 0))
-        {
-            return Task.FromResult(CommandHandlerResult.Failure(
-                new ErrorDetail(
-                    DiagnosticCodes.GeomInvalidParam,
-                    "CreateCylinder requires a radius and a height that are finite and greater than zero.")));
-        }
 
         var ops = backend.TryGet<IExtrudeOps>();
         if (ops is null)

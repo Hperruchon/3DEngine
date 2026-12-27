@@ -11,10 +11,8 @@ namespace Design.Core.Commands;
 internal static class EdgeCutChange
 {
     public static Task<CommandHandlerResult> Apply(
-        Command command, Guid target, string text, (double Value, string Name) size, Func<double, CutSection> sectionOf, string kind, string output, Document document, IGeometryBackend backend)
+        Command command, Guid target, string text, double size, Func<double, CutSection> sectionOf, string kind, string output, Document document, IGeometryBackend backend)
     {
-        if (!(double.IsFinite(size.Value) && size.Value >= CutSection.LeastSize))
-            return Failure(DiagnosticCodes.GeomInvalidParam, $"{command.Name} requires a {size.Name} that is finite and at least 0.001 mm.");
         if (string.IsNullOrWhiteSpace(text))
             return Failure(DiagnosticCodes.GeomInvalidParam, $"{command.Name} requires one edge or more. To take each edge out, remove the step with RemoveFeature.");
         if (EdgeName.Read(text).Fault is { } fault)
@@ -27,7 +25,7 @@ internal static class EdgeCutChange
             var (before, reason) = KernelProjection.Solid(walk, step.Operands[0]);
             if (before is null)
                 return Failure(DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body before the {kind} '{target}', so repair the earlier step first: {reason}");
-            var section = sectionOf(size.Value);
+            var section = sectionOf(size);
             var (edges, code, message) = EdgeCut.Edges(text, section, before, EdgeCut.Curved(walk, step.Operands[0]));
             if (edges is null)
                 return Failure(code!, message!);

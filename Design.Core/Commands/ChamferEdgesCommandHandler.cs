@@ -18,7 +18,7 @@ public sealed class ChamferEdgesCommandHandler : ICommandHandler, ICommandEncode
         {
             ["bodyId"] = new("guid", Required: true),
             ["edges"] = new("string", Required: true),
-            ["size"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["size"] = new("number", Required: true, Unit: UnitKinds.Length, AtLeast: CutSection.LeastSize),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -52,6 +52,6 @@ public sealed class ChamferEdgesCommandHandler : ICommandHandler, ICommandEncode
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var chamfer = (ChamferEdgesCommand)command;
-        return EdgeCutHandler.Handle(chamfer, chamfer.BodyId, chamfer.Edges, (chamfer.Size, "size"), size => new FlatSection(size), "chamfer", document, backend);
+        return EdgeCutHandler.Handle(chamfer, chamfer.BodyId, chamfer.Edges, chamfer.Size, size => new FlatSection(size), "chamfer", document, backend);
     }
 }

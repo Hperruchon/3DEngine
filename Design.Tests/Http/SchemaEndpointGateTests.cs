@@ -373,8 +373,12 @@ public class SchemaEndpointGateTests : IClassFixture<WebApplicationFactory<Progr
                         .OrderBy(u => u.Key, StringComparer.Ordinal).ToArray());
             }
 
+            // ADR-0885: the wire shows a declared bound.
+            Assert.Equal(schema.Above, fieldJson.TryGetProperty("above", out var above) ? above.GetDouble() : null);
+            Assert.Equal(schema.AtLeast, fieldJson.TryGetProperty("atLeast", out var atLeast) ? atLeast.GetDouble() : null);
+
             Assert.Equal(
-                fieldJson.EnumerateObject().Select(p => p.Name).Where(n => n is not ("type" or "required" or "unit" or "unitBy")),
+                fieldJson.EnumerateObject().Select(p => p.Name).Where(n => n is not ("type" or "required" or "unit" or "unitBy" or "above" or "atLeast")),
                 Array.Empty<string>());
         }
     }
@@ -387,7 +391,7 @@ public class SchemaEndpointGateTests : IClassFixture<WebApplicationFactory<Progr
     {
         static string[] Members(Type type) => [.. type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance).Select(p => p.Name).Order(StringComparer.Ordinal)];
 
-        Assert.Equal(["Required", "Type", "Unit", "UnitBy"], Members(typeof(FieldSchema)));
+        Assert.Equal(["Above", "AtLeast", "Required", "Type", "Unit", "UnitBy"], Members(typeof(FieldSchema)));
         Assert.Equal(["Field", "Units"], Members(typeof(UnitByField)));
     }
 

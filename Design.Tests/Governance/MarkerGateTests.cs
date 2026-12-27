@@ -187,7 +187,7 @@ public class MarkerGateTests
     [InlineData(".gitignore", true)]
     [InlineData("nuget/.gitignore", true)]
     [InlineData("eng/android/dotnet-android.ere", true)]
-    [InlineData("eng/test-floor.txt", true)]
+    [InlineData("eng/write-set-cutoff.txt", true)]
     [InlineData(".github/CODEOWNERS", true)]
     [InlineData(".github/workflows/ci.yml", true)]
     [InlineData("3DEngine.sln", true)]

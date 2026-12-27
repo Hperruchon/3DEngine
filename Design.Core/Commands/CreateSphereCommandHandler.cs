@@ -17,7 +17,7 @@ public sealed class CreateSphereCommandHandler : ICommandHandler, ICommandEncode
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -82,12 +82,6 @@ public sealed class CreateSphereCommandHandler : ICommandHandler, ICommandEncode
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var create = (CreateSphereCommand)command;
-        if (!(double.IsFinite(create.Radius) && create.Radius > 0))
-        {
-            return Task.FromResult(CommandHandlerResult.Failure(
-                new ErrorDetail(DiagnosticCodes.GeomInvalidParam, "CreateSphere requires a radius that is finite and greater than zero.")));
-        }
-
         var (positions, triangles) = Mesh(create.Radius);
         return SolidMesh.Create(create.CommandId, backend, positions, triangles, "Sphere", "a sphere");
     }
@@ -103,8 +97,8 @@ public sealed class CreateTorusCommandHandler : ICommandHandler, ICommandEncoder
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["tubeRadius"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["tubeRadius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -166,12 +160,12 @@ public sealed class CreateTorusCommandHandler : ICommandHandler, ICommandEncoder
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var create = (CreateTorusCommand)command;
-        if (!(double.IsFinite(create.Radius) && double.IsFinite(create.TubeRadius) && create.TubeRadius > 0 && create.Radius > create.TubeRadius))
+        if (!(create.Radius > create.TubeRadius))
         {
             return Task.FromResult(CommandHandlerResult.Failure(
                 new ErrorDetail(
                     DiagnosticCodes.GeomInvalidParam,
-                    "CreateTorus requires a tube radius that is finite and greater than zero, and a radius that is finite and greater than the tube radius.")));
+                    "CreateTorus requires a radius that is greater than the tube radius.")));
         }
 
         var (positions, triangles) = Mesh(create.Radius, create.TubeRadius);

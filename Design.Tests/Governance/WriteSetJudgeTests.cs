@@ -88,7 +88,6 @@ public class WriteSetJudgeTests
     [InlineData("client.core.tests/Client.Core.Tests.csproj")]
     [InlineData("directory.build.props")]
     [InlineData("eng/count-tests.js")]
-    [InlineData("eng/test-floor.txt")]
     // Finding C2 of the council of 2026-12-04 (TASK-0512): the two scripts that decide the proof of anti-objective 16.
     [InlineData("eng/compare-determinism.js")]
     [InlineData("eng/android/smoke-emulator.sh")]
@@ -104,55 +103,6 @@ public class WriteSetJudgeTests
         Assert.True(Directory.Exists(RepositoryFiles.Path(ProjectNames.GateProject, "Governance")));
         Assert.True(File.Exists(RepositoryFiles.Path(ProjectNames.ContractsProject, $"{ProjectNames.ContractsProject}.csproj")));
         Assert.All(ProjectNames.TestProjectFiles, file => Assert.True(File.Exists(RepositoryFiles.Path(file.Split('/'))), file));
-    }
-
-    // The second line of T48: the step "Test" fails when fewer tests ran than the
-    // floor, or when no result exists (TASK-0073).
-    // Since TASK-0078 each test project has an exact count, and the folder holds one
-    // result file for each project and no other. A project that leaves the run while
-    // another one grows, and a result file that a test writes, each passed the one
-    // floor of TASK-0073 (findings T54 and T58 of the codebase review of 2026-10-17).
-    [Theory]
-    [InlineData("exact", "windows", 0)]
-    [InlineData("the count of one platform", "linux", 0)]
-    [InlineData("one test fewer", "windows", 1)]
-    [InlineData("one test more", "windows", 1)]
-    [InlineData("a project left the run", "windows", 1)]
-    [InlineData("a second result of one project", "windows", 1)]
-    [InlineData("a result of another assembly", "windows", 1)]
-    [InlineData("a result of two assemblies", "windows", 1)]
-    [InlineData("no folder", "windows", 1)]
-    public void The_Count_Of_The_Tests_Is_Exact_For_Each_Project(string scenario, string platform, int expectedExit)
-    {
-        static string Trx(string assembly, int executed, string? second = null)
-            => $"<TestRun><TestDefinitions><UnitTest storage=\"c:/work/{assembly}.dll\" />"
-            + (second is null ? "" : $"<UnitTest storage=\"c:/work/{second}.dll\" />")
-            + $"</TestDefinitions><ResultSummary><Counters total=\"{executed}\" executed=\"{executed}\" passed=\"{executed}\" /></ResultSummary></TestRun>";
-
-        var folder = Directory.CreateTempSubdirectory("count-tests-").FullName;
-        try
-        {
-            var results = Path.Combine(folder, "results");
-            Directory.CreateDirectory(Path.Combine(results, "b"));
-            File.WriteAllText(Path.Combine(folder, "counts.txt"), "# a comment\nA.Tests 3\nB.Tests 4 linux=5\n");
-
-            if (scenario != "a project left the run")
-                File.WriteAllText(Path.Combine(results, "a.trx"), Trx("A.Tests", scenario switch { "one test fewer" => 2, "one test more" => 4, _ => 3 }));
-            File.WriteAllText(Path.Combine(results, "b", "b.trx"), Trx("B.Tests", platform == "linux" ? 5 : 4));
-            if (scenario == "a second result of one project")
-                File.WriteAllText(Path.Combine(results, "a2.trx"), Trx("A.Tests", 3));
-            if (scenario == "a result of another assembly")
-                File.WriteAllText(Path.Combine(results, "extra.trx"), Trx("Forged.Tests", 1000));
-            if (scenario == "a result of two assemblies")
-                File.WriteAllText(Path.Combine(results, "two.trx"), Trx("A.Tests", 3, "B.Tests"));
-
-            var folderToRead = scenario == "no folder" ? Path.Combine(folder, "absent") : results;
-            Assert.Equal(expectedExit, RunCount(folderToRead, Path.Combine(folder, "counts.txt"), platform));
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
     }
 
     [Theory]
@@ -354,25 +304,6 @@ public class WriteSetJudgeTests
                 Directory.Delete(link);
             Directory.Delete(root, recursive: true);
         }
-    }
-
-    private static int RunCount(string folder, string countFile, string platform)
-    {
-        var start = new System.Diagnostics.ProcessStartInfo("node")
-        {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        start.ArgumentList.Add(RepositoryFiles.Path("eng", "count-tests.js"));
-        start.ArgumentList.Add(folder);
-        start.ArgumentList.Add(countFile);
-        start.ArgumentList.Add(platform);
-        using var process = System.Diagnostics.Process.Start(start)!;
-        process.StandardOutput.ReadToEnd();
-        process.StandardError.ReadToEnd();
-        process.WaitForExit();
-        return process.ExitCode;
     }
 
     // The two task files of the fake commit. Until TASK-0653 these tests read two real task files, which a cleaning removes.

@@ -57,6 +57,10 @@ internal sealed class FieldMapConverter : JsonConverter<IReadOnlyDictionary<stri
             writer.WriteBoolean("required", field.Required);
             if (field.Unit is { } unit)
                 writer.WriteString("unit", unit);
+            if (field.Above is { } above)
+                writer.WriteNumber("above", above);
+            if (field.AtLeast is { } atLeast)
+                writer.WriteNumber("atLeast", atLeast);
 
             if (field.UnitBy is { } unitBy)
             {

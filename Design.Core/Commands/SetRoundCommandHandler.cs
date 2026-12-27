@@ -18,7 +18,7 @@ public sealed class SetRoundCommandHandler : ICommandHandler, ICommandEncoder
         {
             ["roundId"] = new("guid", Required: true),
             ["edges"] = new("string", Required: true),
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, AtLeast: CutSection.LeastSize),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -52,6 +52,6 @@ public sealed class SetRoundCommandHandler : ICommandHandler, ICommandEncoder
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var set = (SetRoundCommand)command;
-        return EdgeCutChange.Apply(set, set.RoundId, set.Edges, (set.Radius, "radius"), radius => new RoundSection(radius), "RoundEdges", "roundId", document, backend);
+        return EdgeCutChange.Apply(set, set.RoundId, set.Edges, set.Radius, radius => new RoundSection(radius), "RoundEdges", "roundId", document, backend);
     }
 }

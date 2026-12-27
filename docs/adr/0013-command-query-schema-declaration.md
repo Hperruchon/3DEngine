@@ -7,7 +7,7 @@ date: 2026-05-27
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0060']
+amended-by: ['0060', '0885']
 enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 
@@ -164,3 +164,5 @@ holds the rule that a host names no command.
 - 2026-11-28 · TASK-0483 · A `"datetime"` value binds as UTC: a value with an offset gives its instant in UTC, and a value
   with no offset is UTC, so a replay gives one value on each computer (finding E6 (a) of the codebase review of 2026-09-23,
   register entry R-0027, anti-objective 16). No handler declares the type today. Under the standing order of 2026-11-28.
+- 2026-12-27 · TASK-1749 · ADR-0885 amends item 2: `FieldSchema` gets `Above` and `AtLeast`, the bounds of a number, and
+  `CommandBus` checks them.

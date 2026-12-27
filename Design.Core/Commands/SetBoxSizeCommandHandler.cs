@@ -17,9 +17,9 @@ public sealed class SetBoxSizeCommandHandler : ICommandHandler, ICommandEncoder
         new Dictionary<string, FieldSchema>
         {
             ["boxId"] = new("guid", Required: true),
-            ["sizeX"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["sizeY"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["sizeZ"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["sizeX"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["sizeY"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["sizeZ"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -59,10 +59,6 @@ public sealed class SetBoxSizeCommandHandler : ICommandHandler, ICommandEncoder
         CancellationToken ct)
     {
         var set = (SetBoxSizeCommand)command;
-        if (!(PrimitiveSize.Valid(set.SizeX) && PrimitiveSize.Valid(set.SizeY) && PrimitiveSize.Valid(set.SizeZ)))
-            return Task.FromResult(PrimitiveSize.Failure(
-                DiagnosticCodes.GeomInvalidParam, "SetBoxSize requires sizeX, sizeY and sizeZ that are finite and greater than zero."));
-
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.BoxId, "CreateBox", "boxId"));
     }
 }

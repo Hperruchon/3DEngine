@@ -7,7 +7,7 @@ date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0290']
+amended-by: ['0290', '0886']
 enforced-by: Design.Tests/Governance/OneSystemListTests.cs
 notes: Phase P0.247, TASK-0614. The owner, 2026-12-20, Q1 A.
 ---
@@ -33,7 +33,7 @@ system. A session waits for the run of its branch and for the run of its merge o
 2. **The members.** The trait `Systems` = `Linux` is on the members of the list `OneSystem.Members` only: the registry gate of
    the diagnostic codes. Until TASK-0645 the list also held seven slow tests of the engine, which are gone (ADR-0290 item 3). `OneSystemListTests` compares the list with the traits in the
    assembly, and reads the filter in `ci.yml`.
-3. **The counts.** `eng/test-floor.txt` gives the count of `Design.Tests` off Linux and on Linux.
+3. **The counts.** No file holds a count. `eng/count-tests.js` knows the filter, and each other test method must run (ADR-0886).
 4. **The wait of a session.** After a merge, a session does not wait for the run on `main`. It reads the last complete run before
    its next merge. ADR-0290 gives the condition of a merge.
 
@@ -55,3 +55,4 @@ determinism hash still compares each system (ADR-0074), and the other tests of t
 - 2026-12-20 · TASK-0614 · Accepted, by the answer Q1 A of the owner.
 - 2026-12-24 · TASK-0643 · Amended by ADR-0290: the gates run one time on Linux, and no merge waits for a run.
 - 2026-12-24 · TASK-0645 · Item 2: the seven slow tests of the engine are gone. The filter stays for the gates.
+- 2026-12-27 · TASK-1750 · Item 3: the names of the tests replace their number (ADR-0886).

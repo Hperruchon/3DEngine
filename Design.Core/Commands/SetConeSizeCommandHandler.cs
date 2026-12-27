@@ -16,8 +16,8 @@ public sealed class SetConeSizeCommandHandler : ICommandHandler, ICommandEncoder
         new Dictionary<string, FieldSchema>
         {
             ["coneId"] = new("guid", Required: true),
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["height"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["height"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -55,10 +55,6 @@ public sealed class SetConeSizeCommandHandler : ICommandHandler, ICommandEncoder
         CancellationToken ct)
     {
         var set = (SetConeSizeCommand)command;
-        if (!(PrimitiveSize.Valid(set.Radius) && PrimitiveSize.Valid(set.Height)))
-            return Task.FromResult(PrimitiveSize.Failure(
-                DiagnosticCodes.GeomInvalidParam, "SetConeSize requires a radius and a height that are finite and greater than zero."));
-
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.ConeId, "CreateCone", "coneId"));
     }
 }
