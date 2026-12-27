@@ -387,6 +387,7 @@ names. Do not read all of them.
 | [0876](0876-the-hardware-as-data-of-the-project.md) | A piece of hardware is a record of the project, with its sheet, its size and its place | Accepted | Contracts, assembly | 0197 | — |
 | [0872](0872-the-limit-where-one-sharp-edge-ends.md) | The limit place of a point where one sharp edge ends is calculated on its ring | Accepted | Geometry, free form | — | — |
 | [0878](0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md) | A named size is a wish, and the step holds the number | Accepted | Clients, rendering | 0032 | — |
+| [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

@@ -362,8 +362,40 @@ public static class CrossPlatformProbe
     {
         var (stlHash, stlLines) = await Import(backend, await BracketStl(backend, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
         string[] motions = [.. Motions.Select(name => $"motion {name} {MotionHash(name)}")];
-        var combined = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{state.Hash}\n{stlHash}\n{string.Join('\n', motions)}\n")));
-        return (combined, [.. state.Lines, .. stlLines, .. motions]);
+        var provenance = Provenance(backend);
+        var combined = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{state.Hash}\n{stlHash}\n{string.Join('\n', motions)}\n{provenance}\n")));
+        return (combined, [.. state.Lines, .. stlLines, .. motions, provenance]);
+    }
+
+    private static T Need<T>(IGeometryBackend backend) where T : class
+        => backend.TryGet<T>() ?? throw new InvalidOperationException($"The backend has no {typeof(T).Name}.");
+
+    // ADR-0880: a skin of eight triangles that two copies of one box cut. The line holds each point, each triangle, its
+    // source and its face. The number of a source changes from run to run, so the line gives the place of the source.
+    private static string Provenance(IGeometryBackend backend)
+    {
+        var provenance = Need<IProvenanceOps>(backend);
+        var cuts = Need<IBooleanOps>(backend);
+        BodyHandle skin = new(Guid.NewGuid()), box = new(Guid.NewGuid());
+        Need<ISolidMeshOps>(backend).CreateSolid(skin, [130.1, -50, 17, 70.2, -50, 17, 100, -28.3, 17, 100, -72.4, 17, 100, -50, 32.6, 100, -50, 1.7],
+            [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5]);
+        Need<IMeshOps>(backend).CreateBox(box, new BoxParameters(5.1, 6.3, 8.7));
+        List<uint> sources = [provenance.Trace(skin).Sources[0]];
+        var body = skin;
+        foreach (var x in (double[])[88.3, 105.9])
+        {
+            BodyHandle moved = new(Guid.NewGuid()), tool = new(Guid.NewGuid()), cut = new(Guid.NewGuid());
+            Need<ITransformOps>(backend).Translate(moved, box, x, -50.7, 22.35);
+            provenance.MarkSource(tool, moved);
+            sources.Add(provenance.Trace(tool).Sources[0]);
+            cuts.Subtract(cut, body, tool);
+            body = cut;
+        }
+
+        var (mesh, from, faces) = provenance.Trace(body);
+        var text = string.Join(' ', mesh.Positions.Select(BitConverter.DoubleToInt64Bits)) + '\n' + string.Join(' ', mesh.Indices)
+            + '\n' + string.Join(' ', from.Select(id => sources.IndexOf(id))) + '\n' + string.Join(' ', faces);
+        return $"provenance {mesh.TriangleCount} {Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))}";
     }
 
     // Case MOT-34 (docs/design/sheets/pieces-reliees.md, section 8.2): the motions of five cases with fixed steps. Since TASK-1713 they are in the hash of the
