@@ -20,6 +20,7 @@ writes:
     - Design.Tests/Scenarios/**
     - Design.Tests/Mechanics/**
     - Design.Tests/Determinism/**
+    - Design.Tests/Governance/unused-known-cases.txt
     - Design.Core/Determinism/CrossPlatformProbe.cs
     - Client.App.Tests/**
     - eng/scenario-run/**
@@ -45,8 +46,8 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
 ## Acceptance criteria
 
 - [x] The answers of the two sets were written and committed before the first run.
-- [ ] The two sets ran, and the score is written as it is, with zero false "good".
-- [ ] The probe of the platforms holds the case MOT-34.
+- [x] The two sets ran, and the score is written as it is, with zero false "good".
+- [x] The probe of the platforms holds the case MOT-34.
 - [ ] The page lets the owner find alone why the carriage is late.
 
 ## Method

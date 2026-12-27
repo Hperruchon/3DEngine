@@ -8,6 +8,10 @@ using Design.Core.Assets;
 using Design.Core.Commands;
 using Design.Core.Export;
 using Design.Core.Hosting;
+using Design.Mechanics;
+using Design.Mechanics.Motion;
+using Design.Mechanics.Motors;
+using Design.Values;
 
 namespace Design.Core.Determinism;
 
@@ -357,7 +361,97 @@ public static class CrossPlatformProbe
     public static async Task<(string Hash, IReadOnlyList<string> Lines)> WithStl(IGeometryBackend backend, (string Hash, IReadOnlyList<string> Lines) state, CancellationToken ct = default)
     {
         var (stlHash, stlLines) = await Import(backend, await BracketStl(backend, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
-        var combined = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{state.Hash}\n{stlHash}\n")));
-        return (combined, [.. state.Lines, .. stlLines]);
+        string[] motions = [.. Motions.Select(name => $"motion {name} {MotionHash(name)}")];
+        var combined = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{state.Hash}\n{stlHash}\n{string.Join('\n', motions)}\n")));
+        return (combined, [.. state.Lines, .. stlLines, .. motions]);
+    }
+
+    // Case MOT-34 (docs/design/sheets/pieces-reliees.md, section 8.2): the motions of five cases with fixed steps. Since TASK-1713 they are in the hash of the
+    // probe, so the program of the phone calculates them too. SameBitsTests holds the expected text of each one.
+    private static readonly string[] Motions = ["MOT-06", "MOT-12", "MOT-19", "MOT-21", "MOT-25"];
+
+    private const double Gravity = 9.81;
+    private const double Degree = Math.PI / 180;
+
+    private static JointFrame At(double x, double y = 0) => new(new(x, y, 0), new(1, 0, 0, 0));
+
+    private static LinkedPart Part(BodyMass mass) => new(mass, ValueState.Typed);
+
+    // Points of 1 kg that hang at 1 m from each other.
+    private static LinkedParts Pendulum(int count) => new(
+        [Part(default), .. Enumerable.Repeat(Part(new(1, new(0, -1, 0), default)), count)],
+        [.. Enumerable.Range(0, count).Select(i => new LinkedJoint($"joint {i}", JointKind.Pivot, i, i + 1, At(0, i == 0 ? 0 : -1), At(0)))], 0, At(0), new(0, -Gravity, 0));
+
+    // A mass that slides down along x.
+    private static LinkedParts Sliding(double mass)
+    {
+        var alongX = new JointFrame(default, UnitQuaternion.About(new(0, 1, 0), Math.PI / 2));
+        return new([Part(default), Part(new(mass, default, default))], [new("joint 0", JointKind.Slider, 0, 1, alongX, alongX)], 0, At(0), new(Gravity, 0, 0));
+    }
+
+    // Two bars of 100 mm along x with a height of 20 mm. The servo of the knee is a point at the end of the first one.
+    private static LinkedParts Leg()
+    {
+        const double across = 0.0496 * (0.1 * 0.1 + 0.02 * 0.02) / 12;
+        var bar = new BodyMass(0.0496, new(0.05, 0, 0), new(0, across, across, 0, 0, 0));
+        return new([Part(default), Part(bar + new BodyMass(0.055, new(0.1, 0, 0), default)), Part(bar)],
+            [new("hip", JointKind.Pivot, 0, 1, At(0), At(0)), new("knee", JointKind.Pivot, 1, 2, At(0.1), At(0))], 0, At(0), new(0, -Gravity, 0));
+    }
+
+    private static JointMotor Screw()
+    {
+        var (side, line) = Transmission.ScrewWithFriction(8e-3, 7e-3, 0.2).AtJoint(new((0, 1), (2e4, 1), (3e4, 0)), 1e-6, 0);
+        return new(0, side, line, JointOrder.Hold(0).Release(1), ValueState.Typed);
+    }
+
+    // Three steps of the leg in 2.4 s.
+    private static JointMotor[] LegMotors()
+    {
+        const double step = 2.4 / 3; // It is not the same double as 0.8.
+        var (hip, knee) = (JointOrder.Hold(-95 * Degree), JointOrder.Hold(-30 * Degree));
+        for (var i = 0; i < 3; i++)
+        {
+            hip = hip.GoTo(-55 * Degree, step / 2).GoTo(-95 * Degree, step / 2);
+            knee = knee.GoTo(-70 * Degree, step / 4).GoTo(-30 * Degree, step / 4).Wait(step / 2);
+        }
+        JointMotor Servo(JointOrder order, int joint) => new(joint, new(0.024, 0.05), SpeedLine.Of(1.9123, 312.5 * Degree), order, ValueState.Typed);
+        return [Servo(hip, 0), Servo(knee, 1)];
+    }
+
+    // The start, the duration and the count of the steps. The steps are those of a middle run: a step that is cut is in the cases 21 and 25.
+    private static (MotionStep Motion, double[] Start, double Duration, int Steps) Motion(string name) => name switch
+    {
+        "MOT-06" => (new(Pendulum(1), [], []), [Math.PI / 2], 1, 1024),
+        "MOT-12" => (new(Sliding(50 / Gravity), [], [], motors: [Screw()]), [0], 1, 500),
+        "MOT-19" => (new(Pendulum(2), [], []), [2, 0], 2, 1000),
+        "MOT-21" => (new(Leg(), [], [], null, [new(0, 0.01, 0.01, ValueState.Typed), new(1, 0.01, 0.01, ValueState.Typed)]), [1 - Math.PI / 2, 0.5], 1, 500),
+        "MOT-25" => (new(Leg(), [], [], motors: LegMotors()), [-95 * Degree, -30 * Degree], 2.4, 960),
+        _ => throw new ArgumentException("This case has no motion here.", nameof(name)),
+    };
+
+    // For each part of each step: the time at its end, the place and the speed of each joint, the effort of each joint, what its friction or its motor
+    // gives, and the effort of its motor when it has one. Each number has its eight bytes, the lowest one first.
+    public static string MotionHash(string name)
+    {
+        var (motion, start, duration, steps) = Motion(name);
+        var state = new MotionState(0, start, new double[start.Length], []);
+        var numbers = new List<double>();
+        for (var i = 0; i < steps; i++)
+        {
+            var parts = motion.Next(state with { Time = duration * i / steps }, duration / steps, out var fault)
+                ?? throw new InvalidOperationException($"{name} stops at the step {i}: {fault}");
+            foreach (var part in parts)
+                numbers.AddRange([part.End.Time, .. part.End.Values, .. part.End.Speeds, .. part.Forces.Select(force => force.Effort), .. part.Pushes, .. part.Motors]);
+            state = parts[^1].End;
+        }
+        return HashOf(numbers);
+    }
+
+    public static string HashOf(List<double> numbers)
+    {
+        var bytes = new byte[8 * numbers.Count];
+        for (var i = 0; i < numbers.Count; i++)
+            System.Buffers.Binary.BinaryPrimitives.WriteDoubleLittleEndian(bytes.AsSpan(8 * i), numbers[i]);
+        return Convert.ToHexString(SHA256.HashData(bytes))[..32];
     }
 }
