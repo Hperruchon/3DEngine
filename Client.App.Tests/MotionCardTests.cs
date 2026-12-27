@@ -28,8 +28,8 @@ public sealed class MotionCardTests
     [InlineData("motor J|NotVerified|a new reason;floor|Good|", "Pas vérifié. Le calcul donne une raison que l’app ne sait pas encore dire.", "Appui au sol\u00a0: bon")]
     [InlineData("joint J|NotVerified|another part of the machine;joint J|NotVerified|no motor moves or holds this joint", "Pas vérifié. Aucun moteur ne fait bouger Roue.", "Liaison de Roue\u00a0: pas vérifié")]
     [InlineData("a|Good|;b|Good|;c|Good|;d|Good|;e|Good|;f|Good|;motor J|NotVerified|x;motion|NotVerified|x", "Pas vérifié. Le calcul donne une raison que l’app ne sait pas encore dire.", "Machine entière\u00a0: pas vérifié")]
-    [InlineData("orders of the joint J|NotVerified|an order has no time and no speed", "Pas vérifié. Un ordre de Roue n’a ni durée ni vitesse. Ajoute par exemple « en 0,2 s ».", "")]
-    [InlineData("orders of the joint J|NotVerified|a joint turns with no stop after it, moves before it stops", "Pas vérifié. Roue tourne sans « arrête » après, repart avant de s’arrêter, ou son moteur est relâché. Le calcul ne le fait pas encore.", "")]
+    [InlineData("orders of the joint J|NotVerified|an order has no time and no speed", "Pas vérifié. Un ordre de Roue n’a ni durée ni vitesse. Ajoute par exemple «\u00a0en 0,2\u00a0s\u00a0».", "")]
+    [InlineData("orders of the joint J|NotVerified|a joint turns with no stop after it, moves before it stops", "Pas vérifié. Roue tourne sans «\u00a0arrête\u00a0» après, repart avant de s’arrêter, ou son moteur est relâché. Le calcul ne le fait pas encore.", "")]
     public void The_Card_Says_The_Word_Of_The_Calculation(string lines, string sentence, string row) => TestLanguage.In("fr", () =>
     {
         var answer = new CalculationAnswer([.. lines.Split(';').Select(line => line.Split('|')).Select(cells => new ResultLine(cells[0].Replace("J", Joint), Enum.Parse<Verdict>(cells[1]), cells[2] is "" ? null : cells[2],

@@ -1,7 +1,7 @@
 ---
 id: 0839
 title: A pivot turns until its sensor touches, then it stops, and the motion gets its word
-status: Done
+status: Active
 phase: S6.11
 opened: 2026-12-27
 depends-on: []
@@ -81,6 +81,7 @@ Status: Done · the commit that closes this task · v0.894
 
 - Judgement: a turn is a place in time (ADR-0415), and the row is cut from S6.8, because the stop needs a frozen commit that has the function.
 - Weakest: the window before the calculation. It does not know when a sensor touches, so after such a turn it refuses no move until a "go to". The calculation judges the list.
-- Self-review: a fresh agent read the changed calculation and the course of the window, and it judged without the tests. It found no false "good". It found two medium findings and one low to medium
-  finding in the window: a move after the turn, a sensor in another line of a group, and a joint that changes its speed. It found two low findings in `TurnTo`: the rest inside a change of
-  direction was a planned end, and a speed that is almost zero gave an exception. The five are corrected, and each input is a case of a test. It did not read `MotionGround.cs` whole.
+
+Self-review: a fresh agent read the changed calculation and the course of the window, and it judged without the tests. It found no false "good". It found two medium findings and one low to medium
+finding in the window: a move after the turn, a sensor in another line of a group, and a joint that changes its speed. It found two low findings in `TurnTo`: the rest inside a change of
+direction was a planned end, and a speed that is almost zero gave an exception. The five are corrected, and each input is a case of a test. It did not read `MotionGround.cs` whole.
