@@ -38,14 +38,15 @@ internal sealed record ScrewSizes(ScrewTable.Head Head, double Bearing, double S
         if (screw.Head == ScrewRecord.SocketHead || values.Any(value => value.Key == "pitch"))
             Same("pitch", size.Pitch);
         var largest = Side(values, name, "head", size.Name, n => n.High) ?? nominal.Diameter;
+        var smallest = countersunk ? largest : Side(values, name, "head", size.Name, n => n.Low) ?? nominal.Diameter;
         var height = countersunk ? ScrewTable.ConeHeight(largest, size.Diameter) : Side(values, name, "height", size.Name, n => n.High) ?? nominal.Height;
         var bearing = countersunk ? largest : Side(values, name, "bearingFace", size.Name, n => n.Low) ?? nominal.Diameter;
         var length = screw.Length.ToString("0.###", CultureInfo.InvariantCulture);
         var shortest = Side(values, name, "length", length, n => n.Low);
         var longest = Side(values, name, "length", length, n => n.High);
         var clearance = Side(holes, "iso-273", "hole", $"{size.Name}, fine", n => n.Low ?? n.Value) ?? ScrewTable.ClearanceOf(size.Name);
-        if (!(largest > size.Diameter && bearing > size.Diameter && bearing <= largest))
-            doubt ??= $"The face under the head in the sheet '{name}' is not between the diameter of the screw and its head.";
+        if (!(largest > size.Diameter && bearing > size.Diameter && bearing <= smallest && smallest <= largest))
+            doubt ??= $"The face under the head in the sheet '{name}' is not between the diameter of the screw and its smallest head.";
         if (largest < nominal.Diameter || height < nominal.Height)
             doubt ??= $"The largest head in the sheet '{name}' is smaller than the head of the standard, so it is not this screw.";
         if (shortest > screw.Length || longest < screw.Length || shortest > longest)

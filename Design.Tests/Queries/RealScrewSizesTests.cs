@@ -99,6 +99,7 @@ public sealed class RealScrewSizesTests
     [InlineData("missing", "does not give")]
     [InlineData("length", "must be between them")]
     [InlineData("head", "breaks a rule")]
+    [InlineData("bearingFace", "its smallest head")]
     [InlineData("height", "smaller than the head of the standard")]
     [InlineData("unread", "cannot read")]
     public async Task A_Size_That_Nobody_Can_Trust_Never_Passes(string change, string reason)
@@ -113,9 +114,9 @@ public sealed class RealScrewSizesTests
             _ => text,
         };
         var sheet = await objects.Made(new AddDataSheetCommand { Sheet = text }, "sheetId");
-        if (change is "length" or "head" or "height")
+        if (change is "length" or "head" or "height" or "bearingFace")
         {
-            var (condition, low, high) = change switch { "length" => ("12", "12.9", "13"), "head" => ("M3", "2.9", "5.68"), _ => ("M3", null, "0.5") };
+            var (condition, low, high) = change switch { "length" => ("12", "12.9", "13"), "head" => ("M3", "2.9", "5.68"), "bearingFace" => ("M3", "5.5", null), _ => ("M3", null, "0.5") };
             await objects.Made(new SetDataValueCommand { SheetId = sheet, Key = change, Low = low, High = high, Unit = "mm", Condition = condition, State = "typed", Source = "A wrong value." }, "sheetId");
         }
 

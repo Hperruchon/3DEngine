@@ -39,7 +39,7 @@ Out of scope: the records (B11.4), wood and the free space under the tip (B11.5)
 - Judge: a separate closed formula, with the limits read from the files, on 380 random screws. No difference.
 - Four planted faults, one for each new way to say `pass`. The tests caught each one.
 - The new test found one false `pass`: a typed length of 12.9 to 13 mm for the length 12. It is corrected.
-- Review by another agent: a false `pass` with a typed height of 0.5 mm, a wrong reason in `CheckAssemblyOrder`, and a `fail` with an unread body. All are corrected with a test.
+- Review by another agent: a false `pass` with a typed height of 0.5 mm, a wrong reason in `CheckAssemblyOrder`, and a `fail` with an unread body. A second look found a false `pass` with a typed face wider than the smallest head. All are corrected with a test.
 Self-review: a doubt changes only a `pass`, and a `fail` stays. `Design.Contracts` does not change.
 ## Outcome
 Status: Active
