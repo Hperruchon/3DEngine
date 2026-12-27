@@ -18,9 +18,9 @@ public sealed class MaterialsToolTests
         var tool = screen.Ui.Pieces.MaterialsTool;
 
         // The list has a title for each family that has a material, and the search does not look at the accents or the case.
-        Assert.Equal(["Plastique imprimé", "Métal", "Bois", "Autre"], tool.Shown!.Rows.Where(row => row.Whole).Select(row => row.Text));
+        Assert.Equal(["Plastique", "Métal", "Bois", "Autre"], tool.Shown!.Rows.Where(row => row.Whole).Select(row => row.Text));
         Press(screen, MaterialsTool.SearchItem);
-        Enter(screen, "ACIÉR");
+        Enter(screen, "ACIÉR S235");
         Assert.Equal([MaterialsTool.CardItem("s235jr")], Cards(tool));
 
         // One sheet: a number with its sides and its unit, and « inconnu » for each number that the sheet does not have.
@@ -57,7 +57,7 @@ public sealed class MaterialsToolTests
         Press(screen, tool.Column.MainItem);
         Until(screen, () => tool.Now == MaterialsTool.Page.Sheet);
         Assert.Null(screen.Line.Text);
-        Assert.Equal(("7\u00A0800\u00A0kg/m3", "inconnu", "12\u00A0%"), (Right(tool, "Poids"), Right(tool, "Force avant de s'abîmer"), Right(tool, "Allongement avant de casser")));
+        Assert.Equal(("7\u00A0800\u00A0kg/m3", "inconnu", "12\u00A0%"), (Right(tool, "Poids"), Right(tool, "Force avant de s’abîmer"), Right(tool, "Allongement avant de casser")));
 
         // An empty sheet needs a name only. It is in the list as a material of the person, and one undo removes it.
         screen.Key(InputKey.Escape);

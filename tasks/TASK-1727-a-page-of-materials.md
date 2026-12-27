@@ -47,6 +47,7 @@ The window showed only the names of the materials. A person must find a material
 ## Progress
 
 - 2026-12-27 · The page, its second entrance and its tests. Enter in a search field also ended the next field: `AppWindow` now gives each key release to the library.
+- 2026-12-27 · With the sheets of P0.549 and P0.550 (31 materials): the family says « Plastique », because some of its materials are plates and bars.
 
 ## Outcome
 
