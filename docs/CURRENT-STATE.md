@@ -192,3 +192,13 @@ The orders of the test robot used the angle functions of the system, which can g
 The walk of 4 s at 1000 steps each second (GND-27) takes 2.3 s on the PC, the median of five runs (2.2 to 2.6 s). The goal of 10 s holds, so the run does not go to the background.
 Local result on Windows, the same hash in Debug and in Release. The run of GitHub after the merge is the proof on macOS and Linux.
 The emulator did not run, because this PC has none. The speed on the phone is not measured: the probe and the phone wait for S7.17.
+
+## v0.857 — Machines stop 1: no fault of a carriage or of an arm gets "good" (S3.12, TASK-1713)
+
+- Two sets of faults, answers committed before the run. First run: 7 of 10 and 9 of 17 right, zero false "good", each good machine accepted.
+- Nine expected answers changed after that run (four shares, three texts, two stricter words). One arm was added. Now 10 of 10 and 18 of 18.
+- The probe holds the motions 6, 12, 19, 21 and 25 of case 34. No product calculation changed.
+- `docs/fr/arret-machines-1.md` is the page, and `docs/fr/exemples/chariot-en-retard.3de` is the example. `MachineStopTests` follows the page.
+- Limits: no real phone, no joint of the owner's project, no shock on a stop, about 9 s of calculation for 0.5 s of motion.
+- The card gives the share of the average motor, and a weak motor of the same box uses more. The page asks the owner about it.
+- Open: this stop is the last one of its group, so the reading of section 7 of `docs/design/order.md` is due in its own task.

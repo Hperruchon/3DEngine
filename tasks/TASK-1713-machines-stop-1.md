@@ -1,7 +1,7 @@
 ---
 id: 1713
 title: Machines stop 1, two sets of faults on a carriage and an arm
-status: Active
+status: Done
 phase: S3.12
 opened: 2026-12-26
 depends-on: []
@@ -52,6 +52,8 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
 
 ## Method
 
+Self-review: the coordinator read the diff again when the branch joined the walk of S7.16. The probe and the test now share one hash function, `HashOf`, and the five expected hashes and the hash of the walk did not change.
+
 - A separate script calculated the words and the numbers from the sums of force, torque and time.
 - First run, on 57776070: set 1 passes 7 of 10, set 2 passes 9 of 17. No fault gets "good", and each good machine is accepted.
 - Nine expected answers changed after that run, each with its reason in "how". Four are the share of the motor: the program gives the share of the
@@ -64,5 +66,7 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
   example. No other agent reviewed this task, because no calculation changes.
 
 ## Outcome
+
+Status: Done · the commit that closes this task · v0.857
 
 Ready to merge. The try of the owner, the real phone and the joint of his own project stay open: the page asks for them.
