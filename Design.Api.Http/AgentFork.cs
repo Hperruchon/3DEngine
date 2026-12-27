@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core;
@@ -61,7 +60,6 @@ public sealed class AgentFork : IDisposable
     private Task _worker = Task.CompletedTask;
     private bool _queued;
     private bool _disposed;
-    private long _lastReplayTicks;
     private int _replays;
 
     internal AgentFork(
@@ -89,10 +87,6 @@ public sealed class AgentFork : IDisposable
         var shown = Volatile.Read(ref _shown);
         return shown >= 0 ? shown : null;
     }
-
-    // Item 3: the time of the last replay at a commit of the person, and the count of the replays. The measure of the task reads
-    // them; a replay at the open of the fork counts too.
-    public TimeSpan LastReplay => TimeSpan.FromTicks(Interlocked.Read(ref _lastReplayTicks));
 
     public int Replays => Volatile.Read(ref _replays);
 
@@ -412,7 +406,6 @@ public sealed class AgentFork : IDisposable
 
     private async Task ReplayOnceLocked(CancellationToken ct)
     {
-        var clock = Stopwatch.StartNew();
         _behind = false;
         var source = await _person.Read((document, _) => ForkSource.Of(document), ct).ConfigureAwait(false);
         var backend = _forks();
@@ -483,7 +476,6 @@ public sealed class AgentFork : IDisposable
             _dropped = dropped;
         }
 
-        Interlocked.Exchange(ref _lastReplayTicks, clock.Elapsed.Ticks);
         Interlocked.Increment(ref _replays);
         PublishLocked();
     }

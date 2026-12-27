@@ -310,6 +310,12 @@ internal sealed class WindowFrame(WindowTexts texts)
         if (StartSheet.TakeEscape())
             return true;
 
+        if (CameraAndLight.Open || ColourCard.Open)
+        {
+            CameraAndLight.Open = ColourCard.Open = false;
+            return true;
+        }
+
         if (WiringTool.Open)
         {
             WiringTool.Back();

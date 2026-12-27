@@ -49,8 +49,8 @@ public sealed class QuickCheckTests
     [Theory]
     [InlineData("Design.Kernel/Rational.cs", "Client.App.Tests,Design.Tests")]
     [InlineData("Design.Cli/Program.cs", "Design.Tests")]
-    [InlineData("Client.App/FaceArm.cs", "Client.App.Tests a,Client.App.Tests b,Design.Tests")]
-    [InlineData("Client.Core/Any.cs", "Client.App.Tests a,Client.App.Tests b,Client.Core.Tests,Design.Tests")]
+    [InlineData("Client.App/FaceArm.cs", "Client.App.Tests,Design.Tests")]
+    [InlineData("Client.Core/Any.cs", "Client.App.Tests,Client.Core.Tests,Design.Tests")]
     public void A_Project_Runs_The_Test_Projects_That_Use_It(string file, string expected)
         => Assert.Equal([.. Gates, .. expected.Split(',')], Parts(Plan(file)));
 
@@ -117,7 +117,7 @@ public sealed class QuickCheckTests
         Assert.True(plan.GetProperty("all").GetBoolean());
         foreach (var project in plan.GetProperty("projects").EnumerateArray())
             Assert.Equal(0, project.GetProperty("without").GetArrayLength());
-        Assert.Equal([.. Gates, "Client.App.Tests a", "Client.App.Tests b", "Client.Core.Tests", "Client.OpenCv.Tests", "Design.Tests"],
+        Assert.Equal([.. Gates, "Client.App.Tests", "Client.Core.Tests", "Client.OpenCv.Tests", "Design.Tests"],
             Parts(plan));
     }
 

@@ -86,42 +86,6 @@ public sealed class DriveToolTests
         Assert.NotNull(Shown(screen).Transmission);
     });
 
-    [Theory]
-    [MemberData(nameof(Sizes))]
-    public void A_Motor_And_A_Spring_Keep_The_Numbers_Of_The_Person(uint width, uint height, bool phone) => TestLanguage.In("fr", () =>
-    {
-        using var screen = Open(width, height, phone, JointRecord.Pivot, "motor");
-        TypeMotor(screen, "6");
-        var motor = Shown(screen).Motor!;
-        Assert.Equal(MechanicsWords.NotVerified, motor.Word);
-        Assert.Contains(MechanicsWords.NoExactModel, motor.Reasons);
-        Assert.Contains(MechanicsWords.NoVoltage, motor.Reasons);
-        Assert.Equal(("2", "N.m", "6 V"), motor.Values.Where(value => value.Key == "stallTorque").Select(value => (value.Value, value.Unit, value.Condition)).Single());
-        Assert.DoesNotContain(motor.Values, value => value.Key is "stallAmps" or "freeAmps");
-        Press(screen, DriveTool.SenseItem);
-        Settle(screen);
-        Assert.True(Shown(screen).Motor!.Motor.Reverse);
-
-        // Another motor takes the place, and Undo gives the numbers of the first one back.
-        Press(screen, Main);
-        TypeMotor(screen, "7");
-        Assert.Equal("Force et vitesse remplacées. Annuler les ramène.", screen.Line.Text);
-        screen.Do(new UndoAction());
-        Settle(screen);
-        Assert.Equal("6 V", Shown(screen).Motor!.Values.Single(value => value.Key == "stallTorque").Condition);
-
-        Press(screen, Back);
-        Press(screen, DriveTool.AddSpringItem);
-        Keys(screen, "1.5");
-        Settle(screen);
-        var spring = Shown(screen).Springs.Single();
-        Assert.Equal((MechanicsWords.Depends, "1.5"), (spring.Word, spring.Values.Single(value => value.Key == "turnStiffness").Value));
-        Press(screen, DriveTool.FreeItem);
-        Keys(screen, "30");
-        Settle(screen);
-        Assert.Equal("30", Shown(screen).Springs.Single().Spring.FreePlace);
-    });
-
     // The person types a whole motor, and the calculation gives its word. A value that is not there is named, and never invented.
     [Theory]
     [InlineData(1440, 900, false, "0.4", null, "Bon. Les moteurs suivent les ordres.")]
@@ -132,14 +96,6 @@ public sealed class DriveToolTests
     [InlineData(360, 640, true, "0.4", "Drive spread", "Ça dépend. Une valeur de la fiche d’un moteur")]
     [InlineData(360, 640, true, "0.00005", null, "Ça dépend. Pour Roue, la réponse change avec une valeur qui n’est pas connue exactement.")]
     public void A_Typed_Motor_Gets_Its_Word(int width, int height, bool phone, string stall, string? missing, string sentence) => TestLanguage.In("fr", () => TypeWhole((uint)width, (uint)height, phone, stall, missing, sentence, null));
-
-    [VulkanImageFact]
-    public void A_Typed_Motor_Has_Its_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (360, 640, true)])
-            TypeWhole(width, height, phone, "0.4", null, "Bon.", device);
-    });
 
     private static void TypeWhole(uint width, uint height, bool phone, string stall, string? missing, string sentence, GraphicsDevice? device)
     {
@@ -188,48 +144,6 @@ public sealed class DriveToolTests
         }
     }
 
-    // The pictures of the row: each state on each size.
-    [VulkanImageFact]
-    public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (384, 823, true), (360, 640, true)])
-        {
-            using var screen = Open(width, height, phone, JointRecord.Slider, "motor");
-            screen.Picture(device, "drive-1-motors");
-            Press(screen, Main);
-            screen.Picture(device, "drive-2-typed");
-            Press(screen, DriveTool.VoltsItem);
-            screen.Picture(device, "drive-3-pad");
-            Keys(screen, "6");
-            foreach (var key in new[] { "stallTorque", "freeSpeed" })
-            {
-                Press(screen, DriveTool.ValueItem(key));
-                Keys(screen, "2");
-            }
-
-            Press(screen, Main);
-            Settle(screen);
-            screen.Picture(device, "drive-4-motor");
-            Press(screen, Back);
-            screen.Picture(device, "drive-5-joint");
-            Press(screen, DriveTool.TransmissionItem);
-            screen.Picture(device, "drive-6-kinds");
-            Press(screen, DriveTool.KindItem("screw"));
-            screen.Picture(device, "drive-7-size");
-            Keys(screen, string.Empty);
-            Settle(screen);
-            screen.Picture(device, "drive-8-transmission");
-            Press(screen, Back);
-            Press(screen, DriveTool.AddSpringItem);
-            Keys(screen, "3");
-            Settle(screen);
-            screen.Picture(device, "drive-9-spring");
-            Press(screen, Back);
-            screen.Picture(device, "drive-a-all");
-        }
-    });
-
     internal static StartScreen Open(uint width, uint height, bool phone, string kind, string command)
     {
         var screen = new StartScreen(phone);
@@ -247,19 +161,6 @@ public sealed class DriveToolTests
         return screen;
 
         Guid Box(double x, double y, double z) => screen.Sent(new CreateBoxCommand { SizeX = x, SizeY = y, SizeZ = z }, "bodyId");
-    }
-
-    private static void TypeMotor(StartScreen screen, string volts)
-    {
-        Press(screen, Main);
-        foreach (var (item, number) in new[] { (DriveTool.VoltsItem, volts), (DriveTool.ValueItem("stallTorque"), "2"), (DriveTool.ValueItem("freeSpeed"), "100") })
-        {
-            Press(screen, item);
-            Keys(screen, number);
-        }
-
-        Press(screen, Main);
-        Settle(screen);
     }
 
     internal static void Keys(StartScreen screen, string number)

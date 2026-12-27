@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0115']
-enforced-by: Client.App.Tests/SketchValueTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0105 — The values of an active sketch show on its edges

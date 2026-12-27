@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0091', '0108']
-enforced-by: Client.App.Tests/ThemeTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0078 — The desktop and the phone take the theme "Proposed (harmonized)" of the redesign

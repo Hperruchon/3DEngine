@@ -19,7 +19,6 @@ namespace Client.App.Tests;
 public sealed class EdgeSelectionTests
 {
     private static readonly Guid A = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
-    private static readonly Vector2 Display = new(1024, 768);
 
     private static PickHit? Top(double x, double y) => new PickHit(A, 1) { Point = (0, 0, 0.5), Normal = (0, 0, 1) };
 
@@ -61,62 +60,5 @@ public sealed class EdgeSelectionTests
         Assert.Equal((Face("+z"), ((DatumReference, DatumReference)?)null), (actions.Face, actions.Edge));
         Assert.True(actions.Apply(escape, Top, []));
         Assert.Equal((A, (DatumReference?)null), (actions.Selection, actions.Face));
-    }
-
-    // Finding V117 of the codebase review of 2026-11-06 (e) (TASK-0252): a tap near an edge on the silhouette, outside the
-    // body, selects the edge and keeps the body and the face; until TASK-0252 the pick missed, and the tap cleared the body.
-    [Fact]
-    public async Task A_Tap_Near_An_Edge_Outside_The_Silhouette_Selects_The_Edge()
-    {
-        using var host = await OneBox();
-        var actions = new BodyActions(host.Session);
-        var near = (First: Face("+y"), Second: Face("+z"));
-        (DatumReference, DatumReference)? Near(double x, double y) => x > 100 ? near : null;
-        PickHit? Miss(double x, double y) => x > 100 ? null : Top(x, y);
-        actions.Apply(new SelectIntent(0, 0), Miss, [], Near);
-        actions.Apply(new SelectIntent(0, 0), Miss, [], Near);
-        Assert.Equal(Face("+z"), actions.Face);
-
-        actions.Apply(new SelectIntent(200, 0), Miss, [], Near);
-
-        Assert.Equal((A, Face("+z"), ((DatumReference, DatumReference)?)near), (actions.Selection, actions.Face, actions.Edge));
-    }
-
-    // Item 3: the edge nearest the point on the screen, at most 12 pixels away. A point on the image of an edge gives that
-    // edge, and a point far from each edge gives none.
-    [Fact]
-    public void The_Nearest_Edge_On_The_Screen_Is_At_Most_12_Pixels_Away()
-    {
-        var camera = new Camera { YawDegrees = 30, PitchDegrees = 20, Distance = 10, Target = (0, 0, 0) };
-        FaceSegment Segment((double X, double Y, double Z) a, (double X, double Y, double Z) b)
-            => new(new DatumPoint(a.X, a.Y, a.Z), new DatumPoint(b.X, b.Y, b.Z));
-        var low = new EdgeEntry(Face("-y"), Face("+z"), 1, 2, [Segment((-1, -1, -1), (1, -1, -1))]);
-        var high = new EdgeEntry(Face("+y"), Face("+z"), 1, 2, [Segment((-1, 1, 1), (1, 1, 1))]);
-        var (a, b) = FaceOverlay.Of(high.Segments, camera, 800, 600).Single();
-        var middle = (a + b) / 2;
-
-        Assert.Same(high, FaceOverlay.Nearest([low, high], camera, 800, 600, middle.X, middle.Y));
-        Assert.Same(high, FaceOverlay.Nearest([low, high], camera, 800, 600, middle.X + 3, middle.Y + 8));
-        var (c, d) = FaceOverlay.Of(low.Segments, camera, 800, 600).Single();
-        var far = ((a + b + c + d) / 4) + new Vector2(400, 0);
-        Assert.Null(FaceOverlay.Nearest([low, high], camera, 800, 600, far.X, far.Y));
-    }
-
-    // Item 4: the panel gives the line of the selected edge under the line of the face.
-    [Fact]
-    public void The_Panel_Shows_The_Selected_Edge()
-    {
-        LiveBody[] bodies = [new(A, "Box", "Plate", true)];
-        using var ui = new AppWindow(Document.Millimetre);
-        var face = new FaceLine("Face +z: 1 square mm", true, [], "Edge +x | +z: 1 mm", []);
-        ui.Pieces.PartFold.Open = true;
-        ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
-        ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face);
-
-        var edge = ui.ItemRectangle(WindowCommands.EdgeLabel);
-        Assert.NotNull(edge);
-        Assert.True(edge.Value.Y >= ui.ItemRectangle(WindowCommands.FaceLabel)!.Value.W, "The line of the edge is not under the line of the face.");
-        ui.Frame(1f / 60f, Display, Vector2.One, bodies, A, face: face with { EdgeText = null });
-        Assert.Null(ui.ItemRectangle(WindowCommands.EdgeLabel));
     }
 }

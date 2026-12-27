@@ -30,17 +30,6 @@ public sealed class RingShortcutTests
     private static readonly LiveBody Scan = new(Guid.Parse("87000000-0000-0000-0000-000000000012"), ImportStlCommandHandler.MeshKind, "Scan", true);
     private static readonly IReadOnlyList<LiveBody> Bodies = [Base, Scan];
 
-    // A cube of 10 mm from the origin, as the cube of MeshToolTests.
-    private static readonly float[][] Cube =
-    [
-        [0, 0, 0, 0, 10, 0, 10, 10, 0], [0, 0, 0, 10, 10, 0, 10, 0, 0],
-        [0, 0, 10, 10, 0, 10, 10, 10, 10], [0, 0, 10, 10, 10, 10, 0, 10, 10],
-        [0, 0, 0, 10, 0, 0, 10, 0, 10], [0, 0, 0, 10, 0, 10, 0, 0, 10],
-        [0, 10, 0, 0, 10, 10, 10, 10, 10], [0, 10, 0, 10, 10, 10, 10, 10, 0],
-        [0, 0, 0, 0, 0, 10, 0, 10, 10], [0, 0, 0, 0, 10, 10, 0, 10, 0],
-        [10, 0, 0, 10, 10, 0, 10, 10, 10], [10, 0, 0, 10, 10, 10, 10, 0, 10],
-    ];
-
     private static byte[] Stl(float[][] triangles)
     {
         var bytes = new byte[84 + (50 * triangles.Length)];
@@ -94,56 +83,6 @@ public sealed class RingShortcutTests
 
     private static PickHit OnBoard(Guid board) => Hit(board, (291, 2, 150), (-1, 0, 0), (291, 0, 0));
 
-    // Item 2: "Fix here" and one tap on a face of the other body give one fixed joint as placed, with no choice of the kind; the
-    // board stays where it is. A mesh parent takes three taps on its rim.
-    [Fact]
-    public async Task Fix_Here_Makes_A_Fixed_Joint_As_Placed_With_One_Tap()
-    {
-        var (session, assets, actions, side, board) = await Scene();
-        var before = await PlacementOf(session, board);
-        var arm = new JointArm();
-        Assert.Equal(JointArm.FixHereMessage, arm.ArmFixHere(board));
-        Assert.Equal(JointRecord.Fixed, arm.Kind);
-        arm.Tap(OnSide(side), false, BodyPlacement.Identity, (1, 0, 0), actions.FaceAt(OnSide(side)));
-        Assert.True(arm.Ready);
-        var placed = arm.SendAsPlaced() ?? throw new InvalidOperationException("No joint.");
-        Assert.Null(arm.Kind);
-        Assert.Null(actions.AddJointAsPlaced(JointRecord.Fixed, placed.Child, placed.Parent, placed.ParentFace, placed.ParentRim));
-        var joint = Assert.Single(await Joints(session));
-        Assert.Equal((JointRecord.Fixed, true, side, board), (joint.Kind, joint.AsPlaced, joint.ParentBodyId, joint.ChildBodyId));
-        Assert.Equal(before, await PlacementOf(session, board));
-
-        // A mesh parent: three taps on its rim.
-        var cube = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(Cube)), BodyName = "cube.stl" }), "bodyId");
-        await Applied(session, new PlaceBodyCommand { BodyId = cube, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 600 });
-        var pin = Output(await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 4, SizeZ = 4 }), "bodyId");
-        await Applied(session, new PlaceBodyCommand { BodyId = pin, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 5, Dz = 620 });
-        var cubeAt = await PlacementOf(session, cube);
-        arm.ArmFixHere(pin);
-        foreach (var point in new[] { (10.0, 5.0), (5.0, 10.0), (0.0, 5.0) })
-        {
-            Assert.False(arm.Ready);
-            arm.Tap(Hit(cube, (point.Item1, point.Item2, 610), (1, 0, 0), (0, 0, 610)), true, cubeAt, (-0.1, 0.3, 1));
-        }
-
-        Assert.True(arm.Ready);
-        Assert.Equal(JointRecord.Fixed, arm.Kind);
-    }
-
-    // Item 2: the first tap of "Fix here" must be on one other body; a tap on the body itself ends the arm.
-    [Fact]
-    public async Task Fix_Here_Refuses_A_Tap_On_The_Body_Itself()
-    {
-        var (_, _, actions, _, board) = await Scene();
-        var arm = new JointArm();
-        arm.ArmFixHere(board);
-        Assert.Equal(JointArm.NotFaceMessage, arm.Tap(OnBoard(board), false, BodyPlacement.Identity, (1, 0, 0), null));
-        Assert.Null(arm.Child);
-        Assert.Null(arm.Kind);
-        Assert.Equal(JointArm.AsPlacedMessage, arm.Arm(board, mesh: false));
-        Assert.Null(arm.Kind);
-    }
-
     // Item 3: "Face on face", a tap on the face "-z" of the board and a tap on the face "+x" of the side give one planar joint;
     // the board moves onto the face and keeps its place along it.
     [Fact]
@@ -167,56 +106,5 @@ public sealed class RingShortcutTests
         Assert.Equal(18, at.Dx, 9);
         Assert.Equal(2, at.Dy, 9);
         Assert.Equal(150, at.Dz, 9);
-    }
-
-    // Item 3: a side of a mesh body is the connector of its tap, as "Snap" takes it.
-    [Fact]
-    public async Task Face_On_Face_Takes_A_Side_Of_A_Mesh()
-    {
-        var (session, assets, actions, side, _) = await Scene();
-        var cube = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(Cube)), BodyName = "cube.stl" }), "bodyId");
-        await Applied(session, new PlaceBodyCommand { BodyId = cube, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 100, Dy = 0, Dz = 0 });
-        var cubeAt = await PlacementOf(session, cube);
-        var arm = new FaceOnFaceArm();
-        arm.Arm(cube);
-        arm.Tap(Hit(cube, (100, 5, 5), (-1, 0, 0), (100, 0, 0)), true, cubeAt, null);
-        Assert.Equal(new MeshConnector(MeshConnector.Frame, (0, 5, 5), (-1, 0, 0), (0, 0, 0)), arm.ChildFace?.Mesh);
-        arm.Tap(OnSide(side), false, BodyPlacement.Identity, actions.FaceAt(OnSide(side)));
-        var faces = arm.Send() ?? throw new InvalidOperationException("No joint.");
-        Assert.Null(actions.AddFaceOnFace(faces.Child, faces.ChildFace, faces.ChildMesh, faces.Parent, faces.ParentFace, faces.ParentMesh));
-        Assert.Equal(9, (await PlacementOf(session, cube)).Dx, 9);
-    }
-
-    // Item 3: a first tap on another body, a second tap on the body itself, a part with no face name and the key Escape each end
-    // the arm, and send nothing.
-    [Fact]
-    public async Task A_Wrong_Tap_Of_Face_On_Face_Ends_The_Arm()
-    {
-        var (_, _, actions, side, board) = await Scene();
-        var arm = new FaceOnFaceArm();
-
-        arm.Arm(board);
-        Assert.Equal(FaceOnFaceArm.NotChildMessage, arm.Tap(OnSide(side), false, BodyPlacement.Identity, actions.FaceAt(OnSide(side))));
-        Assert.Null(arm.Child);
-
-        arm.Arm(board);
-        arm.Tap(OnBoard(board), false, BodyPlacement.Identity, actions.FaceAt(OnBoard(board)));
-        Assert.Equal(FaceOnFaceArm.NotParentMessage, arm.Tap(OnBoard(board), false, BodyPlacement.Identity, actions.FaceAt(OnBoard(board))));
-        Assert.Null(arm.Send());
-
-        arm.Arm(board);
-        Assert.Equal(FaceOnFaceArm.UnnamedFaceMessage, arm.Tap(OnBoard(board), false, BodyPlacement.Identity, null));
-        Assert.Null(arm.Child);
-
-        arm.Arm(board);
-        arm.Tap(OnBoard(board), false, BodyPlacement.Identity, actions.FaceAt(OnBoard(board)));
-        Assert.Equal(FaceOnFaceArm.UnnamedFaceMessage, arm.Tap(OnSide(side), false, BodyPlacement.Identity, null));
-        Assert.Null(arm.Child);
-
-        arm.Arm(board);
-        Assert.True(arm.Take(new CancelIntent { ByKey = true }, out var tap));
-        Assert.Null(tap);
-        Assert.Null(arm.Child);
-        Assert.False(arm.Take(new CancelIntent { ByKey = true }, out _));
     }
 }

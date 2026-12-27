@@ -60,35 +60,6 @@ public sealed class CloseToolTests : IDisposable
     }
 
     [Fact]
-    public void A_Second_Run_After_Main_Took_The_Version_Replaces_Its_Lines()
-    {
-        Close();
-        const string Other = "\n## v0.8 — Other (B1.1, TASK-0003)\n\nOther text.\n";
-        // Main takes one more version after the rebase, so only the ledger of main knows it.
-        Write("main/CURRENT-STATE.md", Ledger + Other + "\n## v0.9 — Third (B1.2, TASK-0004)\n\nThird text.\n");
-        // The rebase keeps the two entries.
-        Write("docs/CURRENT-STATE.md", Read("docs/CURRENT-STATE.md").Replace("## v0.8", Other.TrimStart() + "\n## v0.8", StringComparison.Ordinal));
-
-        Assert.Equal((0, "v0.10"), Close());
-
-        var ledger = Read("docs/CURRENT-STATE.md").Replace("\r\n", "\n", StringComparison.Ordinal);
-        Assert.Equal(Ledger + Other + "\n## v0.10 — The title (P0.2, TASK-0002)\n\nThe entry.\n", ledger);
-        Assert.Single(Read("docs/fr/ou-on-en-est.md").Split('\n'), line => line == "| La ligne | Faite |");
-    }
-
-    [Fact]
-    public void A_Row_Of_The_Plan_Goes_Into_The_List_Of_The_Done_Rows()
-    {
-        // The rows have the form of the real files, with double quotes.
-        Write("data/packages-b.js", "module.exports=[{\"id\":\"B1\",\"rows\":[[\"B1.1\",\"A row\",\"source\",[],\"\",\"files\",\"done\",\"keep\"]]}];");
-        Write("data/packages-s.js", "module.exports=[];");
-
-        Assert.Equal(0, Close("B1.1").Exit);
-
-        Assert.Contains("\"B1.1\"", Read("data/done.json"), StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void A_Missing_Place_Changes_No_File()
     {
         // The task file is the last place that the tool reads.

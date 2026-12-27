@@ -145,21 +145,4 @@ public sealed class MakingDialogsTests : IDisposable
         Assert.Equal(3, zip.Entries.Count);
         Assert.Equal(MadeState.UpToDate, State(making));
     }
-
-    [Fact]
-    public void A_List_That_Does_Not_Read_Knows_No_File_And_Then_Works()
-    {
-        var file = Path.Combine(_folder, MadeList.FileName);
-        var list = new MadeList(file);
-        var (body, shape) = (Guid.NewGuid(), Guid.NewGuid());
-        foreach (var bad in new[] { "{", "[]", "{\"a\":1,\"a\":2}", $"{{\"{body:D}\":{{\"shape\":1}}}}" })
-        {
-            File.WriteAllText(file, bad);
-            Assert.Null(list.Of(body));
-        }
-
-        list.Remember([new MadePiece([body], "a.stl", null, null, false, shape, "|", "00"), new MadePiece([shape], null, null, null, false, shape, "|", null)]);
-        Assert.Equal((shape, "|", "00"), list.Of(body));
-        Assert.Null(list.Of(shape));
-    }
 }

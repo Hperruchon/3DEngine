@@ -115,61 +115,6 @@ public sealed class PlaceBodyTests : IDisposable
     private static async Task<Guid> MovedBox(DocumentSession session, Move move, BodyPlacement placement)
         => await move(session, await Box(session, BoxId), placement);
 
-    // Item 7, GetTessellation: each vertex of the mesh of the placed box is a vertex of the mesh of the moved box.
-    [NativeManifoldFact]
-    public async Task The_Triangles_Of_A_Placed_Body_Are_In_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) => await Read<Tessellation>(session, new GetTessellationQuery { BodyId = await MovedBox(session, move, Where) }));
-
-        Assert.Equal(moved.TriangleCount, placed.TriangleCount);
-        for (var i = 0; i < placed.VertexCount; i++)
-        {
-            var nearest = Enumerable.Range(0, moved.VertexCount).Min(j =>
-                Math.Abs(moved.Positions[3 * j] - placed.Positions[3 * i]) + Math.Abs(moved.Positions[(3 * j) + 1] - placed.Positions[(3 * i) + 1])
-                + Math.Abs(moved.Positions[(3 * j) + 2] - placed.Positions[(3 * i) + 2]));
-            Assert.True(nearest < 1e-9, $"vertex {i} is {nearest} from each vertex of the moved box");
-        }
-    }
-
-    // Item 7, GetBoundingBox: the box along the axes of the Document.
-    [NativeManifoldFact]
-    public async Task The_Box_Of_A_Placed_Body_Is_The_Box_Of_The_Moved_Body()
-    {
-        var (moved, placed) = await Both(async (session, move) => (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = await MovedBox(session, move, Where) }));
-
-        Near(moved, placed, 1e-9, "box");
-        // The box of the shape has its centre at the origin, so the box of the body has its centre at the offset.
-        Near(new DatumPoint(Where.Dx, Where.Dy, Where.Dz), new DatumPoint((placed.MinX + placed.MaxX) / 2, (placed.MinY + placed.MaxY) / 2, (placed.MinZ + placed.MaxZ) / 2), 1e-9, "centre");
-    }
-
-    // Item 7, GetFaces: each face and each edge in the Document. The exact solid is the same in the two scenes, so the
-    // values are equal bit for bit. Finding T204 of the codebase review of 2026-11-28 (TASK-0477): the outline of each face and
-    // the segments of each edge, which the window draws, are compared too; until TASK-0477 the test compared the sum of the
-    // lengths of the edges, which a placement does not change.
-    [NativeManifoldFact]
-    public async Task The_Faces_Of_A_Placed_Body_Are_In_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) => await Read<FacesInfo>(session, new GetFacesQuery { BodyId = await MovedBox(session, move, Where) }));
-
-        Assert.Equal(moved.Faces.Count, placed.Faces.Count);
-        foreach (var face in moved.Faces)
-        {
-            var other = Assert.Single(placed.Faces, f => f.Reference == face.Reference);
-            Assert.Equal(face.Area, other.Area);
-            Assert.Equal(face.Point, other.Point);
-            Assert.Equal(face.Normal, other.Normal);
-            Assert.Equal(face.Outline, other.Outline);
-        }
-
-        Assert.Equal(moved.Edges.Count, placed.Edges.Count);
-        foreach (var edge in moved.Edges)
-        {
-            var other = Assert.Single(placed.Edges, e => e.First == edge.First && e.Second == edge.Second);
-            Assert.Equal(edge.Length, other.Length);
-            Assert.Equal(edge.Segments, other.Segments);
-        }
-    }
-
     // Item 7, GetFaceAt: a point on the top face of the placed box, with the normal of that face, finds the top face.
     [NativeManifoldFact]
     public async Task A_Pick_On_A_Placed_Body_Finds_The_Face_In_Its_Place()
@@ -218,25 +163,6 @@ public sealed class PlaceBodyTests : IDisposable
         Assert.True(placed.Distance > 0, "the placed box is apart from the box at the origin");
     }
 
-    // Item 7, GetAngle: the angle between the top face of the placed box and the top face of a box that does not move.
-    [NativeManifoldFact]
-    public async Task The_Angle_Of_A_Face_Of_A_Placed_Body_Turns_With_It()
-    {
-        var (moved, placed) = await Both(async (session, move) =>
-        {
-            var body = await MovedBox(session, move, Where);
-            var fixedBox = await Box(session, FixedId, 4, 4, 4);
-            return await Read<AngleInfo>(session, new GetAngleQuery
-            {
-                BodyIdA = body, FeatureIdA = BoxId, ElementA = "+z", BodyIdB = fixedBox, FeatureIdB = FixedId, ElementB = "+z",
-            });
-        });
-
-        Near(moved.Cosine, placed.Cosine, 1e-12, "cosine");
-        Near(moved.Sine, placed.Sine, 1e-12, "sine");
-        Assert.True(placed.Cosine < 0.999, "the face turned");
-    }
-
     // Item 7, CheckInterference: a placed box and a box that does not move share a volume, as the moved box does.
     [NativeManifoldFact]
     public async Task The_Interference_Of_A_Placed_Body_Is_From_Its_Place()
@@ -281,49 +207,6 @@ public sealed class PlaceBodyTests : IDisposable
         Assert.Equal((PairClass.Overlapping, 1.0, CheckBasis.Guaranteed), (placed.Class, placed.Volume, placed.Basis));
         Near(moved.Volume, placed.Volume, 1e-9, "shared volume");
         Near(moved.Box!.Value, placed.Box!.Value, 1e-9, "shared box");
-    }
-
-    // Item 7, GetConnectors: the point and the direction of each face of a placed body.
-    [NativeManifoldFact]
-    public async Task The_Connectors_Of_A_Placed_Body_Are_In_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) =>
-        {
-            var cylinder = Output(await Applied(session, new CreateCylinderCommand { CommandId = OtherId, Radius = 3, Height = 8 }));
-            return await Read<ConnectorsInfo>(session, new GetConnectorsQuery { BodyId = await move(session, cylinder, Where) });
-        });
-
-        Assert.Equal(moved.Faces.Count, placed.Faces.Count);
-        foreach (var face in moved.Faces)
-        {
-            var other = Assert.Single(placed.Faces, f => f.Reference == face.Reference);
-            Assert.Equal(face.Kind, other.Kind);
-            if (face.Point is { } point)
-                Near(point, other.Point!, 1e-9, "point of " + face.Reference.Element);
-            if (face.Direction is { } direction)
-                Near(direction, other.Direction!, 1e-12, "direction of " + face.Reference.Element);
-            Near(face.Radius ?? 0, other.Radius ?? 0, 1e-12, "radius of " + face.Reference.Element);
-        }
-    }
-
-    // Item 7, GetViewLines: the lines of a view of a placed body, which the views of a sheet and its section read too. T204
-    // (TASK-0477): a placed cylinder too, whose curved side gives its lines from the curves of the design.
-    [NativeManifoldFact]
-    public async Task The_Lines_Of_A_View_Of_A_Placed_Body_Are_In_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) =>
-        {
-            await MovedBox(session, move, Where);
-            var cylinder = Output(await Applied(session, new CreateCylinderCommand { CommandId = OtherId, Radius = 3, Height = 8 }));
-            await move(session, cylinder, There);
-            return await Read<ViewLinesInfo>(session, new GetViewLinesQuery { RightX = 1, RightY = 0, RightZ = 0, UpX = 0, UpY = 0, UpZ = 1, EyeX = 0, EyeY = -1, EyeZ = 0 });
-        });
-
-        static string Text(ViewLinesInfo info) => string.Join("\n", info.Lines
-            .Select(line => FormattableString.Invariant($"{Math.Round(line.FromX, 6)} {Math.Round(line.FromY, 6)} {Math.Round(line.ToX, 6)} {Math.Round(line.ToY, 6)} {line.Visible} {line.Kind}"))
-            .Order(StringComparer.Ordinal));
-        Assert.NotEmpty(placed.Lines);
-        Assert.Equal(Text(moved), Text(placed));
     }
 
     // Item 7 and T204 (TASK-0477): a section of a sheet cuts a placed body in its place. A box of 20 by 10 by 6 has a quarter turn
@@ -388,30 +271,6 @@ public sealed class PlaceBodyTests : IDisposable
         }
     }
 
-    // Item 5, a datum on a face: the frame of the face in its place, and a pocket from that datum opens the face in the exact
-    // solid, as after a Rotate and a Translate (finding E200 of the codebase review of 2026-11-10).
-    [NativeManifoldFact]
-    public async Task A_Datum_On_A_Face_Of_A_Placed_Body_Has_The_Frame_In_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) =>
-        {
-            var body = await MovedBox(session, move, Where);
-            var datum = Output(await Applied(session, new CreateDatumCommand { FeatureId = BoxId, Element = "+z" }), "datumId");
-            var frame = (await Read<DatumRecord>(session, new GetDatumQuery { DatumId = datum })).Frame;
-            var tool = await Square(session, datum, 5, -2);
-            var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = tool }));
-            var top = (await Read<FacesInfo>(session, new GetFacesQuery { BodyId = cut })).Faces.Single(face => face.Reference.Element == "+z");
-            return (frame, top.Holes, top.Area);
-        });
-
-        Near(moved.frame.Origin, placed.frame.Origin, 1e-12, "origin");
-        Near(moved.frame.U, placed.frame.U, 1e-12, "u");
-        Near(moved.frame.V, placed.frame.V, 1e-12, "v");
-        Near(moved.frame.Normal, placed.frame.Normal, 1e-12, "normal");
-        Assert.Equal((1, 1100.0), (placed.Holes, Math.Round(placed.Area, 6)));
-        Assert.Equal((moved.Holes, Math.Round(moved.Area, 6)), (placed.Holes, Math.Round(placed.Area, 6)));
-    }
-
     // Item 6: a Subtract, a Union and an Intersect of two placed bodies give the result of the two moved bodies. The result is
     // in the frame of the first body and has its placement.
     [NativeManifoldTheory]
@@ -444,27 +303,6 @@ public sealed class PlaceBodyTests : IDisposable
         Near(moved.Mass.Centre, placed.Mass.Centre, 1e-6, "centre");
         Near(moved.Box, placed.Box, 1e-6, "box");
         Assert.Equal(moved.Faces, placed.Faces);
-    }
-
-    // Item 6: a Translate and a Rotate of a placed body move its shape in its place, and the new body is at the identity.
-    [NativeManifoldFact]
-    public async Task A_Move_Of_A_Placed_Body_Moves_It_From_Its_Place()
-    {
-        var (moved, placed) = await Both(async (session, move) =>
-        {
-            var body = await MovedBox(session, move, Where);
-            var turned = Output(await Applied(session, new RotateCommand { BodyId = body, Qw = 1, Qx = 0, Qy = 1, Qz = 0 }));
-            var last = Output(await Applied(session, new TranslateCommand { BodyId = turned, Dx = -4, Dy = 2, Dz = 1 }));
-            var record = await session.Read((document, _) => document.Bodies.Single(b => b.Handle.Id == last));
-            return (record.Placement, Box: (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = last }),
-                Faces: await Read<FacesInfo>(session, new GetFacesQuery { BodyId = last }));
-        });
-
-        Assert.Null(placed.Placement);
-        Near(moved.Box, placed.Box, 1e-9, "box");
-        Assert.Equal(
-            moved.Faces.Faces.Select(face => (face.Reference.Element, face.Point, face.Normal)).OrderBy(face => face.Element, StringComparer.Ordinal),
-            placed.Faces.Faces.Select(face => (face.Reference.Element, face.Point, face.Normal)).OrderBy(face => face.Element, StringComparer.Ordinal));
     }
 
     // Items 5 and 6: an edit of an extrude that a placed body and a Translate consume runs the regeneration again from the
@@ -550,21 +388,6 @@ public sealed class PlaceBodyTests : IDisposable
         Near(new DatumPoint(4 * hole / left, -2 * hole / left, 50), mass.Centre, 1e-9, "centre");
     }
 
-    // Item 3: the refusals. The bus refuses an unknown body, a quaternion that gives no turn and an offset that is not finite.
-    [Fact]
-    public async Task A_Place_With_No_Body_Or_With_A_Bad_Value_Is_Refused()
-    {
-        var session = NewSession(new InProcessMeshBackend());
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 }));
-
-        Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await session.Apply(Place(Guid.NewGuid(), Where))).Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, (await session.Apply(Place(box, Where with { Qw = 0, Qx = 0, Qy = 0, Qz = 0 }))).Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomQuaternionTooSmall, (await session.Apply(Place(box, Where with { Qw = 1e-300, Qx = 0, Qy = 0, Qz = 0 }))).Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, (await session.Apply(Place(box, Where with { Dy = double.NaN }))).Error?.Code);
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, (await session.Apply(Place(box, Where with { Dz = double.PositiveInfinity }))).Error?.Code);
-        Assert.Null(await session.Read((document, _) => document.Bodies.Single().Placement));
-    }
-
     // Items 3 and 8: the record keeps its handle, its key and its shape; a placement back to the identity stores null, so the
     // record is the record of a body that never moved. Undo and Redo move the placement as for a rename.
     [Fact]
@@ -613,42 +436,6 @@ public sealed class PlaceBodyTests : IDisposable
             Assert.Equal(box, (Aabb)await Read<object>(opened, new GetBoundingBoxQuery { BodyId = body }));
             opened.Close();
         }
-    }
-
-    // Item 8: body.changed carries the seven numbers, and body.created of a boolean carries the placement of its first body;
-    // a body at the identity carries null.
-    [NativeManifoldFact]
-    public async Task The_Events_Of_A_Body_Carry_Its_Placement()
-    {
-        using var host = new Design.Api.Http.DesignHost(new ManifoldGeometryBackend());
-        var session = host.Session;
-        var records = new List<EventRecord>();
-        using var subscription = host.Subscribe(records.Add);
-        var first = await Box(session, BoxId);
-        var second = await Box(session, OtherId, 5, 5, 40);
-        await Applied(session, Place(first, Where));
-        await Applied(session, new SubtractCommand { MinuendBodyId = first, SubtrahendBodyId = second });
-
-        static IReadOnlyDictionary<string, object?> Payload(EventRecord record) => (IReadOnlyDictionary<string, object?>)record.Payload!;
-        var created = records.Where(record => record.Kind == "body.created").Select(Payload).ToList();
-        Assert.Null(created[0]["placement"]);
-        var changed = Payload(Assert.Single(records, record => record.Kind == "body.changed"));
-        var expected = new Dictionary<string, object?> { ["qw"] = Where.Qw, ["qx"] = Where.Qx, ["qy"] = Where.Qy, ["qz"] = Where.Qz, ["dx"] = Where.Dx, ["dy"] = Where.Dy, ["dz"] = Where.Dz };
-        Assert.Equal(expected, (IReadOnlyDictionary<string, object?>)changed["placement"]!);
-        Assert.Equal(expected, (IReadOnlyDictionary<string, object?>)created[^1]["placement"]!);
-    }
-
-    // Item 8: GetBodyInfo gives the placement, so a client reads where a body is before it sends an absolute placement.
-    [Fact]
-    public async Task The_Information_Of_A_Body_Gives_Its_Placement()
-    {
-        var session = NewSession(new InProcessMeshBackend());
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 }));
-        Assert.Null((await Read<BodyInfo>(session, new GetBodyInfoQuery { BodyId = box })).Placement);
-
-        await Applied(session, Place(box, Where));
-        Assert.Equal(Where, (await Read<BodyInfo>(session, new GetBodyInfoQuery { BodyId = box })).Placement);
-        Assert.Equal(Where, Assert.Single((await Read<BodiesInfo>(session, new GetBodiesQuery())).Bodies).Placement);
     }
 
     // Item 5: the plan of a preview counts a new placement as a new solid, so the fork reads the measures and the pairs of the

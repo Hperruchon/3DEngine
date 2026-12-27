@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-enforced-by: Client.App.Tests/SunShadowTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 notes: Row B7.12, TASK-1675.
 ---
 

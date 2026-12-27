@@ -66,7 +66,7 @@ internal sealed class PartFold(WindowTexts texts)
         var most = MathF.Min(Widest, frame.Room.Z - frame.Room.X);
         var state = State(frame.Body);
         var name = Theme.Fit(frame.Body.Name ?? HistorySteps.KindText(frame.Body.Kind), most - frame.Least - Side - Width(state));
-        var width = Open || _renaming is not null ? most : MathF.Min(most, Side + ImGui.CalcTextSize(name).X + Width(state) + frame.Least);
+        var width = Open || _renaming is not null ? most : MathF.Min(most, MathF.Max(Side + ImGui.CalcTextSize(name).X + Width(state), frame.Least) + frame.Least);
         var body = Open ? Details(frame, width - (2f * Side)) : [];
         var height = frame.Least + body.Sum(line => line.Height) + (body.Count > 0 ? 6f : 0f);
         var at = new Vector2(frame.Room.X, frame.Room.Y);

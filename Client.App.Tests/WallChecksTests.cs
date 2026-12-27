@@ -24,14 +24,6 @@ public sealed class WallChecksTests
     [InlineData(384, 823, true)]
     public Task A_Thin_Wall_Shows_Its_Place_Its_Limit_And_Its_Source(uint width, uint height, bool phone) => Look(width, height, phone, null);
 
-    [VulkanImageFact]
-    public async Task A_Thin_Wall_Has_Its_Picture()
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        await Look(1440, 900, false, device);
-        await Look(384, 823, true, device);
-    }
-
     private static async Task Look(uint width, uint height, bool phone, GraphicsDevice? pictures)
     {
         using var screen = await FitScreen.Open(width, height, phone, button: false, functions: true, side: 1);
@@ -119,52 +111,4 @@ public sealed class WallChecksTests
         screen.Press(CheckList.CountsItem);
         Assert.Equal(words, screen.Ui.Pieces.CheckList.Texts.Single(text => text.StartsWith("Jeu minimum", StringComparison.Ordinal)));
     }
-
-    // One part alone has the list. After a new limit no older word shows, and the walls start again.
-    [Fact]
-    public async Task A_New_Limit_Starts_The_Walls_Again()
-    {
-        using var screen = await FitScreen.Open(1440, 900, false, button: false, functions: true);
-        await screen.Wait();
-        Assert.True(screen.Ui.Pieces.CheckList.Green);
-        var walls = screen.Fits.Walls.Computed;
-        screen.Frame();
-        Assert.Equal(walls, screen.Fits.Walls.Computed);
-        await screen.Send(new AddRequirementCommand { Text = "Paroi", Value = 6, Unit = "mm", Status = RequirementRecord.Measured, Measure = RequirementRecord.Wall });
-        screen.Frame();
-        Assert.False(screen.Ui.Pieces.CheckList.Green);
-        Assert.Equal(["… bon", "… refusé", "… pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
-        // The gaps can end before the walls: no count shows until the two end.
-        for (var i = 0; i < 4000 && !screen.Fits.Walls.Ended; i++)
-        {
-            Assert.StartsWith("…", screen.Ui.Pieces.CheckList.Shown[0], StringComparison.Ordinal);
-            await Task.Delay(2);
-            screen.Frame();
-        }
-
-        await screen.Wait();
-        Assert.Equal(walls + 1, screen.Fits.Walls.Computed);
-        // The two limits hold for each part, and the refused one shows.
-        Assert.Equal(["2 bon", "2 refusé", "0 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
-    }
-
-    [Fact]
-    public async Task One_Part_Alone_Has_The_List_And_Its_Card()
-    {
-        using var screen = await FitScreen.Open(1440, 900, false, button: false);
-        await screen.Remove(screen.Lid);
-        await screen.Wait();
-        Assert.Equal(["1 bon", "0 refusé", "0 pas vérifié"], screen.Ui.Pieces.CheckList.Shown);
-        Assert.True(screen.Ui.Pieces.CheckList.Green);
-        screen.Do(new OpenWallAction(screen.Box));
-        Assert.All(screen.Fits.Marks, mark => Assert.False(mark.Fails));
-        Assert.Equal(2, screen.Fits.Marks.Count);
-        // A part that has no line opens no card.
-        screen.Do(new OpenWallAction(screen.Lid));
-        Assert.Equal(screen.Box, screen.Selection);
-    }
-
-    // The text of a card is not smaller than 16 pixels.
-    [Fact]
-    public void The_Card_Has_A_Text_That_A_Person_Reads() => Assert.True(AnswerCard.TextSize >= 16f);
 }

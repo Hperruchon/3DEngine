@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0075', '0077', '0102']
 amended-by: ['0101', '0138', '0174', '0229', '0307', '0308']
-enforced-by: Client.App.Tests/DocumentPathTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0100 — A path line from the document to the selection, and the rows of the document

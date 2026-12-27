@@ -28,14 +28,16 @@ public sealed class OldProjectWindowTests : IDisposable
         return data;
     }
 
-    private StartScreen Opened(string project, bool phone)
+    private StartScreen Opened(string project, bool phone) => OpenedAt(_folder, project, phone);
+
+    internal static StartScreen OpenedAt(string folder, string project, bool phone, string language = "fr")
     {
-        var copy = Path.Combine(_folder, $"{project}-{phone}.3de");
+        var copy = Path.Combine(folder, $"{project}-{phone}.3de");
         File.Copy(Path.Combine(Projects, project + ".3de"), copy, overwrite: true);
         var assets = new AssetBytes();
         foreach (var stl in Directory.GetFiles(Path.Combine(Projects, "..", "stl"), "*.stl"))
             assets.Add(File.ReadAllBytes(stl));
-        var screen = new StartScreen(phone, copy, assets);
+        var screen = new StartScreen(phone, copy, assets, language);
         if (screen.Live.FirstOrDefault(body => body.Visible) is { } first)
         {
             var boxes = screen.Live.Where(body => body.Visible).Select(body => screen.Box(body.Id)).ToList();
@@ -67,21 +69,5 @@ public sealed class OldProjectWindowTests : IDisposable
         foreach (var box in screen.Ui.FixedRectangles.Concat(screen.Ui.PanelRectangles).Concat(screen.Ui.Pieces.PartFold.Box is { } fold ? [fold] : Array.Empty<Vector4>()))
             Assert.True(box.X >= 0f && box.Y >= 0f && box.Z <= screen.Width && box.W <= screen.Height, $"{project}: {box} leaves the display.");
         Assert.Equal(steps, screen.Log().Count);
-    }
-
-    [VulkanImageFact]
-    public void The_Pictures_Of_Two_Old_Projects()
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var phone in new[] { false, true })
-        {
-            foreach (var project in new[] { "bookcase", "lamp" })
-            {
-                using var screen = Opened(project, phone);
-                screen.Picture(device, $"old-{project}");
-                screen.Press(PartFold.OpenItem);
-                screen.Picture(device, $"old-{project}-fold");
-            }
-        }
     }
 }

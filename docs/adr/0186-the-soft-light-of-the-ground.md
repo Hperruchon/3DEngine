@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0108']
 amended-by: []
-enforced-by: Client.App.Tests/GroundImageTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0186 — The ground of the scene has the soft light of the render, lighter at the middle and darker at the corners

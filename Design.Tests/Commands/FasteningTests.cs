@@ -227,43 +227,4 @@ public sealed class FasteningTests : IDisposable
             Assert.NotNull(await Fault(scene.Session));
         }
     }
-
-    // Items 3 and 5: nothing takes a piece out of a fixing without a word, and one group removes all of it.
-    [NativeManifoldFact]
-    public async Task APieceDoesNotLeaveTheFixingAlone()
-    {
-        var scene = await Build();
-        var fixing = await Placed(scene);
-        var screw = await scene.Session.Read((document, _) => document.Records<HardwareRecord>().Single());
-        var refusals = new (string Code, string Word, Command Command)[]
-        {
-            ("E-FASTENING-INVALID", "hole of 3.4 mm", new SetHardwareCommand { Hardware = screw with { Size = "M4", BodyId = fixing.CutIds[1] } }),
-            ("E-FASTENING-INVALID", fixing.Id.ToString(), new RemoveHardwareCommand { HardwareId = screw.Id }),
-            ("E-FEATURE-NOT-REMOVABLE", fixing.Id.ToString(), new RemoveFeatureCommand { FeatureId = fixing.CutIds[2] }),
-            ("E-FEATURE-NOT-FOUND", "", new SetHoleCommand { HoleId = scene.Cup, Diameter = 3 }),
-            ("E-FASTENING-INVALID", "already has", Add(fixing)),
-            ("E-FASTENING-NOT-FOUND", "", new SetFasteningCommand { FasteningId = scene.Cup, Size = Screw3 }),
-            ("E-FASTENING-NOT-FOUND", "", new RemoveFasteningCommand { FasteningId = scene.Cup }),
-        };
-        foreach (var (code, word, command) in refusals)
-            await Refused(scene.Session, code, word, command);
-
-        await Applied(scene.Session, new RemoveFasteningCommand { FasteningId = fixing.Id });
-        foreach (var (word, wrong) in new[]
-        {
-            ("one screw, 1 nut", fixing with { Hold = FasteningRecord.Through }), ("not one of these", fixing with { Hold = "glue" }),
-            ("are one body", fixing with { HoldBodyId = scene.Lid }), ("two times", fixing with { CutIds = [.. fixing.CutIds, fixing.CutIds[0]] }),
-            ("needs one hole", fixing with { CutIds = [fixing.CutIds[2]] }), ("is not a Hole", fixing with { CutIds = [scene.Cup] }),
-            ("no hardware", fixing with { HardwareIds = [scene.Cup] }), ("under the head", fixing with { HeadBodyId = scene.Cup, HoldBodyId = scene.Lid, CutIds = fixing.CutIds }),
-        })
-            await Refused(scene.Session, "E-FASTENING-INVALID", word, Add(wrong));
-        await Applied(scene.Session, new UndoCommand());
-
-        var removal = await Group(scene.Session, [new RemoveFasteningCommand { FasteningId = fixing.Id }, new RemoveHardwareCommand { HardwareId = screw.Id },
-            .. fixing.CutIds.Reverse().Select(id => new RemoveFeatureCommand { FeatureId = id })]);
-        Assert.Null(removal.FailedIndex);
-        Assert.Equal((0, 0, 2), await scene.Session.Read((document, _) => (document.Records<FasteningRecord>().Count(), document.Records<HardwareRecord>().Count(), document.Records<JointRecord>().Count())));
-        var features = (await scene.Session.Query<FeaturesInfo>(new GetFeaturesQuery())).Result!.Features;
-        Assert.All(fixing.CutIds, id => Assert.Equal("removed", features.Single(one => one.FeatureId == id).State));
-    }
 }

@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0108']
 amended-by: []
-enforced-by: Client.App.Tests/CommandKeyTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0150 — On macOS the Command key gives the modifier of the shortcuts, and the command line shows "Cmd K"

@@ -35,10 +35,6 @@ internal sealed class DesktopDocument : IDocumentFiles
     }
 
     public DocumentFolder Folder { get; }
-
-    // ADR-0072 item 3 (TASK-0222): the files of the application are the names of the document folder.
-    public string? Resolve(string name, out string? refusal) => Folder.Resolve(name, out refusal);
-
     // ADR-0826 item 4: a complete project gives a new project file beside it, which then opens as each other file.
     public async Task<ErrorDetail?> Open(string path, CancellationToken ct)
     {

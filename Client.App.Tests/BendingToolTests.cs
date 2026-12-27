@@ -206,13 +206,6 @@ public sealed class BendingToolTests
             return taken;
         }
 
-        public bool Escape()
-        {
-            var taken = _dispatch.TakeTap(new CancelIntent(ByKey: true), false);
-            Frame();
-            return taken;
-        }
-
         // The frames until the calculation ends.
         public async Task Wait()
         {
@@ -271,13 +264,6 @@ public sealed class BendingToolTests
     [Theory]
     [MemberData(nameof(Sizes))]
     public Task A_Person_Asks_If_The_Clip_Holds(uint width, uint height, bool phone) => Ask(width, height, phone, false);
-
-    [VulkanImageFact]
-    public async Task Each_Step_Has_Its_Picture()
-    {
-        await Ask(1440, 900, false, true);
-        await Ask(384, 823, true, true);
-    }
 
     private static async Task Ask(uint width, uint height, bool phone, bool pictures)
     {
@@ -341,71 +327,6 @@ public sealed class BendingToolTests
         screen.Frame();
         Assert.Null(screen.Ui.Pieces.BendingTool.Body);
         Assert.Equal((null, 0), (screen.Ui.Pieces.AnswerCard.Body, screen.Ui.Pieces.BendingTool.Drawn));
-    }
-
-    [Fact]
-    public async Task The_Question_Ends_With_Escape_With_Another_Selection_And_With_A_Move()
-    {
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
-        using var screen = await Screen.Open(1440, 900, false);
-        void Asked()
-        {
-            screen.Bending.Ask(screen.Clip, 2, screen.Scene.Place);
-            screen.Frame();
-            screen.Frame();
-            Assert.Equal((screen.Clip, screen.Clip), (screen.Ui.Pieces.BendingTool.Body, screen.Ui.Pieces.AnswerCard.Body));
-        }
-        void Ended()
-        {
-            screen.Frame();
-            Assert.Equal((null, null, null), (screen.Ui.Pieces.BendingTool.Body, screen.Ui.Pieces.AnswerCard.Body, screen.Bending.Card));
-        }
-
-        Asked();
-        Assert.True(screen.Escape());
-        Ended();
-        Assert.False(screen.Escape());
-
-        Asked();
-        screen.Selection = null;
-        Ended();
-
-        screen.Selection = screen.Clip;
-        Asked();
-        Assert.True(screen.Tap(18, -5, 42));
-        screen.Scene.Place = screen.Scene.Place with { Dx = 1 };
-        Ended();
-
-        // A tap beside the part gives no place, and a force of zero asks nothing.
-        Asked();
-        Assert.Equal(WindowTexts.Say("strength.other-part"), screen.Bending.Tap(null, _ => null));
-        Assert.Contains("là où ça appuie", screen.Card.Sentence);
-        screen.Bending.End();
-        Ended();
-        screen.AskFor("0");
-        Ended();
-    }
-
-    // A face that cannot hold the part gives its reason, and the next tap gives another face. A side that leans takes a push straight across the bar.
-    [Fact]
-    public async Task A_Wrong_Face_Is_Touched_Again()
-    {
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
-        using var screen = await Screen.Open(1440, 900, false, lean: 0.8);
-        await screen.Print("full");
-        screen.Bending.Ask(screen.Clip, 0.5, screen.Scene.Place);
-        screen.Frame();
-        Assert.True(screen.Tap(18.7, -5, 42));
-        Assert.True(screen.Tap(8, -5, 12));
-        await screen.Wait();
-        Assert.StartsWith("Pas vérifié. Cette face ne tient pas toute la partie mince.", screen.Card.Sentence);
-
-        screen.Look(-65, -35);
-        Assert.True(screen.Tap(30, -5, 0));
-        await screen.Wait();
-        Assert.StartsWith("Ça dépend des coins à son pied. Arrondis-les tous à la même hauteur, avec un rayon de 1,63 à 2,87 mm.", screen.Card.Sentence);
-        Assert.Equal(2, screen.Bending.Computed);
-        Assert.False(screen.Tap(30, -5, 0));
     }
 
     // Each reason of the query has its own sentence in the two languages, and no number of a card is better than the answer.

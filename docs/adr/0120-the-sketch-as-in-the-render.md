@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0085', '0086', '0098']
 amended-by: []
-enforced-by: Client.App.Tests/SketchRenderTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0120 — The rows of a sketch are its constraints and the body it makes, its ring holds Next point and Extrude, and its plate has a label

@@ -263,18 +263,4 @@ internal sealed class SheetCommandQueue
             _running = Task.Run(next);
         return texts;
     }
-
-    // For a test: waits until each work has ended.
-    internal async Task<IReadOnlyList<string>> Drain()
-    {
-        var texts = new List<string>();
-        while (Busy)
-        {
-            texts.AddRange(Poll());
-            if (_running is { } running)
-                await running.ConfigureAwait(false);
-        }
-
-        return texts;
-    }
 }

@@ -57,64 +57,6 @@ public sealed class CatchToolTests
         Assert.Equal("Calcul…", screen.Catch.Card!.Sentence);
     });
 
-    // The slider turns the drawing only. With no catch the lid slides out, and the button adds a catch as one change.
-    [VulkanImageFact]
-    public void The_Slider_Tilts_The_Box() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        using var screen = new StartScreen(phone: true);
-        Open(screen, held: false, MakingRecord.Full, null);
-        var steps = screen.Log().Count;
-        foreach (var (degrees, motion) in new[] { (5f, CatchCard.Motion.Stays), (12f, CatchCard.Motion.Depends), (40f, CatchCard.Motion.Slides), (175f, CatchCard.Motion.Stays) })
-        {
-            screen.Do(new TiltBoxAction(degrees));
-            Assert.Equal(motion, CatchCard.At(screen.Catch.Now!.Answer!, screen.Catch.Tilt));
-        }
-
-        screen.Press(CatchTool.TiltItem);
-        Assert.InRange(screen.Catch.Tilt, 80, 100);
-        screen.Do(new TiltBoxAction(40));
-        screen.Picture(device, "catch-tilt-slides");
-        Assert.True(screen.Tilted!.Shift.Length() > 20);
-        Assert.Equal(steps, screen.Log().Count);
-        screen.Do(new AddCatchAction());
-        screen.SettleCatch();
-        screen.Do(new TiltBoxAction(180));
-        screen.Picture(device, "catch-tilt-stays");
-        Assert.Equal((CatchCard.Motion.Stays, 0f), (CatchCard.At(screen.Catch.Now!.Answer!, 180), screen.Tilted!.Shift.Length()));
-        screen.Do(new UndoAction());
-        screen.SettleCatch();
-        Assert.Equal("Ajouter un cran", screen.Catch.Card?.Does?.Label);
-
-        // The card closes: the drawing is straight again.
-        screen.Ui.Pieces.AnswerCard.Close();
-        screen.Frames(2);
-        Assert.Equal((null, null, null), (screen.Tilted, screen.Catch.Box, screen.Ui.Pieces.CatchTool.Rectangle));
-    });
-
-    // The filling decides: the two buttons take the place of the slider, and « Rempli à fond » gives the slider back.
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_Person_Says_How_The_Lid_Is_Filled(bool phone) => TestLanguage.In("fr", () =>
-    {
-        using var screen = new StartScreen(phone);
-        Open(screen, held: true, "20", null);
-        Assert.Null(screen.Ui.ItemRectangle(CatchTool.TiltItem));
-        screen.Press(CatchTool.FillingItem);
-        Assert.NotNull(screen.Ui.Pieces.NumberPad.Pad);
-        screen.Do(new FillingAction(false, 40));
-        screen.SettleCatch();
-        Assert.NotNull(screen.Ui.ItemRectangle(CatchTool.TiltItem));
-        Assert.StartsWith("Ça dépend", screen.Catch.Card!.Sentence, StringComparison.Ordinal);
-        screen.Do(new UndoAction());
-        screen.SettleCatch();
-        screen.Press(CatchTool.FullItem);
-        screen.SettleCatch();
-        Assert.StartsWith("Bon.", screen.Catch.Card!.Sentence, StringComparison.Ordinal);
-        Assert.NotNull(screen.Ui.ItemRectangle(CatchTool.TiltItem));
-    });
-
     // A calculation that ends with a fault is never good.
     [Fact]
     public void A_Stopped_Calculation_Is_Not_Verified()

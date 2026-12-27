@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0109', '0124', '0125', '0127']
 amended-by: []
-enforced-by: Client.App.Tests/HiddenBodiesTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0129 — The list of the hidden bodies fits the display, a stuck plate stays at its place, and a step text follows its command

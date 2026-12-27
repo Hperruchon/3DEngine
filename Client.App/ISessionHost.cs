@@ -39,9 +39,6 @@ internal sealed record FileNotice(string Title, string Text, bool SaveAs);
 // gives its document folder (ADR-0030 item 2); the phone gives the picker of Android in a later slice of R14e.
 internal interface IDocumentFiles
 {
-    // The path of a plain file name in the folder of the host, or null with the reason.
-    string? Resolve(string name, out string? refusal);
-
     // Checks the file at the path and gives it to the host for its next session, or gives the error (ADR-0030 item 5).
     Task<ErrorDetail?> Open(string path, CancellationToken ct);
 

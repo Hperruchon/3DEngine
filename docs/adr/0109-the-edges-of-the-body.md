@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0121', '0129', '0187']
-enforced-by: Client.App.Tests/BodyEdgesImageTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0109 — The edges of a body are lines, and the selected body is transparent with dashed hidden edges

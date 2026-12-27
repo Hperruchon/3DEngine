@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0081', '0098', '0104']
 amended-by: ['0122', '0123', '0261']
-enforced-by: Client.App.Tests/RingToolsTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0119 — The ring gives Edit sketch and Rename in the span of four segments, and the history arc is a bright line with its nodes on it

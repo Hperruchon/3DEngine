@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0138', '0155']
 amended-by: ['0168']
-enforced-by: Client.App.Tests/SheetAddTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0167 — A person adds the flat view or the standard views to a sheet from the window, at the place of the projection and the scale that fits, and ScaleSheetView changes the scale

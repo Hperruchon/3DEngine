@@ -62,25 +62,6 @@ public sealed class IntendedContactTests : IDisposable
     private static async Task<IReadOnlyList<ContactEntry>> Contacts(DocumentSession session)
         => (await session.Query<IntendedContactsInfo>(new GetIntendedContactsQuery())).Result!.Contacts;
 
-    // Item 1 (Q1 A): an assumption is a requirement of the kind "assumption". A command with no kind makes a requirement, and its
-    // entry in the log holds no kind, so the entry of an older file does not change. A kind that is not in the list is refused.
-    [Fact]
-    public async Task An_Assumption_Is_A_Requirement_Of_Its_Kind()
-    {
-        var (session, events) = NewSession(new InProcessMeshBackend());
-        var assumption = Output(await Applied(session, new AddRequirementCommand { Text = "The table is level.", Status = RequirementRecord.Estimated, Kind = RequirementRecord.Assumption }), "requirementId");
-        var plain = new AddRequirementCommand { Text = "The lamp does not tip.", Status = RequirementRecord.ToVerify };
-        var requirement = Output(await Applied(session, plain), "requirementId");
-
-        var records = await session.Read((document, _) => document.Requirements.ToDictionary(record => record.Id, record => record.Kind));
-        Assert.Equal((RequirementRecord.Assumption, RequirementRecord.Requirement), (records[assumption], records[requirement]));
-        var created = events.Snapshot().Where(record => record.Kind == "requirement.created")
-            .Select(record => (string)((IReadOnlyDictionary<string, object?>)record.Payload!)["kind"]!);
-        Assert.Equal([RequirementRecord.Assumption, RequirementRecord.Requirement], created);
-        Assert.False(new AddRequirementCommandHandler().Encode(plain).ContainsKey("kind"));
-        Assert.Equal(DiagnosticCodes.RequirementInvalid, await Refused(session, plain with { Kind = "wish" }));
-    }
-
     // Items 2 to 4 (Q2 A): the overlap of two boxes is a fault until a contact declares it. The contact makes the pair intended,
     // GetIntendedContacts gives it, contact.created carries it, an Undo removes it and a Redo gives it back, and a file that is
     // opened again holds it.

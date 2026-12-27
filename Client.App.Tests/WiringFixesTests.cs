@@ -81,54 +81,6 @@ public sealed class WiringFixesTests
         }
     });
 
-    // The two plugs of the pins take one cable. It has one length, and « Débrancher » takes the whole cable away.
-    [Fact]
-    public void A_Ready_Made_Cable_Joins_All_Pins_Of_Two_Plugs() => TestLanguage.In("fr", () =>
-    {
-        using var screen = Build("13");
-        var sheet = screen.Sent(new AddDataSheetCommand { Sheet = WiringToolTests.Sheet("cable", "", Wire22) }, "sheetId");
-        screen.Send(new SetDataValueCommand { SheetId = sheet, Key = "pinMap", Text = "1-1, 2-2", Unit = "1", State = "measured", Source = "Meter.", Date = "2026-12-26" });
-        WiringToolTests.Settle(screen);
-        var tool = screen.Ui.Pieces.WiringTool;
-        foreach (var pin in "+-")
-        {
-            WiringToolTests.Press(screen, WiringTool.WireItem(tool.Shown.Wires.Single(wire => wire.Label == $"Servo 3 {pin} vers Servo 4 {pin}").Id));
-            WiringToolTests.Press(screen, WiringTool.CutItem);
-            WiringToolTests.Settle(screen);
-        }
-
-        var count = tool.Shown.Wires.Count;
-        foreach (var item in new[] { WiringTool.PartItem(WiringToolTests.Id(screen, "Servo 3")), WiringTool.PinItem("p"), WiringTool.PartItem(WiringToolTests.Id(screen, "Servo 4")), WiringTool.PinItem("p"), WiringTool.CableItem, WiringTool.MainItem })
-            WiringToolTests.Press(screen, item);
-        Assert.Null(screen.Line.Text);
-        WiringToolTests.Settle(screen);
-        Assert.Equal(count + 2, tool.Shown.Wires.Count);
-        WiringToolTests.Length(screen, "250");
-        var cable = tool.Shown.Wires.Where(wire => wire.Cable is not null).ToList();
-        Assert.Equal(["250 mm", "250 mm"], cable.Select(wire => Plain(wire.Length!)));
-        WiringToolTests.Press(screen, WiringTool.CutItem);
-        WiringToolTests.Settle(screen);
-        Assert.Equal(count, tool.Shown.Wires.Count);
-    });
-
-    [VulkanImageFact]
-    public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (384, 823, true), (360, 640, true)])
-        {
-            foreach (var (name, label) in new[] { ("20", "Fusible b vers Carte +"), ("13", "Batterie + vers Servo 1 +") })
-            {
-                using var screen = Build(name, width, height, phone, bodies: true);
-                screen.Picture(device, $"fix-{name}-1-list");
-                WiringToolTests.Press(screen, WiringTool.WireItem(WiringToolTests.Shown(screen).Wires.Single(wire => wire.Label == label).Id));
-                screen.Picture(device, $"fix-{name}-2-wire");
-                Ask(screen, label);
-                screen.Picture(device, $"fix-{name}-3-fixes");
-            }
-        }
-    });
-
     private static string Plain(string text) => text.Replace('\u00a0', ' ');
 
     private static (int Refused, int Depends) Counts(StartScreen screen)

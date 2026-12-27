@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-enforced-by: Client.App.Tests/WindowDispatchTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 notes: P0.221. Finding V246 (medium) of the codebase review of 2026-12-13; the owner took the recommended scope and seam on 2026-12-13.
 ---
 

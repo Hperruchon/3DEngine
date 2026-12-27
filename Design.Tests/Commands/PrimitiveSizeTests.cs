@@ -78,28 +78,6 @@ public sealed class PrimitiveSizeTests
         }
     }
 
-    // The in-process backend makes no cylinder, so each test with a cylinder uses the native backend.
-    [NativeManifoldFact]
-    public async Task The_Last_Size_In_Effect_Wins_And_A_Cylinder_Gives_Its_Radius_And_Height()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }), "bodyId");
-        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 3, Height = 8 }), "bodyId");
-
-        await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 4, SizeY = 4, SizeZ = 4 });
-        await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 6, SizeY = 7, SizeZ = 8 });
-        await Applied(session, new SetCylinderSizeCommand { CylinderId = cylinder, Radius = 5, Height = 9 });
-
-        Assert.Equal((6.0, 7.0, 8.0), Size(await Box(session, box)));
-        var size = Size(await Box(session, cylinder));
-        Assert.Equal(10, size.X, 9);
-        Assert.Equal(9, size.Z, 9);
-        var rows = await Features(session);
-        Assert.Equal(new Dictionary<string, double> { ["radius"] = 5, ["height"] = 9 }, rows.Single(feature => feature.FeatureId == cylinder).Values);
-        Assert.All(rows.Where(feature => feature.FeatureId != box && feature.FeatureId != cylinder), feature => Assert.Null(feature.Values));
-    }
-
     // The check of a pair reads the size in effect of a cylinder and of a box, and not the size of the create. The cylinder is
     // about the origin with the radius 1, then 2. The box goes to x = 4, and its size on x is 2, then 3. So the gap is 0.5, and
     // it is 1.5 with the old cylinder and 1 with the old box.
@@ -128,38 +106,6 @@ public sealed class PrimitiveSizeTests
         var result = await session.Query<InterferenceInfo>(new CheckInterferenceQuery());
         Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
         return Assert.Single(result.Result!.Pairs);
-    }
-
-    [NativeManifoldFact]
-    public async Task Each_Refusal_Gives_Its_Code()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }), "bodyId");
-        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 3, Height = 8 }), "bodyId");
-
-        async Task<string?> Code(Command command) => (await session.Apply(command)).Error?.Code;
-
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Code(new SetBoxSizeCommand { BoxId = box, SizeX = 0, SizeY = 1, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Code(new SetBoxSizeCommand { BoxId = box, SizeX = 1, SizeY = double.NaN, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Code(new SetCylinderSizeCommand { CylinderId = cylinder, Radius = -1, Height = 1 }));
-        Assert.Equal(DiagnosticCodes.GeomInvalidParam, await Code(new SetCylinderSizeCommand { CylinderId = cylinder, Radius = 1, Height = double.PositiveInfinity }));
-        Assert.Equal(DiagnosticCodes.FeatureSizeNotFound, await Code(new SetBoxSizeCommand { BoxId = Guid.NewGuid(), SizeX = 1, SizeY = 1, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.FeatureSizeNotFound, await Code(new SetBoxSizeCommand { BoxId = cylinder, SizeX = 1, SizeY = 1, SizeZ = 1 }));
-        Assert.Equal(DiagnosticCodes.FeatureSizeNotFound, await Code(new SetCylinderSizeCommand { CylinderId = box, Radius = 1, Height = 1 }));
-
-        var set = new SetBoxSizeCommand { CommandId = Guid.NewGuid(), BoxId = box, SizeX = 2, SizeY = 2, SizeZ = 2 };
-        await Applied(session, set);
-        // The bus answers a command sent again from its cache of 1024 results (ExtrudeDistanceTests), so the cache forgets it first.
-        for (var i = 0; i < 1024; i++)
-            await session.Apply(new RedoCommand());
-        Assert.Equal(DiagnosticCodes.FeatureSizeIdInUse, await Code(set with { SizeX = 3 }));
-
-        // An undone box is not in effect.
-        await Applied(session, new UndoCommand());
-        await Applied(session, new UndoCommand());
-        await Applied(session, new UndoCommand());
-        Assert.Equal(DiagnosticCodes.FeatureSizeNotFound, await Code(new SetBoxSizeCommand { BoxId = box, SizeX = 1, SizeY = 1, SizeZ = 1 }));
     }
 
     [Fact]

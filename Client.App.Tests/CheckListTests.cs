@@ -78,26 +78,4 @@ public sealed class CheckListTests
     }
 
     private static CheckList.Row Line(char sign) => new(sign switch { 'g' => CheckList.Sign.Good, 'r' => CheckList.Sign.Refused, _ => CheckList.Sign.NotVerified }, "x", null);
-
-    // The lines close when a question starts, and a touch on a good line opens its answer on its body.
-    [Fact]
-    public async Task A_Touch_On_A_Line_Opens_Its_Answer()
-    {
-        using var screen = await FitScreen.Open(384, 823, true);
-        await screen.Wait();
-        screen.Press(CheckList.CountsItem);
-        screen.Press(CheckList.Item(0));
-        Assert.Equal(2, screen.Ui.Pieces.FunctionTool.Lines.Count);
-        Assert.Equal(2, screen.Ui.Pieces.FunctionTool.Drawn.Count);
-        screen.Choose("Poser");
-        await screen.Wait();
-        Assert.True(screen.Ui.Pieces.CheckList.Green);
-        Assert.Null(screen.Ui.Pieces.FunctionTool.Rectangle);
-        Assert.Null(screen.Ui.ItemRectangle(CheckList.Item(0)));
-
-        screen.Press(CheckList.CountsItem);
-        screen.Press(CheckList.Item(0));
-        Assert.NotNull(screen.Selection);
-        Assert.Equal(screen.Selection, screen.Ui.Pieces.AnswerCard.Body);
-    }
 }

@@ -130,20 +130,6 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         Assert.Equal((status, code), ((int)given, Code(answer)));
     }
 
-    [Fact]
-    public async Task An_Identifier_That_No_Run_Has_Is_Not_Found()
-    {
-        await Serve();
-        foreach (var method in new[] { HttpMethod.Get, HttpMethod.Delete })
-        {
-            foreach (var id in new[] { "x", Guid.NewGuid().ToString() })
-            {
-                var (status, body) = await Send(method, $"/runs/{id}");
-                Assert.Equal((HttpStatusCode.NotFound, "E-RUN-NOT-FOUND"), (status, Code(body)));
-            }
-        }
-    }
-
     // On the desktop a run reads the fork of the agent while one is open, and the design of the person when none is open.
     [Fact]
     public async Task A_Run_Of_An_Agent_Reads_Its_Fork()
@@ -164,44 +150,6 @@ public sealed class RunsEndpointTests : IAsyncLifetime
         var done = await Until((await Send(HttpMethod.Post, "/runs", Question)).Body.GetProperty("id").GetString()!, "done");
         Assert.Equal(JsonValueKind.Null, done.GetProperty("saved").ValueKind);
         Assert.Equal("the result of the person", File.ReadAllText(kept));
-    }
-
-    // ADR-0815 (row S3.6, TASK-1640): what an agent does with a motor that is too weak. It reads the word of the run, changes the sheet of the motor and asks again.
-    [Fact]
-    public async Task An_Agent_Finds_A_Weak_Motor()
-    {
-        await Serve(isEmpty: true);
-        var carriage = await CheckMotionTests.Build("0.02", given: new MachineReaderTests.Project(_host.Session, _host.Backend));
-        var question = $"{{\"query\":\"CheckMotion\",\"schemaVersion\":1,\"parameters\":{{\"motionId\":\"{carriage.Motion}\"}}}}";
-        async Task<JsonElement> Ask()
-        {
-            var (status, run) = await Send(HttpMethod.Post, "/runs", question);
-            Assert.True(status == HttpStatusCode.Created, run.ToString());
-            return await Until(run.GetProperty("id").GetString()!, "done");
-        }
-
-        static JsonElement MotorOf(JsonElement run) => run.GetProperty("result").GetProperty("lines").EnumerateArray().Single(line => line.GetProperty("name").GetString()!.StartsWith("motor", StringComparison.Ordinal));
-
-        var weak = await Ask();
-        Assert.Equal(("refused", "refused"), (weak.GetProperty("verdict").GetString(), MotorOf(weak).GetProperty("verdict").GetString()));
-
-        await carriage.Project.Do(new SetMotorCommand { MotorId = carriage.Motor, JointId = carriage.Slider, SheetId = await carriage.Project.Sheet("component", CheckMotionTests.Motor("0.4", "750", "1/min", "0.2")) });
-        var old = (await Send(HttpMethod.Get, $"/runs/{weak.GetProperty("id").GetString()}")).Body;
-        Assert.Equal((true, "not-verified"), (old.GetProperty("stale").GetBoolean(), old.GetProperty("verdict").GetString()));
-
-        var strong = await Ask();
-        Assert.Equal(("good", true), (strong.GetProperty("verdict").GetString(), strong.GetProperty("saved").GetBoolean()));
-        Assert.False(strong.TryGetProperty("changes", out _));
-
-        // ADR-0408 item 4 (row S4.3, TASK-0823): what the other motor changed.
-        var (same, compared) = await Send(HttpMethod.Get, $"/runs/{strong.GetProperty("id").GetString()}?against={weak.GetProperty("id").GetString()}");
-        Assert.Equal((HttpStatusCode.OK, "good"), (same, compared.GetProperty("verdict").GetString()));
-        var changes = compared.GetProperty("changes");
-        Assert.Equal(("refused", "good"), (changes.GetProperty("verdictBefore").GetString(), changes.GetProperty("verdictAfter").GetString()));
-        var motor = changes.GetProperty("lines").EnumerateArray().Single(line => line.GetProperty("name").GetString() == "motor " + carriage.Motor);
-        Assert.Equal((MotionCheck.DoesNotFollow, "good"), (motor.GetProperty("before").GetProperty("reason").GetString(), motor.GetProperty("after").GetProperty("verdict").GetString()));
-        var over = motor.GetProperty("numbers").EnumerateArray().Single(number => number.GetProperty("name").GetString()!.StartsWith("first instant", StringComparison.Ordinal));
-        Assert.Equal((JsonValueKind.Number, JsonValueKind.Null, JsonValueKind.Null), (over.GetProperty("before").ValueKind, over.GetProperty("after").ValueKind, over.GetProperty("change").ValueKind));
     }
 
     // ADR-0408 item 4: a comparison needs two results of one query.

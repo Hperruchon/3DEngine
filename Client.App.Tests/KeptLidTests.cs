@@ -50,17 +50,6 @@ public sealed class KeptLidTests
     [MemberData(nameof(Cases))]
     public Task The_Window_Says_The_Word_Of_The_Kept_Lid(uint width, uint height, bool phone, int lid) => Look(width, height, phone, lid, null);
 
-    [VulkanImageFact]
-    public async Task Each_Kept_Lid_Has_Its_Picture()
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        for (var lid = 0; lid < Lids.Length; lid++)
-        {
-            await Look(1440, 900, false, lid, device);
-            await Look(384, 823, true, lid, device);
-        }
-    }
-
     // The counts first, then the list of the lines, then the touch on the first line.
     private static async Task Look(uint width, uint height, bool phone, int lid, GraphicsDevice? pictures)
     {

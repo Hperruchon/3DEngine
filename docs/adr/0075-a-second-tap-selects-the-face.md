@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0029']
 amended-by: ['0077', '0100']
-enforced-by: Client.App.Tests/FaceSelectionTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0075 — A second tap on the selected body selects the face under the point

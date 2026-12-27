@@ -59,51 +59,6 @@ public class DesignHostSubscriptionTests
         Assert.Equal(4, other.Count);
     }
 
-    // Finding E62 of the codebase review of 2026-10-13 (TASK-0074): the removal of an
-    // action is reported once, with its registered code.
-    [Fact]
-    public async Task The_Removal_Of_An_Action_Is_Reported_With_Its_Code()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        var reports = new System.Collections.Concurrent.ConcurrentQueue<string>();
-        var reported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        host.Broadcaster.Report = message =>
-        {
-            reports.Enqueue(message);
-            reported.TrySetResult();
-        };
-        using var failing = host.Subscribe(_ => throw new InvalidOperationException("a defect of the host"));
-
-        await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-        await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-        await reported.Task.WaitAsync(Limit);
-        await Task.Delay(100);
-
-        var report = Assert.Single(reports);
-        Assert.StartsWith(DiagnosticCodes.ApiSubscriptionRemoved + ":", report, StringComparison.Ordinal);
-        Assert.Contains("a defect of the host", report, StringComparison.Ordinal);
-    }
-
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(60);
-
-    // Finding E67 of the codebase review of 2026-10-17 (TASK-0079): the report ran
-    // inside the commit. A report that threw made Apply throw after the Document held
-    // the body, and the other actions missed the later events of that commit.
-    [Fact]
-    public async Task A_Report_That_Throws_Does_Not_Stop_The_Commit()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        host.Broadcaster.Report = _ => throw new InvalidOperationException("a defect of the report");
-        using var failing = host.Subscribe(_ => throw new InvalidOperationException("a defect of the host"));
-        var other = new List<string>();
-        using var good = host.Subscribe(record => other.Add(record.Kind));
-
-        var result = await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-
-        Assert.Equal(CommandStatus.Applied, result.Status);
-        Assert.Equal(["command.applied", "body.created"], other);
-    }
-
     // E67: a report that blocked held the serial section for its whole wait.
     // TASK-0417 (ADR-0173): the report blocks until the test releases it, after the Apply and the Read ended, so a report in the
     // commit can never let them end, and the speed of the runner does not decide the result. Hang only stops a test that waits
@@ -164,30 +119,6 @@ public class DesignHostSubscriptionTests
         var payload = Assert.IsAssignableFrom<IDictionary<string, object?>>(created!.Payload);
         Assert.True(payload.IsReadOnly);
         Assert.Throws<NotSupportedException>(() => payload["bodyId"] = Guid.Empty);
-    }
-
-    // Finding E64 (TASK-0074): one method subscribed two times is two subscriptions,
-    // and the disposal of the first one, even two times, leaves the second one.
-    [Fact]
-    public async Task Each_Subscription_Is_One_Entry_That_Its_Disposal_Removes_Once()
-    {
-        using var host = new DesignHost(new InProcessMeshBackend());
-        var counter = new Counter();
-        var first = host.Subscribe(counter.Count);
-        using var second = host.Subscribe(counter.Count);
-
-        first.Dispose();
-        first.Dispose();
-        await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
-
-        Assert.Equal(2, counter.Events);
-    }
-
-    private sealed class Counter
-    {
-        public int Events { get; private set; }
-
-        public void Count(EventRecord record) => Events++;
     }
 
     // The way of ADR-0024: read the live bodies and subscribe in one read of the

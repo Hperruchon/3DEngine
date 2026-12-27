@@ -593,3 +593,22 @@ The rules "one test for each line of the acceptance", "the tests are not longer 
 Proofs: the governance tests of the documents and of the pieces pass.
 Limits: the old tests stay until P0.554 merges.
 En français : la nouvelle règle des tests est dans le plan. Un comportement commun est testé une seule fois, et une fonction ordinaire ne demande plus de test.
+
+## v0.899 — One test opens each screen of the window, and Back closes the camera card and the colour card (P0.558, TASK-1752)
+
+Choice: one theory reads the command list of the window, so a new tool, page or card gets the common checks with no test code (ADR-0884).
+Each case opens, draws, measures and closes a screen: 217 cases and one check of the pieces, 42 s, on a phone and a desktop, in French and English.
+Faults corrected: Escape and Back did not close the camera card and the colour card. Colour chips and the name of a part were too small on a phone.
+Proofs: injections of the old way Back, the old gap, a piece that nobody draws and a new card; each one fails. The check "opening writes nothing" had no injection.
+Limits: 19 names of Client.App/Window are not reached, each with a reason. 438 of 4,782 lines that only deleted tests ran are covered again.
+Open: « Cotes » stands two times in the command field of the PC project.
+En français : un seul essai ouvre et ferme chaque écran. Un nouvel écran est vérifié sans nouvel essai. Échap et Retour ferment aussi « Couleur » et la carte de la caméra. L'essai ne vérifie pas les calculs derrière les écrans.
+
+## v0.900 — The old tests whose protection is somewhere else leave (P0.554, TASK-1748)
+
+Choice (ADR-0884): a test leaves only when its protection is somewhere else. A comparison of the coverage chose what came back: loss of work, agent changes, refusals of the bus, events, saved changes, words of a calculation.
+Test methods: Client.App.Tests 289 (was 1089), Commands 215 (305), Http 122 (238), Pipeline 35 (108). The gates, the calculations, the replay and the old projects keep the tests of the base.
+Members that only a removed test used left the product code. 27 decisions say UNENFORCED (budget 28). The quick check runs Client.App.Tests in one part.
+Limits: no test now for the optimised build of CI (ADR-0856), the time limit of the agent replay and some states of the preview queue. The common test of the screens is P0.558: it does not see a wrong result, so the wiring notice, the sketch, the actions on a body and the drawing page keep their tests.
+Proofs on this PC: clean build with 0 warnings; governance and pipeline tests; command and HTTP tests; Client.App.Tests one time, before the last removal of three unused counters. No full quick check, no review.
+En français : les anciens tests qui répétaient une protection déjà présente sont partis. Ceux qui évitent une perte de travail, un changement non accepté ou un faux « bon » restent. Un test commun ouvre chaque écran (P0.558).

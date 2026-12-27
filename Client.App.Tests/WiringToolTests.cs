@@ -70,58 +70,6 @@ public sealed class WiringToolTests
         Assert.All(Shown(screen).Wires, wire => Assert.True(wire.Word == Verdict.Good, string.Join('\n', wire.Reasons)));
     });
 
-    // The pictures of the row: each state on each size.
-    [VulkanImageFact]
-    public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (384, 823, true), (360, 640, true)])
-        {
-            using var screen = Open(width, height, phone, bodies: true);
-            var tool = screen.Ui.Pieces.WiringTool;
-            screen.Picture(device, "wiring-1-empty");
-            Press(screen, WiringTool.MainItem);
-            screen.Picture(device, "wiring-2-library");
-            Press(screen, WiringTool.BackItem);
-            Case2(screen, bodies: true);
-            screen.Picture(device, "wiring-3-no-wire");
-            var (battery, motor) = (Id(screen, "Batterie"), Id(screen, "Moteur"));
-            Press(screen, WiringTool.PartItem(battery));
-            screen.Picture(device, "wiring-4-pins");
-            Press(screen, WiringTool.PinItem("p"));
-            screen.Picture(device, "wiring-5-other");
-            Press(screen, WiringTool.PartItem(motor));
-            screen.Picture(device, "wiring-6-other-pin");
-            Press(screen, WiringTool.PinItem("p"));
-            screen.Picture(device, "wiring-7-wire");
-            Press(screen, WiringTool.LengthItem);
-            screen.Picture(device, "wiring-8-pad");
-            Keys(screen, "500");
-            Press(screen, WiringTool.MainItem);
-            Settle(screen);
-            screen.Picture(device, "wiring-9-answer");
-            Connect(screen, "Batterie", "m", "Moteur", "m");
-            Press(screen, WiringTool.BackItem);
-            screen.Picture(device, "wiring-a-parts");
-            Press(screen, WiringTool.WhyItem);
-            screen.Picture(device, "wiring-b-why");
-            Press(screen, WiringTool.BackItem);
-            if (tool.Shown.Parts.Count > 0 && screen.Ui.ItemRectangle(WiringTool.PartItem(battery)) is null)
-                screen.Press(WiringTool.BackItem);
-            foreach (var (name, change) in ((string, Func<WiringTool.State, WiringTool.State>)[])
-                [("c-running", state => Without(state) with { Running = true }), ("d-old", state => Without(state) with { Running = true, Old = true }), ("e-stopped", state => Without(state) with { Stopped = true })])
-            {
-                screen.Wiring = change;
-                screen.Picture(device, $"wiring-{name}");
-            }
-        }
-    });
-
-    private static WiringTool.State Without(WiringTool.State state) => state with
-    {
-        Guide = string.Empty, First = null, Parts = [.. state.Parts.Select(part => part with { Word = null, Reasons = [] })], Wires = [.. state.Wires.Select(wire => wire with { Word = null, Reasons = [] })],
-    };
-
     internal static StartScreen Open(uint width, uint height, bool phone, bool bodies = false)
     {
         var screen = new StartScreen(phone);

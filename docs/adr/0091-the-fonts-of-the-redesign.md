@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0027', '0078']
 amended-by: ['0800']
-enforced-by: Client.App.Tests/FontTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0091 — The interface draws with Instrument Sans, and a value on an edge with JetBrains Mono

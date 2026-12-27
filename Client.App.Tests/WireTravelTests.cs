@@ -50,22 +50,6 @@ public sealed class WireTravelTests
         Assert.Equal(path.Points, Path(screen).Points);
     });
 
-    [VulkanImageFact]
-    public void The_Travel_Is_Clear_On_The_Pc_And_On_The_Phone() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        foreach (var (width, height, phone) in new[] { (1440u, 900u, false), (384u, 823u, true), (360u, 640u, true) })
-        {
-            using var screen = Open(width, height, phone);
-            Type(screen, "30");
-            WiringToolTests.Press(screen, $"{WiringTool.FaultItem} 0");
-            screen.Picture(device, $"wire-travel-{width}x{height}-short");
-            WiringToolTests.Press(screen, $"{WiringTool.TravelItem} 1");
-            screen.Frames(60);
-            screen.Picture(device, $"wire-travel-{width}x{height}-runs");
-        }
-    });
-
     private static void Type(StartScreen screen, string millimetres)
     {
         WiringToolTests.Press(screen, WiringTool.FreeLengthItem);

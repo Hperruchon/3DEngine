@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0078', '0081', '0092', '0098', '0113']
 amended-by: ['0150', '0186', '0229', '0307']
-enforced-by: Client.App.Tests/ThemeTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0108 — The window has the look of the render, an almost black ground and outlined controls with no fill

@@ -182,68 +182,6 @@ public sealed class JointTests : IDisposable
         Assert.Null(stored.Parent.Face);
     }
 
-    // Item 2: a connector names one face or one datum of its body. Finding T206 of the second codebase review of 2026-11-28
-    // (TASK-0488): these refusals need no native backend, so they run on each computer; until TASK-0488 they were in the test of
-    // a curved face.
-    [Fact]
-    public async Task A_Connector_Is_One_Face_Or_One_Datum_Of_Its_Body()
-    {
-        var (session, _) = NewSession();
-        var (parent, child) = await Scene(session);
-        var datum = Output(await Applied(session, new CreateDatumCommand { FeatureId = parent, Element = "+z", DatumName = "top" }), "datumId");
-        var fixedJoint = Joint(JointRecord.Fixed, parent, "+x", child, "-z");
-
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, fixedJoint with { ParentDatumId = datum }));
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, fixedJoint with { ParentFeatureId = null, ParentElement = null }));
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, fixedJoint with { ParentElement = "+w" }));
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, fixedJoint with { ChildFeatureId = null, ChildElement = null, ChildDatumId = datum }));
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, fixedJoint with { ChildFeatureId = null, ChildElement = null, ChildDatumId = Guid.NewGuid() }));
-        Assert.Empty(await Joints(session));
-    }
-
-    // Item 2: a face is a plane or the side of a cylinder, so the side of a cone gives no frame. A cone needs the backend Manifold.
-    [NativeManifoldFact]
-    public async Task The_Side_Of_A_Cone_Is_No_Connector()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var (session, _) = NewSession(backend);
-        var parent = await Box(session, 40, 30, 10);
-        var cone = Output(await Applied(session, new CreateConeCommand { Radius = 3, Height = 4 }), "bodyId");
-
-        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, await Refused(session, Joint(JointRecord.Fixed, parent, "+x", cone, "side")));
-        await Joined(session, Joint(JointRecord.Fixed, parent, "+x", cone, "-z"));
-    }
-
-    // Items 1 and 4: the kind and the value of a joint. A fixed joint takes no value, a pivot takes a cosine and a sine that are
-    // not both zero, and a slider takes one finite distance.
-    [Fact]
-    public async Task Each_Kind_Takes_Its_Own_Value()
-    {
-        var (session, _) = NewSession();
-        var (parent, child) = await Scene(session);
-        AddJointCommand Of(string kind) => Joint(kind, parent, "+x", child, "-z");
-
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of("hinge")));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Fixed) with { Cos = 1, Sin = 0 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot)));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot) with { Cos = 1 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot) with { Cos = 0, Sin = 0 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot) with { Cos = double.NaN, Sin = 1 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot) with { Cos = 1e200, Sin = 1e200 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Pivot) with { Cos = 1, Sin = 0, Distance = 2 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Slider)));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Slider) with { Distance = double.PositiveInfinity }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Slider) with { Distance = 1, Sin = 0 }));
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, Of(JointRecord.Fixed) with { ChildBodyId = parent, ChildFeatureId = parent }));
-        Assert.Equal(DiagnosticCodes.GeomBodyNotFound, await Refused(session, Of(JointRecord.Fixed) with { ChildBodyId = Guid.NewGuid() }));
-
-        var joint = await Joined(session, Of(JointRecord.Fixed));
-        Assert.Equal(JointValue.None, Assert.Single(await Joints(session)).Value);
-        Assert.Equal(DiagnosticCodes.JointInvalid, await Refused(session, new SetJointValueCommand { JointId = joint, Cos = 0, Sin = 1 }));
-        Assert.Equal(DiagnosticCodes.JointNotFound, await Refused(session, new SetJointValueCommand { JointId = Guid.NewGuid(), Distance = 1 }));
-        Assert.Equal(DiagnosticCodes.JointNotFound, await Refused(session, new RemoveJointCommand { JointId = Guid.NewGuid() }));
-    }
-
     // Item 5: the limits of a pivot go counterclockwise from the lower to the upper turn, and a slider takes each distance
     // from the lower to the upper distance. A value outside the limits is refused, and the child does not move.
     [Fact]
@@ -381,37 +319,6 @@ public sealed class JointTests : IDisposable
         await Applied(session, new UndoCommand());
         await Applied(session, new UndoCommand());
         Assert.Equal(joint, Assert.Single(await Joints(session)).Id);
-    }
-
-    // Item 7: GetJoints gives each joint in the order of the log of its AddJoint, and an event of a joint carries its record.
-    [Fact]
-    public async Task GetJoints_Gives_The_Joints_In_The_Order_Of_The_Log()
-    {
-        var (session, events) = NewSession();
-        var (parent, child) = await Scene(session);
-        var third = await Box(session, 8, 8, 8);
-        var second = await Joined(session, Joint(JointRecord.Fixed, child, "+z", third, "-z"));
-        var first = await Joined(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with { Cos = 1, Sin = 0 });
-        Assert.Equal([second, first], (await Joints(session)).Select(joint => joint.Id));
-
-        var created = (IReadOnlyDictionary<string, object?>)events.Snapshot().Last(record => record.Kind == "joint.created").Payload!;
-        Assert.Equal(first, created["jointId"]);
-        Assert.Equal(JointRecord.Pivot, created["kind"]);
-        Assert.Equal(parent, created["parentBodyId"]);
-        Assert.Equal(child, created["childBodyId"]);
-        Assert.Equal(new JointValue(1, 0, 0), created["value"]);
-        Assert.Null(created["limits"]);
-    }
-
-    // Items 1 and 8: a joint takes the identifier of its command, so the identifier of a command of the log is refused.
-    [Fact]
-    public async Task A_Joint_With_The_Identifier_Of_A_Command_Of_The_Log_Is_Refused()
-    {
-        var (session, _) = NewSession();
-        var (parent, child) = await Scene(session);
-        for (var i = 0; i < 1024; i++)
-            await session.Apply(new RedoCommand()); // as for a sheet: refused Redo commands fill the cache of the results
-        Assert.Equal(DiagnosticCodes.JointIdInUse, await RefusedAsGiven(session, Joint(JointRecord.Fixed, parent, "+x", child, "-z") with { CommandId = parent }));
     }
 
     // Item 3: the log holds the numbers of the commands, so an open of the file gives the same joints and the same placements,

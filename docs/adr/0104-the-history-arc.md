@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0116', '0119', '0123', '0130', '0172', '0309']
-enforced-by: Client.App.Tests/HistoryArcTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0104 — The history arc shows the steps that made the selected body

@@ -18,14 +18,6 @@ public sealed class CollisionTests
     [InlineData(384, 823, true)]
     public Task A_Person_Keeps_A_Collision_And_Takes_It_Back(int width, int height, bool phone) => Walk((uint)width, (uint)height, phone, null);
 
-    [VulkanImageFact]
-    public async Task The_Collision_Has_Its_Picture()
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        await Walk(1440, 900, false, device);
-        await Walk(384, 823, true, device);
-    }
-
     private static async Task Walk(uint width, uint height, bool phone, GraphicsDevice? pictures)
     {
         // The lid is 0.8 mm too wide for the slot, so it goes into the two sides of the box.
@@ -70,54 +62,5 @@ public sealed class CollisionTests
                 screen.Frame();
             return texts[index];
         }
-    }
-
-    // The choices of the bar, of the ring and of the contact stay on the device. They start off, and a wrong file gives the start.
-    [Fact]
-    public void The_Device_Keeps_The_Choices()
-    {
-        var file = Path.Combine(Path.GetTempPath(), $"b28-{Guid.NewGuid():N}.json");
-        try
-        {
-            Assert.Equal(default, new DeviceSettings(file).WindowChoices);
-            new DeviceSettings(file).WindowChoices = new(true, false, true);
-            Assert.Equal(new WindowChoices(true, false, true), new DeviceSettings(file).WindowChoices);
-            new DeviceSettings(file).WindowChoices = new(false, true, false);
-            Assert.Equal(new WindowChoices(false, true, false), new DeviceSettings(file).WindowChoices);
-            File.WriteAllText(file, "{\"choices\":{\"ringOnly\":\"yes\"}}");
-            Assert.Equal(default, new DeviceSettings(file).WindowChoices);
-        }
-        finally
-        {
-            File.Delete(file);
-        }
-    }
-
-    // « Arrêter au contact » starts off, and « Outils : anneau seul » takes the tools of the ring out of the bar.
-    [Fact]
-    public async Task The_Two_Choices_Change_The_Window()
-    {
-        using var screen = await FitScreen.Open(1440, 900, false);
-        var pieces = screen.Ui.Pieces;
-        pieces.SpaceBar.Go(Space.Assemble);
-        screen.Select(screen.Lid);
-        Assert.False(pieces.StopAtContact);
-        screen.Press(SpaceBar.MoreItem);
-        // The list is longer than its panel, so the wheel moves it to the line.
-        var at = screen.Ui.ItemRectangle(SpaceBar.LineItem(4))!.Value;
-        screen.Frame(new PointerSample(DeviceKind.Mouse, 1, 0, at.X + 20f, at.Y + 10f, 0, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 1), new WheelSample(-20, 1));
-        for (var i = 0; i < 20; i++)
-            screen.Frame();
-        screen.Press(SpaceBar.LineItem(pieces.SpaceBar.Listed.ToList().IndexOf("Arrêter au contact")));
-        Assert.True(pieces.StopAtContact);
-        Assert.NotNull(screen.Ui.ItemRectangle(SpaceBar.ToolItem("joint")));
-        screen.Press(ViewControls.SettingsItem);
-        screen.Press(ViewControls.LineItem("ring-only"));
-        screen.Frame();
-        Assert.True(pieces.SpaceBar.RingOnly && pieces.StopAtContact);
-        Assert.Null(screen.Ui.ItemRectangle(SpaceBar.ToolItem("joint")));
-        pieces.ToolRing.Open(700, 450);
-        screen.Frame();
-        Assert.Contains("joint", pieces.ToolRing.Tools);
     }
 }

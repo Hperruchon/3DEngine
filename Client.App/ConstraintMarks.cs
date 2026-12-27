@@ -14,7 +14,6 @@ namespace Client.App;
 // the Document, and the free motions of each body (the query GetFreeMotions).
 internal sealed record ConstraintScene(IReadOnlyDictionary<Guid, IReadOnlyList<FaceSegment>> ParentFaces, FreeMotionsInfo? Motions)
 {
-    public static readonly ConstraintScene Empty = new(new Dictionary<Guid, IReadOnlyList<FaceSegment>>(), null);
 }
 
 // ADR-0232 items 4 and 5 (the answer Q3 A of 2026-12-11): the marks of the constraints in the view, in pixels of the window. Each

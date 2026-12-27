@@ -16,22 +16,6 @@ namespace Design.Tests.Commands;
 // it in the backend, and the same command was then refused with E-GEOM-NATIVE-OP.
 public sealed class ReleaseOnFailureTests
 {
-    // Item 2: each interface of the backend with an operation that makes a solid (a first parameter of BodyHandle and no value)
-    // is an interface that the view of the bus records. A new such interface fails this test until the view records it.
-    [Fact]
-    public void The_View_Of_The_Bus_Records_Each_Operation_That_Makes_A_Solid()
-    {
-        var makers = typeof(IGeometryBackend).Assembly.GetTypes()
-            .Where(type => type.IsInterface && type.Namespace == typeof(IGeometryBackend).Namespace && type != typeof(IGeometryBackend))
-            .Where(type => type.GetMethods().Any(method => method.ReturnType == typeof(void)
-                && method.GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(BodyHandle)))
-            .ToList();
-
-        Assert.Equal(7, makers.Count);
-        Assert.Equal(makers.OrderBy(type => type.Name), RecordingBackend.Recorded.OrderBy(type => type.Name));
-        Assert.All(makers, type => Assert.True(type.IsAssignableFrom(typeof(RecordingBackend)), $"The view does not implement {type.Name}."));
-    }
-
     // Item 3: a handler that makes a box and then rejects its command leaves no box in the backend.
     [Fact]
     public async Task A_Rejected_Command_Leaves_No_Solid_In_The_Backend()

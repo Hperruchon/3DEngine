@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: []
 amended-by: []
-enforced-by: Design.Tests/Pipeline/TestStepTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 notes: TASK-1699.
 ---
 

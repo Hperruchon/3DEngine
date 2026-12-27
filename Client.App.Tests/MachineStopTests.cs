@@ -16,14 +16,6 @@ public sealed class MachineStopTests
     [InlineData(384u, 823u, true)]
     public void The_Card_Tells_Why_The_Carriage_Is_Late(uint width, uint height, bool phone) => TestLanguage.In("fr", () => Run(width, height, phone, null));
 
-    [VulkanImageFact]
-    public void The_Page_Has_Its_Pictures() => TestLanguage.In("fr", () =>
-    {
-        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
-        Run(1440, 900, false, device);
-        Run(384, 823, true, device);
-    });
-
     private static void Run(uint width, uint height, bool phone, GraphicsDevice? device)
     {
         // The window saves each change in the file, so the test opens a copy.

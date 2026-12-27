@@ -193,24 +193,6 @@ internal sealed class FitScreen : IDisposable
         return body;
     }
 
-    public bool HoleInHand => _dispatch.HoleArm.Body is not null;
-
-    // The text in the command field, as a person writes it.
-    public void Write(string text, bool enter = false)
-    {
-        Press(CommandField.Item);
-        for (var i = 0; i < 4; i++)
-            Frame();
-        Frame(new TextSample(text, 0));
-        Frame();
-        if (!enter)
-            return;
-        Frame(new KeySample(InputKey.Enter, true, KeyModifiers.None, 0));
-        Frame(new KeySample(InputKey.Enter, false, KeyModifiers.None, 0));
-        for (var i = 0; i < 3; i++)
-            Frame();
-    }
-
     // The command, and the scene without the part.
     public async Task Remove(Guid body)
     {
@@ -285,19 +267,6 @@ internal sealed class FitScreen : IDisposable
         _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
         _dispatch.Orders.Refresh();
-    }
-
-    // The colours that the last frame drew inside a control.
-    public IReadOnlySet<uint> Colours(string item)
-    {
-        var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The window has no control {item}.");
-        return _data.Vertices.Where(at => at.Position.X >= box.X && at.Position.X <= box.Z && at.Position.Y >= box.Y && at.Position.Y <= box.W).Select(at => at.Colour).ToHashSet();
-    }
-
-    public void Do(WindowAction action)
-    {
-        _dispatch.Apply([action], _parts.LiveBodies);
-        Frame();
     }
 
     private void Press(Vector2 at)

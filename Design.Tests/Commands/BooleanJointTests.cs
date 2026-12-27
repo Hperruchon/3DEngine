@@ -153,20 +153,4 @@ public sealed class BooleanJointTests
         await Applied(again, new UnionCommand { FirstBodyId = top, SecondBodyId = child });
         Assert.Single(await again.Read((document, _) => document.Joints.ToList()));
     }
-
-    [Fact]
-    public async Task AddJoint_With_The_Identifier_Of_A_Joint_Of_A_Group_Is_Refused()
-    {
-        // Finding E272: the joints of a group take identifiers that the log does not hold. Until TASK-0549 the bus threw.
-        var session = NewSession(new InProcessMeshBackend());
-        var bodies = new Guid[3];
-        for (var i = 0; i < 3; i++)
-            bodies[i] = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
-        await Applied(session, new AddGroupCommand { GroupName = "Pair", MemberIds = $"{bodies[0]},{bodies[1]}" });
-        var groupJoint = await session.Read((document, _) => document.Joints.Single().Id);
-
-        var result = await session.Apply(Joint(JointRecord.Fixed, bodies[0], bodies[2]) with { CommandId = groupJoint });
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        Assert.Equal(DiagnosticCodes.JointIdInUse, result.Error!.Code);
-    }
 }

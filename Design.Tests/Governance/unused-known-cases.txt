@@ -2,7 +2,6 @@
 # The list can only become shorter. When a task removes such code, or when a program uses it, the task removes the line.
 # A new line has one form only: "<name as the gate prints it> : used by row <row>". The row is an open row of docs/design/order.md.
 # The gate refuses this line when the row is Done.
-Design.Api.Http.AgentFork.LastReplay
 Design.Api.Http.AgentFork.Replays
 Design.Core.CommandBus.Document
 Design.Core.CommandRegistry.Registered
@@ -30,9 +29,6 @@ Design.Core.Features.KernelProjection.SolidsKept
 Design.Core.Geometry.InProcessMeshBackend
 Design.Core.Persistence.DocumentJournal.ForTest(string, string, System.IO.Stream, System.Func<string, System.IO.FileMode, System.IO.Stream>, System.Action<string>)
 Design.Core.Proposing.Proposals.Accept(System.Guid, System.Threading.CancellationToken)
-Design.Core.Proposing.Proposals.Behind
-Design.Core.Proposing.Proposals.KeptPreviews
-Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
@@ -54,23 +50,15 @@ Design.Kernel.Predicates
 Client.Core.Gizmo.TranslateGizmo.Axis(Client.Core.Input.GizmoHandle)
 Client.Core.Gizmo.TranslateGizmo.Plane(Client.Core.Input.GizmoHandle)
 Client.Core.Gizmo.TranslateGizmo.View.Cross((double X, double Y, double Z), (double X, double Y, double Z))
-Client.App.ConstraintScene.Empty
 Client.Desktop.DesktopHost.RunSessions(string[], System.Func<string[], string, (Client.Desktop.DesktopSurface Surface, int ExitCode, string Message)>, System.Action<Client.Desktop.DesktopSurface>)
 Client.App.OverlapCheck.Overlaps(object, long, System.Func<System.Threading.Tasks.Task<int?>>)
 Client.App.PreviewMeshes.Preparing
-Client.App.PreviewMeshes.Shown
-Client.App.SceneRenderer.Meshes
 Client.App.SceneRenderer.PreviewMeshes
 Client.App.SceneRenderer.SectionMeshes
-Client.App.SceneRenderer.UnionsMade
 Client.App.SectionView.Cuts
-Client.App.SectionView.ShownOf(System.Guid)
-Client.App.SessionBodies.Searches
-Client.App.SheetCommandQueue.Drain()
 Client.App.SketchOverlay.Cross((double X, double Y, double Z), (double X, double Y, double Z))
 Client.App.SketchOverlay.Normal((double X, double Y, double Z))
 Client.App.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)
-Client.App.TargetLines.IsEmpty
 Client.App.TurnActions.Axis
 Client.Vulkan.FileDialogState.Waiting
 Client.Vulkan.GraphicsDevice.ValidationMessageCount

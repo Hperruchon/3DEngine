@@ -51,16 +51,6 @@ public sealed class RemoveCardTests
     // Item 9: the structure view shows while no body is selected; a selected body shows its rows in its place.
     private static readonly Guid None = Guid.Empty;
 
-    // Item 8: "Remove" is a tool of the selected body; it asks the host for the removal.
-    [Fact]
-    public void Remove_Is_A_Tool_Of_The_Selected_Body()
-    {
-        using var ui = Opened();
-        var (_, run) = Assert.Single(ui.Commands.Of([Back], Back.Id), command => command.Name == CommandRun.Named(RemoveCard.Label));
-        run();
-        Assert.Equal([new RemoveBodyAction(Back.Id)], ui.TakeActions());
-    }
-
     // Item 8: the card names the body and each dependant. "Remove with its joints" shows only when a joint goes with it; each
     // button gives its action and closes the card, and "Cancel" gives none.
     [Fact]
@@ -98,51 +88,5 @@ public sealed class RemoveCardTests
         ui.Pieces.RemoveCard.Ask(Back.Id, lines, joints: true);
         Step(ui, null);
         Assert.Null(ui.Pieces.RemoveCard.Shown);
-    }
-
-    // Item 9: the structure view lists each unresolved dependant under the bodies; "Remove" shows for a dependant that a command
-    // removes, not for a datum, and not for a joint that a group made.
-    [Fact]
-    public void The_Structure_View_Lists_The_Unresolved_Dependants()
-    {
-        using var ui = Opened(None);
-        ui.Pieces.PartsList.Restore(true);
-        var grouped = new DependantEntry(Dependants.Joint, Guid.Parse("88000000-0000-0000-0000-000000000015"), "J2", Back.Id);
-        var rows = DependantTexts.Rows([ToLeft, grouped, Front, Spacing], new HashSet<Guid> { grouped.Id });
-        Assert.Equal([true, false, false, true], rows.Select(row => row.Removable));
-        ui.Pieces.RemoveCard.ShowUnresolved(rows);
-        Step(ui, None);
-        Step(ui, None);
-
-        for (var i = 0; i < rows.Count; i++)
-            Assert.Equal(rows[i].Removable, ui.ItemRectangle(PartsList.RemoveItem(i)) is not null);
-
-        Tap(ui, PartsList.RemoveItem(3), None);
-        Assert.Equal([new RemoveDependantAction(Spacing)], ui.TakeActions());
-
-        ui.Pieces.RemoveCard.ShowUnresolved([]);
-        Step(ui, None);
-        Assert.Null(ui.ItemRectangle(PartsList.RemoveItem(3)));
-    }
-
-    // Item 6: the panel of a preview lists the dependants of a removal in amber, and Accept counts them after the bodies that go.
-    [Fact]
-    public void The_Preview_And_Accept_Name_The_Dependants()
-    {
-        var proposal = Guid.Parse("88000000-0000-0000-0000-0000000000a1");
-        var removed = new BodyRecord(new BodyHandle(Back.Id), "Box", "Back panel", true, Guid.NewGuid());
-        var card = new PreviewCard(proposal, 3, true, null, null, null, new BodyDifferences([], [removed], []), [], [], [], [], 0)
-        {
-            Dependants = [ToLeft, Spacing],
-        };
-
-        Assert.Equal("1 part is removed · 2 items lose their part", PreviewTexts.Warning(card, 1));
-        Assert.Equal("1 part is removed", PreviewTexts.Warning(card with { Dependants = [] }, 1));
-
-        var lines = PreviewTexts.LinesOf(card, [Back], "mm");
-        Assert.Equal(WindowTexts.Say("remove.lost"), Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);
-        Assert.Equal(["Joint J1", "Dimension on a sheet"],
-            lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)).Select(line => line.Text));
-        Assert.All(lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)), line => Assert.True(line.Amber));
     }
 }

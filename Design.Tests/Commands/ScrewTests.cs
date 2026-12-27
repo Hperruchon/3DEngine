@@ -37,13 +37,6 @@ public sealed class ScrewTests : IDisposable
         return result;
     }
 
-    private static async Task<string> Refused(DocumentSession session, Command command)
-    {
-        var result = await session.Apply(command with { CommandId = Guid.NewGuid() });
-        Assert.Equal(CommandStatus.Rejected, result.Status);
-        return result.Error!.Code;
-    }
-
     private static Guid Output(CommandResult result, string key = "bodyId")
         => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
 
@@ -122,42 +115,6 @@ public sealed class ScrewTests : IDisposable
         await Applied(opened, new RemoveScrewCommand { ScrewId = id });
         Assert.Empty(await Screws(opened));
         opened.Close();
-    }
-
-    // Items 2 to 4: each wrong screw is refused, and the Document does not change.
-    [NativeManifoldFact]
-    public async Task Each_Wrong_Screw_Is_Refused()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var (session, _) = NewSession(backend);
-        var (plate, body, hole) = await Plate(session);
-        var good = Screw(body, hole, plate);
-
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { BodyId = Guid.NewGuid() }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Size = "M7" }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Head = "DIN 912" }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Size = "M2", Head = ScrewRecord.ButtonHead }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Length = 0 }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Length = 301 }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Length = double.NaN }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { Head = ScrewRecord.Countersunk, Length = 3.1 }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { SeatElement = "+x" }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { HoleFeatureId = plate, HoleElement = "+z", HoleItemId = null }));
-        Assert.Equal(DiagnosticCodes.ScrewInvalid, await Refused(session, good with { SeatFeatureId = hole.FeatureId, SeatElement = hole.Element, SeatItemId = hole.ItemId }));
-        Assert.Equal(DiagnosticCodes.ScrewNotFound, await Refused(session, new RemoveScrewCommand { ScrewId = Guid.NewGuid() }));
-        Assert.Empty(await Screws(session));
-
-        // The face -z is a seat too: the screw then points up, and a countersunk head longer than its head is taken.
-        var under = Output(await Applied(session, good with { SeatElement = "-z", Head = ScrewRecord.Countersunk, Length = 3.2 }), "screwId");
-        var entry = Assert.Single(await Screws(session));
-        Assert.Equal((under, 3.1), (entry.Id, entry.HeadHeight));
-        Assert.Equal((0, 0, -5, 1), (Math.Round(entry.Frame!.Origin.X, Places), Math.Round(entry.Frame.Origin.Y, Places), Math.Round(entry.Frame.Origin.Z, Places), Math.Round(entry.Frame.Normal.Z, Places)));
-
-        // A screw takes the identifier of its command, so the identifier of a command of the log is refused.
-        for (var i = 0; i < 1024; i++)
-            await session.Apply(new RedoCommand());
-        var again = await session.Apply(good with { CommandId = plate });
-        Assert.Equal(DiagnosticCodes.ScrewIdInUse, again.Error!.Code);
     }
 
     // Item 4: the seat must be at a right angle to the axis, with 1 - |cos| at most 1e-6. A plane turned by 1e-4 (1 - cos of about

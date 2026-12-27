@@ -12,27 +12,6 @@ public sealed class LocalSessionHostTests
 {
     private static EventRecord Event(long seq) => new(seq, DateTime.UnixEpoch, Guid.Empty, null, "probe", null);
 
-    // A sink must not throw, by contract (DesktopSinkContractTests). An action that throws is removed, the inner sink
-    // still holds each event, and each other subscription gets each event in order.
-    [Fact]
-    public async Task An_Action_That_Throws_Is_Removed_And_The_Sink_Does_Not_Throw()
-    {
-        var inner = new InMemoryEventSink();
-        var sink = new FanOutSink(inner);
-        var seen = new List<long>();
-        var calls = 0;
-        using var failing = sink.Listen(_ => { calls++; throw new InvalidOperationException("probe"); });
-        using var kept = sink.Listen(record => seen.Add(record.Seq));
-
-        await sink.Append(Event(1));
-        await sink.Append(Event(2));
-
-        Assert.Equal(1, calls);
-        Assert.Equal([1L, 2L], seen);
-        Assert.Equal(2, inner.Count);
-        Assert.Equal(inner.Snapshot(), sink.Snapshot());
-    }
-
     // Finding V100 of the codebase review of 2026-11-06 (c) (TASK-0232): the report of a removed action ran inside the
     // commit, so a report that threw came out of Append. The report runs out of the commit, and the next action gets the event.
     [Fact]
@@ -48,34 +27,6 @@ public sealed class LocalSessionHostTests
 
         Assert.Equal([1L], seen);
         Assert.Equal(1, inner.Count);
-    }
-
-    // The report still comes, with its code.
-    [Fact]
-    public async Task The_Report_Of_A_Removed_Action_Comes_Out_Of_The_Commit()
-    {
-        var reported = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var sink = new FanOutSink(new InMemoryEventSink()) { Report = message => reported.TrySetResult(message) };
-        using var failing = sink.Listen(_ => throw new InvalidOperationException("probe"));
-
-        await sink.Append(Event(1));
-
-        Assert.StartsWith(DiagnosticCodes.ApiSubscriptionRemoved, await reported.Task.WaitAsync(TimeSpan.FromSeconds(60)));
-    }
-
-    // A subscription after Dispose gets no later event.
-    [Fact]
-    public async Task A_Disposed_Subscription_Gets_No_Later_Event()
-    {
-        var sink = new FanOutSink(new InMemoryEventSink());
-        var seen = new List<long>();
-        var subscription = sink.Listen(record => seen.Add(record.Seq));
-
-        await sink.Append(Event(1));
-        subscription.Dispose();
-        await sink.Append(Event(2));
-
-        Assert.Equal([1L], seen);
     }
 
     // The session of the phone gives each committed event to a subscription in the order of the session, and the

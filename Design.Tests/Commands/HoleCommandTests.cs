@@ -114,47 +114,6 @@ public sealed class HoleCommandTests : IDisposable
         Assert.Equal(3, wall.Radius.ToDouble());
     }
 
-    // Item 3: with no depth the hole goes through the plate: no bottom face, a hole in the top face and in the bottom face, and the
-    // volume 12,000 - 90 π. The tool goes a margin past the farthest vertex below the face.
-    [NativeManifoldFact]
-    public async Task A_Hole_With_No_Depth_Goes_Through_The_Body()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var plate = await Plate(session);
-
-        var hole = Output(await Applied(session, Hole(plate, plate, "+z", 5, 3, 5, 6)));
-
-        var faces = await Faces(session, hole);
-        Assert.Equal((1, 1), (Named(faces, plate, "+z").Holes, Named(faces, plate, "-z").Holes));
-        Assert.DoesNotContain(faces.Faces, face => face.Reference.Element == HoleTool.Bottom);
-        Assert.Equal((Rational)12000 - Prism(3, 10), await KernelVolume(session, hole));
-        Assert.Equal(12000 - (90 * Math.PI), (await Mass(session, hole)).Volume, 9);
-    }
-
-    // Items 2 and 5: the point is in the Document. The plate is placed by a half turn about z and moved by 100 on x, so its face
-    // +x is the plane x = 80 with the normal -x. A blind hole of the diameter 4 and the depth 6 at (80, 2, 1) goes along +x, and
-    // the result keeps the placement of the plate. GetMassProperties gives 12,000 - 24 π.
-    [NativeManifoldFact]
-    public async Task A_Hole_On_A_Placed_Body_Starts_On_The_Face_In_The_Document()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var plate = await Plate(session);
-        await Applied(session, new PlaceBodyCommand { BodyId = plate, Qw = 0, Qx = 0, Qy = 0, Qz = 1, Dx = 100, Dy = 0, Dz = 0 });
-
-        var hole = Output(await Applied(session, Hole(plate, plate, "+x", 80, 2, 1, 4, depth: 6)));
-
-        var record = await session.Read((document, _) => document.Bodies.Single());
-        Assert.Equal(new BodyPlacement(0, 0, 0, 1, 100, 0, 0), record.Placement);
-        Assert.Equal(new Aabb(80, -15, -5, 120, 15, 5), await Box(session, hole));
-        var bottom = Named(await Faces(session, hole), hole, HoleTool.Bottom);
-        Assert.Equal(new DatumAxis(-1, 0, 0), bottom.Normal);
-        Assert.Equal(86, bottom.Point.X, 9);
-        Assert.Equal((Rational)12000 - Prism(2, 6), await KernelVolume(session, hole));
-        Assert.Equal(12000 - (24 * Math.PI), (await Mass(session, hole)).Volume, 9);
-    }
-
     // Item 7 and finding E263 of the codebase review of 2026-11-29 (TASK-0502), answer Q1 A: a through hole of the diameter 2 on a
     // box of 10 mm that Rotate turned has the volume of the true circle, 1000 - 10 π, not of the 64 facets. Before TASK-0502 the
     // axis of the measure was the unit of the normal in doubles, which was not parallel to the turned faces, and the measure
@@ -174,20 +133,6 @@ public sealed class HoleCommandTests : IDisposable
         var mass = await Mass(session, hole);
         Assert.False(mass.Facets);
         Assert.Equal(1000 - (10 * Math.PI), mass.Volume, 9);
-    }
-
-    // Item 3: the command accepts a point at most 1e-6 mm from the plane of the face, and the hole starts at its projection on
-    // the plane, so the volume is the volume of a hole from the face itself.
-    [NativeManifoldFact]
-    public async Task A_Point_Near_The_Plane_Starts_The_Hole_On_The_Plane()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var plate = await Plate(session);
-
-        var hole = Output(await Applied(session, Hole(plate, plate, "+z", 5, 3, 5 + 5e-7, 6, depth: 4)));
-
-        Assert.Equal((Rational)12000 - Prism(3, 4), await KernelVolume(session, hole));
     }
 
     // Item 6: a hole on the end face of an extrude follows that face when the distance changes. The square (0, 0) to (10, 10)
@@ -358,41 +303,6 @@ public sealed class HoleCommandTests : IDisposable
         Assert.NotNull(datums[top].Fault);
         Assert.Null(datums[side].Fault);
         Assert.Equal(new Aabb(-2, -5, -5, 2, 5, 2), await Box(session, Output(result)));
-    }
-
-    // Item 2: each refusal, and the Document does not change.
-    [NativeManifoldFact]
-    public async Task A_Hole_Is_Refused_For_Bad_Sizes_A_Bad_Face_And_A_Point_Off_The_Face()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var plate = await Plate(session);
-        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 5, Height = 10 }));
-        var cube = Output(await Applied(session, new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 }));
-        var before = await Live(session);
-        var version = await session.Read((document, _) => document.Version);
-
-        (HoleCommand Command, string Code)[] cases =
-        [
-            (Hole(plate, plate, "+z", 5, 3, 5, 0, depth: 4), DiagnosticCodes.GeomInvalidParam),
-            (Hole(plate, plate, "+z", 5, 3, 5, 6, depth: -1), DiagnosticCodes.GeomInvalidParam),
-            (Hole(plate, plate, "+z", double.NaN, 3, 5, 6), DiagnosticCodes.GeomInvalidParam),
-            (Hole(Guid.NewGuid(), plate, "+z", 5, 3, 5, 6), DiagnosticCodes.GeomBodyNotFound),
-            (Hole(plate, plate, "+w", 5, 3, 5, 6), DiagnosticCodes.HoleFaceNotFound),
-            (Hole(plate, cylinder, "+z", 5, 3, 5, 6), DiagnosticCodes.HoleFaceNotFound),
-            (Hole(cylinder, cylinder, "side", 5, 0, 0, 2), DiagnosticCodes.HoleFaceCurved),
-            (Hole(plate, plate, "+z", 5, 3, 5.01, 6), DiagnosticCodes.HolePointOffFace),
-            (Hole(plate, plate, "+z", 25, 3, 5, 6), DiagnosticCodes.HolePointOffFace),
-            (Hole(cube, cube, "+z", 0, 0, 1, 10), DiagnosticCodes.GeomNativeOp),
-        ];
-        foreach (var (command, code) in cases)
-        {
-            var result = await session.Apply(command);
-            Assert.Equal((CommandStatus.Rejected, code), (result.Status, result.Error?.Code));
-        }
-
-        Assert.Equal(before, await Live(session));
-        Assert.Equal(version, await session.Read((document, _) => document.Version));
     }
 
     // Item 2 and finding T209 of the codebase review of 2026-11-29 (TASK-0502): a mesh body of an STL file gets

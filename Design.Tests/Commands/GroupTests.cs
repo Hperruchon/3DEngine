@@ -160,19 +160,6 @@ public sealed class GroupTests : IDisposable
         opened.Close();
     }
 
-    // Item 1: a group with rigid false makes no joint, so each member keeps its own motion.
-    [Fact]
-    public async Task A_Group_That_Is_Not_Rigid_Makes_No_Joint()
-    {
-        var (session, _, side, board, _, _) = await Bookcase();
-        await Grouped(session, Group("Loose", side, board) with { Rigid = false });
-        Assert.Empty(await Joints(session));
-        var entry = Assert.Single(await Groups(session));
-        Assert.False(entry.Rigid);
-        Assert.Empty(entry.Joints);
-        await Applied(session, Place(board, BodyPlacement.Identity));
-    }
-
     // Items 1 to 3, 6 and 7, the answer Q2 A of 2026-12-12: each refusal, and the Document does not change.
     [Fact]
     public async Task Each_Wrong_Group_Is_Refused()

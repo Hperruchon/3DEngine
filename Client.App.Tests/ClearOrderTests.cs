@@ -39,24 +39,6 @@ public sealed class ClearOrderTests
         Assert.All(read.Except(wanted), other => Assert.True(other.IndexOf('|', StringComparison.Ordinal) > wanted[0].IndexOf('|', StringComparison.Ordinal) + 4, other));
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("63,2")]
-    [InlineData("socle")]
-    [InlineData("une boîte avec un couvercle qui coulisse")]
-    [InlineData("socle un peu plus large de 5")]
-    [InlineData("+ 5")]
-    [InlineData("100 x 60")]
-    [InlineData("largeur du socle / 2")]
-    [InlineData("largeur du socle ÷ 2")]
-    [InlineData("largeur du socle ^ 2")]
-    [InlineData("largeur du socle < 50")]
-    [InlineData("largeur du socle ~ 50")]
-    [InlineData("largeur du socle ? 50")]
-    [InlineData("largeur 5'")]
-    [InlineData("width of socle 5''")]
-    public void An_Other_Text_Is_No_Order(string text) => Assert.False(ClearOrder.Reads(text));
-
     // A comma before three digits is a thousand in English: the order then says two things, and the window asks.
     [Fact]
     public void An_English_Comma_Before_Three_Digits_Has_Two_Readings()

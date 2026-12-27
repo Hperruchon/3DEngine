@@ -155,9 +155,6 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     // interface (ADR-0027 item 7, ADR-0029 item 7).
     public IReadOnlyList<LiveBody> LiveBodies => _bodies.Live;
 
-    // The count of meshes that the scene uploaded (V48, TASK-0118).
-    public int Meshes => _bodies.Meshes;
-
     // Phase R35 (TASK-0505): true when the mesh of the body draws its edge lines, so the measure of the phone draws its frames
     // after the search of the thread pool is complete.
     internal bool HasEdgeLines(Guid body) => _meshes.TryGetValue(body.ToString(), out var mesh) && mesh.EdgeVertexCount > 0;
@@ -240,9 +237,6 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
     // ADR-0101 item 2: while a focus lasts, the box of the body of the focus only.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Union(bool hiddenToo)
         => Focus is { } focus ? _bodies.BoxOf(focus) : _bodies.Union(hiddenToo);
-
-    // The count of the unions that the bodies made, for a test of V81.
-    internal int UnionsMade => _bodies.UnionsMade;
 
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId) => _bodies.BoxOf(bodyId);
 

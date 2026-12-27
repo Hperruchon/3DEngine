@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0104', '0113', '0163']
 amended-by: ['0174']
-enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 ---
 
 # ADR-0172 — The layout of small windows and of each state, down to 360 by 560

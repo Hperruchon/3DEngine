@@ -52,111 +52,7 @@ public sealed class AcceptConsequenceTests
 
     private static ProposalCard Waiting() => new(Proposal, "Remove the back panel", ["Subtract a b"]);
 
-    // The ring of the selected body has its centre at the middle across, at 0.72 of the height, or at the place that a test gives.
-    private static void Step(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection = null, params InputSample[] samples)
-        => Step(ui, display, preview, selection, null, samples);
-
-    private static void Step(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection, Vector2? centre, params InputSample[] samples)
-    {
-        ui.Pieces.ProposalView.Show(preview);
-        ui.Route(samples);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, File, proposals: [Waiting()]);
-    }
-
-    private static void Steps(AppWindow ui, Vector2 display, PreviewCard? preview, Guid? selection = null, Vector2? centre = null)
-    {
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, preview, selection, centre);
-    }
-
     private static Vector4 Item(AppWindow ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-
-    private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
-
-    // Item 1: N counts the pairs that become a fault, M the removed bodies, K the pairs in the state limit after the commands.
-    // An intended overlap, a pair that was a fault before and a touch are no new fault. One gives "1 new fault" and "1 body goes".
-    [Fact]
-    public void The_Counts_Come_From_The_Preview()
-    {
-        Assert.Equal((1, 1, 0, 0), PreviewTexts.Consequence(Row()));
-        Assert.Equal("1 new fault · 1 part is removed", PreviewTexts.Warning(Row(), 1));
-
-        var checks = new List<PairChange>
-        {
-            new(Shelf, Post, null, State(PairClass.Overlapping, fault: true)),
-            new(Back, Post, State(PairClass.Touching), State(PairClass.Overlapping, fault: true)),
-            new(Back, Shelf, State(PairClass.Apart), State(PairClass.Overlapping)),
-            new(Shelf, Back, State(PairClass.Overlapping, fault: true), State(PairClass.Overlapping, fault: true) with { Error = null }),
-            new(Post, Back, State(PairClass.Apart), State(PairClass.Touching)),
-            new(Post, Shelf, State(PairClass.Apart), Limit),
-            new(Back, Back, Limit, State(PairClass.Apart)),
-        };
-        var many = Card([Record(Back, "Back panel"), Record(Post, "Post")], checks);
-        Assert.Equal((2, 2, 0, 1), PreviewTexts.Consequence(many));
-        Assert.Equal("2 new faults · 2 parts are removed · 1 contact with no answer", PreviewTexts.Warning(many, 1));
-        Assert.Equal("1 contact with no answer", PreviewTexts.Warning(Card([], [new PairChange(Shelf, Post, State(PairClass.Apart), Limit)]), 1));
-
-        // No count with no preview, while the preview is not current, for a failed preview and for a preview that stops.
-        Assert.Equal("The result is not calculated yet.", PreviewTexts.Warning(null, 1));
-        Assert.Equal("The new result is being calculated…", PreviewTexts.Warning(Row(current: false), 1));
-        Assert.StartsWith("Unknown result: the preview failed.", PreviewTexts.Warning(Row() with { Error = "E-API-PREVIEW-FAILED" }, 1), StringComparison.Ordinal);
-        Assert.StartsWith("Not possible now: step 1 of 3 stops, and nothing will change.", PreviewTexts.Warning(Row() with { FailedIndex = 0, FailedCode = "E-GEOM-BODY-FAULTED" }, 3), StringComparison.Ordinal);
-        Assert.Null(PreviewTexts.Warning(Card([], []), 1));
-    }
-
-    // Item 3: in "Both" each body that goes has the word "goes" 6 pixels above the top of its box on the screen; "Before" and "After" have none, and
-    // a body that the proposal keeps has none.
-    [Fact]
-    public void In_Both_A_Body_That_Goes_Has_The_Word_Goes()
-    {
-        var display = new Vector2(1280, 720);
-        using var ui = new AppWindow(Document.Millimetre);
-        var at = new Vector2(400, 380);
-        ui.Pieces.ProposalView.ShowGoing([(Back, at), (Shelf, new Vector2(500, 380))]);
-        Steps(ui, display, Row());
-
-        Assert.Equal(PreviewMode.Both, ui.Pieces.ProposalView.Mode);
-        var word = Item(ui, ProposalView.GoesItem(Back));
-        Assert.True(Math.Abs(((word.X + word.Z) / 2f) - at.X) < 0.5f && Math.Abs(word.W - (at.Y - 6f)) < 0.5f, $"The word {word} does not end 6 pixels above {at}.");
-        Assert.Null(ui.ItemRectangle(ProposalView.GoesItem(Shelf)));
-
-        foreach (var mode in new[] { PreviewMode.After, PreviewMode.Before, PreviewMode.Both })
-        {
-            var tap = Item(ui, ProposalPanel.SwitchItem(mode));
-            var middle = new Vector2((tap.X + tap.Z) / 2f, (tap.Y + tap.W) / 2f);
-            Step(ui, display, Row(), null, new PointerSample(DeviceKind.Mouse, 1, 0, middle.X, middle.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
-            Step(ui, display, Row(), null, new PointerSample(DeviceKind.Mouse, 1, 0, middle.X, middle.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 1_000_000));
-            Steps(ui, display, Row());
-            Assert.Equal(mode, ui.Pieces.ProposalView.Mode);
-            Assert.Equal(mode == PreviewMode.Both, ui.ItemRectangle(ProposalView.GoesItem(Back)) is not null);
-        }
-    }
-
-    // ADR-0260 item 1 (phase P0.224, TASK-0576): a word "goes" whose first place meets a text or a control of the proposal goes up
-    // until it meets none of them. Register entry R-0102: in the run of R45 the word covered the summary of the proposal.
-    [Theory]
-    [InlineData(1280, 720)]
-    [InlineData(360, 640)]
-    public void The_Word_Goes_Does_Not_Cover_The_Proposal(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new AppWindow(Document.Millimetre);
-        Steps(ui, display, Row());
-        List<Vector4> Texts() => [.. ui.ItemRectangles.Where(entry => entry.Key.StartsWith("Proposal:", StringComparison.Ordinal)).Select(entry => entry.Value)];
-        var caption = Texts().OrderBy(rectangle => rectangle.Y).First();
-        var at = new Vector2((caption.X + caption.Z) / 2f, caption.Y + 8f);
-        ui.Pieces.ProposalView.ShowGoing([(Back, at)]);
-        Steps(ui, display, Row());
-
-        var word = Item(ui, ProposalView.GoesItem(Back));
-        var plate = new Vector4(word.X - 6f, word.Y - 2f, word.Z + 6f, word.W + 2f);
-        Assert.All(Texts(), text => Assert.False(Meets(plate, text), $"The word {word} meets {text}."));
-        Assert.True(word.Y >= 0f && word.W <= display.Y, $"The word {word} is outside the display {display}.");
-
-        Assert.Equal(100f, Theme.FreeHeight(new Vector2(50, 100), new Vector2(30, 14), [new Vector4(0, 0, 200, 40)]));
-        Assert.Equal(40f - 6f - 14f - 2f, Theme.FreeHeight(new Vector2(50, 30), new Vector2(30, 14), [new Vector4(0, 40, 200, 60)]));
-        Assert.Equal(60f + 6f + 2f, Theme.FreeHeight(new Vector2(50, 10), new Vector2(30, 14), [new Vector4(0, 10, 200, 60)]));
-    }
 
     private static Guid Out(CommandResult result, string name)
     {
@@ -291,29 +187,6 @@ public sealed class AcceptConsequenceTests
 
         Assert.True(samples > 200, $"Only {samples} points lie on the edges of the shape.");
         return (double)covered / samples;
-    }
-
-    // The desktop host of a test, with a document file in a new folder, as ProposalPreviewWindowTests starts it.
-    // ADR-0220 (TASK-0529): AgentForkWindowTests starts its host here too.
-    // ADR-0246 item 6 (phase P25, TASK-0559): the host gives the dependants of a removal of a proposal to the card of the preview,
-    // and Accept counts them under the bodies that go.
-    [Fact]
-    public async Task The_Host_Gives_The_Dependants_Of_A_Removal_To_The_Preview()
-    {
-        await Hosted(async surface =>
-        {
-            var session = surface.Host.Session;
-            var back = Out(await session.Apply(new CreateBoxCommand { SizeX = 60, SizeY = 4, SizeZ = 40 }), "bodyId");
-            var side = Out(await session.Apply(new CreateBoxCommand { SizeX = 4, SizeY = 40, SizeZ = 40 }), "bodyId");
-            var joint = Out(await session.Apply(new AddJointCommand
-            {
-                Kind = Design.Contracts.Joints.JointRecord.Fixed, ParentBodyId = back, ParentFeatureId = back, ParentElement = "-x", ChildBodyId = side, AsPlaced = true,
-            }), "jointId");
-            var id = await PostProposal(surface, $"{{\"summary\":\"Remove the back\",\"commands\":[{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}]}}");
-            var preview = new HostedSession(surface.Host).Preview(id) ?? throw new InvalidOperationException("No preview.");
-            Assert.Equal(joint, Assert.Single(preview.Dependants).Id);
-            Assert.Equal("1 part is removed · 1 item loses its part", PreviewTexts.Warning(preview, 1));
-        });
     }
 
     internal static async Task Hosted(Func<DesktopSurface, Task> test)

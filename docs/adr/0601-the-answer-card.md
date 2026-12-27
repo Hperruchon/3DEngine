@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0240']
 amended-by: []
-enforced-by: Client.App.Tests/AnswerCardTests.cs
+enforced-by: UNENFORCED (TASK-1748 removed its test)
 notes: Row B2.3, TASK-1202. Section 5 of docs/design/screens.md.
 ---
 

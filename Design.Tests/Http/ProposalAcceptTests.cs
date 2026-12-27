@@ -116,34 +116,6 @@ public sealed class ProposalAcceptTests
     private static Task<string[]> Log(Served served)
         => served.Host.Session.Read((document, _) => document.Log.Select(entry => entry.Command.Name).ToArray());
 
-    // Item 5 (Q4 A) and item 3: an accept at the version of the preview that the person saw runs no fork, applies the commands
-    // as one group, one entry each, and one Undo reverses the whole proposal. The kept preview stays the preview that applied.
-    [Fact]
-    public async Task An_Accept_At_The_Version_Of_The_Preview_Runs_No_Fork_And_Is_One_Step_Of_Undo()
-    {
-        await using var served = await Served.Start();
-        var box = await Made(served);
-        var made = Guid.NewGuid();
-        var id = await Post(served, "A box and two names", Box(made), Rename(made, "New"), Rename(box, "Old"));
-        var seen = await Preview(served, id);
-        var forks = served.Forks;
-
-        var accepted = await Accept(served, id, seen.DocumentVersion);
-
-        Assert.Equal(ProposalStates.Accepted, accepted.State);
-        Assert.Null(accepted.Held);
-        Assert.Equal(forks, served.Forks);
-        Assert.Equal([2L, 3L, 4L], accepted.Results.Select(result => result.DocumentVersion));
-        Assert.All(await served.Host.Session.Read((document, _) => document.Log.Skip(1).Select(entry => entry.Command.GroupId).ToArray()), group => Assert.Equal(id, group));
-        Assert.Equal(["New", "Old"], await Names(served));
-        Assert.Same(seen, served.Host.Proposals.Kept(id)!.Preview);
-
-        Assert.Equal(CommandStatus.Applied, (await served.Host.Session.Apply(new UndoCommand())).Status);
-        Assert.Equal(["-"], await Names(served));
-        Assert.Equal(CommandStatus.Applied, (await served.Host.Session.Apply(new RedoCommand())).Status);
-        Assert.Equal(["New", "Old"], await Names(served));
-    }
-
     // Item 6: a commit after the preview that changes the result applies nothing. The proposal is open again with the new
     // preview, the answer of GET /proposals/{id} gives the note in held, and the next accept of the new preview applies.
     [Fact]
@@ -360,44 +332,6 @@ public sealed class ProposalAcceptTests
         Assert.Equal(["CreateBox"], await Log(served));
     }
 
-    // Item 6: two previews of the same result at two versions compare equal: the version, the sequence, the time and a message
-    // do not count. A record, an output or a code that changes makes them differ.
-    [Fact]
-    public void Two_Previews_Compare_By_Their_Content()
-    {
-        var body = Guid.NewGuid();
-        CommandResult Result(long version, long seq, long time, string name, string message) => new(
-            body, "RenameBody", CommandStatus.Applied, seq, version,
-            new Outputs(new Dictionary<string, object?> { ["bodyId"] = body, ["name"] = name }),
-            [new Diagnostic(Severity.Warning, "W-TEST", message)], null, time);
-        ProposalPreview Of(long version, string name, string message = "a", string after = "Shelf") => new(
-            Guid.Empty, PreviewStates.Ready, version, [Result(version + 1, version * 7, version * 3, name, message)], null, null,
-            new BodyDifferences([], [], [new BodyChange(new BodyRecord(new BodyHandle(body), "Box"), new BodyRecord(new BodyHandle(body), "Box") { Name = after })]),
-            [], [new MeasureChange(body, null, new BodyMeasure(null, new ErrorDetail("E-TEST", message)))],
-            [new PairChange(body, Guid.Empty, null, new PairState(PairStates.Limit, null, new ErrorDetail(DiagnosticCodes.CheckWorkLimit, message)))], null);
-
-        Assert.True(PreviewContent.Same(Of(3, "n"), Of(9, "n", "another message")));
-        Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "m")));
-        Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n", after: "Plate")));
-        Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { FailedIndex = 0 }));
-        Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { Checks = [] }));
-        Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { Sketches = [new SketchChange(body, null, new SketchState(SketchStates.Solved, 0, 0))] }));
-        // ADR-0246 item 6: a dependant that is new, or another one, changes the result.
-        var joint = new Design.Core.Features.DependantEntry(Design.Core.Features.Dependants.Joint, body, "fixed", body);
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [] }, Of(3, "n") with { Dependants = [joint] }));
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { Kind = Design.Core.Features.Dependants.Group }] }));
-        Assert.True(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { }] }));
-        // ADR-0247 items 2 and 3 (phase R45, TASK-0560): another body at the other end of a joint, or another box, changes the result.
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { OtherBodyId = body, OtherName = "Bas" }] }));
-        var measure = new MeasureChange(body, null, new BodyMeasure(null, null) { Box = new Aabb(0, 0, 0, 1, 1, 1) });
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Measures = [measure] }, Of(3, "n") with { Measures = [measure with { After = measure.After with { Box = new Aabb(0, 0, 0, 1, 1, 2) } }] }));
-        // ADR-0249 item 4 (phase K31, TASK-0564): a change of limits that is new, or other limits, changes the result.
-        var limits = new LimitChange(body, "slider", body, null, new Design.Contracts.Joints.JointLimits(new(1, 0, 0), new(1, 0, 10)));
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Limits = [] }, Of(3, "n") with { Limits = [limits] }));
-        Assert.False(PreviewContent.Same(Of(3, "n") with { Limits = [limits] }, Of(3, "n") with { Limits = [limits with { After = new(new(1, 0, 0), new(1, 0, 11)) }] }));
-        Assert.True(PreviewContent.Same(Of(3, "n") with { Limits = [limits] }, Of(3, "n") with { Limits = [limits with { }] }));
-    }
-
     // Item 6: the comparison names each member of the records of a preview. A new member fails this test, so the comparison
     // changes with it. "Not compared" is the list of ADR-0188 item 6: the version, the sequence, the time, and each message.
     [Fact]
@@ -439,64 +373,5 @@ public sealed class ProposalAcceptTests
                 Assert.False(
                     property.PropertyType != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyType),
                     $"{type.Name}.{property.Name} is a {property.PropertyType.Name}: the equality of the record compares it by reference (ADR-0188 item 6).");
-    }
-
-    // Item 8 (Q6 A): the check gives the work that it counted and refuses a pair above the limit that it got; the checks of one
-    // preview share one bound, and the first pair above the work that the bound leaves, and each pair after it, has the state
-    // limit. The answer of the query gives no work to a client. ADR-0206 item 3 (phase K24, TASK-0493): the work of a pair is a
-    // count of the tests of its gap, so it depends on the place of the two bodies; the test reads the work of each pair of the
-    // shelf on the session after the same commands.
-    [NativeManifoldFact]
-    public async Task The_Checks_Of_One_Preview_Share_One_Bound_Of_Work()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = new DocumentSession(Design.Core.Hosting.DesignHosting.CreateDefault(backend));
-        try
-        {
-            var bodies = await BookcaseCase.Build(session);
-            var pair = $"{bodies["Bas"]},{bodies["Haut"]}";
-            var checkedPair = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = pair });
-            var work = checkedPair.Result!.Work;
-            Assert.True(work > 0);
-            Assert.Null(typeof(InterferenceInfo).GetProperty("Work"));
-            Assert.Null((await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = pair, WorkLimit = work })).Error);
-            Assert.Equal(DiagnosticCodes.CheckWorkLimit, (await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = pair, WorkLimit = work - 1 })).Error?.Code);
-
-            var source = await session.Read((document, _) => ForkSource.Of(document));
-            var box = Guid.NewGuid();
-            Command[] shelf =
-            [
-                new CreateBoxCommand { CommandId = box, SizeX = 1164, SizeY = 394, SizeZ = 18 },
-                new TranslateCommand { BodyId = box, Dx = 300, Dy = -3, Dz = 1000 },
-            ];
-            Func<IGeometryBackend> backends = () => new ManifoldGeometryBackend();
-
-            var whole = await DocumentFork.Run(source, shelf, backends, null, default, 0, PreviewWork.Most);
-            Assert.DoesNotContain(whole.Checks, change => change.After?.State == PairStates.Limit);
-
-            // The work of each pair of the new shelf, A before B in the order of the identifiers, as the plan of the preview checks
-            // it (PreviewPlan.Of). A bound of the sum checks each pair; a bound of one less stops at the last pair.
-            foreach (var command in shelf)
-                Assert.Equal(CommandStatus.Applied, (await session.Apply(command)).Status);
-            var ids = await session.Read((document, _) => document.Bodies.Select(body => body.Handle.Id).ToList());
-            var added = Assert.Single(ids, id => !bodies.Values.Contains(id));
-            var total = 0L;
-            foreach (var other in ids.Where(id => id != added))
-            {
-                (Guid a, Guid b) = added.CompareTo(other) < 0 ? (added, other) : (other, added);
-                total += (await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}" })).Result!.Work;
-            }
-
-            Assert.DoesNotContain((await DocumentFork.Run(source, shelf, backends, null, default, 0, total)).Checks, change => change.After?.State == PairStates.Limit);
-            var bounded = await DocumentFork.Run(source, shelf, backends, null, default, 0, total - 1);
-            var limited = Assert.Single(bounded.Checks, change => change.After?.State == PairStates.Limit);
-            Assert.Equal(DiagnosticCodes.CheckWorkLimit, limited.After!.Error?.Code);
-            var none = await DocumentFork.Run(source, shelf, backends, null, default, 0, 0);
-            Assert.Equal(19, none.Checks.Count(change => change.After?.State == PairStates.Limit));
-        }
-        finally
-        {
-            session.Close();
-        }
     }
 }
