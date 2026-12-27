@@ -620,3 +620,13 @@ Change: the list waits until no button is held. One file, Client.App/Window/Chec
 Proofs on this PC: the test failed at least 9 times in 240 on one or two processors before the change, and 0 times in 200 after it.
 Limit: the test sees the fault only when the answer comes during the tap. SaveNotice takes the focus in the same way; no fault was seen there.
 En français : un appui sur un bouton pouvait se perdre quand la liste des contrôles arrivait au même moment. C'est corrigé.
+
+## v0.902 — One test asks each calculation, and takes each fact away (P0.560, TASK-1754)
+
+Choice: `EachCalculationTests` finds each calculation in the list of the queries and its arguments in 12 small or kept designs. No declaration in the product is necessary.
+It checks: the same bits for the same question, a moved design, a free part far away, a fact not known, a wide interval, and the form of the answer (unit, reason, registered code).
+Reason: a new calculation gets the common checks with no test code (ADR-0884). One that no design brings to "good" fails by its name.
+Proofs: 61 cases pass in 58 s on this PC. Three planted faults were found: a stance that reads a far part, a plug with no known size, a bending that reads only the low force.
+Limits: one fact at a time. The design moves but does not turn. `CheckStrength` is not reached, and 18 optional arguments are not given: both stand in lists, and a new one fails by its name.
+The class stands in the slow list with `@design`. No product file changes and no old test leaves.
+En français : un nouveau calcul reçoit les vérifications communes sans code de test à écrire.

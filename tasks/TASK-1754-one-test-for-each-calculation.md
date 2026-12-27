@@ -1,7 +1,7 @@
 ---
 id: 1754
 title: One test asks each calculation, and takes each fact away
-status: Active
+status: Done
 phase: P0.560
 opened: 2026-12-27
 depends-on: []
@@ -50,7 +50,7 @@ A new calculation gets the common checks with no test code (ADR-0884).
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.902
 
 ## Method
 
