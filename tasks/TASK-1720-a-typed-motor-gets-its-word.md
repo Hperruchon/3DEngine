@@ -1,7 +1,7 @@
 ---
 id: 1720
 title: A motor that the person types gets a real answer
-status: Active
+status: Done
 phase: P0.543
 opened: 2026-12-27
 depends-on: []
@@ -10,6 +10,8 @@ writes:
   create:
     - tasks/TASK-1720-a-typed-motor-gets-its-word.md
   modify:
+    - Design.Tests/Governance/unused-known-cases.txt
+    - eng/test-floor.txt
     - Client.App.Tests/DriveToolTests.cs
     - Client.App/**
     - Design.Core/Mechanics/MotionCheck.cs
@@ -45,7 +47,7 @@ The card of a typed motor did not ask for each value that `CheckMotion` needs. A
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.861
 
 ## Method
 
