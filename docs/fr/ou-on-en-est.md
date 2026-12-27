@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.876.
+Mis à jour le 26 décembre 2026, à la version v0.877.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -78,6 +78,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
 | Des fiches de vis, d'écrous, de rondelles, d'inserts de deux marques et de clés six pans dans la bibliothèque. Un chiffre trouvé dans une seule table est marqué « non confirmé » | Agent |
 | Donner un nom à une mesure, comme « paroi », et une formule à une cote. L’app dit quelle pièce ne suit plus | Agent |
+| La page « Matières » | elle marche : la liste par famille avec une recherche, la fiche de chaque matière, deux ou trois matières côte à côte, donner une matière à la pièce choisie, et faire la sienne |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

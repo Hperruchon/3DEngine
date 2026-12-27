@@ -393,3 +393,13 @@ Proofs: `ManifoldProvenanceTests` and the governance tests pass on Windows. `Cro
 Limits: Linux, macOS and the emulator did not run. 182 corners on or near another surface were not judged. No command uses the capability yet.
 The source of Manifold sets contraction off. The log of its build was not read.
 Review: the coordinator read ADR-0880 and the new interface, and accepts them. A bad result of GitHub on another system opens the decision again.
+
+## v0.877 — A page « Matières » lists, compares and gives the materials (P0.548, TASK-1727)
+
+The window has a page of the materials. It opens from the tools and from the material of a part in « Fabriquer ». It has no price, no advice and no filter by properties.
+Each value shows its unit, and its low and high side when the sheet gives them. A missing value shows « inconnu ». One press shows the source.
+The comparison has one bar for each value, with no colour that judges. A long name is cut there.
+A person makes his own material from a copy or from an empty sheet. A value that he does not type stays unknown. A typed number of a plastic is for the full plastic.
+A held Enter key no longer loses a typed name (`AppWindow.cs`).
+Limits: an own sheet has no edit after it is made, its friction is unknown, and a copy does not keep the list `sources`. The phone shows about two materials at a time.
+Proofs: the window tests of the page at 1440x900 and 360x640, the whole window test project, the governance tests, and the write-set check.

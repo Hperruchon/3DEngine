@@ -1,7 +1,7 @@
 ---
 id: 1727
 title: A page of materials that a person can read, compare and complete
-status: Active
+status: Done
 phase: P0.548
 opened: 2026-12-27
 depends-on: []
@@ -52,7 +52,7 @@ The window showed only the names of the materials. A person must find a material
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.878
 
 ## Method
 
