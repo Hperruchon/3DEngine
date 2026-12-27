@@ -433,3 +433,14 @@ Review by a fresh agent: no wrong answer for the four kinds. One medium finding 
 Limits: `Design.Mechanics` itself is not changed, so S11.6 and S11.7 must decide there on each new kind. S11.2 adds the two kinds, so it must also change the places of `Client.App`, and its row does not name them. `CatchReading.cs` keeps its comparison, because the open branch of B8.1 changes this file. It looks for sliders only, and another kind gives a doubt.
 The places that read a motor, a spring or a transmission with its data sheet have no test of their own with an unknown kind: the search and the compiler hold them.
 Proofs: case JNT-09 on 25 places of the calculation and 10 places of the window, and two planted errors that four tests found (local).
+
+## v0.881 — A person gives a colour to a part, and the view « Couleurs » shows each part in its own colour (B18.3, TASK-1742)
+
+A selected part has the card « Couleur »: seven colours, another colour, the same parts in one undo, and the colour of the material again.
+The view « Couleurs » gives each part a different colour on the screen and writes nothing in the project.
+A refused or unchecked part keeps its outline, its mark and its sentence above the colour. `GetLooks` gives also the body that an instance repeats.
+Frame time in the window of a release build, seven coloured parts, medians: without looks 4.9, 4.3 and 2.0 ms; with looks 2.3, 1.8 and 4.9 ms.
+The second measure of a run is always the faster one and the PC was busy: this proves the limit of 16.7 ms, and not the cost of a look.
+Proofs: the governance tests and all the window tests, local. Pictures looked at in 1440 x 900 and 360 x 640. No reviewer.
+Limits: one part at a time. Part 8 of the view has the colour of part 1 until B18.4. On a phone on its side, « Couleurs » needs a scroll of the list.
+Not tried on a real phone. Nobody looked at a picture of the proposal of `SetBodyLook` by the assistant.

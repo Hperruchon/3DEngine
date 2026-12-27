@@ -1,7 +1,7 @@
 ---
 id: 1742
 title: The card Couleur and the view Couleurs
-status: Active
+status: Done
 phase: B18.3
 opened: 2026-12-27
 depends-on: [1735]
@@ -14,6 +14,9 @@ writes:
     - Client.App/WindowDispatch.Colour.cs
     - tasks/TASK-1742-the-colour-card-and-the-colours-view.md
   modify:
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
     - Client.App.Tests/BarHand.cs
     - Client.App.Tests/LookImageTests.cs
     - Client.App.Tests/SpaceToolsTests.cs
@@ -72,4 +75,4 @@ Nobody looked at a picture of the proposal of `SetBodyLook` by the assistant.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.882
