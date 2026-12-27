@@ -19,7 +19,7 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
     private const double Degree = Math.PI / 180;
 
     // A floor of steel, and the sheet of its friction with PLA. Each box is of PLA for the floor.
-    private static async Task<MachineReaderTests.Project> Floor(double slope = 0, bool isKnown = true, double height = 0)
+    internal static async Task<MachineReaderTests.Project> Floor(double slope = 0, bool isKnown = true, double height = 0)
     {
         var project = new MachineReaderTests.Project();
         await project.Do(new SetFloorCommand { Height = height, NormalX = Math.Sin(slope * Degree), NormalY = 0, NormalZ = Math.Cos(slope * Degree), Surface = "steel" });
@@ -34,7 +34,7 @@ public sealed class CheckStanceTests(ITestOutputHelper output)
         return body;
     }
 
-    private static async Task<Guid> Box(MachineReaderTests.Project project, (double X, double Y, double Z) low, (int X, int Y, int Z) size, string mass = "100", string? least = null, string? most = null)
+    internal static async Task<Guid> Box(MachineReaderTests.Project project, (double X, double Y, double Z) low, (int X, int Y, int Z) size, string mass = "100", string? least = null, string? most = null)
     {
         var body = await project.Box(low, size, mass);
         if (least is not null && (least != mass || most is not null && most != mass))

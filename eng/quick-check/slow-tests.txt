@@ -90,3 +90,6 @@ Design.Tests.Hosting.AllCommandsTests.Undo_Of_Each_Step_Then_Redo_Gives_The_Same
 
 # Each screen of the window, opened and closed on a phone and on a desktop: 42 seconds together (TASK-1752).
 Client.App.Tests.EachScreenTests | Client.App Client.Core
+
+# Each calculation on small designs and on kept projects: the common behaviour (TASK-1754).
+Design.Tests.Analysis.EachCalculationTests | @design

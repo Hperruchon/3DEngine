@@ -15,7 +15,7 @@ public sealed class WireMotionTests
 {
     private const string Known = "outerDiameter 1.7 mm, bendRadius 5 mm";
 
-    private sealed record Arm(WiringProject Project, Guid Path, Guid Joint, Guid Turning, SetWirePathCommand Drawn)
+    internal sealed record Arm(WiringProject Project, Guid Path, Guid Joint, Guid Turning, SetWirePathCommand Drawn)
     {
         // The points are around the axis: the ones of the fixed body, a bar, and the ones of the body that turns. The angles are in degrees.
         public static async Task<Arm> Of(double[][] points, int fixedCount, double lower = 0, double upper = 60, string values = Known, string? radius = null, string kind = JointRecord.Pivot, bool isTurningFirst = false)
@@ -46,7 +46,7 @@ public sealed class WireMotionTests
             => (await Project.Session.Query<WireMotionInfo>(new CheckWireMotionQuery { WirePathId = Path, FreeLength = length, FirstPoint = first })).Result!;
     }
 
-    private static readonly double[][] Line = [[-110, 0, 0], [-100, 0, 0], [100, 0, 0], [110, 0, 0]];
+    internal static readonly double[][] Line = [[-110, 0, 0], [-100, 0, 0], [100, 0, 0], [110, 0, 0]];
 
     private static string Words(WireMotionInfo info) => string.Join(" | ", info.Sections.Select(one => string.Join(' ', one.Findings.Select(finding => $"{finding.Verdict} {finding.Reason}").Prepend(one.Verdict))));
 

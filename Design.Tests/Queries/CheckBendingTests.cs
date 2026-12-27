@@ -47,13 +47,13 @@ public sealed class CheckBendingTests
     }
 
     // A clip of 3 thick and 10 wide that stands on a body, with round corners of 2: 30 from the force to the first corner.
-    private static Task<Guid> Clip(PlantedObjects objects, double depth = 12, double thick = 3, double radius = 2, double width = 10, double top = 46)
+    internal static Task<Guid> Clip(PlantedObjects objects, double depth = 12, double thick = 3, double radius = 2, double width = 10, double top = 46)
         => Outline(objects, width, (0, 12 - depth), (40, 12 - depth), (40, 12), new Corner(18 + thick + radius, 12, (18 + thick + radius, 12 + radius)), (18 + thick, 12 + radius),
             (18 + thick, top), (18, top), new Corner(18, 12 + radius, (18 - radius, 12 + radius)), (18 - radius, 12), (0, 12));
 
     private static readonly Force Push = new(18, 44, 5, 1, 0, 0);
 
-    private static async Task Printed(PlantedObjects objects, Guid body, string? filling = "full", string? text = null)
+    internal static async Task Printed(PlantedObjects objects, Guid body, string? filling = "full", string? text = null)
     {
         var sheets = (await objects.Asked<DataSheetsInfo>(new GetDataSheetsQuery())).Sheets;
         var sheet = sheets.Count > 0 ? sheets[0].Sheet.Id : await objects.Made(new AddDataSheetCommand { Sheet = text ?? Pla }, "sheetId");
