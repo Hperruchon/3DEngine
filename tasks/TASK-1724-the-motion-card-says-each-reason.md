@@ -1,7 +1,7 @@
 ---
 id: 1724
 title: The motion card says each reason of the calculation
-status: Active
+status: Done
 phase: P0.545
 opened: 2026-12-27
 depends-on: []
@@ -48,7 +48,7 @@ The reason was « it depends on the stall torque ». Other reasons of the calcul
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.864
 
 ## Method
 

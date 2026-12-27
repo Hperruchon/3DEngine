@@ -255,3 +255,11 @@ A test takes a point on each flat face of a hollow box, then after a lid cut, a 
 The repeat tool makes ribs by hand on that wall, at the size of the PC and of the phone (`MockUpTasksTests`). No run on the phone.
 The saved form does not change, and the tests of the old projects pass.
 Limits: a sketch on such a wall stays refused, and a joint on such a wall has no test.
+
+## v0.864 — The motion card says each reason of the calculation (P0.545, TASK-1724)
+
+The motion card said that it did not know a reason. An example is « it depends on the stall torque » of a typed motor.
+Each such reason of `CheckMotion` now has a text in French and in English. Four kinds of line of `CheckElectric` also have a title.
+No calculation and no word changes.
+Limits: the new test reads `MachineWords` only; a new reason written elsewhere can still have no text. The folded card cuts long sentences on a phone, as before.
+Proofs: window test of the typed motor with 0.00005 N·m, test of the words of the machine, governance tests, window tests (local).
