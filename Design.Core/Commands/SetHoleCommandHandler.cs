@@ -15,8 +15,8 @@ public sealed class SetHoleCommandHandler : ICommandHandler, ICommandEncoder
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } = new Dictionary<string, FieldSchema>
     {
         ["holeId"] = new("guid", Required: true),
-        ["diameter"] = new("number", Required: true, Unit: UnitKinds.Length),
-        ["depth"] = new("number", Required: false, Unit: UnitKinds.Length),
+        ["diameter"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+        ["depth"] = new("number", Required: false, Unit: UnitKinds.Length, Above: 0),
     };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = new Dictionary<string, FieldSchema> { ["holeId"] = new("guid") };
@@ -44,9 +44,6 @@ public sealed class SetHoleCommandHandler : ICommandHandler, ICommandEncoder
 
     private static CommandHandlerResult Result(SetHoleCommand set, Document document, IGeometryBackend backend)
     {
-        if (!PrimitiveSize.Valid(set.Diameter) || set.Depth is { } depth && !PrimitiveSize.Valid(depth))
-            return MechanicsResults.Failure(DiagnosticCodes.GeomInvalidParam, "The diameter and the depth of a hole must be finite and above zero.");
-
         // A hole that starts to go through loses its bottom, and a seat of a head can be on it.
         if (set.Depth is null && ShapeSteps.ShapeStepList.Of(Features.FeatureList.Of(document).Creator(set.HoleId))?.Hole is { Depth: not null }
             && FaceReaders.Record(document, face => face.FeatureId == set.HoleId && face.Element == HoleTool.Bottom) is { } reader)

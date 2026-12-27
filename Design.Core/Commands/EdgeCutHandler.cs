@@ -10,12 +10,10 @@ namespace Design.Core.Commands;
 // cuts one prism for each edge from the body, in the backend and in the kernel (EdgeStep). The two commands differ in the section of the cut only.
 internal static class EdgeCutHandler
 {
-    // Size is the length of the command, and the two words are its name and the name of the cut in the messages.
+    // Size is the length of the command, and the noun is the name of the cut in the messages.
     public static Task<CommandHandlerResult> Handle(
-        Command command, Guid bodyId, string text, (double Value, string Name) size, Func<double, CutSection> sectionOf, string noun, Document document, IGeometryBackend backend)
+        Command command, Guid bodyId, string text, double size, Func<double, CutSection> sectionOf, string noun, Document document, IGeometryBackend backend)
     {
-        if (!(double.IsFinite(size.Value) && size.Value >= CutSection.LeastSize))
-            return Failure(DiagnosticCodes.GeomInvalidParam, $"{command.Name} requires a {size.Name} that is finite and at least 0.001 mm.");
         if (EdgeName.Read(text).Fault is { } fault)
             return Failure(DiagnosticCodes.GeomInvalidParam, fault);
 
@@ -30,7 +28,7 @@ internal static class EdgeCutHandler
         if (local is null)
             return Failure(DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body '{operand.Handle.Id}': {reason}");
 
-        var section = sectionOf(size.Value);
+        var section = sectionOf(size);
         var (edges, code, message) = EdgeCut.Edges(text, section, local, EdgeCut.Curved(KernelWalk.Of(document), bodyId));
         if (edges is null)
             return Failure(code!, message!);

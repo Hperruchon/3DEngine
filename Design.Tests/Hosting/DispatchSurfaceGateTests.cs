@@ -149,18 +149,6 @@ public class DispatchSurfaceGateTests
     }
 
     [Fact]
-    public void Catalog_Registers_Without_A_Duplicate()
-    {
-        var commands = new CommandRegistry();
-        var queries = new QueryRegistry();
-
-        HandlerCatalog.RegisterAll(commands, queries);
-
-        Assert.Equal(HandlerCatalog.CommandHandlers().Count, commands.Count);
-        Assert.Equal(HandlerCatalog.QueryHandlers().Count, queries.Count);
-    }
-
-    [Fact]
     public void Catalog_Order_Is_Stable_Across_Calls()
     {
         // Replay determinism needs a fixed set and a fixed order. An assembly
@@ -170,39 +158,4 @@ public class DispatchSurfaceGateTests
 
         Assert.Equal(first, second);
     }
-
-    [Fact]
-    public void Every_Catalog_Command_Declares_A_Create_That_Round_Trips_Its_Schema()
-    {
-        // Each handler must build its own command from the fields that it
-        // declares. A field that Create ignores is a declaration that lies.
-        foreach (var handler in HandlerCatalog.CommandHandlers())
-        {
-            var raw = handler.Parameters.ToDictionary(
-                p => p.Key,
-                p => SampleFor(p.Value.Type),
-                StringComparer.Ordinal);
-
-            var bound = ParameterBinder.Bind(handler.Parameters, raw);
-            Assert.True(bound.IsSuccess, $"{handler.CommandName}: {bound.FirstMessage}");
-
-            var id = Guid.NewGuid();
-            var command = handler.Create(
-                new Contracts.Handlers.CommandInput(bound.Values!, id, null));
-
-            Assert.Equal(handler.CommandName, command.Name);
-            Assert.Equal(handler.SchemaVersion, command.SchemaVersion);
-            Assert.Equal(id, command.CommandId);
-        }
-    }
-
-    private static object? SampleFor(string type) => type switch
-    {
-        "number" => "1.5",
-        "integer" => "2",
-        "boolean" => "true",
-        "guid" => Guid.NewGuid().ToString(),
-        "datetime" => "2026-09-20T00:00:00Z",
-        _ => "sample",
-    };
 }

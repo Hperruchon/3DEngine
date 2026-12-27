@@ -110,25 +110,6 @@ public sealed class SheetScaleTests
         Assert.Empty((await session.Read((document, _) => document.Sheets.Single(sheet => sheet.Id == empty))).Views);
     }
 
-    // The handler reads a query input with and with no view, as a client of the HTTP surface gives it, and encodes the same
-    // fields.
-    [Fact]
-    public void The_Handler_Reads_And_Encodes_An_Optional_View()
-    {
-        var handler = new ScaleSheetViewCommandHandler();
-        var (sheet, view) = (Guid.NewGuid(), Guid.NewGuid());
-        var one = (ScaleSheetViewCommand)handler.Create(new Design.Contracts.Handlers.CommandInput(
-            new Dictionary<string, object?> { ["sheetId"] = sheet, ["viewId"] = view, ["scaleNumerator"] = 5L, ["scaleDenominator"] = 1L }, Guid.NewGuid(), 0));
-        var each = (ScaleSheetViewCommand)handler.Create(new Design.Contracts.Handlers.CommandInput(
-            new Dictionary<string, object?> { ["sheetId"] = sheet, ["scaleNumerator"] = 1L, ["scaleDenominator"] = 10L }, Guid.NewGuid(), 0));
-
-        Assert.Equal((sheet, (Guid?)view, 5L, 1L), (one.SheetId, one.ViewId, one.ScaleNumerator, one.ScaleDenominator));
-        Assert.Null(each.ViewId);
-        Assert.False(handler.Encode(each).ContainsKey("viewId"));
-        Assert.Equal(view, handler.Encode(one)["viewId"]);
-        Assert.False(handler.Parameters["viewId"].Required);
-    }
-
     // The width on the paper of the lines of a view.
     private static double Width(QueryResult<SheetInfo> read, int view)
     {

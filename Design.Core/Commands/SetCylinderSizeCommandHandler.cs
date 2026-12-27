@@ -17,8 +17,8 @@ public sealed class SetCylinderSizeCommandHandler : ICommandHandler, ICommandEnc
         new Dictionary<string, FieldSchema>
         {
             ["cylinderId"] = new("guid", Required: true),
-            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["height"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["radius"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["height"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -56,10 +56,6 @@ public sealed class SetCylinderSizeCommandHandler : ICommandHandler, ICommandEnc
         CancellationToken ct)
     {
         var set = (SetCylinderSizeCommand)command;
-        if (!(PrimitiveSize.Valid(set.Radius) && PrimitiveSize.Valid(set.Height)))
-            return Task.FromResult(PrimitiveSize.Failure(
-                DiagnosticCodes.GeomInvalidParam, "SetCylinderSize requires a radius and a height that are finite and greater than zero."));
-
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.CylinderId, "CreateCylinder", "cylinderId"));
     }
 }

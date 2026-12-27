@@ -14,9 +14,9 @@ public sealed class CreateBoxCommandHandler : ICommandHandler, ICommandEncoder
     public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["sizeX"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["sizeY"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["sizeZ"] = new("number", Required: true, Unit: UnitKinds.Length),
+            ["sizeX"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["sizeY"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["sizeZ"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -54,14 +54,6 @@ public sealed class CreateBoxCommandHandler : ICommandHandler, ICommandEncoder
         CancellationToken ct)
     {
         var create = (CreateBoxCommand)command;
-
-        if (!(create.SizeX > 0 && create.SizeY > 0 && create.SizeZ > 0))
-        {
-            return Task.FromResult(CommandHandlerResult.Failure(
-                new ErrorDetail(
-                    DiagnosticCodes.GeomInvalidParam,
-                    "CreateBox requires sizeX, sizeY, sizeZ all strictly greater than zero.")));
-        }
 
         var mesh = backend.TryGet<IMeshOps>();
         if (mesh is null)

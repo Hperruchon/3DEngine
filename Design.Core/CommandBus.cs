@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Schema;
 using Design.Core.Geometry;
 using Design.Core.HistoryKinds;
 
@@ -203,6 +204,21 @@ public sealed class CommandBus
         }
     }
 
+    private static ErrorDetail? OutOfBound(Command command, IReadOnlyDictionary<string, FieldSchema> fields, IReadOnlyDictionary<string, object?> values)
+    {
+        foreach (var (name, field) in fields)
+        {
+            if (field is { Above: null, AtLeast: null } || values.GetValueOrDefault(name) is not double value)
+                continue;
+            if (double.IsFinite(value) && !(value <= field.Above) && !(value < field.AtLeast))
+                continue;
+            var bound = field.Above is { } above ? FormattableString.Invariant($"above {above}") : FormattableString.Invariant($"at least {field.AtLeast}");
+            return new ErrorDetail(DiagnosticCodes.GeomInvalidParam, FormattableString.Invariant($"{command.Name} requires a finite number {bound} for '{name}', and it has {value}."));
+        }
+
+        return null;
+    }
+
     private async Task<(CommandResult Result, IReadOnlyList<EventRecord> Events)> Decide(
         Command command,
         bool entry,
@@ -251,6 +267,10 @@ public sealed class CommandBus
                 $"Expected document version {expected} but document is at {_document.Version}.");
             return Reject(command, error, stopwatch);
         }
+
+        // ADR-0885: the bounds that the parameters declare, at the place where each handler had its own check.
+        if (handler is Persistence.ICommandEncoder bounded && OutOfBound(command, handler.Parameters, bounded.Encode(command)) is { } outside)
+            return Reject(command, outside, stopwatch);
 
         // ADR-0277 item 3 (P0.249, TASK-0617; finding E21 of the codebase review of 2026-10-04, answer Q3 A of the owner of
         // 2026-12-20): the handler gets a view of the backend that records each solid that it makes. When the command does not

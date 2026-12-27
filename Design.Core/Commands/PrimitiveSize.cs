@@ -70,9 +70,6 @@ internal static class PrimitiveSize
             changedDatums: outcome.Datums);
     }
 
-    // Item 2: a size is a finite number greater than zero, as CreateBox and CreateCylinder require.
-    public static bool Valid(double size) => double.IsFinite(size) && size > 0;
-
     public static CommandHandlerResult Failure(string code, string message)
         => CommandHandlerResult.Failure(new ErrorDetail(code, message));
 }

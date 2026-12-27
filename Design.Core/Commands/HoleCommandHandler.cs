@@ -26,8 +26,8 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
             ["x"] = new("number", Required: true, Unit: UnitKinds.Length),
             ["y"] = new("number", Required: true, Unit: UnitKinds.Length),
             ["z"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["diameter"] = new("number", Required: true, Unit: UnitKinds.Length),
-            ["depth"] = new("number", Required: false, Unit: UnitKinds.Length),
+            ["diameter"] = new("number", Required: true, Unit: UnitKinds.Length, Above: 0),
+            ["depth"] = new("number", Required: false, Unit: UnitKinds.Length, Above: 0),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -78,11 +78,8 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
     {
         var hole = (HoleCommand)command;
 
-        // Item 2: the sizes and the point. A depth is optional; a depth that the command gives is a length above zero.
-        if (!(double.IsFinite(hole.Diameter) && hole.Diameter > 0)
-            || hole.Depth is { } depth && !(double.IsFinite(depth) && depth > 0)
-            || !(double.IsFinite(hole.X) && double.IsFinite(hole.Y) && double.IsFinite(hole.Z)))
-            return Failure(DiagnosticCodes.GeomInvalidParam, "Hole requires a diameter that is finite and greater than zero, a depth that is absent or finite and greater than zero, and a finite point.");
+        if (!(double.IsFinite(hole.X) && double.IsFinite(hole.Y) && double.IsFinite(hole.Z)))
+            return Failure(DiagnosticCodes.GeomInvalidParam, "Hole requires a finite point.");
 
         // Item 2: the body must be live, a solid of the kernel, and with no fault. These checks come before the capability
         // check, so a bad reference has the same code on each backend.

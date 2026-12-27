@@ -97,11 +97,10 @@ public sealed class ChamferTests
         }
     }
 
-    // The refusals of a chamfer on the box: too large, exactly the face, and a size that is no length.
+    // The refusals of a chamfer on the box: too large and exactly the face. AllCommandsTests has the size that is no length (RND-56).
     [NativeManifoldTheory]
     [InlineData("RND-49")]
     [InlineData("RND-61")]
-    [InlineData("RND-56")]
     public async Task The_Box_Refuses_A_Size_Out_Of_The_Law(string id)
     {
         using var objects = new PlantedObjects();
@@ -110,8 +109,6 @@ public sealed class ChamferTests
         Assert.NotEmpty(sizes);
         foreach (var size in sizes)
             await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}", size, (string)Case(id)["expected"]!["code"]!);
-
-        await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}", 0.0009, DiagnosticCodes.GeomInvalidParam);
 
         // The larger cut has room when the face stays wider than it by a little. Two cuts share the face between them.
         await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}|{Face(box, "+y")},{Face(box, "-z")}", 15, DiagnosticCodes.EdgeNoRoom);
