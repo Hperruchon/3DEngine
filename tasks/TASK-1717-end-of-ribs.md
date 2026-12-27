@@ -1,7 +1,7 @@
 ---
 id: 1717
 title: The end of the ribs, the repeats and the mirrors
-status: Active
+status: Done
 phase: B6.8
 opened: 2026-12-27
 depends-on: []
@@ -48,4 +48,4 @@ Out of scope: a correction of the product code, and the skipped row B6.7.
   The seven window classes pass together, 86 tests in 34 s. `DeviceCollectionTests` holds this rule.
 Self-review: the diff holds tests and documents only. The product code of the fault is in TASK-1725.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.862

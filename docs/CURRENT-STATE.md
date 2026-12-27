@@ -237,3 +237,12 @@ Also corrected: « Jouer » gave no card when a part with a joint stayed selecte
 Limits: typed springs and transmissions still have no two sides. Their best answer is « Ça dépend ».
 Open fault: near the limit (stall torque 0.00005 N·m), the card says that the app has no sentence for the reason. Its cause is not known.
 Proofs, local: build with no warning; governance and motion tests, 1196 passed; all window tests, 1746 passed and 1 failed. The failed case was an error of the new test. After its correction, the 36 tests of the drive card, the motion card and the texts passed. The pictures were read at 1440 x 900 and 360 x 640.
+
+## v0.862 — The ribs, the repeats and the mirrors are judged with ten faulty parts and five good parts (B6.8, TASK-1717)
+
+A fresh agent froze its answers before the first run (1528f5c09). No faulty part got "good" (0 of 10). The right word came 10 times of 10 and the right place 9 times of 10.
+Two expected answers changed after the run: the place of the ribs into a shelf, and the measure of a plate that becomes too short. The five good parts are accepted, also after undo, redo, save and open.
+One step with 72 ribs took 230 to 298 ms in a local Debug run on the PC. The time on the phone is not measured.
+Task 3 of the mock-up has a new window test, on the PC and on the phone layout. It makes the ribs by hand. Task 4 waits for C9, the making list waits for milestone 7, and no window test corrects a gap.
+The set found one fault: a person could not tap an outside wall of a hollow box to repeat ribs. TASK-1725 (P0.546) corrects it.
+The row changes no product code.
