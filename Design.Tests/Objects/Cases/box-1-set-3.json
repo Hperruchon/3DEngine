@@ -32,7 +32,7 @@
   "answers": [
     {"name":"box: volume","unit":"mm3","value":62155.5914,"tolerance":0.001,"how":"116 x 76 x 42.72 - 110 x 70 x 35 - 114.5 x 73 x 2.92 - 113 x 70 x 2.6 + 2 x 1.05 x 1.45 x 2.92"},
     {"name":"lid: volume","unit":"mm3","value":22388.237882,"tolerance":0.2,"how":"2.8 x (114.5 x 72.67 - 2 x (121.813593 + 3.4 x 1.45)) - 10 x 20 x 1. The facets of a round change it by at most the tolerance"},
-    {"name":"lid: weight","unit":"N","value":0.272339,"tolerance":0.0000024,"how":"volume x 1.24 g/cm3 x 9.81"},
+    {"name":"lid: weight","unit":"N","value":0.2723395,"tolerance":0.0000024,"how":"volume x 1.24 g/cm3 x 9.81. Corrected after the run: 0.272339 was rounded down too early"},
     {"name":"box: thinnest wall","unit":"mm","value":1.5,"tolerance":0.000001,"how":"behind the groove"},
     {"name":"lid: thinnest wall","unit":"mm","value":1.8,"tolerance":0.000001,"how":"under the finger notch"},
     {"name":"sides: total gap","unit":"mm","value":0.33,"tolerance":1e-9,"range":[0.14,0.52],"verdict":"good","how":"73 - 72.67"},

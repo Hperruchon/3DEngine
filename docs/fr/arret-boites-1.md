@@ -1,11 +1,11 @@
 # Arrêt « boîtes 1 »
 
-26 décembre 2026. Cette page montre ce que l'app sait dire de deux boîtes : une boîte avec un couvercle qui glisse, et une boîte
+27 décembre 2026. Cette page montre ce que l'app sait dire de deux boîtes : une boîte avec un couvercle qui glisse, et une boîte
 à charnière pour dix embouts de visseuse.
 
-**Le résultat : l'arrêt n'est pas encore réussi.** L'app trouve les douze fautes et n'a jamais dit « bon » sur une faute. Au premier
-passage, elle refusait une bonne boîte et avait un doute de trop sur l'autre. Ces deux points sont corrigés. Il reste à refaire un essai
-avec de nouveaux nombres, car on ne juge pas une correction avec les nombres qui ont montré l'erreur.
+**Le résultat : l'essai par le calcul est réussi sur le PC.** Avec de nouveaux nombres, l'app refuse les douze fautes, ne dit jamais
+« bon » sur une faute et ne refuse aucune des deux bonnes boîtes. L'arrêt n'est pas encore réussi en entier : il manque l'essai sur ton
+téléphone et tes réponses aux questions, en bas de la page.
 
 ## Ce que tu peux essayer
 
@@ -26,33 +26,39 @@ Il n'y a rien à imprimer.
 
 ## Le score
 
-Pour chaque boîte, j'ai écrit les réponses justes avant de lancer l'app : une bonne version et six fautes. Les nombres sont différents
-de ceux du premier essai. Les réponses doivent être justes à 0,01 mm près.
+C'est le troisième essai. Le deuxième avait montré deux erreurs de l'app, qui ont été corrigées. J'ai donc pris de nouveaux nombres,
+et j'ai écrit les réponses justes avant de lancer l'app : une bonne version et six fautes pour chaque boîte.
 
 | | Boîte qui glisse | Boîte à charnière |
 |---|---|---|
 | Fautes refusées, avec les bonnes pièces | 6 sur 6 | 6 sur 6 |
-| Fautes refusées avec le bon nombre | 6 sur 6 (5 au premier passage) | 6 sur 6 |
+| Fautes refusées avec le bon nombre | 6 sur 6 | 6 sur 6 |
 | « Bon » sur une faute | 0 | 0 |
-| La bonne boîte | **« pas vérifié »** pour son cran dessiné à la main (refusée au premier passage) | acceptée (un « pas vérifié » de trop au premier passage) |
+| La bonne boîte | pas refusée, mais **« pas vérifié »** pour son cran dessiné à la main, comme prévu | acceptée |
 
-Les 28 essais des anciens projets, et les 25 dans la fenêtre, passent : ils s'ouvrent avec le même dessin.
+**Deux de mes réponses étaient fausses.** Je les ai corrigées après l'essai. L'app avait raison les deux fois.
+- Le poids du couvercle qui glisse : j'avais arrondi trop tôt. C'est 0,2723395 N, et non 0,272339 N.
+- Le volume du couvercle à charnière : l'app dessine un rond avec 64 petits côtés, ce qui enlève 0,52 mm³. J'acceptais 0,5 mm³ d'écart,
+  j'accepte maintenant 0,6 mm³.
+
+**Il reste un doute de trop, sur une boîte fautive.** Quand les trous de la goupille sont bouchés, l'app refuse bien la boîte. Mais elle
+dit aussi « pas vérifié » pour une paroi de 1,8 mm qui est bonne. Deux pièces du dessin finissent presque au même endroit, à un
+très petit écart de calcul. Avec 1,75 mm, ce doute disparaît. Je ne l'ai pas corrigé.
 
 **Le cran dessiné à la main.** L'app reconnaît un cran seulement quand le couvercle est fait avec son outil « Couvercle ». Ici, le cran
-est dessiné à la main. Au premier passage, elle disait que le couvercle était bloqué après 0,665 mm. Maintenant, elle dit « pas vérifié » :
+est dessiné à la main. Elle dit « pas vérifié » :
 deux formes passent l'une sur l'autre, comme un cran peut le faire. Elle donne le nom de l'outil « Tenu par un cran ». Elle ne dit jamais
-« bon » à cet endroit. Elle continue le chemin, et elle trouve donc le vrai blocage à 82 mm. J'ai changé quatre réponses attendues de
-cette bonne boîte, de « bon » à « pas vérifié ». Aucune autre réponse attendue n'a changé.
+« bon » à cet endroit. Elle continue le chemin,
+et elle trouve donc un vrai blocage plus loin, ici à 43,5 mm.
 
 **La limite.** L'app ne parle d'un cran que si le passage est court (10 mm au plus) et peu profond (1,125 mm au plus), et si le chemin
 est libre avant et après. Une pièce serrée de deux côtés doit aussi avoir assez de vide, comme des fentes, pour plier. Sinon, l'app dit
 « refusé », comme avant. Un couvercle dont deux crochets serrent la boîte par dehors reste donc « refusé ».
 
-**Le doute de trop.** L'app ajoutait « pas vérifié » au jeu des embouts à cause du rond de la charnière, qui est pourtant loin. Elle ne
-compte plus un rond qui est trop loin pour toucher.
-
-Quand le couvercle vient de l'outil, sa forme est un peu différente de mon dessin. Quatre nombres changent donc : le volume, le poids, la
-paroi la plus mince et le jeu avant le cran. Je n'ai pas recalculé ces quatre nombres à la main.
+Quand le couvercle vient de l'outil, sa forme est un peu différente de mon dessin. Six nombres changent donc : le volume, le poids, la
+paroi la plus mince, le jeu des côtés, la hauteur du cran et le chemin avant le cran. Je n'ai pas recalculé ces six nombres à la main.
+L'outil creuse aussi lui-même la place du doigt. La faute « place du doigt trop profonde » n'existe donc pas avec lui : le couvercle garde
+2 mm à cet endroit, et l'app dit « bon ».
 
 ## Ce que l'app ne sait pas
 

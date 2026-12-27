@@ -232,9 +232,12 @@ Exit: three complete runs of `main` need less than 15 minutes on each system, an
 - due: 2027-01-25
 - extended: no
 - refs: B5.9, P0.536, TASK-1702, TASK-1705, ADR-0618, ADR-0859
-1. TASK-1705 corrected the two causes on the numbers that showed them. A new second set with new numbers did not run.
+1. Done on 2026-12-27 (TASK-1710): set 3, with new numbers, passes. The 12 faults are refused, no fault is « bon », no good box is refused.
 2. The app does not understand a drawn catch: its way is « pas vérifié » (ADR-0859, item 1). The owner did not say yet if this is enough.
-Exit: a new second set of the two boxes passes, and the owner answers question 3 of `docs/fr/arret-boites-1.md`.
+3. Smallest failing case: fault 2-F of `hinge-box-set-3.json`, a rod and an arm that both go from x 28.2 to x 38. The least wall of the base
+   is 1.8, but `CheckWallsAndGaps` gives an incomplete search at 1.79805, so « pas vérifié ». With x 28.25 the answer is good, 1.75.
+   Probable cause: the rod starts at 28.200000000000003, which leaves a very small step. It is a doubt too many, not a false « bon ».
+Exit: the owner answers question 3 of `docs/fr/arret-boites-1.md`, and a row corrects or accepts item 3.
 
 ## Accepted compromises
 
