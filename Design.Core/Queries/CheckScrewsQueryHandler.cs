@@ -1,5 +1,6 @@
 using System.Globalization;
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Fasteners;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
@@ -11,6 +12,7 @@ using Design.Core.Fasteners;
 using Design.Core.Features;
 using Design.Kernel;
 using Design.Values;
+using Design.Values.Library;
 
 namespace Design.Core.Queries;
 
@@ -45,7 +47,9 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
     // The sheet of a wood for a building. No rule for a metric thread is for it.
     private const string Wood = "c24";
-    private const string Metal = "6082-t6";
+
+    // The known metal is the sheet of the library itself. A person can give the same key to a plastic.
+    private static readonly string Metal = SheetLibrary.Texts().Select(text => DataSheetText.Read(text).Sheet!).First(sheet => sheet.Key == "6082-t6").Hash;
 
     // The distance of the true face from a flat piece of a round face with no curve, as a torus, for one unit of the longest line of the piece. A face
     // with 8 pieces for a turn has tan(180 / 16 degrees) / 2, and each face with more pieces has less.
@@ -159,7 +163,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             // ADR-0882 item 7: the room under the tip is in any body. A material that is not the known metal can be a plastic.
             var stops = InTheWay(solid, holes, line, o, n, size, sizes.Clearance, end, tipRoom);
             tight |= stops;
-            soft |= (stops || whole > 0) && MaterialKey(document, other) != Metal;
+            soft |= (stops || whole > 0) && MaterialSheet(document, other)?.Hash != Metal;
 
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
             // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
@@ -211,6 +215,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var engagement = crossings.Where(crossing => crossing.Class == ScrewTable.Tapped).Sum(crossing => Math.Max(0, Math.Min(crossing.To, sizes.Shortest) - crossing.From));
         var seated = place.HoleDiameter < Math.Min(head.Diameter, ScrewTable.HeadOf(screw.Head, screw.Size)!.Diameter) && !headBlocked;
 
+        // ADR-0882 item 7: another screw can be in the room under the tip too.
+        var under = spaces.First(space => space.Id == screw.Id).Shank is { } shank ? shank with { To = end + tipRoom } : (AxisCylinder?)null;
+        tight |= spaces.Any(other => other.Id != screw.Id && other.CanMeet(under));
+
         // ADR-0875 items 3 to 5: what the real sizes of the screw say.
         var bites = Bites(crossings);
         var needed = Needed * size.Diameter;
@@ -220,7 +228,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             : longest > 0 && sure < needed - Bottom ? $"The thread holds on {Text(sure)} to {Text(longest)} mm. The check is sure only from {Text(needed)} mm."
             : !countersunk && place.HoleDiameter > sizes.Bearing ? $"The face under the head can be only {Text(sizes.Bearing)} mm wide, and the hole is {Text(place.HoleDiameter)} mm wide."
             : wood ? "The thread is in wood, and no source gives the length that a metric thread needs there."
-            : tight && soft ? $"There is material less than {Text(TipRoom * size.Diameter)} mm under the tip, and a plastic needs this room."
+            : tight && soft ? $"There is material or another screw less than {Text(TipRoom * size.Diameter)} mm under the tip, and a plastic needs this room."
             : sizes.Doubt;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
@@ -262,8 +270,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
     private static bool IsPlastic(Document document, BodyRecord body) => MaterialKey(document, body) is "pla-basic" or "petg-basic" or "petg-hf";
 
-    private static string? MaterialKey(Document document, BodyRecord body)
-        => MakingResults.Of(document, body).Making?.MaterialId is { } id ? DataSheetResults.Find(document, id)?.Key : null;
+    private static string? MaterialKey(Document document, BodyRecord body) => MaterialSheet(document, body)?.Key;
+
+    private static DataSheetRecord? MaterialSheet(Document document, BodyRecord body)
+        => MakingResults.Of(document, body).Making?.MaterialId is { } id ? DataSheetResults.Find(document, id) : null;
 
     // ADR-0882: the hold of a screw that passes, when its thread is in one body only.
     private static ScrewHold.Hold? HoldOf(Document document, List<ScrewCrossing> crossings, ScrewTable.Size size, ScrewSizes sizes,
@@ -280,7 +290,8 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         // The least section of the first piece must go around the whole head. The cone of a countersunk head has no rule here, so it has no low side.
         var isWhole = lidIsFull && !countersunk && first.From <= Touch && Reach(document, first, first.From, first.To, o, n) >= sizes.Head.Diameter / 2;
         // A piece between the first one and the thread can hold the head too. Its strength is not calculated, so the first piece then has no high side.
-        var isAlone = crossings.First(crossing => crossing.BodyId == tapped[0].BodyId).From <= parts[^1].To + Touch;
+        var isAlone = crossings.First(crossing => crossing.BodyId == tapped[0].BodyId).From <= parts[^1].To + Touch
+            && crossings.All(crossing => crossing.From >= tapped[0].From || crossing.BodyId == first.BodyId || crossing.BodyId == tapped[0].BodyId);
         var lid = new ScrewHold.Lid(
             Between(isWhole ? first.To - first.From : null, isAlone ? parts.Sum(part => part.To - part.From) : null),
             LowHigh.Exact(first.HoleDiameter ?? 0), Between(countersunk ? null : sizes.Bearing, sizes.Head.Diameter), lidPull);

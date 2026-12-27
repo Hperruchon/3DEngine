@@ -1,3 +1,6 @@
+using Design.Contracts;
+using Design.Contracts.Fasteners;
+using Design.Core.Commands;
 using Design.Core.Fasteners;
 using Design.Core.Queries;
 using Design.Tests.Queries.PlantedFaults;
@@ -113,6 +116,7 @@ public sealed class ScrewHoldTests
     [InlineData(9.6, 1.5, "pla-basic", false, CheckScrewsQueryHandler.Undecided)]
     [InlineData(20.4, 0, "pla-basic", true, CheckScrewsQueryHandler.Undecided)]
     [InlineData(9.6, 0, "my-pla", false, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(9.6, 0, "my-6082-t6", false, CheckScrewsQueryHandler.Undecided)]
     [InlineData(9.6, 0, null, false, CheckScrewsQueryHandler.Undecided)]
     [InlineData(9.6, 0, "6082-t6", false, CheckScrewsQueryHandler.Pass)]
     public async Task A_Plastic_Needs_Room_Under_The_Tip(double depth, double pilot, string? material, bool other, string word)
@@ -133,4 +137,41 @@ public sealed class ScrewHoldTests
         var check = await RealScrewSizesTests.Checked(objects, "M3", 0.5, 3.4, 2.5, 20.4, 20, true, "full", gap: 10);
         Assert.Equal((CheckScrewsQueryHandler.Pass, 1850.5), (check.Outcome, Math.Round(check.Hold!.HighN!.Value, 1)));
     }
+
+    // The second look: a plate of 9.5 in the slot of a lid with two layers of 0.5 holds the head too. The lid gave a high side of 401.8 N.
+    [NativeManifoldFact]
+    public async Task A_Piece_In_The_Slot_Of_The_Lid_Takes_Its_High_Side_Away()
+    {
+        using var objects = new PlantedObjects();
+        var solid = await RealScrewSizesTests.Checked(objects, "M3", 10.5, 3.4, 2.5, 20.4, 20, true, "full");
+        await objects.Cut(solid.Bodies[0].BodyId, await objects.Block(-8, 11, -11, 11, -4.75, 4.75));
+        var empty = await First(objects);
+        await objects.Cut(await objects.Block(-7.9, 10, -10, 10, -4.75, 4.75), await objects.Bar(3.4, 0, 0, -6, 6));
+        var filled = await First(objects);
+        Assert.Equal((CheckScrewsQueryHandler.Pass, 401.8), (empty.Outcome, Math.Round(empty.Hold!.HighN!.Value, 1)));
+        Assert.Equal((CheckScrewsQueryHandler.Pass, 1850.5), (filled.Outcome, Math.Round(filled.Hold!.HighN!.Value, 1)));
+    }
+
+    // The second look: a screw of 12 from the other side in the same hole. The two longest tips are the gap apart, and a plastic needs 1.8 mm.
+    [NativeManifoldTheory]
+    [InlineData(0.3, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(1.0, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(2.0, CheckScrewsQueryHandler.Pass)]
+    public async Task Another_Screw_Takes_The_Room_Under_The_Tip(double gap, string word)
+    {
+        using var objects = new PlantedObjects();
+        Assert.Equal(CheckScrewsQueryHandler.Pass, (await RealScrewSizesTests.Checked(objects, "M3", 3, 3.4, 2.5, 20.4, 12, true, "full")).Outcome);
+        var seat = 1.5 - (2 * 12.35) - gap;
+        var plate = await objects.Made(new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 3 });
+        var moved = await objects.Moved(plate, 0, 0, seat + 1.5);
+        var holed = await objects.Made(new HoleCommand { BodyId = moved, FeatureId = plate, Element = "-z", X = 0, Y = 0, Z = seat, Diameter = 3.4 });
+        await objects.Made(new AddScrewCommand
+        {
+            BodyId = holed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "-z", Size = "M3", Length = 12, Head = ScrewRecord.SocketHead,
+        }, "screwId");
+        var check = await First(objects);
+        Assert.Equal((word, word == CheckScrewsQueryHandler.Undecided), (check.Outcome, check.Fault?.Contains("under the tip", StringComparison.Ordinal) ?? false));
+    }
+
+    private static async Task<ScrewCheck> First(PlantedObjects objects) => (await objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws[0];
 }

@@ -37,6 +37,8 @@ Out of scope: hardware (B11.4), the asked force and the load for months (B11.6),
 - Two planted faults: no factor 0.66, and no boss mode. The tests caught both.
 - One review by another agent. It calculated C16 and C18 again with the same numbers. It found three faults, and each input is a test:
   a false "pass" with material under the tip in a second hole or body, the same with a sheet of the owner, and a high side too low with two plates.
+- A second look at the correction found three more faults, each now a test that fails on the old code: another screw under the tip,
+  a plate in the slot of a lid, and an own sheet with the key `6082-t6`. No review followed this last correction.
 Self-review: a hold exists only for a screw that passes. A new doubt changes a `pass` to `undecided` only. No record and no code changes.
 ## Outcome
 Status: Active

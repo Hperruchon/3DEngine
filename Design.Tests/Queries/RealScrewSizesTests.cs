@@ -23,7 +23,7 @@ public sealed class RealScrewSizesTests
 
     // A lid with a hole, on a block with a counterbore of 1.2 and a tapped hole that ends at the depth. The seat is the top of the lid, at t = 0.
     // A filling gives the material and that filling to the two pieces. A pilot is a thin hole that goes deeper, and a gap is between the lid and the block.
-    // The material "my-pla" is a sheet of the owner with the values of pla-basic.
+    // The materials "my-pla" and "my-6082-t6" are sheets of the owner with the values of pla-basic. The second one has the key of the metal.
     internal static async Task<ScrewCheck> Checked(PlantedObjects objects, string size, double lid, double hole, double tap, double depth, double length, bool plastic = false,
         string? filling = null, string material = "pla-basic", double half = 10, double pilot = 0, double gap = 0)
     {
@@ -35,7 +35,7 @@ public sealed class RealScrewSizesTests
             block = await objects.Cut(block, await objects.Bar(pilot, 0, 0, face - 41, face + 1));
         if (plastic)
         {
-            var text = material == "my-pla" ? Library("pla-basic").Replace("\"pla-basic\"", "\"my-pla\"", StringComparison.Ordinal) : Library(material);
+            var text = material is "my-pla" or "my-6082-t6" ? Library("pla-basic").Replace("\"pla-basic\"", material == "my-pla" ? "\"my-pla\"" : "\"6082-t6\"", StringComparison.Ordinal) : Library(material);
             var sheet = await objects.Made(new AddDataSheetCommand { Sheet = text }, "sheetId");
             await objects.Made(new SetBodyMaterialCommand { BodyId = block, MaterialId = sheet, Filling = filling });
             if (filling is not null)

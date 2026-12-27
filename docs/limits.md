@@ -218,7 +218,7 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
 - The check of a screw asks a thread of 2 diameters in one body (ADR-0875). In wood it is "undecided".
   It gives the force that the screw holds, for a short load at room temperature, calculated and not measured (ADR-0882). It compares this force with no load.
-  Without the filling "full", or for a countersunk head, the force has no low side. A screw needs 0.6 diameter free under its tip, except in the metal 6082-T6. A neck below the tip and the bending of the lid are not seen.
+  Without the filling "full", or for a countersunk head, the force has no low side. A screw needs 0.6 diameter free under its tip, except in the metal 6082-T6 of the library. A neck below the tip and the bending of the lid are not seen.
   Only socket heads M3 to M6 with a length of the sheet can be "good". The other screws have no confirmed sheet and are "undecided". For a
   countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head,
   or that is beside the axis, is "undecided".
