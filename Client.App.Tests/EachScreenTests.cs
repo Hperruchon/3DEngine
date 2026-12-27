@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Numerics;
 using System.Reflection;
@@ -164,7 +165,11 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
     public sealed class Screens : IDisposable
     {
         private static readonly Dictionary<string, StartScreen> Shown = [];
-        private static readonly HashSet<string> Asked = new(StringComparer.Ordinal);
+        private const string Changed = " changed";
+        private static readonly Dictionary<StartScreen, ShownResults> Results = [];
+        private static readonly ConcurrentDictionary<string, bool> Asked = new(StringComparer.Ordinal); // A window of another test can ask at the same time.
+        private static readonly Dictionary<string, string> InChanged = new(StringComparer.Ordinal);
+        private static readonly HashSet<string> Renewed = new(StringComparer.Ordinal); // The numbers that already met a new design.
         private static readonly Dictionary<string, WindowTexts> Texts = [];
         private static readonly Lazy<Dictionary<string, string>> Fresh = new(() =>
         {
@@ -198,7 +203,8 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
             var before = Look(screen);
             try
             {
-                Visit(screen, setting, command, before, faults);
+                // shortcut: an item that shows results in two settings looks at a new design in the first one only, until the test has more time.
+                faults.AddRange(InNewDesign(setting, command, [.. Visit(screen, setting, command, before, faults).Where(item => item is null || InChanged.TryAdd(item, setting) || InChanged[item] == setting)]));
             }
             catch (Exception e)
             {
@@ -207,11 +213,50 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
 
             if (faults.Count > 0 || !Same(before, Look(screen)))
             {
-                screen.Dispose();
-                Shown.Remove(setting);
+                Leave(setting);
+                Leave(setting + Changed);
             }
 
             return faults;
+        }
+
+        // The same screen, open while the design changes. It has its own window, because its answers are forced.
+        private IEnumerable<string> InNewDesign(string setting, string command, List<string?> items)
+        {
+            if (items.Count == 0)
+                return [];
+            var screen = Screen(setting, Changed);
+            var before = Look(screen);
+            void Open() => this.Open(screen, command);
+            void End() => Close(screen, Open, before with { Log = screen.Log().Count });
+            var faults = new List<string>();
+            Results[screen].AllGood();
+            Open();
+            foreach (var item in items)
+            {
+                if (item != items[0])
+                    Results[screen].AllGood();
+                if (item is not null && !screen.Ui.ItemRectangles.ContainsKey(item))
+                {
+                    End();
+                    Open();
+                }
+
+                if (item is not null)
+                    Tap(screen, item);
+                faults.AddRange(Results[screen].FaultsOfNewDesign().Select(fault => $"{(item is null ? "open" : $"after {item}")}: {fault}"));
+            }
+
+            End();
+            return faults;
+        }
+
+        private static void Leave(string setting)
+        {
+            if (!Shown.Remove(setting, out var screen))
+                return;
+            Results.Remove(screen);
+            screen.Dispose();
         }
 
         public void Dispose()
@@ -221,58 +266,52 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
             Shown.Clear();
         }
 
-        private static StartScreen Screen(string setting)
+        private static StartScreen Screen(string setting, string use = "")
         {
             var (_, project, phone, language) = Settings.Single(one => one.Name == setting);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
-            if (Shown.TryGetValue(setting, out var shown))
+            if (Shown.TryGetValue(setting + use, out var shown))
                 return shown;
             _ = Fresh.Value;
-            var screen = project is null ? new StartScreen(phone, language: language) : OldProjectWindowTests.OpenedAt(Folder, project, phone, language);
+            var screen = project is null ? new StartScreen(phone, language: language) : OldProjectWindowTests.OpenedAt(Directory.CreateDirectory(Path.Combine(Folder, $"own{use}")).FullName, project, phone, language);
             Listen(screen, language);
+            Results[screen] = new(screen, Of(Texts[language]));
             screen.Frames(3);
             // The start and the first selection close: each case begins at the empty space « Dessiner ».
             for (var i = 0; i < 4; i++)
                 screen.Key(InputKey.Escape);
-            return Shown[setting] = screen;
+            return Shown[setting + use] = screen;
         }
 
-        private void Visit(StartScreen screen, string setting, string command, Seen before, List<string> faults)
+        private List<string?> Visit(StartScreen screen, string setting, string command, Seen before, List<string> faults)
         {
             using var refusals = screen.Refusals(_refused.Add);
-            void Open()
-            {
-                if (command.StartsWith(Chosen, StringComparison.Ordinal))
-                {
-                    var body = screen.Live[0].Id;
-                    screen.Do(new SelectBodyAction(body));
-                    Tap(screen, SpaceBar.SpaceItem(Enum.Parse<Space>(command[Chosen.Length..])));
-                    screen.Ui.Pieces.ToolRing.Open(screen.Width / 2, screen.Height / 2);
-                    screen.Frames(1);
-                    Reach(screen);
-                    screen.Ui.Pieces.ToolRing.Close();
-                }
-                else if (command != Bars && Lines(screen).TryGetValue(command, out var line))
-                {
-                    line.Run();
-                }
+            void Open() => this.Open(screen, command);
 
-                screen.Frames(4);
-            }
-
-            void Watch(string where)
+            // The items after which the screen shows a result that this visit did not show before.
+            List<string?> shown = [];
+            var known = command == Bars ? [] : Results[screen].Drawn;
+            void Watch(string? item)
             {
+                var where = item is null ? "open" : $"after {item}";
                 foreach (var fault in Common(screen))
                 {
                     if (_said.Add((setting, fault)))
                         faults.Add($"{where}: {fault}");
                 }
 
+                var results = Results[screen];
+                faults.AddRange(results.Faults().Where(fault => _said.Add((setting, fault))).Select(fault => $"{where}: {fault}"));
+                var more = results.Drawn.Where(one => one.Value > known.GetValueOrDefault(one.Key)).ToList();
+                if (more.Any(one => results.IsVerdict(one.Key) || Renewed.Add(one.Key)))
+                    shown.Add(item);
+                foreach (var (text, count) in more)
+                    known[text] = count;
             }
 
             _refused.Clear();
             Open();
-            Watch("open");
+            Watch(null);
             var items = Look(screen).Items;
             if (command != Bars)
             {
@@ -298,10 +337,31 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
                 }
 
                 Tap(screen, item);
-                Watch($"after {item}");
+                Watch(item);
             }
 
             Close(screen, Open, before);
+            return shown;
+        }
+
+        private void Open(StartScreen screen, string command)
+        {
+            if (command.StartsWith(Chosen, StringComparison.Ordinal))
+            {
+                var body = screen.Live[0].Id;
+                screen.Do(new SelectBodyAction(body));
+                Tap(screen, SpaceBar.SpaceItem(Enum.Parse<Space>(command[Chosen.Length..])));
+                screen.Ui.Pieces.ToolRing.Open(screen.Width / 2, screen.Height / 2);
+                screen.Frames(1);
+                Reach(screen);
+                screen.Ui.Pieces.ToolRing.Close();
+            }
+            else if (command != Bars && Lines(screen).TryGetValue(command, out var line))
+            {
+                line.Run();
+            }
+
+            screen.Frames(4);
         }
 
         private static void Tap(StartScreen screen, string item)
@@ -362,7 +422,7 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
             }
 
             _refused.Clear();
-            foreach (var key in Asked.Where(key => !Texts.Values.Any(texts => Of(texts).ContainsKey(key))).ToList())
+            foreach (var key in Asked.Keys.Where(key => !Texts.Values.Any(texts => Of(texts).ContainsKey(key))).ToList())
                 yield return $"the text {key} is absent";
             Asked.Clear();
             foreach (var fault in Measure(screen.Ui, screen.Width, screen.Height, menu: true).Concat(Small(screen)))
@@ -422,7 +482,7 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
 
             public int GetHashCode(string obj)
             {
-                Asked.Add(obj);
+                Asked[obj] = true;
                 return obj.GetHashCode(StringComparison.Ordinal);
             }
         }

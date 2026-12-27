@@ -121,6 +121,10 @@ internal sealed class StartScreen : IDisposable
     private readonly MakingDialogs _making;
     private readonly string _made = Path.Combine(Path.GetTempPath(), $"3de-made-{Guid.NewGuid():N}.json");
     private UiDrawData _data = UiDrawData.Empty;
+
+    // The texts of the last frame.
+    public List<string> Texts => DrawnTexts.Of(Ui.Library, _data);
+
     private ulong _time;
 
     // The joints and the screws of a project that the screen opened.
