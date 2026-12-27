@@ -345,3 +345,14 @@ Limits: 64 characters (an id counts as one), 200 sizes in one formula, 512 bits.
 B17.4 also compares the names (capitals, Form C) and holds the 200 sizes of a project.
 Proofs: SIZE-3 to SIZE-6 and the bits and characters of SIZE-15, 2000 random sums against decimal numbers, two planted faults.
 Open: `UnusedGateTests` does not see that only a test calls `SizeFormula.Read`, thus it does not remind B17.4.
+
+## v0.872 — A size has a name, and a field of a step has a formula (B17.4, TASK-1739)
+
+Choice (ADR-0878, amends ADR-0032 item 2): two new kinds of record hold the named sizes and the links. Each step holds the number that it used, and the formula is only a wish.
+Reason: a replay gives the same bits, also when a later version of the reader gives another value. A size moves no part with no message.
+A change of a size changes no part: `W-NAMEDSIZE-NOT-FOLLOWED` names each field that does not follow. A field with a formula takes only the number of its formula (`E-NAMEDSIZE-LINKED`).
+Limits: 200 sizes, 1000 links, names of 32 characters; the kinds are length and number. Fits, floors, joints and motions take no formula. The window comes with B17.15.
+Proofs: SIZE-7 to SIZE-10 and SIZE-12 to SIZE-15, the kept old projects and the new `named-sizes`, and two planted faults, on win-x64 only.
+Review: one reviewer accepted the ADR and found no false "good". Its two inputs with a removed step are corrected and are test cases.
+TASK-1738 (B17.18) merges with this task: its five codes are in `/schema/diagnostics` only with these commands.
+Open faults: none known.

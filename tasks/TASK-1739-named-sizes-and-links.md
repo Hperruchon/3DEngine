@@ -1,7 +1,7 @@
 ---
 id: 1739
 title: The named sizes, their records and their links to the sizes of the parts
-status: Active
+status: Done
 phase: B17.4
 opened: 2026-12-27
 depends-on: [1732, 1738]
@@ -42,4 +42,4 @@ Self-review: the diff has only the files of the row. Each `Set` command has its 
 - The reviewer accepted ADR-0878. Its two inputs, a step that is taken out and a removed body, are in `A_removed_step_takes_no_new_link`.
 - The five codes of TASK-1738 are in `/schema/diagnostics` here, because these commands give them. So the two tasks merge together.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.873

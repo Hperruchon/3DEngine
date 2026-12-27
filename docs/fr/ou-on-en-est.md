@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.871.
+Mis à jour le 26 décembre 2026, à la version v0.872.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -77,6 +77,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La patte et le robot tenu | Dans Animer, « Jouer » donne le mot d'une patte à deux moteurs, puis d'un robot de 28 pièces et 18 moteurs tenu par son socle. La carte nomme le moteur le plus chargé en premier, et elle dit « Tenu par son socle, sans toucher le sol ». Pour ce robot, le calcul prend environ 20 secondes sur le PC. Rien n'est essayé sur ton robot ni sur un vrai téléphone |
 | Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
 | Des fiches de vis, d'écrous, de rondelles, d'inserts de deux marques et de clés six pans dans la bibliothèque. Un chiffre trouvé dans une seule table est marqué « non confirmé » | Agent |
+| Donner un nom à une mesure, comme « paroi », et une formule à une cote. L’app dit quelle pièce ne suit plus | Agent |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
