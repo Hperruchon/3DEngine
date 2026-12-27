@@ -1,0 +1,24 @@
+{
+  "case": "COL-4",
+  "title": "A cut keeps the look; a union keeps each field only if both parts have it",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-4",
+  "rows": ["B18.1"],
+  "checked": "this row: from the rules of sheet 1.3, no number to calculate",
+  "note": "The rule of 1.3 is literal: a part with no colour and a blue part have different values. The message names the two parts, one code for one union, also when both fields differ.",
+  "given": [
+    { "name": "parts", "value": "two boxes of 20 x 20 x 20 that overlap (Union); for the cut, one blue box and a Hole" }
+  ],
+  "answers": [
+    { "name": "blue box after a new Hole", "unit": "", "value": {"colour": "#4f7fe8", "from": "own"}, "tolerance": 0, "how": "a cut keeps the look" },
+    { "name": "union of blue with blue", "unit": "", "value": {"colour": "#4f7fe8", "texture": null, "I-LOOK-DROPPED": 0}, "tolerance": 0, "how": "equal" },
+    { "name": "union of blue with yellow", "unit": "", "value": {"colour": null, "texture": null, "I-LOOK-DROPPED": 1}, "tolerance": 0, "how": "colours differ" },
+    { "name": "union of blue checks with yellow checks", "unit": "", "value": {"colour": null, "texture": "checks", "I-LOOK-DROPPED": 1}, "tolerance": 0, "how": "texture equal" },
+    { "name": "union of blue checks with blue dots", "unit": "", "value": {"colour": "#4f7fe8", "texture": null, "I-LOOK-DROPPED": 1}, "tolerance": 0, "how": "textures differ" },
+    { "name": "union of blue checks with yellow dots", "unit": "", "value": {"colour": null, "texture": null, "I-LOOK-DROPPED": 1}, "tolerance": 0, "how": "both differ, one code" },
+    { "name": "union of blue with no look", "unit": "", "value": {"colour": null, "texture": null, "I-LOOK-DROPPED": 1}, "tolerance": 0, "how": "a value and an empty value differ" },
+    { "name": "lines that the app shows for one union with a code", "unit": "", "value": 1, "tolerance": 0, "how": "sheet 1.3" }
+  ],
+  "plantedErrors": [
+    { "error": "the first part wins in silence", "name": "union of blue with yellow", "value": {"colour": "#4f7fe8", "texture": null, "I-LOOK-DROPPED": 0} }
+  ]
+}

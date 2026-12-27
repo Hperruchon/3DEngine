@@ -1,0 +1,25 @@
+{
+  "case": "COL-7",
+  "title": "The palette",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-7",
+  "rows": ["B18.3"],
+  "checked": "this row: calculated in two ways with a new program, and the number of the sheet agrees",
+  "note": "OKLab distance, worst of normal sight, protan and deutan (Machado 2009, severity 1.0, on linear RGB, result cut to 0..1). Protan rows: (0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998). Deutan rows: (0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881).",
+  "given": [
+    { "name": "palette in order", "value": "Bleu #4f7fe8, Jaune #f0d53c, Olive #5f6f3a, Rose #f0a8d0, Blanc #eceff2, Brun #b98a5e, Prune #c65a9e" }
+  ],
+  "answers": [
+    { "name": "palette", "unit": "", "value": ["#4f7fe8", "#f0d53c", "#5f6f3a", "#f0a8d0", "#eceff2", "#b98a5e", "#c65a9e"], "tolerance": 0, "how": "sheet 1.5" },
+    { "name": "smallest distance of Jaune to the colours before it", "unit": "", "value": 0.3904, "tolerance": 0.0005, "how": "protan, to Bleu", "sheet": "0.390" },
+    { "name": "smallest distance of Olive to the colours before it", "unit": "", "value": 0.2501, "tolerance": 0.0005, "how": "deutan, to Bleu", "sheet": "0.250" },
+    { "name": "smallest distance of Rose to the colours before it", "unit": "", "value": 0.1844, "tolerance": 0.0005, "how": "protan, to Bleu", "sheet": "0.184" },
+    { "name": "smallest distance of Blanc to the colours before it", "unit": "", "value": 0.1372, "tolerance": 0.0005, "how": "deutan, to Rose", "sheet": "0.137" },
+    { "name": "smallest distance of Brun to the colours before it", "unit": "", "value": 0.1215, "tolerance": 0.0005, "how": "protan, to Olive", "sheet": "0.121" },
+    { "name": "smallest distance of Prune to the colours before it", "unit": "", "value": 0.1177, "tolerance": 0.0005, "how": "protan, to Bleu", "sheet": "0.118" },
+    { "name": "smallest distance between two colours of the palette", "unit": "", "value": 0.1177, "tolerance": 0.0005, "how": "Prune to Bleu, protan", "sheet": "0.118" },
+    { "name": "smallest distance to a sign colour (normal sight)", "unit": "", "value": 0.1024, "tolerance": 0.0005, "how": "Rose to the red", "sheet": "0.102" }
+  ],
+  "plantedErrors": [
+    { "error": "Sarcelle #2f9486 added", "name": "smallest distance between two colours of the palette", "value": 0.031 }
+  ]
+}

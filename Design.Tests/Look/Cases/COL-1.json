@@ -1,0 +1,22 @@
+{
+  "case": "COL-1",
+  "title": "Set, undo, redo, save and open",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-1",
+  "rows": ["B18.1"],
+  "checked": "this row: from the rules of sheet 1.3, no number to calculate",
+  "note": "\"Same bytes\" compares with the file that the version before B18.1 writes.",
+  "given": [
+    { "name": "A", "value": "CreateBox 20 x 20 x 20" },
+    { "name": "steps", "value": "SetBodyLook A colour #4f7fe8; undo; redo; save; open" }
+  ],
+  "answers": [
+    { "name": "GetLooks A after SetBodyLook", "unit": "", "value": {"colour": "#4f7fe8", "texture": null, "from": "own"}, "tolerance": 0, "how": "the record of A" },
+    { "name": "GetLooks A after undo", "unit": "", "value": {"colour": null, "texture": null, "from": "usual"}, "tolerance": 0, "how": "no record" },
+    { "name": "GetLooks A after redo, save and open", "unit": "", "value": {"colour": "#4f7fe8", "texture": null, "from": "own"}, "tolerance": 0, "how": "the record is saved" },
+    { "name": "bytes of a project with no look", "unit": "", "value": "the same as before the row", "tolerance": 0, "how": "the list of looks is optional" },
+    { "name": "schema version of the file", "unit": "", "value": 1, "tolerance": 0, "how": "sheet 1.3" }
+  ],
+  "plantedErrors": [
+    { "error": "the empty list of looks is written in each file", "name": "bytes of a project with no look", "value": "different" }
+  ]
+}

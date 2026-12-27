@@ -1,0 +1,25 @@
+{
+  "case": "COL-8",
+  "title": "View Couleurs: one pair of colour and texture for each part",
+  "source": "docs/design/sheets/step-couleur-liaisons.md, case COL-8",
+  "rows": ["B18.3 (7 parts, plain)", "B18.4 (28 parts)"],
+  "checked": "this row: calculated in two ways (remainder and quotient of n - 1 by 7; count of the set of pairs)",
+  "note": "Part n takes colour (n - 1) mod 7 and texture floor((n - 1) / 7) mod 4. Order of the textures: plain, stripes, dots, checks. n is the lowest free number at creation and stays while the project is open.",
+  "given": [
+    { "name": "parts", "value": "28 parts, numbers 1 to 28 in the order of creation" }
+  ],
+  "answers": [
+    { "name": "different pairs", "unit": "", "value": 28, "tolerance": 0, "how": "7 x 4" },
+    { "name": "pair of part 1", "unit": "", "value": "Bleu plain", "tolerance": 0, "how": "n = 1" },
+    { "name": "pair of part 7", "unit": "", "value": "Prune plain", "tolerance": 0, "how": "n = 7" },
+    { "name": "pair of part 8", "unit": "", "value": "Bleu stripes", "tolerance": 0, "how": "7 mod 7 = 0, 7 div 7 = 1", "sheet": "Bleu with stripes" },
+    { "name": "pair of part 28", "unit": "", "value": "Prune checks", "tolerance": 0, "how": "27 mod 7 = 6, 27 div 7 = 3" },
+    { "name": "pair of part 29", "unit": "", "value": "Bleu plain", "tolerance": 0, "how": "28 div 7 = 4, 4 mod 4 = 0" },
+    { "name": "pairs of the other parts after part 3 is deleted", "unit": "", "value": "unchanged", "tolerance": 0, "how": "the number stays" },
+    { "name": "pair of the next new part", "unit": "", "value": "Olive plain", "tolerance": 0, "how": "3 is the lowest free number" },
+    { "name": "document version after the view goes on and off", "unit": "", "value": "unchanged", "tolerance": 0, "how": "the view is not in the Document" }
+  ],
+  "plantedErrors": [
+    { "error": "the number is the place in the list", "name": "parts that change pair after part 3 is deleted", "value": 25 }
+  ]
+}
