@@ -8,7 +8,7 @@ namespace Design.Tests.Governance;
 
 // The gate of ADR-0802 (row P0.289, TASK-1604): the window is made of pieces. The old window left with row B2.15 (TASK-0683).
 //
-// Each file of Client.App/Window/ holds one class with the name of the file, and Client.App.Tests has its test. A piece that uses
+// Each file of Client.App/Window/ holds one class with the name of the file. A piece that uses
 // another piece, the frame or the head of the window fails: only the frame knows the pieces, and the head gives them their state.
 // WindowAction.cs holds the actions that the pieces give to the host, so each piece can use it, and it holds no state.
 //
@@ -30,10 +30,9 @@ public class WindowPiecesGateTests
     {
         var sources = WindowTextGateTests.Sources(["Client.App"]).ToList();
         var models = ConstantStrings.Models(sources);
-        var tests = WindowTextGateTests.Sources(["Client.App.Tests"]).Select(file => file.Path).ToHashSet(StringComparer.Ordinal);
         Assert.Contains(sources, file => file.Path == Frame);
 
-        var problems = PieceProblems(models, tests);
+        var problems = PieceProblems(models);
         Assert.True(problems.Count == 0, "ADR-0802: a part of the window is a piece of Client.App/Window/.\n  " + string.Join("\n  ", problems));
     }
 
@@ -58,16 +57,12 @@ public class WindowPiecesGateTests
             (Frame, "class WindowFrame { public Second Second { get; } = new(); }"),
             ("Client.App/Ui/AppWindow.cs", "class AppWindow { public WindowFrame Pieces { get; } = new(); public bool Old => Pieces.Second.State > 0; public const uint Ink = 1; }"),
             ("Client.App/Ui/Theme.cs", "static class Theme { public const uint Accent = 1; }")]);
-        var problems = PieceProblems(models, ["Client.App.Tests/FirstTests.cs", "Client.App.Tests/SecondTests.cs"]);
+        var problems = PieceProblems(models);
         if (expected is null)
             Assert.Empty(problems);
         else
             Assert.Contains(problems, problem => problem.StartsWith(Window + "First.cs", StringComparison.Ordinal) && problem.Contains(expected, StringComparison.Ordinal));
     }
-
-    [Fact]
-    public void A_Piece_With_No_Test_Is_Found()
-        => Assert.Contains("FirstTests.cs", Assert.Single(PieceProblems(ConstantStrings.Models([(Window + "First.cs", "class First { }")]), [])));
 
     [Theory]
     [InlineData("Client.App/Ui/TonguePicture.cs", "class TonguePicture { }", "is new")]
@@ -78,14 +73,14 @@ public class WindowPiecesGateTests
     [InlineData(Actions, "record WindowAction; enum Kind { One } record Tapped(int A) : WindowAction { public int B { get; init; } }", null)]
     public void A_Planted_Place_Beside_The_Pieces_Is_Found(string path, string text, string? expected)
     {
-        var problems = PieceProblems(ConstantStrings.Models([(path, text)]), []);
+        var problems = PieceProblems(ConstantStrings.Models([(path, text)]));
         if (expected is null)
             Assert.Empty(problems);
         else
             Assert.Contains(expected, Assert.Single(problems));
     }
 
-    private static List<string> PieceProblems(IReadOnlyList<SemanticModel> models, HashSet<string> tests)
+    private static List<string> PieceProblems(IReadOnlyList<SemanticModel> models)
     {
         var problems = new List<string>();
         foreach (var model in models)
@@ -107,8 +102,6 @@ public class WindowPiecesGateTests
                 problems.Add($"{path} must hold one class {name}, complete in this file");
             if (path == Frame)
                 continue;
-            if (!tests.Contains($"Client.App.Tests/{name}Tests.cs"))
-                problems.Add($"{path} has no test Client.App.Tests/{name}Tests.cs");
 
             problems.AddRange(root.DescendantNodes().OfType<SimpleNameSyntax>()
                 .Select(use => model.GetSymbolInfo(use).Symbol)

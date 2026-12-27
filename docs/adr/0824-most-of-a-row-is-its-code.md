@@ -1,13 +1,13 @@
 ---
 id: 0824
 title: Most of the work of a row is its code, with fewer tests, reviews and planted faults
-status: Accepted
+status: Amended
 topic: Process, run
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0614']
-amended-by: []
+amended-by: ['0884']
 enforced-by: Design.Tests/Governance/CodebaseReviewGateTests.cs
 ---
 
