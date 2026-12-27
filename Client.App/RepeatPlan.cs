@@ -144,11 +144,11 @@ internal sealed record RepeatPlace(Guid Body, DatumReference? Face, Guid? Row, D
             .ToDictionary(row => row.Key, row => row.Select(face => RepeatCopies.Number(face.Reference.Element)).Distinct().Count());
     }
 
-    // The row whose rib has this point of the screen, or null. A face of a rib is no datum, so GetFaceAt does not name it.
+    // The row whose rib has this point of the screen, or null.
     public static Guid? RowAt(DocumentSession session, PickHit hit)
     {
         var rows = Features(session).Where(IsRow).Select(feature => feature.FeatureId).ToHashSet();
-        return rows.Count == 0 ? null : Faces(session, hit.Id).FirstOrDefault(face => rows.Contains(face.Reference.FeatureId) && Covers(face, hit.Point))?.Reference.FeatureId;
+        return rows.Count > 0 && new BodyActions(session).FaceAt(hit) is { } face && rows.Contains(face.FeatureId) ? face.FeatureId : null;
     }
 
     // The point is on the plane of the face and in the box of its outline.

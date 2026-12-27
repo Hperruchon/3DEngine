@@ -42,11 +42,10 @@ Out of scope: a correction of the product code, and the skipped row B6.7.
 - Tasks 1, 2 and 5 of the mock-up have parts in StartSheetTests, HollowToolTests, LidCardTests, FunctionToolTests and CheckListTests.
   No window test corrects a gap (task 2). The making list (task 5) is in milestone 7. Task 4 waits for row C9.
 - Task 3 is the new chain in MockUpTasksTests. The write set grew for it: Design.Tests cannot hold a window test.
-- Open fault, not corrected: a box 100 x 60 x 30 is hollowed by 2.4 with the inside size kept. `GetFaces` names its outside faces,
-  but `GetFaceAt` answers E-DATUM-FACE-NOT-FOUND. A tap on that wall thus makes no ribs, and task 3 is not possible by hand there.
-  The test makes the ribs by a command and holds the present refusal.
+- Fault found, corrected by TASK-1725 (P0.546): a box 100 x 60 x 30 is hollowed by 2.4 with the inside size kept. `GetFaces` names its outside faces,
+  but `GetFaceAt` answered E-DATUM-FACE-NOT-FOUND. A tap on that wall thus made no ribs. Now the test makes the ribs by hand.
 - The first form of MockUpTasksTests had no DearImGui collection, and a run with StartSheetTests stopped forever. The class has it now.
   The seven window classes pass together, 86 tests in 34 s. `DeviceCollectionTests` holds this rule.
-Self-review: the diff holds tests and documents only. The test of task 3 must change when the open fault is corrected.
+Self-review: the diff holds tests and documents only. The product code of the fault is in TASK-1725.
 ## Outcome
 Status: Active

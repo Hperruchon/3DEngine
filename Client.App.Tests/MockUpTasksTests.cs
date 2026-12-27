@@ -21,16 +21,15 @@ public sealed class MockUpTasksTests
         var plan = LidCardTests.Plan(screen);
         var cut = screen.Actions.Selection!.Value;
         var body = screen.Sent(new RoundEdgesCommand { BodyId = cut, Radius = 2, Edges = $"face:{cut}:-x,face:{cut}:-y|face:{cut}:-x,face:{cut}:+y" }, "bodyId");
-        // Open fault of row B6.8: the window finds no face on the outside of a box that keeps its inside size, so the command makes the ribs.
         screen.Actions.Select(body);
         screen.Do(new RepeatAction(body));
         screen.Tap(screen.Place(0, 33.2, 0));
-        Assert.Equal("Pas de face plate ici. Choisis une face plate.", screen.Line.Text);
-        screen.Actions.Select(screen.Sent(new RepeatShapeCommand
-        {
-            BodyId = body, FeatureId = cut, Element = "+y", Shape = RepeatShapeCommand.Rib, Width = 2, Height = 2, DirectionX = 1, DirectionY = 0, DirectionZ = 0,
-            Mode = RepeatShapeCommand.Spacing, Pitch = 10, Margin = 5,
-        }, "bodyId"));
+        screen.SettleRepeat();
+        screen.Do(new RepeatChoiceAction(new RepeatChoice { Margin = 5 }));
+        screen.SettleRepeat();
+        screen.Do(new RepeatButtonAction(RepeatButton.Make));
+        var ribs = Assert.IsType<RepeatShapeCommand>(screen.Log()[^1]);
+        Assert.Equal((body, "+y", 0, 0, 10), (ribs.BodyId, ribs.Element, ribs.DirectionY, ribs.DirectionZ, ribs.Pitch));
 
         screen.Do(new SetBoxSizeAction(plan.Box, 140, 60, 30));
 
