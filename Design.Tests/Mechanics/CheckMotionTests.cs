@@ -374,17 +374,19 @@ public sealed class CheckMotionTests(ITestOutputHelper output)
         var best = TimeSpan.MaxValue;
         for (var look = 0; look < 3 && best > TimeSpan.FromSeconds(0.1); look++)
         {
-            using var source = new CancellationTokenSource();
+            var source = new CancellationTokenSource();
             var watch = new System.Diagnostics.Stopwatch();
+            var asked = false;
             source.Token.Register(watch.Start);
             Assert.ThrowsAny<OperationCanceledException>(() => plan.Work((now, _) =>
             {
-                if (now >= percent && !watch.IsRunning)
+                if (now >= percent && !asked)
                 {
+                    asked = true;
                     if (percent > 0)
                         source.Cancel();
                     else
-                        source.CancelAfter(10);
+                        new Thread(() => { Thread.Sleep(10); source.Cancel(); }).Start(); // not CancelAfter: its timer waits for a free thread of the pool, and the calculation uses them all
                 }
             }, source.Token));
             best = watch.Elapsed < best ? watch.Elapsed : best;

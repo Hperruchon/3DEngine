@@ -428,11 +428,11 @@ MuJoCo. This is R-0702.
 
 The cases 6, 12, 19, 21 and 25 run with fixed steps, in `SameBitsTests`. For each part of each step, the hash takes the time at its end. Then it takes the place and the
 speed of each joint, the effort of each joint, the push of its friction or of its motor, and the effort of its motor. Each number gives its eight bytes, the lowest one first. The hash is
-SHA-256, and the test keeps its first 32 characters. The same expected text is in the test for the three systems. Android : pas encore vérifié (S3.12).
+SHA-256, and the test keeps its first 32 characters. The same expected text is in the test for the three systems. The probe of the platforms holds the five motions since S3.12. Android : pas encore vérifié : no run on a phone.
 
 ### 8.3 The speed (S2.7)
 
-Measured on 2026-12-25 on the PC, in C#, Release. Pas essayé sur le téléphone : S3.12 le mesure.
+Measured on 2026-12-25 on the PC, in C#, Release. Pas essayé sur le téléphone : S3.12 had no phone, and the page of the stop asks the owner for the time.
 
 | Joints | Our step, in microseconds | A step of MuJoCo | Our answer for 3 s of motion on motors, in s |
 |---|---|---|---|

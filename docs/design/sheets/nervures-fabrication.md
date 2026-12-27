@@ -601,6 +601,11 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 20. M7-9 Measuring piece. Files: Design.Making, the page. Needs: M7-6. Proof: M7-13, 14, 15; each answer works with no measure.
 21. M7-10 Surfaces in the air: areas and marks. M7-2 already has the test of one face. Files: Design.Making, marks in the view. Needs: M7-4. Proof: the areas of M7-16.
 22. M7-11 End of milestone 7. Files: Design.Tests/Scenarios. Needs: all of the above, except M7-9 and M7-10. Proof: a fresh agent plants ten faults (layer 0.20 on box 1, no process, closed corner, new name, old file, groove through a wall, lid gap at layers of 0.20, pocket 6.74, mirrored part counted two times, wall with no opposite side). Zero false bon. It gives milestone 8 the three smallest margins of box 1.
+    Result (TASK-1718): the three smallest margins of box 1, drawn with errors of class IT11 and with no print process:
+    - Sides of the lid: made gap 0.14 to 0.52, permitted 0.14 to 0.52. Margin 0. Each part can be wrong by 0.095 to each side.
+    - Height of the lid: drawn gap 0.12, permitted 0.06 to 0.18. The error of IT11 is 0.03 for each part (by hand), so the made gap is 0.06 to 0.18. Margin 0.
+    - Stretch of the catch when it opens: 0.453 % at most, limit 0.465 %. Margin 2.6 %.
+    With the sheet of the library for a desktop printer (IT9 to IT14), these two gaps are "depends", not "good". The hold of the lid is then 1.207 times its weight.
 23. Option « lèvre en biais à 45° » (row B8.4, milestone 8). Files: the family step of B5.2 (field lipRise of CutForLid and SetLid), Design.Making, the page, the language file, ADR. Needs: M7-3, M7-7, the catch of milestone 5. Proof: M7-29. If it fails, the lip stays flat. No other package needs it.
 
 # RULES TO CHANGE

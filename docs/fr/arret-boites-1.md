@@ -83,6 +83,8 @@ Les images « téléphone » sont faites sur le PC, dans une fenêtre de la tail
 
 D'abord ceux qui changent un « bon » ou un « refusé ». La liste entière est dans [les choix](choix-faits-sans-toi.md), lignes B5.
 
+- Un cran est le petit crochet qui fait clic quand le couvercle se ferme. S'il est dessiné à la main, l'app dit « pas vérifié » et
+  propose son outil « Tenu par un cran ». Tu as dit oui à ce choix le 27 décembre 2026.
 - Une petite butée d'au plus 1,125 mm, que l'app refusait, devient « pas vérifié » : l'app ne sait pas si c'est un cran.
 - Si une autre pièce prend la place d'un bras du cran, le couvercle est « refusé », même si cette pièce peut sortir avant.
 - Si l'imprimante peut faire un jeu trop grand, un cran assez fort devient « ça dépend ».
@@ -105,5 +107,3 @@ Un projet peut garder la question « est-ce que ce couvercle tient ? », avec le
 
 1. As-tu réussi à ouvrir et à fermer les deux boîtes, sur le PC et sur le téléphone ?
 2. Qu'est-ce qui t'a gêné ?
-3. Un cran dessiné à la main : l'app doit-elle le comprendre, ou suffit-il qu'elle dise « pas vérifié » et propose son outil ? Je
-   propose la deuxième réponse, et c'est ce que l'app fait maintenant : elle est plus simple et ne donne jamais de faux « bon ».
