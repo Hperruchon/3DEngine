@@ -403,3 +403,11 @@ A person makes his own material from a copy or from an empty sheet. A value that
 A held Enter key no longer loses a typed name (`AppWindow.cs`).
 Limits: an own sheet has no edit after it is made, its friction is unknown, and a copy does not keep the list `sources`. The phone shows about two materials at a time.
 Proofs: the window tests of the page at 1440x900 and 360x640, the whole window test project, the governance tests, and the write-set check.
+
+## v0.878 — The library has thirteen more sheets of metals and wood panels (P0.549, TASK-1728)
+
+The new sheets are S355JR, C45, 42CrMo4, 304, 316L, 6060 T66, 5754 H22, 7075 T6, CuZn39Pb3, Cu-ETP, titanium grade 5, birch plywood 18 mm and MDF.
+Each number comes from a page that was opened on 2026-12-27, with its link and its condition. A number that no page gave is absent.
+The strengths of the two panels are for a short load. A load that stays needs a smaller number, and the sheet says so.
+Limits: no side contraction for 6060, 5754, the brass and the panels; no expansion for the panels; no sheet has the stretch for many loads, so the bending check still says that a value is missing.
+Proofs: the library tests, the governance tests and the window tests (local). The list of materials is longer than the page « Fabriquer » and scrolls: its test now takes the first sheet.

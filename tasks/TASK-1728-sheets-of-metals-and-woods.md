@@ -1,7 +1,7 @@
 ---
 id: 1728
 title: The library has thirteen more sheets of metals and wood panels
-status: Active
+status: Done
 phase: P0.549
 opened: 2026-12-27
 depends-on: []
@@ -56,7 +56,7 @@ The library had two metals and one wood. A person finds the metals and the wood 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.879
 
 ## Method
 
