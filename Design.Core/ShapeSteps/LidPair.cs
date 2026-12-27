@@ -75,6 +75,8 @@ internal static class LidPair
 
         if (others.FirstOrDefault(size => size.Value is not null).Name is { } foreign)
             return $"The value {foreign} is not a size of a lid of the kind '{cut.Kind}'.";
+        if (cut.LipRise is { } rise && (cut.Kind != CutForLidCommand.Slide || !(double.IsFinite(rise) && rise > 0)))
+            return $"The value lipRise must be a finite number greater than zero, for a lid of the kind '{CutForLidCommand.Slide}' only.";
         return double.IsFinite(cut.LidLengthExtra ?? 0) && double.IsFinite(cut.LidWidthExtra ?? 0) ? null
             : "The differences lidLengthExtra and lidWidthExtra must be finite numbers of millimetres.";
     }

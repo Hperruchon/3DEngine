@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "c45-n",
+  "version": 1,
+  "name": "Acier C45 normalisé, up to 50 mm thick",
+  "maker": "Ovako",
+  "reference": "C45, variant 047A +N, 30 January 2025",
+  "values": [
+    {"key":"density","value":"7800","unit":"kg/m3","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Typical value. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"210000","unit":"MPa","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Typical value, 210 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"210000","unit":"MPa","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Typical value, 210 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"300","unit":"MPa","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Variant 047A, normalised. Smallest yield strength of a round bar or of the wall of a tube: 320 below 10 mm, 300 from 10 to 50 mm. The smaller one is here. The next line of the page gives 280, for a larger size.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.3","unit":"1","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Typical value. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","value":"0.16","unit":"1","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Variant 047A, normalised. Stretch at break A5, 16 %. The page does not say that it is the smallest.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.000012","unit":"1/K","state":"sheet","source":"Ovako C45, revised on 30 January 2025. Typical value from 20 to 300 C, 12 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Ovako, C45","link":"https://www.ovako.com/media/199/c45.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "case": "TURN-8",
+  "title": "The same, 100 degrees",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-8",
+  "rows": [
+    "B17.8"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "The same, 100 degrees. True 942.477796. Facets 942.010588. 32 steps. `middle`: the two ends are mirror images in the plane of the sketch within 1e-9.",
+  "given": [
+    { "name": "outline", "value": "(8,0)(10,0)(10,30)(8,30)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "cosine", "value": "cos of 100 degrees" },
+    { "name": "sine", "value": "sin of 100 degrees" },
+    { "name": "degrees", "value": "100" },
+    { "name": "place", "value": "middle" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 942.4777960769379,
+      "tolerance": 0.000001,
+      "sheet": "942.477796"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 942.0105883047493,
+      "tolerance": 0.000001,
+      "sheet": "942.010588"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 32,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "distance between one end and the mirror image of the other",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 1e-9,
+      "how": "mirror: the plane of the sketch"
+    }
+  ],
+  "plantedError": {
+    "what": "`middle` starts at 0."
+  }
+}

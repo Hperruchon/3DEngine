@@ -1,0 +1,50 @@
+{
+  "case": "LOFT-3",
+  "title": "Rectangle 40 x 20 to circle of radius 8, height 30",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-3",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Rectangle 40 x 20 to circle of radius 8, height 30. Ideal 13857.492014. Facets 13854.74 within 0.01. 68 directions, 10 layers, 4,720 pieces.",
+  "given": [
+    { "name": "first", "value": "rectangle 40 x 20, centred" },
+    { "name": "second", "value": "circle of radius 8" },
+    { "name": "height", "value": "30" },
+    { "name": "match", "value": "rays" }
+  ],
+  "answers": [
+    {
+      "name": "ideal volume",
+      "unit": "mm3",
+      "value": 13857.49201414612,
+      "tolerance": 0.000001,
+      "sheet": "13857.492014"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 13854.737962943767,
+      "tolerance": 0.01,
+      "sheet": "13854.74"
+    },
+    {
+      "name": "directions",
+      "unit": "count",
+      "value": 68,
+      "tolerance": 0
+    },
+    {
+      "name": "layers",
+      "unit": "count",
+      "value": 10,
+      "tolerance": 0
+    },
+    {
+      "name": "pieces",
+      "unit": "count",
+      "value": 4720,
+      "tolerance": 0
+    }
+  ]
+}

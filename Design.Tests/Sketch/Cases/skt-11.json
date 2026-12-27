@@ -1,0 +1,34 @@
+{
+  "case": "SKT-11",
+  "title": "Source rectangle 40 becomes 50",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-11",
+  "rows": [
+    "B17.13"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Source rectangle 40 becomes 50: the copy follows.",
+  "given": [
+    { "name": "outline", "value": "40 x 20" },
+    { "name": "copy", "value": "3 outside, sharp" },
+    { "name": "change", "value": "40 becomes 50" }
+  ],
+  "answers": [
+    {
+      "name": "area of the copy before",
+      "unit": "mm2",
+      "value": 1196,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "area of the copy after",
+      "unit": "mm2",
+      "value": 1456,
+      "tolerance": 0.000001,
+      "how": "56 x 26"
+    }
+  ],
+  "plantedError": {
+    "what": "copy with fixed points.",
+    "wouldGive": 1196
+  }
+}

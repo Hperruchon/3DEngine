@@ -11,9 +11,16 @@ public static class SheetLibrary
         "component/fuse-holder-fhac0001", "component/nimh-5aa-pololu-2223", "component/pico-h", "component/regulator-5v-d24v50f5", "component/sts3215-12v",
         "component/sts3215-7v4", "component/sts3215-c046", "component/supply-12v-gst25e12", "component/supply-5v-gst25e05", "component/tb6612fng-pololu-713",
         "component/wire-silicone-awg20", "component/xl330-m288", "component/xt30u",
-        "material/6082-t6", "material/c24", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
+        "fastener/insert-albany-county", "fastener/insert-ruthex-rx", "fastener/iso-10642", "fastener/iso-273", "fastener/iso-4017", "fastener/iso-4032",
+        "fastener/iso-4762", "fastener/iso-7089", "fastener/iso-7380-1", "fastener/thread-forming-tx",
+        "material/304", "material/316l", "material/42crmo4-qt", "material/5754-h22", "material/6060-t66", "material/6082-t6",
+        "material/7075-t6", "material/abs-polylite", "material/asa-polymaker", "material/birch-plywood-18", "material/c24", "material/c45-n",
+        "material/cu-etp-r240", "material/cuzn39pb3-r430", "material/mdf-18", "material/other", "material/pa6-cf-fiberon", "material/pa6-tecamid",
+        "material/pc-polymax", "material/pc-tecanat", "material/pe-hd-simona", "material/petg-basic", "material/petg-cf-fiberon", "material/petg-hf",
+        "material/pla-basic", "material/pla-pro-polylite", "material/pmma-plexiglas-gs", "material/pom-c-tecaform", "material/s235jr", "material/s355jr",
+        "material/ti-6al-4v", "material/tpu-95a-polyflex",
         "process/bought", "process/common-machining", "process/desktop-print", "process/measured-print", "process/other-process",
-        "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "transmission/other-transmission",
+        "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "tool/iso-2936", "transmission/other-transmission",
     ];
 
     // A file has other line ends on another system, and the text goes into the log, so the text has one form here.

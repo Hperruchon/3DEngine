@@ -184,8 +184,13 @@ internal sealed class CatchAnswer
     private CatchCheckInfo Stop(string reason, params CatchLine[] rest) => Info([NotKnown(reason), .. rest], _unverified);
 
     // Shape is null for a clip.
-    private List<CatchLine> Decide(CatchShape? shape, Catch arms, LowHigh mass, CatchLine gap)
+    private List<CatchLine> Decide(CatchShape? shape, Catch drawn, LowHigh mass, CatchLine gap)
     {
+        // A slanted lip pushes each arm away from its bump: the ribs carry a part of the weight, and the things can lie on the ends of the arms.
+        Catch Pushed(double? things) => shape is { PushPerLoad: > 0 } && drawn is SideArms free
+            ? free with { BumpMm = new(free.BumpMm.Low - (Catch.WeightN(mass).High * shape.ShareOfWeight + things) * shape.PushPerLoad / free.ArmNPerMm.Low, null, free.BumpMm.High, free.BumpMm.State) }
+            : drawn;
+        var arms = Pushed(0);
         // The lid can lie against one side, so only one of the two clips is sure, and the two together are the most.
         LowHigh All(LowHigh number) => arms is Clip ? new(number.Low, null, number.High * 2, number.State) : number;
         var weight = Catch.WeightN(mass);
@@ -210,9 +215,9 @@ internal sealed class CatchAnswer
         };
 
         // A hold is never better than the play of the lid, and never "good" with a filling that nobody named.
-        (Verdict, string?) Held(LowHigh pull, string? otherReason)
+        (Verdict, string?) Held(LowHigh pull, string? otherReason, double? things = 0)
         {
-            var word = Catch.WordOfHold(pull, hold);
+            var word = Catch.WordOfHold(pull, All(Pushed(things).HoldN));
             var reason = otherReason ?? Reason(word, changed => changed.HoldN.Low);
             if (word is Verdict.Good or Verdict.Depends && _matter is { Condition: "part", Filling: null })
                 (word, reason) = (Verdict.Depends, CatchWords.Filling);
@@ -248,19 +253,21 @@ internal sealed class CatchAnswer
                 Number(CatchWords.OpeningForce, opening, "N"), Number(CatchWords.ClosingForce, closing, "N"), Number(CatchWords.Hand, Hand, "N")),
             Line(CatchWords.Breaks, breaks, breaks == Verdict.Depends && stretch.High is null ? CatchWords.SlitEnd : Reason(breaks, changed => -changed.Stretch.High),
                 Number(CatchWords.Stretch, stretch, "1"), Number(CatchWords.Limit, _matter.StretchLimit!, "1")),
-            Contents(arms, mass, weight, Held),
+            Contents(arms, mass, weight, shape?.PushPerLoad ?? 0, Held),
             gap,
         ];
     }
 
     // The things in the box lie on the lid of a box that is upside down (docs/design/objects.md, section 3.4).
-    private CatchLine Contents(Catch arms, LowHigh lid, LowHigh weight, Func<LowHigh, string?, (Verdict, string?)> held)
+    private CatchLine Contents(Catch arms, LowHigh lid, LowHigh weight, double pushPerLoad, Func<LowHigh, string?, double?, (Verdict, string?)> held)
     {
-        CatchNumber[] sure = arms is SideArms sides ? [Number(CatchWords.SureMass, sides.SureMassKg(weight).Times(LowHigh.Exact(1000)), "g")] : [];
+        // Under a slanted lip the things pull on the arms and also take hold away, so a smaller mass is sure. 1.2 is the margin of Catch.WordOfHold.
+        var share = pushPerLoad == 0 ? 1 : arms.ArmForceN.Low > 0 ? 1 / (1 + arms.HoldN.Low / arms.ArmForceN.Low * pushPerLoad / 1.2) : 0;
+        CatchNumber[] sure = arms is SideArms sides ? [Number(CatchWords.SureMass, sides.SureMassKg(weight).Times(LowHigh.Exact(share ?? 0)).Times(LowHigh.Exact(1000)), "g")] : [];
         if (_reading.Check.ContentsMass is not { } grams || DecimalText.Read(grams) is not { } typed)
             return Line(CatchWords.Contents, Verdict.Depends, CatchWords.Load, [.. sure]);
         var things = Units.Read(null, typed, null, ValueState.Typed, "g", "kg") is { Value: { } mass, State: var state } ? new LowHigh(mass, mass, mass, state) : throw new InvalidOperationException("A mass in grams has a value.");
-        var (word, reason) = held(new(weight.Low, null, weight.Plus(Catch.WeightN(things)).High, weight.State), CatchWords.Load);
+        var (word, reason) = held(new(weight.Low, null, weight.Plus(Catch.WeightN(things)).High, weight.State), CatchWords.Load, Catch.WeightN(things).High);
         var numbers = new List<CatchNumber>(sure);
         if (Catch.WorstTiltDegrees(lid, things, ThingsFriction, _reading.Friction) is { } tilt)
         {

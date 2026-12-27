@@ -35,7 +35,7 @@ namespace Design.Geometry.Manifold;
 // InProcessMeshBackend's exception contract (InvalidOperationException on duplicate,
 // KeyNotFoundException on missing) so the existing handlers behave the same.
 public sealed class ManifoldGeometryBackend
-    : IGeometryBackend, IMeshOps, IGeometryQuery, ITransformOps, IBooleanOps, ITessellationOps, IExtrudeOps, IMeshImportOps, ISolidMeshOps, IDisposable
+    : IGeometryBackend, IMeshOps, IGeometryQuery, ITransformOps, IBooleanOps, ITessellationOps, IExtrudeOps, IMeshImportOps, ISolidMeshOps, IProvenanceOps, IDisposable
 {
     private readonly Dictionary<Guid, ManifoldSolidHandle> _solids = new();
 
@@ -531,6 +531,74 @@ public sealed class ManifoldGeometryBackend
         }
 
         return new Tessellation(positions, indices);
+    }
+
+    // IProvenanceOps (ADR-0880).
+    public void MarkSource(BodyHandle result, BodyHandle source)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_solids.ContainsKey(result.Id) || _meshes.ContainsKey(result.Id))
+            throw new InvalidOperationException($"Backend already has a body under handle '{result.Id}'.");
+        if (!_solids.TryGetValue(source.Id, out var solid))
+            throw new KeyNotFoundException($"Backend has no solid under handle '{source.Id}'.");
+
+        nint buffer = Marshal.AllocHGlobal((nint)ManifoldNative.manifold_manifold_size());
+        nint copy = ManifoldNative.manifold_as_original(buffer, solid.DangerousGetHandle());
+        int status = ManifoldNative.manifold_status(copy);
+        if (status != 0)
+        {
+            Release(copy, buffer);
+            throw new ManifoldNativeException($"manifold_as_original failed with status {status} for handle '{result.Id}'.");
+        }
+
+        _solids[result.Id] = new ManifoldSolidHandle(copy, buffer);
+    }
+
+    public BodyTrace Trace(BodyHandle handle)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!_solids.TryGetValue(handle.Id, out var solid))
+            throw new KeyNotFoundException($"Backend has no solid under handle '{handle.Id}'.");
+
+        nint meshBuffer = Marshal.AllocHGlobal((nint)ManifoldNative.manifold_meshgl64_size());
+        nint mesh = ManifoldNative.manifold_get_meshgl64(meshBuffer, solid.DangerousGetHandle());
+        try
+        {
+            return ReadTrace(mesh, handle);
+        }
+        finally
+        {
+            ManifoldNative.manifold_destruct_meshgl64(mesh);
+            Marshal.FreeHGlobal(meshBuffer);
+        }
+    }
+
+    // A triangle with no source is a failure and never a source zero.
+    private static unsafe BodyTrace ReadTrace(nint mesh, BodyHandle handle)
+    {
+        var tessellation = ReadMesh(mesh, handle);
+        var starts = new ulong[checked((int)ManifoldNative.manifold_meshgl64_run_index_length(mesh))];
+        var ids = new uint[checked((int)ManifoldNative.manifold_meshgl64_run_original_id_length(mesh))];
+        var faces = new ulong[checked((int)ManifoldNative.manifold_meshgl64_face_id_length(mesh))];
+        fixed (ulong* target = starts)
+            ManifoldNative.manifold_meshgl64_run_index((nint)target, mesh);
+        fixed (uint* target = ids)
+            ManifoldNative.manifold_meshgl64_run_original_id((nint)target, mesh);
+        fixed (ulong* target = faces)
+            ManifoldNative.manifold_meshgl64_face_id((nint)target, mesh);
+
+        var sources = new uint[tessellation.TriangleCount];
+        var next = 0;
+        if (starts.Length == ids.Length + 1 && faces.Length == sources.Length)
+            for (var run = 0; run < ids.Length && starts[run] == 3 * (ulong)next; run++)
+                while (next < sources.Length && 3 * (ulong)next < starts[run + 1])
+                    sources[next++] = ids[run];
+        if (next != sources.Length)
+            throw new ManifoldNativeException(
+                $"The mesh of handle '{handle.Id}' has {sources.Length} triangles, {faces.Length} faces, {ids.Length} sources "
+                + $"and {starts.Length} starts, and only {next} triangles have a source.");
+
+        return new BodyTrace(tessellation, sources, faces);
     }
 
     // For the tests only: the volume that Manifold computes for the body, which the

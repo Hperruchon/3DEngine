@@ -1,0 +1,50 @@
+{
+  "case": "LOFT-11",
+  "title": "Twist of a strip T = 163 mm",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-11",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Twist of a strip T = 163 mm: accepted by the piece rule (64 layers). T = 165 mm: refused, `E-LOFT-TOO-MANY`.",
+  "given": [
+    { "name": "first", "value": "twist T = 163" },
+    { "name": "second", "value": "twist T = 165" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "accepted",
+      "how": "both counts are 64"
+    },
+    {
+      "name": "first: layers",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-LOFT-TOO-MANY",
+      "how": "a count of 65 is necessary"
+    },
+    {
+      "name": "second: count",
+      "unit": "count",
+      "value": 65,
+      "tolerance": 0
+    },
+    {
+      "name": "greatest twist",
+      "unit": "mm",
+      "value": 163.84,
+      "tolerance": 1e-9,
+      "how": "64 x 64 x 0.04"
+    }
+  ],
+  "plantedError": {
+    "what": "the counts are cut at 64 with no refusal.",
+    "wouldGive": "second accepted"
+  }
+}

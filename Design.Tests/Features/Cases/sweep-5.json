@@ -1,0 +1,44 @@
+{
+  "case": "SWEEP-5",
+  "title": "SWEEP-3 with an error of 1e-10 on the points of the path",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-5",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "SWEEP-3 with an error of 1e-10 on the points of the path: accepted, 1,024 flat pieces and 256 triangles, volume of SWEEP-3 within 1e-8. Closed solid.",
+  "given": [
+    { "name": "outline", "value": "circle of radius 2" },
+    { "name": "path", "value": "(0,0)(20,0) arc of radius 10 for 90 degrees (30,10) then 30 to (30,40), each point moved by 1e-10" }
+  ],
+  "answers": [
+    {
+      "name": "answer",
+      "verdict": "accepted",
+      "how": "a closed solid"
+    },
+    {
+      "name": "flat strips",
+      "unit": "count",
+      "value": 1024,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 256,
+      "tolerance": 0,
+      "how": "128 strips on the arc are not exactly flat: two triangles each"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 824.0684267801081,
+      "tolerance": 1e-8,
+      "how": "as SWEEP-3"
+    }
+  ],
+  "plantedError": {
+    "what": "strip declared flat with no test."
+  }
+}

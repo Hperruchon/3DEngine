@@ -1,0 +1,56 @@
+{
+  "case": "TURN-4",
+  "title": "Half disc of radius 10 with its flat side on the axis",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-4",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Half disc of radius 10 with its flat side on the axis. True 4188.790205. Facets 4171.995762. 1,920 strips and 128 triangles.",
+  "given": [
+    { "name": "outline", "value": "half disc of radius 10, centre (0,0), flat side on the axis" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 4188.790204786391,
+      "tolerance": 0.000001,
+      "sheet": "4188.790205"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 4171.995761869328,
+      "tolerance": 0.000001,
+      "sheet": "4171.995762"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 1920,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "ends of the arc",
+      "property": "both points are exactly on the axis"
+    }
+  ],
+  "plantedError": {
+    "what": "the arc closed by a point not on the axis."
+  }
+}

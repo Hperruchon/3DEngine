@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Components;
 using Design.Contracts.Data;
+using Design.Contracts.Fasteners;
 using Design.Contracts.Handlers;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
@@ -152,6 +153,8 @@ internal static class MechanicsResults
             return ("spring", spring.Id);
         foreach (var transmission in document.Records<TransmissionRecord>().Where(transmission => transmission.SheetId == sheetId))
             return ("transmission", transmission.Id);
+        foreach (var hardware in document.Records<HardwareRecord>().Where(hardware => hardware.SheetId == sheetId))
+            return ("hardware", hardware.Id);
         return null;
     }
 

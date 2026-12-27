@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "family": "tool",
+  "kind": "key",
+  "key": "iso-2936",
+  "version": 1,
+  "name": "Hexagon key ISO 2936",
+  "standard": "ISO 2936",
+  "edition": "2001",
+  "values": [
+    {"key":"armShort","high":"18","unit":"mm","condition":"2","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armShort","high":"20.5","unit":"mm","condition":"2.5","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armShort","high":"23","unit":"mm","condition":"3","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armShort","high":"29","unit":"mm","condition":"4","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armShort","high":"33","unit":"mm","condition":"5","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armLong","high":"52","unit":"mm","condition":"2","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armLong","high":"58.5","unit":"mm","condition":"2.5","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armLong","high":"66","unit":"mm","condition":"3","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armLong","high":"74","unit":"mm","condition":"4","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"},
+    {"key":"armLong","high":"85","unit":"mm","condition":"5","state":"standard","source":"ISO 2936:2001, public sample.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"ISO 2936:2001, public sample","link":"https://cdn.standards.iteh.ai/samples/29090/080c7c518b534653b3445e6c9b77c85b/ISO-2936-2001.pdf","date":"2026-12-24"}
+  ]
+}

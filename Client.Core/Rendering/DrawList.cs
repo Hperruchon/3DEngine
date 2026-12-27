@@ -14,8 +14,12 @@ public interface IDrawList
     void Add(string meshId, Matrix4x4 modelView);
 }
 
-/// <summary>One draw of a frame.</summary>
-public readonly record struct DrawRecord(string MeshId, Matrix4x4 ModelView);
+/// <summary>One draw of a frame. Fill is the colour of the part, red, green, blue and alpha from 0 to 1, or null for the usual colour (row B18.2).</summary>
+public readonly record struct DrawRecord(string MeshId, Matrix4x4 ModelView, Vector4? Fill = null)
+{
+    /// <summary>The colour of a part with no colour of its own.</summary>
+    public static readonly Vector4 UsualFill = new(0.55f, 0.65f, 0.80f, 1);
+}
 
 /// <summary>A draw list that keeps its records in order, for a backend that executes them one by one.</summary>
 public sealed class DrawList : IDrawList

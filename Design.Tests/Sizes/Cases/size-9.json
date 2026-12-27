@@ -1,0 +1,32 @@
+{
+  "case": "SIZE-9",
+  "title": "Direct `SetExtrudeDistance` with another number on a linked field",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-9",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "Direct `SetExtrudeDistance` with another number on a linked field: refused. With the value of the formula: accepted. The same entry in a log: applied.",
+  "given": [
+    { "name": "command", "value": "SetExtrudeDistance on a linked field" }
+  ],
+  "answers": [
+    {
+      "name": "another number",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-LINKED"
+    },
+    {
+      "name": "the value of the formula",
+      "verdict": "accepted"
+    },
+    {
+      "name": "the same entry in a log",
+      "property": "it is applied"
+    }
+  ],
+  "plantedError": {
+    "what": "the rule also acts in a replay.",
+    "wouldGive": "the replay refuses the entry"
+  }
+}

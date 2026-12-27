@@ -1,0 +1,34 @@
+{
+  "case": "SWEEP-12",
+  "title": "Turn of 150 degrees between two long lines",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-12",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Turn of 150 degrees between two long lines: accepted. 155 degrees: refused, `E-SWEEP-SHARP`.",
+  "given": [
+    { "name": "first", "value": "turn of 150 degrees" },
+    { "name": "second", "value": "turn of 155 degrees" },
+    { "name": "lines", "value": "long" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "accepted",
+      "how": "1 + cos 150 = 0.13397, not less than 0.1"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-SWEEP-SHARP",
+      "how": "1 + cos 155 = 0.09369, less than 0.1"
+    },
+    {
+      "name": "greatest turn",
+      "unit": "degree",
+      "value": 154.15806723683286,
+      "tolerance": 1e-9
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 ---
 id: 0816
 title: CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: ['0613', '0615', '0814']
-amended-by: []
+amended-by: ['0869']
 enforced-by: Design.Tests/Making/LayersTests.cs
 notes: Row B7.3, TASK-1644. It adds fields to the answer of `CheckMaking`. It changes no saved file.
 ---

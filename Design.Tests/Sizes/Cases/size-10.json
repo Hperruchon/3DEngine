@@ -1,0 +1,37 @@
+{
+  "case": "SIZE-10",
+  "title": "`SetNamedSize` sent alone by a program",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-10",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "`SetNamedSize` sent alone by a program: accepted, warning, 4 links do not follow, visible in the panel. Recalculer: 0.",
+  "given": [
+    { "name": "command", "value": "SetNamedSize alone, from a program" },
+    { "name": "links", "value": "4" }
+  ],
+  "answers": [
+    {
+      "name": "answer",
+      "verdict": "accepted",
+      "how": "with a warning",
+      "code": "W-NAMEDSIZE-NOT-FOLLOWED"
+    },
+    {
+      "name": "links that do not follow",
+      "unit": "count",
+      "value": 4,
+      "tolerance": 0
+    },
+    {
+      "name": "links that do not follow after Recalculer",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "state stored, not calculated."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "case": "SKT-3",
+  "title": "`smooth` where the edges share no point",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-3",
+  "rows": [
+    "B17.3"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "`smooth` where the edges share no point: refused. Where the solution turns back: refused, and the sketch is unchanged.",
+  "given": [
+    { "name": "first", "value": "smooth between two edges with no common point" },
+    { "name": "second", "value": "smooth where the solution turns back" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-SKETCH-CONSTRAINT-INVALID"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-SKETCH-CONSTRAINT-INVALID",
+      "how": "the two directions of travel do not agree; the sketch is unchanged"
+    }
+  ]
+}

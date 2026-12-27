@@ -21,6 +21,7 @@ public sealed record SetLidCommand : Command
     public double? GrooveHeight { get; init; }
     public double? LidThickness { get; init; }
     public double? LipThickness { get; init; }
+    public double? LipRise { get; init; }
     public required string GapFunction { get; init; }
     public double? LidLengthExtra { get; init; }
     public double? LidWidthExtra { get; init; }

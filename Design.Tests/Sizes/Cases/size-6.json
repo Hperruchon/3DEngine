@@ -1,0 +1,31 @@
+{
+  "case": "SIZE-6",
+  "title": "French `min(3,5;4)` and English `min(3.5,4)`: the same stored text, value 3.5",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-6",
+  "rows": [
+    "B17.18"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "French `min(3,5;4)` and English `min(3.5,4)`: the same stored text, value 3.5.",
+  "given": [
+    { "name": "french", "value": "min(3,5;4)" },
+    { "name": "english", "value": "min(3.5,4)" }
+  ],
+  "answers": [
+    {
+      "name": "value of each",
+      "unit": "number",
+      "value": 3.5,
+      "tolerance": 0,
+      "sheet": "3.5"
+    },
+    {
+      "name": "stored text",
+      "property": "the same for the two"
+    }
+  ],
+  "plantedError": {
+    "what": "comma read as a separator, value 3.",
+    "wouldGive": 3
+  }
+}

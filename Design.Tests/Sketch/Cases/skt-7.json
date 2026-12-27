@@ -1,0 +1,20 @@
+{
+  "case": "SKT-7",
+  "title": "Extend a line with nothing in front",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-7",
+  "rows": [
+    "B17.12"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Extend a line with nothing in front: refused, `E-SKETCH-CUT-NONE`.",
+  "given": [
+    { "name": "action", "value": "extend a line with nothing in front" }
+  ],
+  "answers": [
+    {
+      "name": "answer",
+      "verdict": "refused",
+      "code": "E-SKETCH-CUT-NONE"
+    }
+  ]
+}

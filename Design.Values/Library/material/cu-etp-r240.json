@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "cu-etp-r240",
+  "version": 1,
+  "name": "Cuivre Cu-ETP R240 (half hard), strip",
+  "maker": "Kemper",
+  "reference": "Cu-ETP, R240",
+  "values": [
+    {"key":"density","value":"8900","unit":"kg/m3","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Typical value, 8.9 g/cm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"130000","unit":"MPa","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Typical value of the soft copper, 130 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"130000","unit":"MPa","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Typical value of the soft copper, 130 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"180","unit":"MPa","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Smallest yield strength (0.2 %) of the condition R240. A soft copper (R200, R220) is weaker and has no smallest value.","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.33","unit":"1","state":"published","source":"AmesWeb, value of C11000, from Callister and ASM International. No low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.08","unit":"1","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Smallest stretch at break on 50 mm of the condition R240, 8 %.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.0000177","unit":"1/K","state":"sheet","source":"Kemper Cu-ETP, read on 2026-12-27. Typical value, 17.7 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Kemper, Cu-ETP","link":"https://www.kemper-group.com/en-en/rolled-products/alloys/cu-etp/","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"AmesWeb, Poisson's ratio of copper alloys","link":"https://amesweb.info/Materials/Poissons_Ratio_of_Copper.aspx","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

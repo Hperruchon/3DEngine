@@ -38,6 +38,10 @@ internal sealed class RecordKinds
         new SavedViewKind(),
         new MotionConditionsKind(),
         new MotionTrialKind(),
+        new HardwareKind(),
+        new NamedSizeKind(),
+        new SizeLinkKind(),
+        new LookKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

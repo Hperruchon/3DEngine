@@ -66,6 +66,16 @@ internal static partial class ManifoldNative
     [LibraryImport(Lib)] internal static partial nint manifold_meshgl64_vert_properties(nint mem, nint mesh);
     [LibraryImport(Lib)] internal static partial nint manifold_meshgl64_tri_verts(nint mem, nint mesh);
 
+    // ADR-0880: the source of each triangle. Run r holds the values run_index[r] to run_index[r + 1] of tri_verts, and
+    // run_original_id[r] is its source. face_id has one value for each triangle.
+    [LibraryImport(Lib)] internal static partial nint manifold_as_original(nint mem, nint manifold);
+    [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_run_index_length(nint mesh);
+    [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_run_original_id_length(nint mesh);
+    [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_face_id_length(nint mesh);
+    [LibraryImport(Lib)] internal static partial nint manifold_meshgl64_run_index(nint mem, nint mesh);
+    [LibraryImport(Lib)] internal static partial nint manifold_meshgl64_run_original_id(nint mem, nint mesh);
+    [LibraryImport(Lib)] internal static partial nint manifold_meshgl64_face_id(nint mem, nint mesh);
+
     // Runs the destructor of the MeshGL64 in place and does not free `mem`. The caller
     // then frees `mem` with the allocator that gave it. manifold_delete_meshgl64 would
     // call the C++ delete on a buffer that Marshal.AllocHGlobal gave (manifoldc.cpp of

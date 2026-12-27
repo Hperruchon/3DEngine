@@ -17,20 +17,11 @@ internal static class SurfaceFriction
     // 1.0 is above the highest value that was read for the foot of a robot, 0.97. The plan gives 0.9 for a bounce that nobody knows.
     private const double MostFriction = 1.0, MostBounce = 0.9;
 
-    // The surface that each material of the library gives.
-    private static readonly Dictionary<string, string> OfMaterial = new(StringComparer.Ordinal)
-    {
-        ["pla-basic"] = "pla",
-        ["petg-basic"] = "petg",
-        ["petg-hf"] = "petg",
-        ["s235jr"] = "steel",
-    };
-
     public static FloorContact Between(Document document, BodyRecord body, string floor)
     {
         var (shape, _, isCurrent) = ContactShapeResults.Of(document, body);
-        var surface = shape?.Surface ?? (MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? OfMaterial.GetValueOrDefault(material.Key) : null);
-        var pair = surface is null or Contracts.Mechanics.FloorRecord.UnknownSurface ? null : string.CompareOrdinal(surface, floor) <= 0 ? $"{surface}+{floor}" : $"{floor}+{surface}";
+        var surface = shape?.Surface ?? (MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? MaterialSurfaces.Of(material.Key) : null);
+        var pair = surface is null or Contracts.Mechanics.FloorRecord.UnknownSurface ? null : MaterialSurfaces.Name(surface, floor);
         var sheet = Sheet(document, pair);
         var values = sheet is null ? [] : DataValues.InEffect(sheet);
         var friction = values.Where(value => value.Key == "friction").ToList();
@@ -44,7 +35,7 @@ internal static class SurfaceFriction
     // from the library, because no command of the person asks for a pair. IsFromLibrary says so to the caller.
     public static (LowHigh Friction, bool IsFromLibrary) BetweenParts(Document document, BodyRecord a, BodyRecord b)
     {
-        string? Surface(BodyRecord body) => MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? OfMaterial.GetValueOrDefault(material.Key) : null;
+        string? Surface(BodyRecord body) => MakingResults.Of(document, body).Making?.MaterialId is { } id && DataSheetResults.Find(document, id) is { } material ? MaterialSurfaces.Of(material.Key) : null;
         if (Surface(a) is not { } first || Surface(b) is not { } second)
             return (Range([], MostFriction), false);
         var pair = string.CompareOrdinal(first, second) <= 0 ? $"{first}+{second}" : $"{second}+{first}";
@@ -75,3 +66,23 @@ internal static class SurfaceFriction
 
 // One body and the floor. Pair is the name of the data sheet, or null with none. ShapeIsCurrent is false when the numbers of Shape were given for another shape of the body.
 internal sealed record FloorContact(Guid BodyId, Contracts.Mechanics.ContactShapeRecord? Shape, bool ShapeIsCurrent, string? Surface, string? Pair, LowHigh Start, LowHigh Slide, LowHigh Bounce);
+
+// One place says which surface a material has: the friction of a calculation and the page « Matières » (P0.548) read the same pair.
+public static class MaterialSurfaces
+{
+    // The surface that each material of the library gives.
+    private static readonly Dictionary<string, string> OfMaterial = new(StringComparer.Ordinal)
+    {
+        ["pla-basic"] = "pla",
+        ["petg-basic"] = "petg",
+        ["petg-hf"] = "petg",
+        ["s235jr"] = "steel",
+    };
+
+    // The key of the sheet of two materials, or null when one of them has no known surface.
+    public static string? Pair(string a, string b) => Of(a) is { } first && Of(b) is { } second ? Name(first, second) : null;
+
+    internal static string? Of(string material) => OfMaterial.GetValueOrDefault(material);
+
+    internal static string Name(string a, string b) => string.CompareOrdinal(a, b) <= 0 ? $"{a}+{b}" : $"{b}+{a}";
+}

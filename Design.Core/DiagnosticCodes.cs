@@ -82,7 +82,7 @@ public static class DiagnosticCodes
     // ADR-0028 item 3: a name of a body that breaks the rules of a name.
     public const string ValBodyNameInvalid = "E-VAL-BODY-NAME-INVALID";
 
-    // ADR-0197 item 2 (phase P14, TASK-0494): a role that is not print, context or excluded.
+    // ADR-0197 item 2 (phase P14, TASK-0494): a role that is not print, context, excluded or bought.
     public const string ValBodyRoleInvalid = "E-VAL-BODY-ROLE-INVALID";
 
     // ADR-0015 item 6: a log entry of another backend than the backend of the replay.
@@ -319,6 +319,11 @@ public static class DiagnosticCodes
     public const string ScrewNotFound = "E-SCREW-NOT-FOUND";
     public const string ScrewInvalid = "E-SCREW-INVALID";
 
+    // ADR-0876 items 2 and 3 (row B11.4, TASK-1737): the hardware.
+    public const string HardwareIdInUse = "E-HARDWARE-ID-IN-USE";
+    public const string HardwareNotFound = "E-HARDWARE-NOT-FOUND";
+    public const string HardwareInvalid = "E-HARDWARE-INVALID";
+
     // ADR-0298 item 2 (row B1.1, TASK-0659): the commands of the function of a gap.
     public const string FitIdInUse = "E-FIT-ID-IN-USE";
     public const string FitNotFound = "E-FIT-NOT-FOUND";
@@ -444,6 +449,21 @@ public static class DiagnosticCodes
     public const string LidNoRoom = "E-LID-NO-ROOM";
     public const string LidNotFound = "E-LID-NOT-FOUND";
 
+    // The sheet plus-de-formes, E5 (row B17.18, TASK-1738): why a formula of a named size has no value.
+    public const string NamedSizeFormula = Design.Values.SizeFormula.Unreadable;
+    public const string NamedSizeUnit = Design.Values.SizeFormula.WrongUnit;
+    public const string NamedSizeCircle = Design.Values.SizeFormula.Circle;
+    public const string NamedSizeLimit = Design.Values.SizeFormula.OverLimit;
+    public const string NamedSizeCount = Design.Values.SizeFormula.NotWhole;
+
+    // ADR-0878 (row B17.4, TASK-1739): the named sizes and the formulas of the steps.
+    public const string NamedSizeName = "E-NAMEDSIZE-NAME";
+    public const string NamedSizeUsed = "E-NAMEDSIZE-USED";
+    public const string NamedSizeField = "E-NAMEDSIZE-FIELD";
+    public const string NamedSizeLinked = "E-NAMEDSIZE-LINKED";
+    public const string NamedSizeNotFound = "E-NAMEDSIZE-NOT-FOUND";
+    public const string NamedSizeNotFollowed = "W-NAMEDSIZE-NOT-FOLLOWED";
+
     // ADR-0315 (row B5.12, TASK-0693): the refusals of a tongue and of its groove.
     public const string TongueInvalid = "E-TONGUE-INVALID";
     public const string TongueNoRoom = "E-TONGUE-NO-ROOM";
@@ -454,4 +474,8 @@ public static class DiagnosticCodes
     public const string MirrorPlane = "E-MIRROR-PLANE";
     public const string MirrorEmpty = "E-MIRROR-EMPTY";
     public const string MirrorApart = "E-MIRROR-APART";
+
+    // Row B18.1, TASK-1734: a colour or a texture that is none, and a field that a union did not keep.
+    public const string LookInvalid = "E-LOOK-INVALID";
+    public const string LookDropped = "I-LOOK-DROPPED";
 }

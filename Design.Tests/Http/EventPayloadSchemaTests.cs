@@ -187,6 +187,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         // A question about the strength, its change and its removal (ADR-0814, TASK-1639).
         var strength = await Added(new AddStrengthCheckCommand { CheckName = "C", Kind = "catch", BodyId = child, OtherBodyId = parent, ContentsMass = "20" }, "strengthCheckId");
         var trial = await Added(new AddMotionTrialCommand { TrialName = "First", MotionId = motion, ResultKey = "key" }, "trialId");
+        var size = await Added(new AddNamedSizeCommand { SizeName = "wall", Kind = "length", Formula = "3" }, "namedSizeId");
         // A saved view, its change and its removal (ADR-0317, TASK-0695).
         var view = await Added(new AddSavedViewCommand { View = new(Guid.Empty, "V", new(300, -400, 200), new(0, 0, 0), new(0, 0, 1), 50, null, new(1, -1, 2), 0.8, 0.5) { FollowsBodyId = parent } }, "savedViewId");
         foreach (var step in new Command[]
@@ -195,6 +196,11 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetStrengthCheckCommand { StrengthCheckId = strength, CheckName = "C", Kind = "catch", BodyId = child, OtherBodyId = parent }, new RemoveStrengthCheckCommand { StrengthCheckId = strength },
             new SetMotionCommand { MotionId = motion, MotionName = "M", Orders = "[]", HeldBodyIds = parent.ToString(), WeightX = 1, WeightY = 0, WeightZ = 0, AcceptedDelay = 1, AllowedGap = 1, AllowedTurn = "1" },
             new RemoveMotionTrialCommand { TrialId = trial },
+            // A named size and a formula, their changes and their removal (ADR-0878, TASK-1739).
+            new SetNamedSizeCommand { NamedSizeId = size, SizeName = "wall", Formula = "4" },
+            new SetSizeFormulaCommand { TargetId = child, Field = "sizeX", Formula = "2" },
+            new SetSizeFormulaCommand { TargetId = child, Field = "sizeX", Formula = "" },
+            new RemoveNamedSizeCommand { NamedSizeId = size },
             new RemoveMotionCommand { MotionId = motion },
             new SetConnectionCommand { ConnectionId = wire, Carrier = "wire", LengthMillimetres = "100", ConnectionName = "W", Color = "red" },
             new SetWirePathCommand { ConnectionIds = $"{wire}", Points = $"{parent}:0:0:0:false|{parent}:9:0:0:true" }, new SetWirePathCommand { ConnectionIds = $"{wire}", Points = $"{parent}:0:0:0:false|{parent}:9:0:0:true", BendRadius = "3", Slack = "5" },
@@ -205,6 +211,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetMotionConditionsCommand { Gravity = 9.81, FrictionLow = 1, FrictionHigh = 1 }, new SetMotionConditionsCommand { Gravity = 1.62, FrictionLow = 0.5, FrictionHigh = 2, AcceptedDelay = 0.2 },
             new SetFloorCommand { Height = 0, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" }, new RemoveFloorCommand(),
             new SetContactShapeCommand { BodyId = parent, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 1, Width = 1, Surface = "pla" }, new RemoveContactShapeCommand { BodyId = parent },
+            new SetBodyLookCommand { BodyId = parent, Colour = "#4f7fe8", Texture = "dots" }, new SetBodyLookCommand { BodyId = parent },
             new SetComponentBodyCommand { ComponentId = component, BodyId = parent }, new SetComponentSettingCommand { ComponentId = component, Key = "address", Value = "1" },
             new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, ComponentId = component }, new RemoveComponentCommand { ComponentId = component },
             new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
@@ -220,8 +227,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "connection.changed", "connection.created", "connection.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
-                "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
-                "making.removed", "motion-conditions.changed", "motion-trial.created", "motion-trial.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "saved-view.changed", "saved-view.created", "saved-view.removed", "sketch.changed", "sketch.created",
+                "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "look.changed", "look.removed", "making.changed",
+                "making.removed", "motion-conditions.changed", "motion-trial.created", "motion-trial.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "named-size.changed", "named-size.created", "named-size.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "saved-view.changed", "saved-view.created", "saved-view.removed", "size-link.changed", "size-link.removed", "sketch.changed", "sketch.created",
                 "sketch.removed", "spring.changed", "spring.created", "spring.removed", "strength-check.changed", "strength-check.created", "strength-check.removed", "transmission.changed", "transmission.created", "transmission.removed", "wire-path.changed", "wire-path.created", "wire-path.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();

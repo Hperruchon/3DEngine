@@ -1,0 +1,61 @@
+{
+  "case": "TURN-20",
+  "title": "Cone shell with parallel sides (10,0)(12,0)(7,10)(5,10)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-20",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Cone shell with parallel sides (10,0)(12,0)(7,10)(5,10). True volume 1068.141502, facets 1066.426487. Design wall 1.788854, not 2.",
+  "given": [
+    { "name": "outline", "value": "(10,0)(12,0)(7,10)(5,10)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 1068.1415022205297,
+      "tolerance": 0.000001,
+      "sheet": "1068.141502"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 1066.4264867856193,
+      "tolerance": 0.000001,
+      "sheet": "1066.426487"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 256,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "design wall",
+      "unit": "mm",
+      "value": 1.7888543819998317,
+      "tolerance": 1e-9,
+      "sheet": "1.788854",
+      "how": "2 x 10 / sqrt(125)"
+    }
+  ],
+  "plantedError": {
+    "what": "wall measured square to the axis.",
+    "wouldGive": 2
+  }
+}

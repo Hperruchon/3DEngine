@@ -1,0 +1,28 @@
+{
+  "case": "SWEEP-2",
+  "title": "The same outline moved 1 to the inner side",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-2",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "The same outline moved 1 to the inner side. Volume 384 exactly.",
+  "given": [
+    { "name": "outline", "value": "4 x 2, centre moved 1 to the inner side" },
+    { "name": "path", "value": "(0,0)(30,0)(30,20)" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 384,
+      "tolerance": 0.000001,
+      "sheet": "384",
+      "how": "8 x (50 - 2)"
+    }
+  ],
+  "plantedError": {
+    "what": "length of the path in place of the length of the centre.",
+    "wouldGive": 400
+  }
+}

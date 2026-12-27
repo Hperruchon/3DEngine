@@ -1,0 +1,56 @@
+{
+  "case": "TURN-3",
+  "title": "Trapezoid 10 to 5, height 12, full turn",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-3",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Trapezoid 10 to 5, height 12, full turn. True 2199.114858. Facets 2195.583943. The slanted side is a cone cut at both ends.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(10,0)(5,12)(0,12)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 2199.114857512855,
+      "tolerance": 0.000001,
+      "sheet": "2199.114858"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 2195.5839433821575,
+      "tolerance": 0.000001,
+      "sheet": "2195.583943"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "slanted face",
+      "property": "a cone from radius 10 to radius 5, cut at both ends, no apex"
+    }
+  ],
+  "plantedError": {
+    "what": "cone with an apex."
+  }
+}

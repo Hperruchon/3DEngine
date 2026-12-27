@@ -1,0 +1,34 @@
+{
+  "case": "TURN-13",
+  "title": "Triangle with one corner on the axis",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-13",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Triangle with one corner on the axis: refused, `E-REVOLVE-TOUCHES`. Circle that touches the axis: refused.",
+  "given": [
+    { "name": "triangle", "value": "(0,0)(10,-5)(10,5), one corner on the axis" },
+    { "name": "circle", "value": "radius 5, centre (5,0)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "triangle",
+      "verdict": "refused",
+      "code": "E-REVOLVE-TOUCHES",
+      "how": "one point only on the axis"
+    },
+    {
+      "name": "circle",
+      "verdict": "refused",
+      "code": "E-REVOLVE-TOUCHES",
+      "how": "distance of the centre 5 = radius 5"
+    }
+  ],
+  "plantedError": {
+    "what": "only the corners are tested, so the circle passes.",
+    "wouldGive": "circle accepted"
+  }
+}

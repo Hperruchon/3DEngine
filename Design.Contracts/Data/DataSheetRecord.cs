@@ -24,4 +24,10 @@ public sealed record DataSheetRecord(
 
     // The family of the sheets of a transmission: its losses and its play.
     public const string Transmission = "transmission";
+
+    // ADR-0873 (row B11.2, TASK-1731): the family of the screws, nuts, washers and inserts, and of the clearance holes for them.
+    public const string Fastener = "fastener";
+
+    // ADR-0873: the family of the tools that turn a screw.
+    public const string Tool = "tool";
 }

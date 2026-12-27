@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "metal",
+  "key": "ti-6al-4v",
+  "version": 1,
+  "name": "Titane grade 5 (Ti-6Al-4V), annealed sheet",
+  "maker": "RS PRO",
+  "reference": "Titanium grade 5, AMS 4911 sheet",
+  "values": [
+    {"key":"density","value":"4450","unit":"kg/m3","state":"sheet","source":"voestalpine Titanium Grade 5, March 2026. Typical value, 4.45 g/cm3. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"114000","unit":"MPa","state":"sheet","source":"RS PRO titanium grade 5, AMS 4911 sheet, annealed. Typical value, 114 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"114000","unit":"MPa","state":"sheet","source":"RS PRO titanium grade 5, AMS 4911 sheet, annealed. Typical value, 114 GPa. No low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"825","unit":"MPa","state":"sheet","source":"RS PRO titanium grade 5, AMS 4911 sheet, annealed. Smallest yield strength (0.2 %).","date":"2026-12-27"},
+    {"key":"sideContraction","value":"0.31","unit":"1","state":"published","source":"AZoM, from The Selection and Use of Titanium. Accepted value of grade 5. The measures on an annealed sheet go from 0.287 to 0.391.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"0.10","unit":"1","state":"sheet","source":"RS PRO titanium grade 5, AMS 4911 sheet, annealed. Smallest stretch at break, 10 %.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"400","unit":"C","state":"sheet","source":"RS PRO titanium grade 5, AMS 4911 sheet, annealed. Highest temperature of use for a long time. The yield strength of this sheet is for 20 C.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.0000086","unit":"1/K","state":"sheet","source":"voestalpine Titanium Grade 5, March 2026. Typical value, 8.6 per million. No low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"RS PRO, titanium grade 5, AMS 4911 sheet","link":"https://docs.rs-online.com/804a/A700000015817783.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"voestalpine, Titanium Grade 5","link":"https://www.voestalpine.com/specialtymetals/eu/app/uploads/sites/251/2026/03/Titanium-Grade-5-Ti6Al4V.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"AZoM, Titanium alloys, physical properties","link":"https://www.azom.com/article.aspx?ArticleID=1341","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

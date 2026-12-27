@@ -31,6 +31,10 @@ internal sealed class CatchShape
     private readonly SolidSlices _slices;
     private readonly double _middle, _back, _front, _low, _high, _boxFront;
     private readonly double[] _edges = new double[2];
+
+    // The side of the plate that has ribs, and the run across of the slope over it for 1 mm of height.
+    private int _ribs;
+    private double _slope;
     private readonly CancellationToken _ct;
 
     public string? Reason { get; private set; }
@@ -64,6 +68,12 @@ internal sealed class CatchShape
     // The two sides together.
     public double Play => BoxWidth - LidWidth;
 
+    // Under two slanted lips: the push across that one arm gets from a load of 1 N on the two free ends, and the part of the weight of the
+    // lid that lies there, because its ribs carry the rest. Both are 0 under a flat lip.
+    public double PushPerLoad => _slope / 2;
+
+    public double ShareOfWeight { get; private set; }
+
     // Square to the plate of the lid.
     public (double X, double Y, double Z) Normal => _across.ToDoubles();
 
@@ -78,13 +88,47 @@ internal sealed class CatchShape
         _slices = new SolidSlices(brep, new Dictionary<FaceTag, Drawing.SideCurve>(), default, _out, _along.ToDoubles());
         (_back, _front) = Extent(lid, _out);
         (_low, _high) = Extent(lid, _across);
+        var whole = (Low: _low, High: _high);
+        (_low, _high) = Extent(lid.Polygons.SelectMany(polygon => polygon.Vertices).Where(vertex => vertex.Dot(_out).ToDouble() <= _back + Alike), _across);
         _boxFront = Extent(box, _out).High;
         var (least, most) = Extent(lid, _along);
         _middle = (least + most) / 2;
         _edges[0] = _edges[1] = (most - least) / 2;
         Reason = brep.Shells.Count != 1 ? CatchWords.Pieces
             : PlanarBoolean.Intersect(lid, box, ct) is { } shared && !LengthTolerance.IsRounding(shared) ? CatchWords.NotInPlace
-            : Find();
+            : SlopesOf(whole.Low, whole.High) ?? Find();
+    }
+
+    // The ribs of a lid under two slanted lips stand on one side of its plate only, and a slope of the box faces them at each side.
+    private string? SlopesOf(double low, double high)
+    {
+        var (isAbove, isUnder) = (high > _high + Alike, low < _low - Alike);
+        if (!isAbove && !isUnder)
+            return null;
+        if (isAbove && isUnder)
+            return CatchWords.ArmShape;
+        _ribs = isAbove ? 1 : -1;
+        double Past(Vector3R place) => _ribs * place.Dot(_across).ToDouble() - (isAbove ? _high : -_low);
+        double left = 0, right = 0;
+        foreach (var polygon in _box.Polygons)
+        {
+            var normal = polygon.Plane.Normal;
+            var (along, across) = (normal.Dot(_along).ToDouble(), -_ribs * normal.Dot(_across).ToDouble());
+            var size = Math.Abs(along) + Math.Abs(across);
+            if (across <= 1e-6 * size || Math.Abs(along) <= 1e-6 * size || polygon.Vertices.Any(vertex => Past(vertex) < -Alike))
+                continue;
+            if (along > 0)
+                left = Math.Max(left, along / across);
+            else
+                right = Math.Max(right, -along / across);
+        }
+        if (left == 0 || right == 0)
+            return CatchWords.ArmShape;
+        _slope = Math.Max(left, right);
+        var start = _lid.Polygons.SelectMany(polygon => polygon.Vertices).Where(vertex => Past(vertex) > Alike).Min(vertex => vertex.Dot(_out).ToDouble());
+        var (centre, (x, y, z)) = (ShapeMoments.Of(_lid, _ct).Centre, _out.ToDoubles());
+        ShareOfWeight = Math.Clamp((start - (centre.X * x + centre.Y * y + centre.Z * z)) / (start - _back), 0, 1);
+        return null;
     }
 
     private string? Find()
@@ -145,7 +189,10 @@ internal sealed class CatchShape
         foreach (var side in new[] { 1, -1 })
         {
             var edge = _edges[side > 0 ? 0 : 1] - Math.Max(0, play);
-            foreach (var (from, to) in new[] { (_high + 0.3, _high + 0.8), (_low - 0.8, _low - 0.3) })
+            // The material of a slanted lip starts higher, at the inner end of the cell.
+            var rise = _slope * (0.2 + 1.5 * Math.Max(0, play));
+            var (above, under) = _ribs > 0 ? (rise, 0.0) : (0.0, rise);
+            foreach (var (from, to) in new[] { (_high + 0.3 + above, _high + 0.8 + above), (_low - 0.8 - under, _low - 0.3 - under) })
             {
                 var cell = Cell(side, edge - 0.2, edge, _back, _front, from, to);
                 if (!(PlanarBoolean.Intersect(_box, cell, _ct) is { } held && held.Volume().ToDouble() >= 0.9 * cell.Volume().ToDouble()))
@@ -346,9 +393,11 @@ internal sealed class CatchShape
         return length == 1 ? vector : Vector3R.FromDoubles(x / length, y / length, z / length);
     }
 
-    private static (double Low, double High) Extent(KernelSolid solid, Vector3R direction)
+    private static (double Low, double High) Extent(KernelSolid solid, Vector3R direction) => Extent(solid.Polygons.SelectMany(polygon => polygon.Vertices), direction);
+
+    private static (double Low, double High) Extent(IEnumerable<Vector3R> vertices, Vector3R direction)
     {
-        var places = solid.Polygons.SelectMany(polygon => polygon.Vertices).Select(vertex => vertex.Dot(direction).ToDouble()).ToList();
+        var places = vertices.Select(vertex => vertex.Dot(direction).ToDouble()).ToList();
         return (places.Min(), places.Max());
     }
 

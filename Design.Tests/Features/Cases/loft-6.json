@@ -1,0 +1,57 @@
+{
+  "case": "LOFT-6",
+  "title": "Square 20 to triangle (0,12)(-10,-6)(10,-6), height 20, `rays`. Ideal 5784.761905",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-6",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Square 20 to triangle (0,12)(-10,-6)(10,-6), height 20, `rays`. Ideal 5784.761905. Facets 5782.50 within 0.01.",
+  "given": [
+    { "name": "first", "value": "square of side 20, centred" },
+    { "name": "second", "value": "(0,12)(-10,-6)(10,-6)" },
+    { "name": "height", "value": "20" },
+    { "name": "match", "value": "rays" }
+  ],
+  "answers": [
+    {
+      "name": "ideal volume",
+      "unit": "mm3",
+      "value": 5784.761904761904,
+      "tolerance": 0.000001,
+      "sheet": "5784.761905"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 5782.496270819023,
+      "tolerance": 0.01,
+      "sheet": "5782.50"
+    },
+    {
+      "name": "directions",
+      "unit": "count",
+      "value": 7,
+      "tolerance": 0
+    },
+    {
+      "name": "layers",
+      "unit": "count",
+      "value": 16,
+      "tolerance": 0
+    },
+    {
+      "name": "pieces",
+      "unit": "count",
+      "value": 2433,
+      "tolerance": 0
+    },
+    {
+      "name": "flat strips",
+      "unit": "count",
+      "value": 1,
+      "tolerance": 0,
+      "how": "one of the 7 strips has its four corners in one plane: one piece"
+    }
+  ]
+}

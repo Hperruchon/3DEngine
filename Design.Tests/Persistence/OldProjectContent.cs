@@ -6,10 +6,13 @@ using System.Text.Json.Serialization.Metadata;
 using Design.Contracts;
 using Design.Contracts.Components;
 using Design.Contracts.Data;
+using Design.Contracts.Fasteners;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
+using Design.Contracts.Look;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
+using Design.Contracts.Sizes;
 using Design.Contracts.Strength;
 using Design.Contracts.View;
 using Design.Contracts.Wiring;
@@ -88,6 +91,7 @@ internal static class OldProjectContent
             Groups = document.Groups.OrderBy(group => group.Id).ToList(),
             IntendedContacts = document.IntendedContacts.OrderBy(contact => contact.Id).ToList(),
             Screws = document.Screws.OrderBy(screw => screw.Id).ToList(),
+            Hardware = document.Records<HardwareRecord>().OrderBy(piece => piece.Id).ToList(),
             Fits = document.Records<FitRecord>().OrderBy(fit => fit.Id).ToList(),
             DataSheets = document.Records<DataSheetRecord>().OrderBy(sheet => sheet.Id).ToList(),
             Motors = document.Records<MotorRecord>().OrderBy(motor => motor.Id).ToList(),
@@ -97,6 +101,9 @@ internal static class OldProjectContent
             Floor = document.Records<FloorRecord>().SingleOrDefault(),
             MotionConditions = document.Records<MotionConditionsRecord>().SingleOrDefault(),
             MotionTrials = document.Records<MotionTrialRecord>().OrderBy(trial => trial.Id).ToList(),
+            NamedSizes = document.Records<NamedSizeRecord>().OrderBy(size => size.Id).ToList(),
+            SizeLinks = document.Records<SizeLinkRecord>().OrderBy(link => link.Id).ToList(),
+            Looks = document.Records<LookRecord>().OrderBy(look => look.BodyId).ToList(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),

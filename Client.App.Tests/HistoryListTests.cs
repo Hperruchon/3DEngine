@@ -129,6 +129,8 @@ public sealed class HistoryListTests : IDisposable
                     property.SetValue(command, id);
                 else if (property.PropertyType == typeof(Design.Contracts.View.SavedViewRecord))
                     property.SetValue(command, new Design.Contracts.View.SavedViewRecord(id, "V", new(0, 0, 200), new(0, 0, 0), new(0, 1, 0), 50, null, new(0, 0, 1), 1, 1));
+                else if (property.PropertyType == typeof(Design.Contracts.Fasteners.HardwareRecord))
+                    property.SetValue(command, new Design.Contracts.Fasteners.HardwareRecord(Guid.NewGuid(), "nut", Guid.NewGuid(), "M4", null, id, new(Guid.NewGuid(), "side", null), new(Guid.NewGuid(), "top", null)));
                 else if (property.PropertyType == typeof(string))
                     property.SetValue(command, $"{id:D}");
                 else

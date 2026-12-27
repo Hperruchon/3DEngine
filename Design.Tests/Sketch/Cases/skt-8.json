@@ -1,0 +1,49 @@
+{
+  "case": "SKT-8",
+  "title": "Offset of 40 x 20 by 3 to the outside",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-8",
+  "rows": [
+    "B17.13"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Offset of 40 x 20 by 3 to the outside: sharp 1196; round 1188.274334 (facets 1188.228936). To the inside: 476.",
+  "given": [
+    { "name": "outline", "value": "40 x 20" },
+    { "name": "distance", "value": "3" }
+  ],
+  "answers": [
+    {
+      "name": "outside, sharp",
+      "unit": "mm2",
+      "value": 1196,
+      "tolerance": 0.000001,
+      "sheet": "1196"
+    },
+    {
+      "name": "outside, round: true area",
+      "unit": "mm2",
+      "value": 1188.2743338823082,
+      "tolerance": 0.000001,
+      "sheet": "1188.274334",
+      "how": "800 + 360 + 9 pi"
+    },
+    {
+      "name": "outside, round: facet area",
+      "unit": "mm2",
+      "value": 1188.2289364149135,
+      "tolerance": 0.000001,
+      "sheet": "1188.228936"
+    },
+    {
+      "name": "inside",
+      "unit": "mm2",
+      "value": 476,
+      "tolerance": 0.000001,
+      "sheet": "476"
+    }
+  ],
+  "plantedError": {
+    "what": "the start points on the wrong side, 476 in place of 1196.",
+    "wouldGive": 476
+  }
+}

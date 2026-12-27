@@ -308,7 +308,9 @@ internal sealed class BodyActions(DocumentSession session)
             JoinMode.Common => new IntersectCommand { FirstBodyId = first, SecondBodyId = second },
             _ => new UnionCommand { FirstBodyId = first, SecondBodyId = second },
         };
-        return Make(first, command);
+        // ADR-0874 item 3 (row B18.1, TASK-1734): a union that does not keep a colour or a pattern says it in the same line.
+        return Make(first, command, out var result)
+            ?? (result.Diagnostics.FirstOrDefault(item => item.Code == DiagnosticCodes.LookDropped) is { } dropped ? ReasonTexts.Of(dropped.Code, dropped.Message) : null);
     }
 
     // Row B2.5: « Trou » at a point of a plane face. The point of a tap lies on the picture of the face, so it goes onto the plane of
@@ -393,9 +395,11 @@ internal sealed class BodyActions(DocumentSession session)
         return null;
     }
 
-    private string? Make(Guid source, Command command)
+    private string? Make(Guid source, Command command) => Make(source, command, out _);
+
+    private string? Make(Guid source, Command command, out CommandResult result)
     {
-        var result = session.Apply(command).GetAwaiter().GetResult();
+        result = session.Apply(command).GetAwaiter().GetResult();
         if (result.Status == CommandStatus.Applied && result.Outputs.TryGet<Guid>("bodyId", out var made))
             Follow(source, made);
         return Rejection(result);

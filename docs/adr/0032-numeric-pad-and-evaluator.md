@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0026', '0031']
-amended-by: ['0034', '0076', '0098']
+amended-by: ['0034', '0076', '0098', '0878']
 enforced-by: Client.Core.Tests/ExpressionTests.cs (TASK-0094 creates it)
 ---
 

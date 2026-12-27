@@ -2,7 +2,7 @@ using Design.Contracts;
 
 namespace Design.Core.Commands;
 
-// ADR-0197 item 2 (phase P14, TASK-0494): sets the role of a live body: print, context or excluded. The role changes no geometry.
+// ADR-0197 item 2 (phase P14, TASK-0494): sets the role of a live body: print, context, excluded or bought (ADR-0876 item 5). The role changes no geometry.
 public sealed record SetBodyRoleCommand : Command
 {
     public override string Name => "SetBodyRole";

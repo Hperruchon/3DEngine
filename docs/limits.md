@@ -27,8 +27,8 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 108 of the 137 commands and 50 of the 69 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 29 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 108 of the 145 commands and 50 of the 72 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 37 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -37,16 +37,20 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid:
 - motion: `RemoveContactShape`;
 - electric parts: `RenameComponent`, `SetComponentBody`, `SetComponentSetting`, `SetElectricConditions`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
-  `RemoveScrew`, `SetStrengthCheck`, `RemoveStrengthCheck`;
+  `RemoveScrew`, `AddHardware`, `SetHardware`, `RemoveHardware`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
+- look: `SetBodyLook`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
+- named sizes: `AddNamedSize`, `SetNamedSize`, `RemoveNamedSize`, `SetSizeFormula`;
 - `NoOp`, which changes nothing and is for the tests.
 
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
 - S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
-- B11.18: the screws.
+- B11.18: the screws and the hardware;
+- B17.15: the four commands of the named sizes;
+- B18.3: `SetBodyLook`.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
@@ -122,7 +126,7 @@ the solver cannot hold gives an outline that does not follow, and the window say
 "Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". A step
 of a part that is gone shows its text only, and a touch on it does nothing. Nobody has tried the ring and its times on a phone.
 
-The preview of a proposal does not show a change of a material, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
+The preview of a proposal does not show a change of a material, of a look, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.
 
 The app has no `sideContraction` of a PETG, because its maker gives none. A check that needs it answers `not-verified` (ADR-0610).
@@ -140,7 +144,7 @@ union. The smallest size is 0.001 mm (ADR-0301).
 meet on an eighth of a ball. It refuses an edge that ends at an earlier round, so one corner has one radius. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
 `MirrorBody` gives a mirrored part that follows its source, or joins a body to its mirrored half (ADR-0617). An STL body is refused. The joined form takes a plane of the
-project or a flat face of the body, and no other datum. A mirrored copy has no joint, no fit, no screw and no typed mass of its source, and the answer names them. A datum
+project or a flat face of the body, and no other datum. A mirrored copy has no joint, no fit, no screw, no hardware and no typed mass of its source, and the answer names them. A datum
 cannot be put on a mirrored face of a joined body.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. `SetRepeat`
@@ -170,7 +174,7 @@ that bend (ADR-0864). It has numbers for its opening and closing force. An arm o
 20 mm of travel above the rim. No check says that the lid stays on the box when it turns over.
 
 `CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
-the lid first. The lid goes out along one of the four sides. `lipRise` waits for B8.4. With `catch` = `arms` the lid gets two
+the lid first. The lid goes out along one of the four sides. `lipRise` makes its lip slanted (ADR-0869). With `catch` = `arms` the lid gets two
 arms with hooks, and the box gets two bumps (ADR-0618). The slits of the arms are visible, and a small part can fall through them. The checks of the way say that the shape lets the lid pass, not that the
 arms hold it. For a copy or a mirror of such a lid or box they say that the bumps stop the lid, which is false.
 A catch that is drawn by hand is "not verified" (ADR-0859): the checks do not know its arms. A small true stop of at most 1.125 mm on at most 10 mm of way is "not verified" too. A body pressed from two sides with no slit stays "refused", also a box that two hooks grip from outside. A lid with no catch can fall. `CreateLid` is refused after a move of the

@@ -112,7 +112,7 @@ public static class Units
 
     // The double of up / down, for up of 0 or more and down above 0: below for side -1, nearest for 0 (a tie goes to the even
     // one), above for 1. The limit of the length of a text keeps the result far from the ends of the range of a double.
-    private static double Round(BigInteger up, BigInteger down, int side)
+    internal static double Round(BigInteger up, BigInteger down, int side)
     {
         if (up.IsZero)
             return 0;

@@ -2,7 +2,7 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code de la version v0.836, le 26 décembre 2026.
 
-L'app compte 137 commandes, qui changent le dessin, et 69 questions, qui le lisent ou le vérifient. La fenêtre utilise 108
+L'app compte 145 commandes, qui changent le dessin, et 72 questions, qui le lisent ou le vérifient. La fenêtre utilise 108
 commandes et 50 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -40,6 +40,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
+| Donner un nom à une mesure, comme « paroi », et une formule à une cote. L’app dit quelle pièce ne suit plus | Agent |
 | Voir chaque étape du projet dans « Histoire », et toucher une étape pour montrer sa pièce ou ouvrir son esquisse | Fenêtre |
 | Montrer ou cacher les marques des liaisons, des vis et des contraintes | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |
@@ -57,7 +58,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer une rangée ou une grille déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
-| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Couvercle emboîté : une plaque, et un rebord qui entre dans l'ouverture. L'app calcule un seul jeu pour les quatre côtés, et le couvercle se retire tout droit | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |
@@ -101,7 +102,9 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dire si un fil qui passe par une articulation est trop court, se plie trop ou peut toucher une pièce, sur toute la course. Il faut donner sa longueur libre entre deux attaches. Sa durée de vie reste inconnue. Un appui sur la phrase montre l’endroit, et le mouvement se joue avec le fil | Fenêtre |
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
+| Fiches fournies avec l'app pour douze autres plastiques. À imprimer : ABS, ASA, TPU 95A, PC, PA6 et PETG avec fibre de carbone, PLA Pro. En plaques et barres : POM-C, PMMA, PA6, PC et PE-HD | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
+| Page « Matières » : chercher une matière, lire ses chiffres et leur source, en comparer deux ou trois, en donner une à une pièce, ou créer la sienne | Fenêtre |
 | Une image de 1920 x 1080 depuis une vue gardée, avec sa lumière et son ombre, sans aucun bouton dessus | Fenêtre |
 | Sens de pose d'une pièce vers le bas, et erreurs de taille d'un procédé | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Fenêtre |

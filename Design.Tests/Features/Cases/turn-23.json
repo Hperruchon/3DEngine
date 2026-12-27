@@ -1,0 +1,68 @@
+{
+  "case": "TURN-23",
+  "title": "Two shafts of radius 10, side by side, true gap 0.1, both turned by half a step",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-23",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Two shafts of radius 10, side by side, true gap 0.1, both turned by half a step. Facets 0.124091. Interval 0.100000 to 0.124091. Limit 0.09: bon. 0.11: ça dépend. 0.13: refusé.",
+  "given": [
+    { "name": "shafts", "value": "two, radius 10, side by side" },
+    { "name": "true gap", "value": "0.1" },
+    { "name": "turned", "value": "both by half a step, 2.8125 degrees" },
+    { "name": "limits", "value": "0.09, 0.11, 0.13" }
+  ],
+  "answers": [
+    {
+      "name": "facet gap",
+      "unit": "mm",
+      "value": 0.12409087589655243,
+      "tolerance": 1e-9,
+      "sheet": "0.124091"
+    },
+    {
+      "name": "interval low",
+      "unit": "mm",
+      "value": 0.10000000000000053,
+      "tolerance": 1e-9,
+      "sheet": "0.100000",
+      "how": "facet gap - 2 x 10 x (1 - cos(pi/64)); true gap 0.1"
+    },
+    {
+      "name": "interval high",
+      "unit": "mm",
+      "value": 0.12409087589655243,
+      "tolerance": 1e-9,
+      "sheet": "0.124091",
+      "how": "no inner round face, so no correction"
+    },
+    {
+      "name": "interval low, always",
+      "property": "never above the true gap 0.1"
+    },
+    {
+      "name": "correction",
+      "property": "At least this bound is necessary. With r x 0.0012045 the bound is too narrow: 1 - cos(pi/64) = 0.00120454379. A part turn of 181.5 degrees has 32 steps and 0.00122470. The safe value for each turn is 0.0012258 x r. With 0.0012045 the low value is 0.10000088, above the true gap."
+    },
+    {
+      "name": "limit 0.09",
+      "verdict": "bon",
+      "how": "low >= limit"
+    },
+    {
+      "name": "limit 0.11",
+      "verdict": "ça dépend",
+      "how": "low < limit <= high"
+    },
+    {
+      "name": "limit 0.13",
+      "verdict": "refusé",
+      "how": "high < limit"
+    }
+  ],
+  "plantedError": {
+    "what": "the correction of one shaft only gives 0.112045, and 0.11 answers bon.",
+    "wouldGive": 0.11204543794827648
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "case": "LOFT-2",
+  "title": "Square 20 to circle of radius 8, height 30, `rays`. Ideal with 64 steps 8826.880690",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-2",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Square 20 to circle of radius 8, height 30, `rays`. Ideal with 64 steps 8826.880690. With a true circle 8831.014777. Facets 8823.87 within 0.01, 6 layers, 2,400 pieces, `SurfaceForm` = `facets`.",
+  "given": [
+    { "name": "first", "value": "square of side 20, centred" },
+    { "name": "second", "value": "circle of radius 8" },
+    { "name": "height", "value": "30" },
+    { "name": "match", "value": "rays" }
+  ],
+  "answers": [
+    {
+      "name": "ideal volume",
+      "unit": "mm3",
+      "value": 8826.880689822448,
+      "tolerance": 0.000001,
+      "sheet": "8826.880690"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 8823.873851259466,
+      "tolerance": 0.01,
+      "sheet": "8823.87"
+    },
+    {
+      "name": "volume with a true circle",
+      "unit": "mm3",
+      "value": 8831.014776760005,
+      "tolerance": 0.000001,
+      "sheet": "8831.014777"
+    },
+    {
+      "name": "directions",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "layers",
+      "unit": "count",
+      "value": 6,
+      "tolerance": 0
+    },
+    {
+      "name": "pieces",
+      "unit": "count",
+      "value": 2400,
+      "tolerance": 0
+    },
+    {
+      "name": "SurfaceForm",
+      "property": "facets"
+    }
+  ],
+  "plantedError": {
+    "what": "one layer only, 8761.92.",
+    "wouldGive": 8761.920643631203
+  }
+}

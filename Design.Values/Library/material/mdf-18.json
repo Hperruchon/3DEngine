@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "wood",
+  "key": "mdf-18",
+  "version": 1,
+  "name": "MDF, from 12 to 19 mm thick",
+  "maker": "Finsa",
+  "reference": "Mediland LP EZ, 28 May 2026",
+  "values": [
+    {"key":"density","low":"640","high":"690","unit":"kg/m3","state":"sheet","source":"Finsa Mediland LP EZ, revised on 28 May 2026, above 12 and up to 19 mm. The page gives 690 to 640 and calls it a rough guide.","date":"2026-12-27"},
+    {"key":"stiffnessBending","low":"2200","unit":"MPa","state":"sheet","source":"Finsa Mediland LP EZ, revised on 28 May 2026, above 12 and up to 19 mm. Limit of EN 622-5 for a general board in a dry place, test EN 310. No high side.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"20","unit":"MPa","condition":"short load, bending","state":"sheet","source":"Finsa Mediland LP EZ, revised on 28 May 2026, above 12 and up to 19 mm. Bending. Limit of EN 622-5 at break, short test EN 310. A load that stays needs a smaller number.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"0.55","unit":"MPa","condition":"short load","state":"sheet","source":"Finsa Mediland LP EZ, revised on 28 May 2026, above 12 and up to 19 mm. Pull through the thickness. Limit of EN 622-5 at break, short test EN 319. A load that stays needs a smaller number.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"Finsa, Mediland LP EZ","link":"https://files.finsa.com/datasheets/fichasTecnicas/en/technical-datasheet-mediland-lp-ez-en.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

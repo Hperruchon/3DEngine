@@ -55,7 +55,7 @@ internal static class SchemaEventsEndpoint
             ["fault"] = new FieldSchema("object", Required: false),
             // ADR-0191 item 8 (phase P11.0, TASK-0474): the seven numbers of the placement, null at the identity.
             ["placement"] = new FieldSchema("object", Required: false),
-            // ADR-0197 item 2 (phase P14, TASK-0494): print, context or excluded.
+            // ADR-0197 item 2 (phase P14, TASK-0494): print, context, excluded or bought.
             ["role"] = new FieldSchema("string", Required: true),
         };
         return result;
@@ -263,6 +263,9 @@ internal static class SchemaEventsEndpoint
         new("contact.removed", Fields(("contactId", "guid"))), // ADR-0254 item 3, TASK-0570
         new("screw.created", Fields(("screwId", "guid"), ("size", "string"), ("length", "number"), ("head", "string"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"))), // ADR-0255 item 2, TASK-0571
         new("screw.removed", Fields(("screwId", "guid"))), // ADR-0255 item 2, TASK-0571
+        new("hardware.created", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
+        new("hardware.changed", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
+        new("hardware.removed", Fields(("hardwareId", "guid"))), // ADR-0876 item 2, TASK-1737
         new("fit.created", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.changed", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.removed", Fields(("fitId", "guid"))), // ADR-0298 item 1, TASK-0659
@@ -295,6 +298,11 @@ internal static class SchemaEventsEndpoint
         new("motion-conditions.removed", Fields(("conditionsId", "guid"))), // ADR-0854 item 1, TASK-1700
         new("motion-trial.created", Fields(("trialId", "guid"), ("name", "string"), ("motionId", "guid"), ("resultKey", "string"))), // ADR-0854 item 3, TASK-1700
         new("motion-trial.removed", Fields(("trialId", "guid"))), // ADR-0854 item 3, TASK-1700
+        new("named-size.created", Fields(("namedSizeId", "guid"), ("name", "string"), ("formula", "string"), ("kind", "string"))), // ADR-0878 item 1, TASK-1739
+        new("named-size.changed", Fields(("namedSizeId", "guid"), ("name", "string"), ("formula", "string"), ("kind", "string"))), // ADR-0878 item 1, TASK-1739
+        new("named-size.removed", Fields(("namedSizeId", "guid"))), // ADR-0878 item 1, TASK-1739
+        new("size-link.changed", Fields(("linkId", "guid"), ("targetId", "guid"), ("field", "string"), ("formula", "string"))), // ADR-0878 item 1, TASK-1739
+        new("size-link.removed", Fields(("linkId", "guid"))), // ADR-0878 item 1, TASK-1739
         new("floor.changed", Fields(("floorId", "guid"), ("height", "number"), ("normalX", "number"), ("normalY", "number"), ("normalZ", "number"), ("surface", "string"))), // ADR-0810 item 1, TASK-1632
         new("floor.removed", Fields(("floorId", "guid"))), // ADR-0810 item 1, TASK-1632
         new("contact-shape.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid"), ("kind", "string")), StringComparer.Ordinal)
@@ -306,7 +314,10 @@ internal static class SchemaEventsEndpoint
             ["surface"] = new FieldSchema("string", Required: false),
             ["geometry"] = new FieldSchema("guid", Required: false),
         }), // ADR-0810 item 2, TASK-1632
-        new("contact-shape.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
+        new("contact-shape.removed", Fields(("bodyId", "guid"))),
+        // ADR-0874 item 1 (row B18.1, TASK-1734): an absent field has the usual look.
+        new("look.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid")), StringComparer.Ordinal) { ["colour"] = new FieldSchema("string", Required: false), ["texture"] = new FieldSchema("string", Required: false) }),
+        new("look.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
         new("component.created", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.changed", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.removed", Fields(("componentId", "guid"))), // ADR-0812 item 1, TASK-1634

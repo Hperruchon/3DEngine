@@ -137,6 +137,9 @@ public static class HandlerCatalog
         new AddSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
         new SetSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
         new RemoveSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
+        new AddHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
+        new SetHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
+        new RemoveHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
         new AddTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new SetTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new RemoveTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
@@ -150,6 +153,7 @@ public static class HandlerCatalog
         new RemoveFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
         new SetContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
         new RemoveContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
+        new SetBodyLookCommandHandler(), // ADR-0874 item 2, TASK-1734
         new AddComponentCommandHandler(), // ADR-0812 item 1, TASK-1634
         new RenameComponentCommandHandler(), // ADR-0812 item 1, TASK-1634
         new SetComponentSheetCommandHandler(), // ADR-0812 item 3, TASK-1634
@@ -170,6 +174,10 @@ public static class HandlerCatalog
         new AddSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
         new SetSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
         new RemoveSavedViewCommandHandler(), // ADR-0317 item 2, TASK-0695
+        new AddNamedSizeCommandHandler(), // ADR-0878, TASK-1739
+        new SetNamedSizeCommandHandler(), // ADR-0878, TASK-1739
+        new RemoveNamedSizeCommandHandler(), // ADR-0878, TASK-1739
+        new SetSizeFormulaCommandHandler(), // ADR-0878, TASK-1739
     ];
 
     public static IReadOnlyList<IQueryHandler> QueryHandlers() =>
@@ -219,15 +227,18 @@ public static class HandlerCatalog
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
         new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
+        new GetHardwareQueryHandler(), // ADR-0876 item 4, TASK-1737
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
         new GetMotionConditionsQueryHandler(), // ADR-0854 item 1, TASK-1700
         new GetMotionTrialsQueryHandler(), // ADR-0854 item 3, TASK-1700
+        new GetNamedSizesQueryHandler(), // ADR-0878 item 4, TASK-1739
         new CheckMotionQueryHandler(), // ADR-0815, TASK-1640
         new CheckStanceQueryHandler(), // ADR-0818, TASK-1648
         new GetStanceMarksQueryHandler(), // ADR-0846, TASK-1688
         new GetFloorQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
+        new GetLooksQueryHandler(), // ADR-0874 item 4, TASK-1734
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetComponentBodyStepsQueryHandler(), // ADR-0409 item 2, TASK-0825
         new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661

@@ -1,0 +1,78 @@
+{
+  "case": "TURN-10",
+  "title": "Jar (0,0)(30,0)(30,60)(28,60)(28,2)(0,2)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-10",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Jar (0,0)(30,0)(30,60)(28,60)(28,2)(0,2). True 26791.502150. Facets 26748.485527. 192 strips and 128 triangles. Wall 2, floor 2.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(30,0)(30,60)(28,60)(28,2)(0,2)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 26791.502149813754,
+      "tolerance": 0.000001,
+      "sheet": "26791.502150"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 26748.485527375764,
+      "tolerance": 0.000001,
+      "sheet": "26748.485527"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 192,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "design wall",
+      "unit": "mm",
+      "value": 2,
+      "tolerance": 1e-9,
+      "sheet": "2"
+    },
+    {
+      "name": "floor",
+      "unit": "mm",
+      "value": 2,
+      "tolerance": 1e-9,
+      "sheet": "2"
+    },
+    {
+      "name": "faces on the axis",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    },
+    {
+      "name": "faces",
+      "unit": "count",
+      "value": 5,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "a side on the axis gives a face."
+  }
+}

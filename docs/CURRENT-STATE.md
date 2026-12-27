@@ -287,3 +287,137 @@ The calculation found three rules of the sheet that could give a false "good", a
 The list of the places that decide on a kind is older than the code, so S11.1 makes it again with a search.
 The second agent then compared the files. It found that two planted errors of JNT-26 did not show, and the case has a small range now. One agent only calculated this range.
 Limits: no code reads these files yet, and nothing here ran in the engine. The counts of cells come from two trial programs with simple shapes. The time of JNT-14 on the phone is not measured.
+
+## v0.867 — The lip of a lid that slides can be slanted, so that it prints without a support (B8.4, TASK-1723)
+
+Choice (ADR-0869): the optional field `lipRise` makes the lower face of each side lip a slope, and two ribs of the lid go under it. The window offers it on the card of a lip that hangs.
+Reason: a flat lip hangs in the air when the box is printed. An absent `lipRise` is the flat lip of today, so box 1 and the old projects keep their design.
+The gap is measured across the slope with the errors of the widths and the stairs of the layers. The hold counts the push of the slope on the arms.
+Limits: the box is 0.83 mm higher. The gap is good with IT9 and layers of 0.08 mm, and it depends with IT11. A size that an agent changes without the window makes the check refuse until a size changes in the window.
+Limit: a flat lid with a raised grip can give the reason "arm-shape" in place of "box-shape". Both are "not verified".
+Proofs (local): the case M7-29, two planted faults, 34 random lids against a separate calculation, and a review by another agent with no finding.
+Open: no test holds the three refusals of the ribs (too low, too high, no room). No print was made.
+
+## v0.868 — The library has the sheets of the screws, nuts, washers, inserts and hexagon keys (B11.2, TASK-1731)
+
+The families `fastener` (ten sheets) and `tool` (one sheet) use the reader of ADR-0604. ADR-0873 gives the form.
+One sheet holds one standard or one model line of a maker, because each sheet names its source. The condition of a value is the size.
+The reader refuses wrong corners, a wrong head, lengths that do not rise, and an insert with no maker or no model.
+Limits: `SetDataValue` does not pass these rules. No calculation reads the sheets before B11.3, and `ScrewTable` did not change.
+DAT-117 and DAT-118 are proved by the state of the value and by the refusal, not by a word of a calculation.
+Proofs: `FastenerSheetTests`, the data tests, the governance tests and the write-set check. No reviewer: no calculation changed.
+No sheet: bearings, pins, wood screws, the screwdriver and the hand.
+
+## v0.869 — The nuts, washers, inserts and screws are data of the project (B11.4, TASK-1737)
+
+Choice (ADR-0876): a piece of hardware is a new record with its sheet, its size and its place on a hole and a seat. The old screws keep their record, because an old project must open with the same design.
+`GetHardware` gives the old screws and the new pieces in the order of the log. The role `bought` marks a body that is not printed. It stays counted and checked.
+The review found a false corner after `Rotate`, and after `Translate` of a placed body. It is corrected with its three inputs as test steps. The second look accepted the ADR.
+Proofs, local on win-x64: replay equal, an old project with `AddScrew` opens and counts its screws, a newer sheet does not change an old project. The governance tests pass.
+Limits: a piece with no turn has an unknown corner. A pin and a bearing are refused until a sheet exists. A program from before this row does not open a project with hardware.
+Limits: `CheckScrews` and `CheckToolAccess` read only the old screws. The kept project `hardware` was made by the present code.
+Open: the sheet of the print export does not name a bought body (B11.8). `GetComponentBodySteps` still gives `context` to the body of a component.
+
+## v0.870 — A cage of points gives a smooth surface with a mesh at one fixed level (B9.2, TASK-1730)
+
+The new folder Design.Core/FreeForm has the cage, its refinement with creases, the limit places and the level rule R1. No command uses it before row B9.3.
+Choice (ADR-0872): where one sharp edge ends, the limit place is calculated on the ring of the point, because the sheet gave no mask there and R1 freezes later.
+Limits: a cage that points inward or crosses itself is not refused. A point more than 1e9 mm from the origin is refused. The estimate of the distance is information, not a proof.
+Proofs: the cases C1 to C6; the estimate against a finer mesh for 3 to 24 edges at a point; the places and volumes of a separate program on a cage with mixed faces and creases.
+A review by another agent gave 1 medium and 3 low findings, all corrected. The corrections had no second review.
+
+## v0.871 — The expected answers for named sizes, sketch tools, turn, sweep and join are written before the code (B17.0, TASK-1732)
+
+84 case files hold the inputs, the numbers with a tolerance, the words and the planted error of the sheet `plus-de-formes`.
+They are in `Design.Tests/Features/Cases`, `Design.Tests/Sketch/Cases` and `Design.Tests/Sizes/Cases`.
+Proof: each calculated number comes from two ways, by one agent, apart from the code of the app. No reviewer read the files.
+Correction: the volume of TURN-24 is 4806.636760. The sheet had 4806.636759.
+Correction: the constant of the gap of a turned shape was 0.0012045 in the sheet. It is 0.0012258, the value for the widest permitted step. With the old one TURN-23 could answer "bon" by error.
+Open: the sheet gives no code for SKT-16 (a curve that crosses a line) and for SIZE-5 (7/2 in a count).
+Limit: no test reads the files yet. The rows B17.1 to B17.19 read them. The registry already had the areas and the prefixes.
+
+## v0.872 — The formulas of the named sizes are read with exact fractions (B17.18, TASK-1738)
+
+`SizeFormula.Read` in `Design.Values` reads names, units, `min` and `max`. A fault has a code and a position. A bad text throws nothing.
+The number pad keeps `Expression`: it calculates in doubles, with `sqrt` and `pi`, on the render side, and it has no names and no units.
+The new code `E-NAMEDSIZE-COUNT` refuses a value that is not whole in a field that counts, for example 7/2.
+Limits: 64 characters (an id counts as one), 200 sizes in one formula, 512 bits. No command and no window use the reader before B17.4.
+B17.4 also compares the names (capitals, Form C) and holds the 200 sizes of a project.
+Proofs: SIZE-3 to SIZE-6 and the bits and characters of SIZE-15, 2000 random sums against decimal numbers, two planted faults.
+Open: `UnusedGateTests` does not see that only a test calls `SizeFormula.Read`, thus it does not remind B17.4.
+
+## v0.873 — A size has a name, and a field of a step has a formula (B17.4, TASK-1739)
+
+Choice (ADR-0878, amends ADR-0032 item 2): two new kinds of record hold the named sizes and the links. Each step holds the number that it used, and the formula is only a wish.
+Reason: a replay gives the same bits, also when a later version of the reader gives another value. A size moves no part with no message.
+A change of a size changes no part: `W-NAMEDSIZE-NOT-FOLLOWED` names each field that does not follow. A field with a formula takes only the number of its formula (`E-NAMEDSIZE-LINKED`).
+Limits: 200 sizes, 1000 links, names of 32 characters; the kinds are length and number. Fits, floors, joints and motions take no formula. The window comes with B17.15.
+Proofs: SIZE-7 to SIZE-10 and SIZE-12 to SIZE-15, the kept old projects and the new `named-sizes`, and two planted faults, on win-x64 only.
+Review: one reviewer accepted the ADR and found no false "good". Its two inputs with a removed step are corrected and are test cases.
+TASK-1738 (B17.18) merges with this task: its five codes are in `/schema/diagnostics` only with these commands.
+Open faults: none known.
+
+## v0.874 — The expected answers COL-1 to COL-11 for the colour and the texture of a part (B18.0, TASK-1733)
+
+The files in Design.Tests/Look/Cases/ give the expected answers before the code of B18.1 to B18.5.
+The numbers of COL-5, COL-6, COL-7 and COL-9 were calculated in two ways and agree with the sheet.
+COL-11 differs from the sheet: a hole cannot change the box of a box part; the case uses a cut that keeps the longest side.
+COL-4 reads the rule literally: a blue part united with a part with no colour gives no colour and I-LOOK-DROPPED.
+COL-6: the planted fault with no rounding stops at exactly 0.10, so floating noise can hide it in a B18.2 test.
+No test reads these files yet. No second agent calculated the numbers again.
+
+## v0.875 — The record of a look, its command and its query (B18.1, TASK-1734)
+
+A part has a colour and a texture in the project: `SetBodyLook` changes them, `GetLooks` reads them (ADR-0874).
+The record is only added. A project with no look keeps its bytes, the schema stays 1, and no key of a result reads a look.
+A union or an intersection keeps a value only if the two parts had the same value, and `I-LOOK-DROPPED` names what is lost.
+Limits: the window has no card for the look (B18.3), and no row draws the texture now (B18.4).
+Proofs: COL-1 to COL-4 and COL-10 in `LookTests`. The kept result, 0 out of date, is in `CalculationRunnerTests`.
+
+## v0.876 — Each drawn part has its plain colour (B18.2, TASK-1735)
+
+The picture shows the colour of the look, or of the material. With neither, it shows the usual colour. The kept part and the cap of a section show it too.
+A colour near a sign (selection, proposal, good, refused) draws darker (COL-6). The project keeps the chosen colour.
+The colour is in `sun.frag`. `mesh.frag` did not change, because only the depth pipeline uses it and it writes no colour.
+Limits: a face in the shade of the sun is darker than COL-5. The bent shape of the load view keeps the usual colour.
+Proofs: COL-5 off screen, COL-6, and the 1768 tests of `Client.App.Tests`. Pictures of three coloured parts and a refusal were looked at on the PC.
+Open: the frame time of the window and the phone were not measured. Off screen, a look made no frame slower.
+
+## v0.877 — Manifold keeps the exact points of a free form that it cuts (B9.1, TASK-1741)
+
+D1 is accepted (ADR-0880): a free form is a mesh beside the kernel, and the kernel keeps the exact planes.
+Reason: in 200 random cuts, each judged corner of a tool kept the same bits. The largest distance of a vertex to the plane of its face was 1.6e-12 mm.
+Time on one Windows PC: median 25 ms to 15 180 triangles, 336 ms to 97 442 triangles.
+`IProvenanceOps` names the source and the face of each triangle. `manifold_set_tolerance` loses them, so ADR-0880 forbids it.
+Proofs: `ManifoldProvenanceTests` and the governance tests pass on Windows. `CrossPlatformProbe` makes the same calls, so its hash changed one time.
+Limits: Linux, macOS and the emulator did not run. 182 corners on or near another surface were not judged. No command uses the capability yet.
+The source of Manifold sets contraction off. The log of its build was not read.
+Review: the coordinator read ADR-0880 and the new interface, and accepts them. A bad result of GitHub on another system opens the decision again.
+
+## v0.878 — A page « Matières » lists, compares and gives the materials (P0.548, TASK-1727)
+
+The window has a page of the materials. It opens from the tools and from the material of a part in « Fabriquer ». It has no price, no advice and no filter by properties.
+Each value shows its unit, and its low and high side when the sheet gives them. A missing value shows « inconnu ». One press shows the source.
+The comparison has one bar for each value, with no colour that judges. A long name is cut there.
+A person makes his own material from a copy or from an empty sheet. A value that he does not type stays unknown. A typed number of a plastic is for the full plastic.
+A held Enter key no longer loses a typed name (`AppWindow.cs`).
+Limits: an own sheet has no edit after it is made, its friction is unknown, and a copy does not keep the list `sources`. The phone shows about two materials at a time.
+Proofs: the window tests of the page at 1440x900 and 360x640, the whole window test project, the governance tests, and the write-set check.
+
+## v0.879 — The library has thirteen more sheets of metals and wood panels (P0.549, TASK-1728)
+
+The new sheets are S355JR, C45, 42CrMo4, 304, 316L, 6060 T66, 5754 H22, 7075 T6, CuZn39Pb3, Cu-ETP, titanium grade 5, birch plywood 18 mm and MDF.
+Each number comes from a page that was opened on 2026-12-27, with its link and its condition. A number that no page gave is absent.
+The strengths of the two panels are for a short load. A load that stays needs a smaller number, and the sheet says so.
+Limits: no side contraction for 6060, 5754, the brass and the panels; no expansion for the panels; no sheet has the stretch for many loads, so the bending check still says that a value is missing.
+Proofs: the library tests, the governance tests and the window tests (local). The list of materials is longer than the page « Fabriquer » and scrolls: its test now takes the first sheet.
+
+## v0.880 — The library has twelve more plastics (P0.550, TASK-1729)
+
+The library has the sheets of twelve more plastics, each number with its source, its link and its date.
+Printed: ABS, ASA, TPU 95A, PC, PA6 with carbon fibre, PLA Pro and PETG with carbon fibre, all of Polymaker, which prints the two directions of the layers.
+Plates and bars: POM-C, PA6 and PC of Ensinger, PMMA of PLEXIGLAS GS, PE-HD of SIMONA.
+The PA6 with carbon fibre has its wet numbers as low sides: with water it keeps less than one third of its stiffness.
+Limits: no maker gives the strain for many bends, so the bend and the catch stay "not verified". Only the PMMA has a side contraction. No print has an expansion.
+The strength of the ABS has no low side: its sheet prints ± 92.7 MPa, which is an error.
+On a phone, a finger now moves the longer list of materials (page « Fabriquer »); a test holds it. Proofs: tests of the data sheets, governance tests and window tests (local).

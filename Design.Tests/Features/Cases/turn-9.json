@@ -1,0 +1,68 @@
+{
+  "case": "TURN-9",
+  "title": "C-shaped outline (0,0)(10,0)(10,20)(0,20)(0,15)(5,15)(5,5)(0,5)",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-9",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "C-shaped outline (0,0)(10,0)(10,20)(0,20)(0,15)(5,15)(5,5)(0,5). True 5497.787144. Facets 5488.959858. 128 strips and 256 triangles. Two closed skins: a closed empty space inside. Accepted, with the notice of an empty space with no exit. STEP: the faces of the empty space stay facets, and the text says it.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(10,0)(10,20)(0,20)(0,15)(5,15)(5,5)(0,5)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 5497.787143782138,
+      "tolerance": 0.000001,
+      "sheet": "5497.787144"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 5488.959858455394,
+      "tolerance": 0.000001,
+      "sheet": "5488.959858"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 256,
+      "tolerance": 0
+    },
+    {
+      "name": "closed skins",
+      "unit": "count",
+      "value": 2,
+      "tolerance": 0
+    },
+    {
+      "name": "answer",
+      "verdict": "accepted",
+      "how": "two runs on the axis; notice of an empty space with no exit"
+    },
+    {
+      "name": "STEP",
+      "property": "the faces of the empty space stay facets, and the text says it"
+    }
+  ],
+  "plantedError": {
+    "what": "two runs on the axis refused.",
+    "wouldGive": "refused"
+  }
+}

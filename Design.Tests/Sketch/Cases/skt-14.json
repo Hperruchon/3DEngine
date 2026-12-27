@@ -1,0 +1,43 @@
+{
+  "case": "SKT-14",
+  "title": "Closed free curve through 8 points of a circle of radius 20",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-14",
+  "rows": [
+    "B17.14"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Closed free curve through 8 points of a circle of radius 20. True area 1245.063009, facets 1244.500451. The circle has 1256.637061: the app must not call it a circle.",
+  "given": [
+    { "name": "curve", "value": "closed, 8 points at 45 degrees on a circle of radius 20" }
+  ],
+  "answers": [
+    {
+      "name": "true area",
+      "unit": "mm2",
+      "value": 1245.0630090262255,
+      "tolerance": 0.000001,
+      "sheet": "1245.063009"
+    },
+    {
+      "name": "facet area",
+      "unit": "mm2",
+      "value": 1244.5004513331378,
+      "tolerance": 0.000001,
+      "sheet": "1244.500451"
+    },
+    {
+      "name": "steps of each piece",
+      "unit": "count",
+      "value": 15,
+      "tolerance": 0
+    },
+    {
+      "name": "area of the circle",
+      "unit": "mm2",
+      "value": 1256.6370614359173,
+      "tolerance": 0.000001,
+      "sheet": "1256.637061",
+      "how": "another number: the curve is not a circle"
+    }
+  ]
+}

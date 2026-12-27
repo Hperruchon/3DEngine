@@ -1,0 +1,47 @@
+{
+  "case": "TURN-14",
+  "title": "Point at 0.005 from the axis",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-14",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Point at 0.005 from the axis: refused with 0.005. Point at 0.0000005: put on the axis, volume of TURN-1 within 1e-6 relative.",
+  "given": [
+    { "name": "first", "value": "(0.005,0)(10,0)(10,20)(0.005,20)" },
+    { "name": "second", "value": "(0.0000005,0)(10,0)(10,20)(0.0000005,20)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-REVOLVE-TOUCHES",
+      "how": "0.005 is between 0.000001 and 0.01"
+    },
+    {
+      "name": "distance in the text of the first",
+      "unit": "mm",
+      "value": 0.005,
+      "tolerance": 1e-9,
+      "sheet": "0.005"
+    },
+    {
+      "name": "second",
+      "verdict": "accepted",
+      "how": "the two points are put on the axis"
+    },
+    {
+      "name": "second: true volume",
+      "unit": "mm3",
+      "value": 6283.185307179586,
+      "tolerance": 0.006283185307179586,
+      "how": "as TURN-1, 1e-6 relative"
+    }
+  ],
+  "plantedError": {
+    "what": "no snap, which leaves a hole of 0.000001.",
+    "wouldGive": "a hole of radius 0.000001"
+  }
+}

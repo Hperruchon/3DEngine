@@ -1,0 +1,37 @@
+{
+  "case": "TURN-17",
+  "title": "Sketch on the flat ring of TURN-2, then height 30 to 40",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-17",
+  "rows": [
+    "B17.8"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Sketch on the flat ring of TURN-2, then height 30 to 40: the sketch follows. Then the top line is tilted: the sketch gets a fault and keeps its last place. Undo: no fault.",
+  "given": [
+    { "name": "body", "value": "TURN-2" },
+    { "name": "sketch", "value": "on the flat ring at the top" },
+    { "name": "first", "value": "height 30 becomes 40" },
+    { "name": "second", "value": "the top line is tilted" },
+    { "name": "third", "value": "undo" }
+  ],
+  "answers": [
+    {
+      "name": "height of the sketch after the first",
+      "unit": "mm",
+      "value": 40,
+      "tolerance": 1e-9,
+      "sheet": "40"
+    },
+    {
+      "name": "second",
+      "property": "the sketch has a fault and keeps its last place"
+    },
+    {
+      "name": "third",
+      "property": "no fault"
+    }
+  ],
+  "plantedError": {
+    "what": "the name goes to another face."
+  }
+}

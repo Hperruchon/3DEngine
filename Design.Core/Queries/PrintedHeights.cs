@@ -9,7 +9,7 @@ namespace Design.Core.Queries;
 internal sealed class PrintedHeights
 {
     // The thicknesses that the program of a home printer proposes, in mm.
-    private static readonly double[] Thicknesses = [0.08, 0.12, 0.16, 0.20, 0.24, 0.28];
+    internal static readonly double[] Thicknesses = [0.08, 0.12, 0.16, 0.20, 0.24, 0.28];
 
     private readonly double _total;
     private readonly FitRange _range;
@@ -18,7 +18,11 @@ internal sealed class PrintedHeights
     private readonly List<Guid> _open = [];
 
     // Faces are the two faces of the gap that this part has. IsLayered is true when the layers of the part go along the gap.
-    internal sealed record Side(MadePart Part, IReadOnlyList<FlatGap.Face> Faces, KernelSolid Solid, bool IsLayered);
+    internal sealed record Side(MadePart Part, IReadOnlyList<FlatGap.Face> Faces, KernelSolid Solid, bool IsLayered)
+    {
+        // For a gap under slopes: true when the part is printed with its floor under its slopes.
+        public bool IsUpright { get; init; }
+    }
 
     public PrintedHeights(double total, FitRange range, (PartError? Inside, PartError? Outside) errors, Side inside, Side outside, List<MissingValue> missing)
     {

@@ -184,6 +184,8 @@ public sealed class MirrorBodyCommandHandler : ICommandHandler, ICommandEncoder
         var body = document.Bodies.First(item => item.Handle.Id == bodyId);
         if (((IDocumentView)document).Records<Contracts.Fasteners.ScrewRecord>().Any(screw => screw.BodyId == GroupResults.Identity(body)))
             words.Add("screws");
+        if (((IDocumentView)document).Records<Contracts.Fasteners.HardwareRecord>().Any(hardware => hardware.BodyId == GroupResults.Identity(body)))
+            words.Add("hardware");
         if (MakingResults.Of(document, body).Making?.Mass is not null)
             words.Add("mass");
         return words;

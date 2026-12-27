@@ -1,0 +1,23 @@
+{
+  "case": "SIZE-14",
+  "title": "File from another version of the evaluator with a different value",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-14",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "File from another version of the evaluator with a different value: the shape is the same, links show « ne suit plus ».",
+  "given": [
+    { "name": "file", "value": "from another version of the evaluator, with a different value" }
+  ],
+  "answers": [
+    {
+      "name": "shape",
+      "property": "the same"
+    },
+    {
+      "name": "links",
+      "property": "« ne suit plus »"
+    }
+  ]
+}

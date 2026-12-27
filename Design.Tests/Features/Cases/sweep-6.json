@@ -1,0 +1,24 @@
+{
+  "case": "SWEEP-6",
+  "title": "Corner that turns by 53.13 degrees (3-4-5), lengths 40 and 75, outline 4 x 2",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-6",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Corner that turns by 53.13 degrees (3-4-5), lengths 40 and 75, outline 4 x 2. Volume 920 exactly.",
+  "given": [
+    { "name": "outline", "value": "4 (left-right) x 2, centred" },
+    { "name": "path", "value": "line 40, turn with cosine 0.6 and sine 0.8, line 75" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 920,
+      "tolerance": 0.000001,
+      "sheet": "920",
+      "how": "8 x 115"
+    }
+  ]
+}

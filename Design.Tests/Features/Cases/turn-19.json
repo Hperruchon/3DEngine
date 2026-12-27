@@ -1,0 +1,63 @@
+{
+  "case": "TURN-19",
+  "title": "Shaft 9.9 in hole 10, shaft turned by half a step",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-19",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Shaft 9.9 in hole 10, shaft turned by half a step. Facets 0.087955. Interval 0.076030 to 0.100000. Limit 0.07: bon. 0.09: ça dépend. 0.11: refusé.",
+  "given": [
+    { "name": "shaft", "value": "radius 9.9" },
+    { "name": "hole", "value": "radius 10" },
+    { "name": "turned", "value": "shaft by half a step, 2.8125 degrees" },
+    { "name": "limits", "value": "0.07, 0.09, 0.11" }
+  ],
+  "answers": [
+    {
+      "name": "facet gap",
+      "unit": "mm",
+      "value": 0.08795456205172414,
+      "tolerance": 1e-9,
+      "sheet": "0.087955"
+    },
+    {
+      "name": "interval low",
+      "unit": "mm",
+      "value": 0.07602957848293095,
+      "tolerance": 1e-9,
+      "sheet": "0.076030",
+      "how": "facet gap - 9.9 x (1 - cos(pi/64))"
+    },
+    {
+      "name": "interval high",
+      "unit": "mm",
+      "value": 0.10000000000000009,
+      "tolerance": 1e-9,
+      "sheet": "0.100000",
+      "how": "facet gap + 10 x (1 - cos(pi/64)); true gap 0.1"
+    },
+    {
+      "name": "correction",
+      "property": "At least this bound is necessary. With r x 0.0012045 the bound is too narrow: 1 - cos(pi/64) = 0.00120454379. A part turn of 181.5 degrees has 32 steps and 0.00122470. The safe value for each turn is 0.0012258 x r."
+    },
+    {
+      "name": "limit 0.07",
+      "verdict": "bon",
+      "how": "low >= limit"
+    },
+    {
+      "name": "limit 0.09",
+      "verdict": "ça dépend",
+      "how": "low < limit <= high"
+    },
+    {
+      "name": "limit 0.11",
+      "verdict": "refusé",
+      "how": "high < limit"
+    }
+  ],
+  "plantedError": {
+    "what": "the two corrections exchanged."
+  }
+}
