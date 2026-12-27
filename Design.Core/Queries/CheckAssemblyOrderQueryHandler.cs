@@ -325,10 +325,19 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             {
                 for (var d = 0; d < Directions.Length; d++)
                 {
+                    // A stop that the rule of the prisms knows and that no sweep found stays a stop.
+                    if (later[u, d].Any(q => bodies.Contains(q) && !stops[u, d].ContainsKey(q)))
+                        continue;
                     var (way, walls, found) = (Directions[d], new Dictionary<int, Rational>(), new List<string>());
                     foreach (var q in stops[u, d].Keys.Where(bodies.Contains).Order())
                     {
-                        // The known stop can come from the rule of the prisms, with no sweep. Only a sweep that finds a stop as near can open the way.
+                        // An overlap at rest that the rule of the prisms knows needs no sweep. Only a sweep that finds a stop as near can open the way.
+                        if (units[u].Exists(a => Passed(passages, a, q, d) is { Blocked: true, Overlap: true }))
+                        {
+                            walls[q] = stops[u, d][q];
+                            continue;
+                        }
+
                         Rational? first = null;
                         foreach (var a in units[u])
                         {
