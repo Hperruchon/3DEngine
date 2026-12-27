@@ -1,7 +1,7 @@
 ---
 id: 1715
 title: A lid that holds only by a clip has its shape, its forces and its place in the list
-status: Active
+status: Done
 phase: B5.10
 opened: 2026-12-27
 depends-on: []
@@ -69,7 +69,7 @@ Row B5.10: the closing "clip" has its sizes, its opening and closing force (low 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.860
 
 ## Method
 
