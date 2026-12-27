@@ -83,10 +83,10 @@ The two new kinds of S11.2 cannot pass a check in silence. Today an unknown kind
 
 ## Acceptance criteria
 
-- [ ] A search of the day gives the places that decide on a kind (case JNT-09, "readings"). A test does this search again, so a new silent place fails.
-- [ ] A kind that does not exist throws at each place (JNT-09, c).
-- [ ] Each kind of `JointRecord.Kinds` has its answer or a clear refusal at each place (JNT-09, d).
-- [ ] The behaviour of today does not change.
+- [x] A search of the day gives the places that decide on a kind (case JNT-09, "readings"). A test does this search again, so a new silent place fails.
+- [x] A kind that does not exist throws at each place (JNT-09, c).
+- [x] Each kind of `JointRecord.Kinds` has its answer or a clear refusal at each place (JNT-09, d).
+- [x] The behaviour of today does not change.
 
 ## Progress
 
@@ -104,4 +104,5 @@ Status: Active
 
 ## Method
 
-Self-review: not done yet.
+Self-review: a fresh agent (engine-review) read each changed line with no tests. No wrong answer for the four kinds. One medium finding (the list of kinds of the motion) and one low finding
+(six imports with no use) are corrected. The text gate cannot follow `JointKinds` in a key of a text, so `ConstraintCard` keeps a `switch` whose last line throws.
