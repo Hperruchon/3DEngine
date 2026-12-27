@@ -129,7 +129,10 @@ public sealed class BoxOneByHandTests
         Page(screen);
         Reach(screen, MakingPage.LineItem(body));
         Reach(screen, item);
-        Reach(screen, MakingPage.ChoiceItem(choice));
+        if (item == MakingPage.MaterialItem)
+            MaterialsToolTests.Give(screen, choice);
+        else
+            Reach(screen, MakingPage.ChoiceItem(choice));
         Page(screen);
     }
 

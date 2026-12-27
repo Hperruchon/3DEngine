@@ -32,9 +32,11 @@ Draw box 1 from an empty project with the actions of the window only. Keep the p
 ## Acceptance criteria
 
 - [x] One test draws the box at the size of the PC and of the phone. Both give the kept project `Design.Tests/Scenarios/box-1.3de`.
-- [x] The lid says « Rempli à fond » (`filling: full`). The project cannot say it for the box (lack 3).
+- [x] The lid says « Rempli à fond » (`filling: full`). The box also has its filling.
 - [x] The volumes, travel, order, wall thicknesses and catch agree with the sheet. No line says « Refusé ».
-- [ ] Each check gives the word of the sheet. The two walls stay « Pas vérifié » (lack 5) and the plate has no word (lack 4).
+- [x] Each check gives the word of the sheet: 5 « Bon », 0 « Refusé ». The minimum gap is « Pas vérifié », as the sheet expects, because the lid and the box touch.
+
+P0.547 (TASK-1726) repaired the lacks 1, 3, 4, 5 and 6. The lack 2 stays. The table gives the state before this repair.
 
 | Lack | Where | Smallest repair |
 |---|---|---|
@@ -47,7 +49,7 @@ Draw box 1 from an empty project with the actions of the window only. Keep the p
 
 ## Progress
 
-- 2026-12-27 · The test and the project are complete. No text and no code of the window changed.
+- 2026-12-27 · The test and the project are complete. P0.547 then repaired the window, and the test uses its fields and its buttons.
 
 ## Outcome
 
@@ -55,6 +57,6 @@ Status: Active
 
 ## Method
 
-The test is in `Client.App.Tests`, because `Design.Tests` does not reference the window. It starts five tools by their window action (new box, hollow, lid, catch, save), not by a tap on their button. It compares the files without the drawn identities and the versions.
+The test is in `Client.App.Tests`, because `Design.Tests` does not reference the window. It taps the real buttons for new box, hollow, lid and catch. It saves with the command field. It compares the files without the drawn identities and the versions.
 
-Self-review: the project has no process, because each process blocks a word of the sheet (lack 4). The test takes about 10 s for each size, so it is in the slow list.
+Self-review: the process comes after the catch, because the catch says « Ça dépend » for a printer that nobody measured. The test takes about 10 s for each size, so it is in the slow list.
