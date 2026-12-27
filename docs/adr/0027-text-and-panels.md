@@ -68,7 +68,8 @@ Four facts limit the choice:
 8. **Tests.** The tests of the panel with no GPU live in `Client.App.Tests`, because only that verifier
    may reference the host (`DependencyDirectionGateTests`). They run on each runner. An image test on
    lavapipe draws the panel offscreen. `UiLibraryGateTests` refuses the namespace outside `Client.Desktop/Ui/` and
-   the package outside `Client.Desktop/Client.Desktop.csproj`.
+   the package outside `Client.Desktop/Client.Desktop.csproj`. One file of the tests may name the namespace:
+   `Client.App.Tests/ShownResults.cs` reads the letters that a screen shows (TASK-1755).
 9. **The exit.** A newer Dear ImGui, or a correction of the binding, comes from a fork: the code generator
    of the ImGui.NET repository on a newer cimgui, and a native build of cimgui in this repository, as for
    Manifold (`eng/manifold-native/`). Only `Client.Desktop/Ui/` changes. Nobody patches the package in place.

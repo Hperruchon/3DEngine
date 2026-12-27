@@ -13,7 +13,7 @@ public sealed class PlugAccessTests
     private const string Pins = "a plus, b minus, c none";
     private const string Plug = "j a b c plugX=0 plugY=0 plugZ=0 plugOut=+x plugUp=+z plugLength=10 plugWidth=9.8 plugHeight=5.7";
 
-    private sealed class Bench
+    internal sealed class Bench
     {
         public WiringProject Project { get; } = WiringProject.WithRealBodies();
         public Guid Part { get; private set; }
@@ -52,7 +52,7 @@ public sealed class PlugAccessTests
             => (await Project.Session.Query<PlugAccessInfo>(new CheckPlugAccessQuery { ComponentId = Part, ConnectorId = "j", HoleDiameter = hole, AwayBodyIds = away })).Result!;
     }
 
-    private readonly record struct Turn(double W, double X, double Y, double Z);
+    internal readonly record struct Turn(double W, double X, double Y, double Z);
 
     [NativeManifoldFact]
     public async Task Cases_29_And_30_Have_Their_Answers()

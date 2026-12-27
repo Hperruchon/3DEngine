@@ -15,7 +15,7 @@ public sealed class BoxHeatTests
         => await project.Applied(new TranslateCommand { BodyId = await project.Applied(new CreateBoxCommand { SizeX = size[0], SizeY = size[1], SizeZ = size[2] }, "bodyId"), Dx = centre[0], Dy = centre[1], Dz = centre[2] }, "bodyId");
 
     // A box with one corner at the origin and the walls -x, +x, -y, +y, -z and +z. With a lid, the wall +z is a body of its own.
-    private static async Task<string> Hollow(WiringProject project, double[] size, double[] walls, double? lidAt = null)
+    internal static async Task<string> Hollow(WiringProject project, double[] size, double[] walls, double? lidAt = null)
     {
         var top = lidAt is null ? size[2] : size[2] - walls[5];
         var body = await Box(project, [size[0], size[1], top], [size[0] / 2, size[1] / 2, top / 2]);

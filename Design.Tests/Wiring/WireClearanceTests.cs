@@ -18,7 +18,7 @@ public sealed class WireClearanceTests
     private const string Plug = "j a b c plugX=0 plugY=0 plugZ=0 plugOut=+x plugUp=+z plugLength=10 plugWidth=9.8 plugHeight=5.7";
     private const string Straight = "0 0 0|100 0 0";
 
-    private sealed record Bench(WiringProject Project, AssetBytes Assets, Guid Wire, Guid Zero)
+    internal sealed record Bench(WiringProject Project, AssetBytes Assets, Guid Wire, Guid Zero)
     {
         public Guid First { get; private init; }
 

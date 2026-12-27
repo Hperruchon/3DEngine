@@ -23,6 +23,9 @@ public class UiLibraryGateTests
     private const string PieceFolder = "Client.App/Window/";
     private const string PinningProject = "Client.App/Client.App.csproj";
 
+    // TASK-1755: the common test of the screens reads the letters that the library drew, so this one file of the tests names it too.
+    private const string ShownResults = "Client.App.Tests/ShownResults.cs";
+
     // This file names the namespace in its injected forms, so the scan of the repository
     // leaves it out. The functions that find an offence have no exception.
     private const string ThisGate = "Design.Tests/Governance/UiLibraryGateTests.cs";
@@ -168,7 +171,7 @@ public class UiLibraryGateTests
     }
 
     private static bool InUiFolder(string path)
-        => path.StartsWith(UiFolder, StringComparison.Ordinal) || path.StartsWith(PieceFolder, StringComparison.Ordinal);
+        => path.StartsWith(UiFolder, StringComparison.Ordinal) || path.StartsWith(PieceFolder, StringComparison.Ordinal) || path == ShownResults;
 
     private static IEnumerable<string> NamespaceOffences(IEnumerable<(string Path, string Text)> files)
     {
