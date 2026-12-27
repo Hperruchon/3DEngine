@@ -567,3 +567,12 @@ Proofs: SIZE-1, SIZE-2 and SIZE-11, and pictures at 1440x900, 384x823, 823x384 a
 Time with 12 links on the PC (debug build, PC busy): preview 120 to 165 ms, apply 28 to 45 ms. The phone is not measured.
 Limit: a refusal that has no English sentence, for example of a shape, shows only its code in English.
 No planted fault and no review by another agent: the prompt of the row asked for none.
+
+## v0.896 — One test reads the declaration of each command and query, and a parameter declares its bound (P0.555, TASK-1749)
+
+`AllCommandsTests` finds the commands and the queries by itself: catalog, wrong value, copy through the log, bound, undo and redo. A standard new command needs no line of test.
+`FieldSchema` has the optional bounds `Above` and `AtLeast` (ADR-0885). `CommandBus` checks them with the same code as before (except an infinite `CreateBox`, now `E-GEOM-INVALID-PARAM`), and the schema endpoint shows them. No saved file changes.
+The hand checks of these bounds and the tests that repeated them are removed. The copy of each parameter through the log showed no fault.
+Proofs: planted faults in a declaration, in the catalog, in Encode, in the bus and in the binder each made a test fail. The kept projects open, undo and redo to the same design.
+Limits: undo and redo do not cover the 44 commands that no kept project uses. The bounds of queries stay by hand. Encode and Create stay by hand, about 3,100 lines: no generator now.
+En français : une commande ordinaire n’a plus besoin de son propre test. Un seul test lit ce que chaque commande déclare et le vérifie. Une taille nulle ou négative est refusée à un seul endroit.

@@ -1,11 +1,12 @@
 ---
 id: 1749
 title: One test reads the declaration of each command and query, and a parameter declares its bound
-status: Active
+status: Done
 phase: P0.555
 opened: 2026-12-27
 depends-on: []
 governed-by: [0013, 0016, 0289, 0614, 0824]
+removed-tests: [Design.Tests.Drawing.SheetScaleTests 1, Design.Tests.Hosting.DispatchSurfaceGateTests 2]
 writes:
   create:
     - tasks/TASK-1749-one-test-for-all-commands.md
@@ -54,7 +55,7 @@ The owner asked for this on 2026-12-27. A standard command needs no test of its 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.896
 
 ## Method
 
