@@ -104,6 +104,7 @@ public static class FitReason
     public const string Contact = "contact with no function";
     public const string EdgeOrPoint = "contact on an edge or a point";
     public const string MeshBody = "imported STL";
+    public const string FreeForm = "free form";
     public const string LostFace = "lost face";
     public const string FaceOnTwoBodies = "face on two bodies";
     public const string OneBody = "the two faces are on one body";

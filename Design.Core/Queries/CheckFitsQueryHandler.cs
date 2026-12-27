@@ -179,7 +179,15 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         var declared = ContactResults.Pairs(document, [.. parts.Keys]);
         // An excluded body is in no pair, but its joints still place their bodies.
         var open = new OpenJoints(document.Joints, [.. document.Bodies.Select(body => body.Handle.Id)]);
-        return token => Rest(jobs, parts, declared, open, live, twice, token);
+        // A loop and not a lambda: a lambda would keep the Document for the part after the section.
+        var free = new HashSet<Guid>();
+        foreach (var id in live)
+        {
+            if (document.WhyNoSolid(id) == FitReason.FreeForm)
+                free.Add(id);
+        }
+
+        return token => Rest(jobs, parts, declared, open, live, free, twice, token);
     }
 
     // Item 8.6: for each wall of a hole on the axis of the function, the steps that can hide a part behind its facets.
@@ -249,7 +257,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private static FaceTag Tag(DatumReference face) => new(face.FeatureId, face.Element, face.ItemId);
 
     // ADR-0276 item 4: the part after the section. It reads no Document and no backend.
-    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, OpenJoints open, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, OpenJoints open, List<Guid> live, HashSet<Guid> free, HashSet<FaceTag> twice, CancellationToken ct)
     {
         var (others, contacts) = (new List<FitLine>(), new List<FitContact>());
         var work = 0L;
@@ -304,7 +312,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 ct.ThrowIfCancellationRequested();
                 if (pairs.Contains(CheckInterferenceQueryHandler.Key(live[i], live[j])))
                     continue;
-                var line = WithNoFunction((live[i], live[j]), parts, declared, twice, contacts, ref work, ct);
+                var line = WithNoFunction((live[i], live[j]), parts, free, declared, twice, contacts, ref work, ct);
                 if (line is not null)
                     others.Add(line with { BodyIdA = live[i], BodyIdB = live[j] });
             }
@@ -319,10 +327,10 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
     // ADR-0303 item 1: the line of two bodies with no function, or null when they are far, or when they touch: the contacts then go in the
     // list. The boxes come first, so two bodies that are far need no exact test.
-    private static FitLine? WithNoFunction((Guid A, Guid B) pair, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, HashSet<FaceTag> twice, List<FitContact> contacts, ref long work, CancellationToken ct)
+    private static FitLine? WithNoFunction((Guid A, Guid B) pair, Dictionary<Guid, Shape> parts, HashSet<Guid> free, HashSet<(Guid, Guid)> declared, HashSet<FaceTag> twice, List<FitContact> contacts, ref long work, CancellationToken ct)
     {
         if (parts.GetValueOrDefault(pair.A) is not { } a || parts.GetValueOrDefault(pair.B) is not { } b)
-            return Unknown(FitReason.BodyFault);
+            return Unknown(free.Contains(pair.A) || free.Contains(pair.B) ? FitReason.FreeForm : FitReason.BodyFault);
 
         // The true surface of a round face is outside its facets, so two bodies can be nearer than their drawings.
         var near = FitTable.NearDistance(SizeOf(a, b));

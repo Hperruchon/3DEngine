@@ -73,7 +73,9 @@ internal sealed class FreedStep(FreedBase free) : FirstStep(free)
             return Invalid($"The mirror '{move.Mirror}' is not one of \"\", \"x\", \"y\" and \"xy\".");
         if (!double.IsFinite(move.Dx) || !double.IsFinite(move.Dy) || !double.IsFinite(move.Dz))
             return Invalid("A movement of a point is not a finite number.");
-        var grid = free.Form.Grid(free.Base);
+        var (grid, limit) = free.Form.Grid(free.Base);
+        if (grid is null)
+            return (null, limit);
         var points = new List<int>();
         foreach (var text in move.Points.Split(','))
         {
@@ -90,7 +92,10 @@ internal sealed class FreedStep(FreedBase free) : FirstStep(free)
     {
         if (set.Crease is not (>= 0 and <= 4 or Cage.Sharp))
             return Invalid($"The crease {set.Crease} is not 0 to 4, and not {Cage.Sharp} (sharp).");
-        var known = free.Form.Grid(free.Base).Edges.ToHashSet();
+        var (grid, limit) = free.Form.Grid(free.Base);
+        if (grid is null)
+            return (null, limit);
+        var known = grid.Edges.ToHashSet();
         var creases = free.Form.Creases;
         foreach (var text in set.Edges.Split(','))
         {

@@ -19,7 +19,7 @@ internal sealed record FreeFormRecord(long X, long Y, long Z,
         ImmutableSortedDictionary<int, Vector3D>.Empty, ImmutableSortedDictionary<(int, int), int>.Empty);
 
     /// <summary>The grid that the pulls move, for the present size of the box or of the cylinder.</summary>
-    public StartGrid Grid(Command made) => ((IFreeableStep)ShapeStepList.Of(made)!).Grid(X, Y, Z).Grid!;
+    public (StartGrid? Grid, ErrorDetail? Fault) Grid(Command made) => ((IFreeableStep)ShapeStepList.Of(made)!).Grid(X, Y, Z);
 
     /// <summary>The place of each point of the cage.</summary>
     public IReadOnlyList<Vector3D> Points(StartGrid grid) =>
@@ -65,7 +65,7 @@ internal sealed record FreeFormRecord(long X, long Y, long Z,
     /// <summary>The skin of the form for the present size, or the reason why the cage gives no good skin.</summary>
     public (FreeSkin? Skin, ErrorDetail? Fault) Skin(Command made, CancellationToken ct = default)
     {
-        var (grid, counts) = ((IFreeableStep)ShapeStepList.Of(made)!).Grid(X, Y, Z);
+        var (grid, counts) = Grid(made);
         if (grid is null)
             return (null, counts);
         var (points, creases) = (Points(grid), AllCreases(grid));

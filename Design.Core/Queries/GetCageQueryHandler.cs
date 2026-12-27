@@ -36,7 +36,7 @@ public sealed class GetCageQueryHandler : IQueryHandler
             return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.FeatureNotFound, $"No free form in effect has the id '{target}'.")));
         if (free.Skin(ct) is not { Skin: { } skin })
             return Task.FromResult(QueryHandlerResult.Failure(free.Skin(ct).Fault!));
-        var grid = free.Form.Grid(free.Base);
+        var grid = free.Form.Grid(free.Base).Grid!;
         var creases = free.Form.AllCreases(grid);
         return Task.FromResult(QueryHandlerResult.Success(new CageInfo(
             [.. free.Form.Points(grid).Select((point, number) => new CagePoint(number, point.X, point.Y, point.Z))],

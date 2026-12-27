@@ -135,7 +135,7 @@ public sealed class FreeFormCommandTests : IDisposable
         // The distance from the old edge to the limit skin at half height, as the radius of a round that has this distance.
         double Radius(CreateBoxCommand box, int crease)
         {
-            var grid = form.Grid(box);
+            var grid = form.Grid(box).Grid!;
             var creased = form with { Creases = form.Creases.ToImmutableSortedDictionary(item => item.Key, _ => crease) };
             var edge = new Vector3D(box.SizeX / 2, box.SizeY / 2, 0);
             var places = FreeSkin.Places([new Cage(creased.Points(grid), grid.Faces, creased.AllCreases(grid)).Net], 6);
@@ -281,6 +281,30 @@ public sealed class FreeFormCommandTests : IDisposable
         }
     }
 
+    // The new size makes a face of the cage larger than the limit. A pull and a crease then say so.
+    [Fact]
+    public async Task A_form_over_the_limit_refuses_a_pull_and_a_crease()
+    {
+        var body = await Free(new CreateCylinderCommand { Radius = 10, Height = 20 }, 8, 0, 1);
+        await Applied(new SetCylinderSizeCommand { CylinderId = body, Radius = 18, Height = 20 });
+        foreach (var command in new Command[] { Pull(body, "3", dz: 1), new SetCageCreaseCommand { FeatureId = body, Edges = "0:1", Crease = 2 } })
+            Assert.Equal(DiagnosticCodes.CageLimit, (await _session.Apply(command)).Error?.Code);
+    }
+
+    // The body is healthy, so the reason is the free form and not a fault.
+    [Fact]
+    public async Task A_check_with_no_solid_names_the_free_form()
+    {
+        var body = await Free(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }, 2, 2, 2);
+        await Applied(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        foreach (var query in new Query[] { new CheckFitsQuery(), new CheckMakingQuery { BodyIds = $"{body}" } })
+        {
+            var text = System.Text.Json.JsonSerializer.Serialize((await _session.Query<object>(query)).Result);
+            Assert.Contains($"\"{FitReason.FreeForm}\"", text);
+            Assert.DoesNotContain(FitReason.BodyFault, text);
+        }
+    }
+
     // The second way: each pair of triangles with the exact test, on cubes with random pulls. The two ways give one answer.
     [Fact]
     public void The_check_of_the_skin_agrees_with_the_exact_test_of_each_pair()
@@ -291,7 +315,7 @@ public sealed class FreeFormCommandTests : IDisposable
         for (var i = 0; i < 60; i++)
         {
             var form = FreeFormRecord.Start(1, 1, 1);
-            var grid = form.Grid(box);
+            var grid = form.Grid(box).Grid!;
             for (var point = 0; point < 8; point++)
                 form = form.Moved(grid, [point], new Vector3D(Pulled(), Pulled(), Pulled()), "");
             var net = new Cage(form.Points(grid), grid.Faces, form.AllCreases(grid)).Net.Refine();

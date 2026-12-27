@@ -31,7 +31,8 @@ The saved file must keep each old project as it is. A skin that crosses itself m
 6. A command is refused when the skin has a part with no area, crosses or touches itself, or holds no volume. The test of a pair of triangles
    uses a separating plane. If the plane does not decide, exact arithmetic decides. If the work limit stops the test, the command is refused as "not verified".
 7. A new size that spoils the skin is accepted. The body keeps its last good form and shows a fault, as each other step does.
-8. Only a box or a cylinder that no later step uses becomes free. Each exact step after it is refused with the reason until B9.4.
+8. Only a box or a cylinder that no later shape step uses becomes free. A datum, a joint, a fit, an instance or a strength question
+   can use it: it then has a fault or says "not verified". Each exact step after it is refused with the reason until B9.4.
 9. No check gives "good" for a free body. It gives "not verified" or an error with the reason until B9.5.
 
 ## Consequences

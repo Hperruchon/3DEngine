@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Core.Commands;
+using Design.Core.Queries;
 using Design.Core.ShapeSteps;
 
 namespace Design.Core;
@@ -28,6 +29,10 @@ public static class ExactSolid
     // The kind of a body after its creator ran again: FreeBase and UnfreeBase are the only edits that change it.
     internal static string Kind(string before, Command? creator)
         => creator is FreedBase ? FreeKind : before != FreeKind ? before : ((IFreeableStep)ShapeStepList.Of(creator)!).BodyKind;
+
+    // Why a check has no solid of these bodies: a free form has none and has no fault.
+    internal static string WhyNoSolid(this Document document, params Guid[] bodies)
+        => document.Bodies.Any(body => body.Kind == FreeKind && body.Fault is null && bodies.Contains(body.Handle.Id)) ? FitReason.FreeForm : FitReason.BodyFault;
 
     // The words of a refusal that needs an exact solid, after "the body X is".
     internal static string MeshName(this BodyRecord body)

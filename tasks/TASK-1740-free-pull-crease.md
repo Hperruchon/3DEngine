@@ -16,6 +16,7 @@ writes:
     - docs/**
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Client.App/StepTexts.cs
+    - Client.App/FitCard.cs
     - Client.App/Texts/**
     - Design.Tests/Features/ShapeStepTests.cs
     - Design.Tests/Persistence/DocumentFileTests.cs
@@ -45,5 +46,6 @@ Four commands and one query for a free base, with the log as the only record. Ou
 - Planted faults: a volume below zero accepted, and one pair of boxes not tested. The tests failed on both.
 - Limits: the seven tests of the skin take more than one second, because the check of 49,152 triangles has no small form.
 Self-review: each file was read again. The saved form, the identifiers and the old bodies do not change.
+Another agent reviewed the range one time: one medium and two low findings, corrected with two test cases.
 ## Outcome
 Status: Active
