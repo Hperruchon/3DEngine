@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code de la version v0.836, le 26 décembre 2026.
 
-L'app compte 145 commandes, qui changent le dessin, et 72 questions, qui le lisent ou le vérifient. La fenêtre utilise 108
-commandes et 50 questions. Le reste passe par l'agent.
+L'app compte 145 commandes, qui changent le dessin, et 72 questions, qui le lisent ou le vérifient. La fenêtre utilise 109
+commandes et 51 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -58,7 +58,9 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Changer une rangée ou une grille déjà faite : largeur, hauteur, sens, nombre, écart, marges. La pièce montre le résultat avant que tu acceptes | Fenêtre |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur. On écrit la taille du dedans ou du dehors, et on change après coup | Fenêtre |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Fenêtre |
-| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes. Si sa lèvre pend dans le vide à l'impression, l'app propose de la mettre en biais | Fenêtre |
+| Donner une couleur unie à une pièce, la copier sur les pièces pareilles, ou revenir à la couleur de la matière (« Couleur ») | Fenêtre |
+| Voir chaque pièce dans une couleur différente, sans changer le projet (« Couleurs ») | Fenêtre |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change. Tu choisis ses tailles, tu l'ouvres et tu le fermes | Fenêtre |
 | Couvercle à charnière qui tourne sur une goupille achetée ; l'app calcule les deux trous et le jeu, et tu choisis son angle | Fenêtre |
 | Couvercle emboîté : une plaque, et un rebord qui entre dans l'ouverture. L'app calcule un seul jeu pour les quatre côtés, et le couvercle se retire tout droit | Fenêtre |
 | Cran du couvercle : deux petits bras dans le couvercle et deux bosses dans la boîte. L'app dit s'il tient, si une main l'ouvre, si les bras cassent et ce que le couvercle peut porter. « Tenu par un cran » et « Le cran tient-il ? » sont dans la fiche du couvercle. Un curseur penche la boîte à l'écran | Fenêtre et agent |

@@ -22,6 +22,6 @@ public sealed class GetLooksQueryHandler : IQueryHandler
         => Task.FromResult(QueryHandlerResult.Success(new LooksInfo([.. document.Bodies.Select(body =>
         {
             var (colour, texture, from) = LookResults.Shown(document, body);
-            return new LookEntry(body.Handle.Id, colour, texture, from);
+            return new LookEntry(body.Handle.Id, colour, texture, from, MakingResults.SourceOf(document, body)?.Handle.Id);
         })])));
 }

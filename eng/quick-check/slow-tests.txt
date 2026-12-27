@@ -72,3 +72,5 @@ Design.Tests.Sketch.FaceFinderTests.Each_Flat_Face_That_GetFaces_Names_Is_Found_
 Client.App.Tests.HeldMachineTests | Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/SessionMotion.cs Client.App/WindowDispatch.Motion.cs Design.Core/Mechanics Design.Mechanics/Motion Design.Mechanics/Motors
 # The page of the materials: a person goes through each of its pages, at the two sizes (P0.548).
 Client.App.Tests.MaterialsToolTests | Client.App/Window/MaterialsTool.cs Client.App/WindowDispatch.Materials.cs Client.App/Window/MakingPage.cs Client.App/Ui Design.Values/Library
+# The colour card and the view of the colours, drawn at four sizes (B18.3).
+Client.App.Tests.ColourCardTests.The_Card_Colours_The_Part_And_Its_Copies | Client.App/Window/ColourCard.cs Client.App/WindowDispatch.Colour.cs Client.App/Look Design.Core/Queries/GetLooksQueryHandler.cs

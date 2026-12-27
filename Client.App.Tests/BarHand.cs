@@ -15,7 +15,7 @@ internal static class BarHand
     // The controls of the bars that lie on the scene.
     public static readonly string[] Items =
     [
-        TopBar.BackItem, TopBar.PartsItem, TopBar.NameItem, TopBar.UndoItem, TopBar.RedoItem, "Dimensions", "Joints", "Focus", "Frame",
+        TopBar.BackItem, TopBar.PartsItem, TopBar.NameItem, TopBar.UndoItem, TopBar.RedoItem, "Dimensions", "Joints", "Focus", "Frame", "Colours",
         ViewControls.ViewsItem, ViewControls.MoreItem, ViewControls.SettingsItem, HiddenChip.BackItem, .. Enum.GetValues<Space>().Select(SpaceBar.SpaceItem),
     ];
 

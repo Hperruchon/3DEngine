@@ -14,7 +14,7 @@ internal sealed partial class WindowDispatch
 {
     private ((object Session, long Version) Key, IReadOnlyList<SavedViewRecord> Views)? _views;
 
-    private bool _beside;
+    private int _beside;
 
     private CameraAndLight CameraLight => _ui.Pieces.CameraAndLight;
 
@@ -22,9 +22,10 @@ internal sealed partial class WindowDispatch
     public void ShowCameraLight(long version)
     {
         // The card takes a part of the picture: the point in the middle of the free part stays there, when the card comes and when it goes.
-        if (CameraLight.Rectangle is not null != _beside)
+        var beside = CameraLight.Rectangle is not null ? 1 : ColourCard.Rectangle is not null ? 2 : 0;
+        if (beside != _beside)
         {
-            _beside = !_beside;
+            _beside = beside;
             Camera.Shift = FreeMiddle();
         }
 

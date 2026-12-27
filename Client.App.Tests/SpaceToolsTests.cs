@@ -13,7 +13,7 @@ public sealed class SpaceToolsTests
     // The commands of the bar at the top and of the menu of the views. They are in no space.
     private static readonly string[] Fixed =
     [
-        "undo", "redo", "start", "frame", "open-project", "save", "save-as", "dimensions", "hidden-too", "home-view", "focus", "joints", "lines",
+        "undo", "redo", "start", "frame", "open-project", "save", "save-as", "dimensions", "hidden-too", "home-view", "focus", "joints", "colours", "lines",
         "section", "top-view", "bottom-view", "front-view", "back-view", "left-view", "right-view", "3d-view", "circle-here",
     ];
 
@@ -21,7 +21,7 @@ public sealed class SpaceToolsTests
     private static readonly string[] Others =
     [
         "Fixed", "Pivot", "Slider", "Status", "Set size", "Snap", "Show", "Scale the sheet views", "Export PDF", "Export SVG", "Export DXF", "Add view to sheet",
-        "Images", "Save", "Edit sketch", "Circle here", "Lines", "Section", "Joints", "Sheet page", "Hidden too",
+        "Images", "Save", "Edit sketch", "Circle here", "Lines", "Section", "Joints", "Colours", "Sheet page", "Hidden too",
     ];
 
     [Theory]

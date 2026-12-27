@@ -37,10 +37,14 @@ internal static class ShownColour
         return Signs.Min(sign => Math.Sqrt((l - sign.L) * (l - sign.L) + (a - sign.A) * (a - sign.A) + (b - sign.B) * (b - sign.B)));
     }
 
-    private static (double L, double A, double B) Lab(int colour)
+    internal static (double L, double A, double B) Lab(int colour)
     {
         static double Linear(int channel) => channel / 255.0 is var c && c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-        var (r, g, b) = (Linear(colour >> 16), Linear((colour >> 8) & 0xFF), Linear(colour & 0xFF));
+        return Lab(Linear(colour >> 16), Linear((colour >> 8) & 0xFF), Linear(colour & 0xFF));
+    }
+
+    internal static (double L, double A, double B) Lab(double r, double g, double b)
+    {
         var l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
         var m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
         var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
