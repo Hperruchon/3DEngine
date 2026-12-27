@@ -53,3 +53,6 @@ Client.App.Tests.MotionCircuitTests.The_Machines_Show_Their_Circuit | Client.App
 
 # The late carriage of the page of the machines stop: one answer of a motion and two proposals take half a minute (row S3.12).
 Client.App.Tests.MachineStopTests | docs/fr/exemples/chariot-en-retard.3de Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/MotionFixes.cs Client.App/WindowDispatch.Motion.cs Client.App/Window/AnswerCard.cs Design.Core/Mechanics Design.Mechanics
+
+# The pictures of a typed motor at the two sizes: each one calculates a whole motion (P0.543).
+Client.App.Tests.DriveToolTests.A_Typed_Motor_Has_Its_Pictures | Client.App/DriveWords.cs Client.App/SessionDrives.cs Client.App/MotionCard.cs Client.App/Window/DriveTool.cs

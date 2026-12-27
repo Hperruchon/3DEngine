@@ -122,6 +122,71 @@ public sealed class DriveToolTests
         Assert.Equal("30", Shown(screen).Springs.Single().Spring.FreePlace);
     });
 
+    // The person types a whole motor, and the calculation gives its word. A value that is not there is named, and never invented.
+    [Theory]
+    [InlineData(1440, 900, false, "0.4", null, "Bon. Les moteurs suivent les ordres.")]
+    [InlineData(360, 640, true, "0.4", null, "Bon. Les moteurs suivent les ordres.")]
+    [InlineData(360, 640, true, "0.00001", null, "Refusé. Le moteur de Roue ne suit pas son ordre.")]
+    [InlineData(360, 640, true, "0.4", "rotorInertia", "Pas vérifié. Il manque dans la fiche du moteur de Roue : inertie du rotor.")]
+    [InlineData(1440, 900, false, "0.4", "Drive model", "Pas vérifié. Il manque dans la fiche du moteur de Roue : modèle exact.")]
+    [InlineData(360, 640, true, "0.4", "Drive spread", "Ça dépend. Une valeur de la fiche d’un moteur")]
+    public void A_Typed_Motor_Gets_Its_Word(int width, int height, bool phone, string stall, string? missing, string sentence) => TestLanguage.In("fr", () => TypeWhole((uint)width, (uint)height, phone, stall, missing, sentence, null));
+
+    [VulkanImageFact]
+    public void A_Typed_Motor_Has_Its_Pictures() => TestLanguage.In("fr", () =>
+    {
+        using var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true);
+        foreach (var (width, height, phone) in ((uint, uint, bool)[])[(1440, 900, false), (360, 640, true)])
+            TypeWhole(width, height, phone, "0.4", null, "Bon.", device);
+    });
+
+    private static void TypeWhole(uint width, uint height, bool phone, string stall, string? missing, string sentence, GraphicsDevice? device)
+    {
+        using var screen = MotionCardTests.Machine(width, height, phone, out var wheel, out _);
+        var joint = screen.Query<JointsInfo>(new GetJointsQuery()).Joints.Single();
+        screen.Actions.Select(wheel);
+        screen.Ui.Pieces.JointControls.Show(new JointShown(wheel, joint.Id, JointRecord.Pivot, JointValue.None));
+        screen.Press(SpaceBar.SpaceItem(Space.Assemble));
+        screen.Ui.Pieces.DriveTool.Toggle("motor");
+        Settle(screen);
+        Press(screen, Main);
+        Press(screen, Main);
+        if (missing != DriveTool.ModelItem)
+        {
+            Press(screen, DriveTool.ModelItem);
+            screen.Frames(4);
+            screen.Frame(new TextSample("ST-3215", 0));
+            screen.Frames(2);
+        }
+
+        Press(screen, DriveTool.OriginItem);
+        foreach (var (item, number) in new[] { (DriveTool.VoltsItem, "7.4"), (DriveTool.SpreadItem, "5") }.Concat(new[] { ("stallTorque", stall), ("stallAmps", "3"), ("freeSpeed", "750"), ("freeAmps", "0.1"), ("ratedTorque", "0.3"),
+            ("gearRatio", "1"), ("gearLimit", "100"), ("rotorInertia", "1"), ("holdFriction", "0"), ("slideFriction", "0"), ("play", "0.1") }.Where(value => value.Item1 != missing).Select(value => (DriveTool.ValueItem(value.Item1), value.Item2))).Where(value => value.Item1 != missing))
+        {
+            Press(screen, item);
+            Keys(screen, number);
+        }
+
+        Look("typed");
+        Press(screen, Main);
+        Settle(screen);
+        Look("motor");
+        Press(screen, Back);
+        screen.Press(SpaceBar.SpaceItem(Space.Animate));
+        Settle(screen);
+        screen.SettleMotion();
+        screen.Press(PlayBar.RunItem);
+        screen.SettleMotion();
+        Look("motion");
+        Assert.StartsWith(sentence, screen.Motion.Card!.Sentence.Replace('\u00a0', ' '));
+
+        void Look(string state)
+        {
+            if (device is not null)
+                screen.Picture(device, $"whole-{state}");
+        }
+    }
+
     // The pictures of the row: each state on each size.
     [VulkanImageFact]
     public void Each_State_Has_Its_Picture() => TestLanguage.In("fr", () =>
@@ -216,9 +281,9 @@ public sealed class DriveToolTests
             screen.Frame();
         }
 
-        for (var i = 0; i < 20 && screen.Ui.ItemRectangle(item) is null && (column ?? screen.Ui.Pieces.DriveTool.Column).Box is { } box; i++)
+        for (var i = 0; i < 40 && screen.Ui.ItemRectangle(item) is null && (column ?? screen.Ui.Pieces.DriveTool.Column).Box is { } box; i++)
         {
-            var (at, step) = (new Vector2(box.X + 60f, (box.Y + box.W) / 2f), i < 8 ? 40f : -40f);
+            var (at, step) = (new Vector2(box.X + 60f, (box.Y + box.W) / 2f), i < 16 ? 40f : -40f);
             foreach (var (phase, up) in new[] { (PointerPhase.Down, -step), (PointerPhase.Move, 0f), (PointerPhase.Move, step), (PointerPhase.Up, step) })
                 screen.Finger(phase, at - new Vector2(0f, up));
             screen.Frames(2);

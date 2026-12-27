@@ -14,6 +14,7 @@ namespace Client.App;
 internal static partial class MotionCard
 {
     private const string Part = "part of the motor that the motion uses";
+    private const string WeakPart = "part of the weakest motor that the motion uses";
     private const string FirstWeak = "first instant at which the motion asks more than the weakest motor gives";
 
     // The start of the English reason of the calculation, and its plain words. The first line that agrees counts.
@@ -196,7 +197,7 @@ internal static partial class MotionCard
     {
         var lines = Sorted(word, answer).ToList();
         var worst = Worst(word, answer);
-        var why = worst is null ? texts.Get("motion.why-other") : Why(worst, partOf, texts);
+        var why = worst is null ? texts.Get("motion.why-other") : Why(worst, answer, partOf, texts);
         var sentence = word switch
         {
             Verdict.Good => texts.Get("motion.good"),
@@ -221,9 +222,45 @@ internal static partial class MotionCard
 
     private static bool Sends(ResultLine line) => line.Reason is { } reason && (reason.StartsWith("another part of the machine", StringComparison.Ordinal) || reason.StartsWith("the machine cannot be calculated", StringComparison.Ordinal));
 
-    private static string Why(ResultLine line, Func<Guid, string?> partOf, WindowTexts texts)
+    private static bool IsOfSheet(ResultLine line) => line.Name.StartsWith("a motor, a spring or a transmission has a value", StringComparison.Ordinal);
+
+    // The values that the sheet of a motor does not have, with their names on the card of the motor.
+    private static IEnumerable<string> Missing(string reason, WindowTexts texts)
+    {
+        if (Says("the sheet names no exact model"))
+            yield return texts.Get("drive.model");
+        if (Says("the sheet has no voltage with its blocked effort"))
+        {
+            yield return texts.Get("drive.stall-torque");
+            yield return texts.Get("drive.stall-amps");
+            yield return texts.Get("drive.free-speed");
+            yield return texts.Get("drive.free-amps");
+        }
+        if (Says("the sheet has no rated torque"))
+            yield return texts.Get("drive.rated-torque");
+        if (Says("the sheet has no gear ratio"))
+            yield return texts.Get("drive.gear-ratio");
+        if (Says("the sheet does not say which torque breaks"))
+            yield return texts.Get("drive.gear-limit");
+        if (Says("the sheet has no inertia of the rotor"))
+            yield return texts.Get("drive.rotor-inertia");
+        if (Says("the sheet has no friction"))
+        {
+            yield return texts.Get("drive.hold-friction");
+            yield return texts.Get("drive.slide-friction");
+        }
+
+        bool Says(string words) => reason.Contains(words, StringComparison.Ordinal);
+    }
+
+    private static string Why(ResultLine line, CalculationAnswer answer, Func<Guid, string?> partOf, WindowTexts texts)
     {
         string reason = line.Reason ?? string.Empty;
+        // The line of the motor says only that a value is missing: the line of its sheet names it.
+        var sheet = Known(Reasons, reason) == "motion.why-sheet" ? answer.Lines.FirstOrDefault(other => IsOfSheet(other) && Who(other, partOf, texts) == Who(line, partOf, texts)) : line;
+        if (sheet is { Reason: { } absent } && IsOfSheet(sheet)
+            && Missing(absent, texts).ToList() is { Count: > 0 } missing)
+            return BendingCard.With(texts.Get("motion.why-missing"), Who(line, partOf, texts), string.Join(", ", missing).ToLowerInvariant());
         string text = line.Name.StartsWith("orders", StringComparison.Ordinal) ? "motion.why-orders"
             : reason.Contains("the numbers are too near to a limit", StringComparison.Ordinal) ? "motion.why-near"
             : Known(Reasons, reason) ?? "motion.why-other";
@@ -243,8 +280,12 @@ internal static partial class MotionCard
         if (Shown(line) is { } shown && Known(Numbers, line.Name) is { } numbers)
             return BendingCard.With(texts.Get(numbers), name, word,
                 Rounded(shown.First, shown.Row.IsLimit, shown.Row.Form), Rounded(shown.Second, !shown.Row.IsLimit, shown.Row.Form), Value(line, shown.Row.More ?? string.Empty) is { } more ? Rounded(more, true, "0.##") : string.Empty);
-        return line.Verdict == Verdict.Good && Value(line, Part) is { } part ? BendingCard.With(texts.Get("motion.line-part"), name, word, BendingCard.Number(Math.Ceiling(part * 100), "0"))
+        return line.Verdict == Verdict.Good && Value(line, Part) is { } part ? Percent(part, Value(line, WeakPart))
             : BendingCard.With(texts.Get("motion.line"), name, word);
+
+        string Percent(double part, double? weakest) => weakest is { } weak ? BendingCard.With(texts.Get("motion.line-part-weak"), name, word, Whole(part), Whole(weak))
+            : BendingCard.With(texts.Get("motion.line-part"), name, word, Whole(part));
+        static string Whole(double part) => BendingCard.Number(Math.Ceiling(part * 100), "0");
     }
 
     // The text and the two numbers of a line of the circuit, or null when the answer does not give them.

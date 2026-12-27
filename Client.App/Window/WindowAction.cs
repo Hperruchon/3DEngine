@@ -624,7 +624,7 @@ internal sealed record WirePointAction(int Point, bool Remove) : WiringAction;
 internal abstract record DriveAction : WindowAction;
 
 // Typed has the numbers of a motor that the person types, and Key and Sheet are then null. A joint that has a motor gets this one in its place.
-internal sealed record UseMotorAction(Guid Joint, string? Key, Guid? Sheet, IReadOnlyDictionary<string, double>? Typed, string Origin) : DriveAction;
+internal sealed record UseMotorAction(Guid Joint, string? Key, Guid? Sheet, IReadOnlyDictionary<string, double>? Typed, string Origin, string? Model = null) : DriveAction;
 
 internal sealed record TurnMotorAction(Guid Motor) : DriveAction;
 
@@ -635,7 +635,7 @@ internal sealed record AddSpringAction(Guid Id, Guid Joint, bool Turns, double? 
 
 internal sealed record FreePlaceAction(Guid Spring, double? Place) : DriveAction;
 
-internal sealed record SetDriveValueAction(Guid Sheet, string Key, string Unit, string? Condition, double? Value, string Origin) : DriveAction;
+internal sealed record SetDriveValueAction(Guid Sheet, string Key, string Unit, string? Condition, double? Value, string Origin, double? Spread = null) : DriveAction;
 
 internal sealed record RemoveDriveAction(Guid Id) : DriveAction;
 

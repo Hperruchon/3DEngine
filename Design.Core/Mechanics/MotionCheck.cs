@@ -55,6 +55,7 @@ internal sealed class MotionCheck
     public const string CannotCalculate = "the machine cannot be calculated: see the other lines";
 
     public const string PartOfMotor = "part of the motor that the motion uses";
+    public const string PartOfWeakest = "part of the weakest motor that the motion uses";
 
     // The usual spread of a motor whose sheet has no tolerance (docs/design/registry.md, section 11.3).
     private const double Spread = 0.1;
@@ -337,7 +338,7 @@ internal sealed class MotionCheck
         MotionFault? fault = null;
         FollowedOrder? followed = null;
         var (someFail, someFollow, someLate, late, heavy, done) = (false, false, false, false, false, 0);
-        var (used, over) = (double.NegativeInfinity, double.PositiveInfinity);
+        var (used, over, weakest) = (double.NegativeInfinity, double.PositiveInfinity, 0.0);
         var state = numbers.Select(number => number.State).Append(ValueState.Standard).Min();
         // A drive with a missing value gets one run, for the effort that the joint needs.
         var tooMany = numbers.Count > MostNumbers;
@@ -379,6 +380,8 @@ internal sealed class MotionCheck
                     found.Add(new("effort that the weakest motor gives at the top speed", sheet.Line(-1, -1).At(topSpeed / size).Effort, unit));
                 if (load.Share is { } share && double.IsFinite(share))
                     found.Add(new(PartOfMotor, share, "1"));
+                if (double.IsFinite(weakest))
+                    found.Add(new(PartOfWeakest, weakest, "1"));
                 // The blocked effort and the speed, or the effort that the motor gives with no end: the one that is nearer to its limit.
                 found.Add(new("instant of the worst moment", load.Share is { } of && of >= sheet.PartOfRated(load) ? load.Instants.Share!.Value : load.Instants.Highest, "s"));
                 if (onLeg is { } fromFloor)
@@ -424,6 +427,7 @@ internal sealed class MotionCheck
             state = Weakest(state, load.Status);
             if (drive.Values is not { } values || load.Share is not { } share)
                 return new(Verdict.NotVerified, double.NaN);
+            weakest = Math.Max(weakest, share);
             var part = Math.Max(share, values.PartOfRated(load));
             (used, over) = (Math.Max(used, part), Math.Min(over, load.Instants.Over ?? over));
             var time = values.TimeWord(load, Side(sides, own.Stall));

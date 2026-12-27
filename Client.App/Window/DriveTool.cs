@@ -14,7 +14,7 @@ namespace Client.App.Ui;
 internal sealed class DriveTool(WindowTexts texts)
 {
     public const string MotorItem = "Drive motor", TransmissionItem = "Drive transmission", AddSpringItem = "Drive add spring", OriginItem = "Drive origin", SenseItem = "Drive sense", RemoveItem = "Drive remove",
-        SizesItem = "Drive sizes", FreeItem = "Drive free place", VoltsItem = "Drive volts";
+        SizesItem = "Drive sizes", FreeItem = "Drive free place", VoltsItem = "Drive volts", ModelItem = "Drive model", SpreadItem = "Drive spread", MoreItem = "Drive more";
 
     // The three tools of « Assembler » that open the card, by the name of their command.
 
@@ -24,6 +24,8 @@ internal sealed class DriveTool(WindowTexts texts)
     private Page? _next;
     private Guid? _spring, _joint;
     private int _origin;
+    private string _model = string.Empty;
+    private bool _more;
 
     public enum Page { Joint, Motors, Typed, Motor, Kinds, Transmission, Spring }
 
@@ -84,6 +86,7 @@ internal sealed class DriveTool(WindowTexts texts)
             if (_next == Page.Spring)
                 _spring = state.Springs[0].Spring.Id;
             _typed.Clear();
+            _model = string.Empty;
         }
 
         // The page of a new thing opens when the project has it, and an undo closes it.
@@ -126,7 +129,7 @@ internal sealed class DriveTool(WindowTexts texts)
         {
             Page.Motors => Motors(actions),
             Page.Typed => Typed(local),
-            Page.Motor => Motor(ask, actions),
+            Page.Motor => Motor(local, ask, actions),
             Page.Kinds => Kinds(ask),
             Page.Transmission => Transmission(ask, actions),
             Page.Spring => SpringPage(ask, actions),
@@ -150,7 +153,7 @@ internal sealed class DriveTool(WindowTexts texts)
     private (string, Action)? Main(ICollection<WindowAction> actions) => _page switch
     {
         Page.Motors => (texts.Get("drive.type-motor"), () => _page = Page.Typed),
-        Page.Typed when MayUse() => (texts.Get("drive.use-motor"), () => Use(actions, new UseMotorAction(Shown.Joint!.Id, null, null, new Dictionary<string, double>(_typed), Origin))),
+        Page.Typed when MayUse() => (texts.Get("drive.use-motor"), () => Use(actions, new UseMotorAction(Shown.Joint!.Id, null, null, new Dictionary<string, double>(_typed), Origin, _model))),
         Page.Motor => (texts.Get("drive.other-motor"), () => _page = Page.Motors),
         Page.Transmission => (texts.Get("drive.change-kind"), () => _page = Page.Kinds),
         _ => null,
@@ -213,43 +216,60 @@ internal sealed class DriveTool(WindowTexts texts)
     private IEnumerable<ToolLines.Row> Typed(Action<NumericPad, Action<double[]>> local)
     {
         yield return new(null, texts.Get("drive.type-note"), Whole: true);
+        yield return new(ModelItem, texts.Get("drive.model"), Right: _model, Write: text => _model = text);
         yield return OriginRow();
-        yield return Line(VoltsItem, "volts", texts.Get("drive.volts"), "V", true);
-        foreach (var (key, unit) in DriveWords.MotorValues)
-            yield return Line(ValueItem(key), key, _words.Name(key), unit, key is "stallTorque" or "freeSpeed");
-
-        ToolLines.Row Line(string item, string key, string name, string unit, bool needed)
-        {
-            var known = _typed.TryGetValue(key, out var value);
-            return new(item, name, Right: known ? $"{DriveWords.Number(value)} {DriveWords.Unit(unit)}" : texts.Get("drive.no-value"), Marked: needed && !known, Run: () =>
-                local(new NumericPad(name, DriveWords.Unit(unit), new PadField(name, known ? SketchText.Number(value) : string.Empty)), values =>
-                {
-                    // No number is no value: it stays unknown.
-                    if (values[0] > 0)
-                        _typed[key] = values[0];
-                    else
-                        _typed.Remove(key);
-                }));
-        }
+        yield return Line(local, VoltsItem, "volts", texts.Get("drive.volts"), "V", true);
+        yield return SpreadRow(local);
+        foreach (var (key, unit) in MotorValues)
+            yield return Line(local, ValueItem(key), key, _words.Name(key), unit, key is "stallTorque" or "freeSpeed");
+        yield return MoreRow();
     }
 
-    private IEnumerable<ToolLines.Row> Motor(Action<NumericPad, Func<double[], WindowAction>> ask, ICollection<WindowAction> actions)
+    private IEnumerable<(string Key, string Unit)> MotorValues => _more ? DriveWords.MotorValues.Concat(DriveWords.RareMotorValues) : DriveWords.MotorValues;
+
+    private ToolLines.Row MoreRow() => new(MoreItem, texts.Get(_more ? "repeat.less" : "repeat.more"), Run: () => _more = !_more);
+
+    // The spread goes with each number that the person types after it, as the origin does.
+    private ToolLines.Row SpreadRow(Action<NumericPad, Action<double[]>> local) => Line(local, SpreadItem, DriveWords.Spread, texts.Get("drive.spread"), "%", false);
+
+    // A number that stays in the tool.
+    private ToolLines.Row Line(Action<NumericPad, Action<double[]>> local, string item, string key, string name, string unit, bool needed)
+    {
+        var known = _typed.TryGetValue(key, out var value);
+        return new(item, name, Right: known ? $"{DriveWords.Number(value)} {DriveWords.Unit(unit)}".TrimEnd() : texts.Get("drive.no-value"), Marked: needed && !known, Run: () =>
+        {
+            var pad = new NumericPad(name, DriveWords.Unit(unit), new PadField(name, known ? SketchText.Number(value) : string.Empty));
+            local(pad, values =>
+            {
+                // No number is no value: it stays unknown. A friction, a play and a spread can be 0, and a spread stays below 100 %.
+                if (Typed(pad, values) is { } number && (number > 0 || (number == 0 && key is DriveWords.Spread or "holdFriction" or "slideFriction" or "play")) && (key != DriveWords.Spread || number < 100))
+                    _typed[key] = number;
+                else
+                    _typed.Remove(key);
+            });
+        });
+    }
+
+    private IEnumerable<ToolLines.Row> Motor(Action<NumericPad, Action<double[]>> local, Action<NumericPad, Func<double[], WindowAction>> ask, ICollection<WindowAction> actions)
     {
         var entry = Shown.Motor!;
         foreach (var row in Why(entry.Word, entry.Reasons))
             yield return row;
         // Each voltage of the sheet has its own values.
-        foreach (var (key, unit) in DriveWords.MotorValues)
+        double? spread = _typed.TryGetValue(DriveWords.Spread, out var percent) ? percent : null;
+        foreach (var (key, unit) in MotorValues)
         {
             var known = entry.Values.Where(value => value.Key == key).ToList();
             foreach (var value in known)
-                yield return ValueRow(entry.Motor.SheetId, key, unit, value, ask);
+                yield return ValueRow(entry.Motor.SheetId, key, unit, value, ask, spread: spread);
             // One number at one voltage is enough to know where a new one goes.
             if (known.Count == 0)
-                yield return ValueRow(entry.Motor.SheetId, key, unit, null, ask, entry.Values.FirstOrDefault(value => value.Key == "stallTorque")?.Condition);
+                yield return ValueRow(entry.Motor.SheetId, key, unit, null, ask, entry.Values.FirstOrDefault(value => value.Key == "stallTorque")?.Condition, spread);
         }
 
+        yield return MoreRow();
         yield return OriginRow();
+        yield return SpreadRow(local);
         yield return new(SenseItem, texts.Get("drive.sense"), Right: texts.Get(entry.Motor.Reverse ? "drive.reverse" : "drive.direct"), Run: () => actions.Add(new TurnMotorAction(entry.Motor.Id)));
         yield return new(RemoveItem, texts.Get("step.remove-motor"), Run: () => actions.Add(new RemoveDriveAction(entry.Motor.Id)));
     }
@@ -325,11 +345,11 @@ internal sealed class DriveTool(WindowTexts texts)
         return verdict == Verdict.Depends ? rows.Append(new(null, texts.Get("drive.why.motion"), Whole: true)) : rows;
     }
 
-    private ToolLines.Row ValueRow(Guid sheet, string key, string unit, DataValue? value, Action<NumericPad, Func<double[], WindowAction>> ask, string? condition = null)
+    private ToolLines.Row ValueRow(Guid sheet, string key, string unit, DataValue? value, Action<NumericPad, Func<double[], WindowAction>> ask, string? condition = null, double? spread = null)
         => new(ValueItem(key) + (value?.Condition is { } at ? $" {at}" : null), _words.Name(key), value is null ? null : _words.From(value), Right: _words.Shown(value), Marked: value is null, Run: () =>
         {
             var pad = Pad(key, value?.Unit ?? unit, value?.Value);
-            ask(pad, values => new SetDriveValueAction(sheet, key, value?.Unit ?? unit, value?.Condition ?? condition, Typed(pad, values), Origin));
+            ask(pad, values => new SetDriveValueAction(sheet, key, value?.Unit ?? unit, value?.Condition ?? condition, Typed(pad, values), Origin, spread));
         });
 
     // The origin goes with each number that the person types after it.

@@ -564,7 +564,8 @@ internal sealed class ToolLines(WindowTexts texts, string name)
     private const float Width = 330f;
 
     // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that waits for the person.
-    public sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, bool Marked = false, bool Whole = false, Action? Run = null);
+    // Write makes the right side a field, and gives each change of its text.
+    public sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, bool Marked = false, bool Whole = false, Action? Run = null, Action<string>? Write = null);
 
     // Page has its own place in its list. Back is null on the first page.
     public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main);
@@ -670,7 +671,11 @@ internal sealed class ToolLines(WindowTexts texts, string name)
     {
         // A row out of sight is no place for a finger.
         var middleY = at.Y + (size.Y / 2f) - ImGui.GetWindowPos().Y;
-        var pressed = row.Item is { } item && middleY > 0f && middleY < ImGui.GetWindowHeight() && Theme.Press(item, at, size, items);
+        var seen = middleY > 0f && middleY < ImGui.GetWindowHeight();
+        // A field to write in takes its own press: a button on the row would hold it back.
+        if (row is { Item: { } field, Write: not null } && seen)
+            items[field] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+        var pressed = row is { Item: { } item, Write: null } && seen && Theme.Press(item, at, size, items);
         var list = ImGui.GetWindowDrawList();
         if (row.Whole)
         {
@@ -684,6 +689,20 @@ internal sealed class ToolLines(WindowTexts texts, string name)
             list.AddRectFilled(at + new Vector2(0f, 5f), at + new Vector2(3f, size.Y - 5f), Theme.Accent, 2f);
         var middle = at.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f);
         var line = row.Under is null ? middle : at.Y + (size.Y / 2f) - ImGui.GetTextLineHeight();
+        if (row.Write is { } write)
+        {
+            var (left, high) = (MathF.Round(size.X * 0.45f), size.Y - 8f);
+            list.AddText(new Vector2(at.X + 8f, line), Theme.BarText, Theme.Fit(row.Text, left - 12f));
+            ImGui.SetCursorScreenPos(at + new Vector2(left, 4f));
+            ImGui.SetNextItemWidth(size.X - left - 4f);
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(8f, (high - ImGui.GetTextLineHeight()) / 2f));
+            var written = row.Right ?? string.Empty;
+            if (ImGui.InputTextWithHint($"###{row.Item}", texts.Get("drive.no-value"), ref written, 60))
+                write(written);
+            ImGui.PopStyleVar();
+            return false;
+        }
+
         var right = row.Right ?? (row.Word is { } word ? Say(word) : null);
         var wide = 0f;
         ImGui.PushFont(Theme.LabelFont);
