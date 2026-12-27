@@ -1,0 +1,28 @@
+{
+  "case": "SIZE-11",
+  "title": "A value that makes one part impossible",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-11",
+  "rows": [
+    "B17.15"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "A value that makes one part impossible: the list of the window says it before (the copy of the host found it, not the query). After the accept: last good shape, warning, pas vérifié, never bon.",
+  "given": [
+    { "name": "change", "value": "a value that makes one part impossible" }
+  ],
+  "answers": [
+    {
+      "name": "list of the window",
+      "property": "it names the part before the accept; the copy of the host found it, not the query"
+    },
+    {
+      "name": "after the accept",
+      "property": "last good shape, and a warning"
+    },
+    {
+      "name": "answer",
+      "verdict": "pas vérifié",
+      "how": "never bon"
+    }
+  ]
+}

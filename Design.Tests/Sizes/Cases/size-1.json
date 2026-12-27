@@ -1,0 +1,53 @@
+{
+  "case": "SIZE-1",
+  "title": "place 100, paroi 3.2, jeu 0.33",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-1",
+  "rows": [
+    "B17.15"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "place 100, paroi 3.2, jeu 0.33. exterieur = place + 2 x paroi = 106.4. rainure = 60 + 2 x 1.6 = 63.2. couvercle = rainure - jeu = 62.87. long = exterieur - 1.6 = 104.8. Each equals the nearest double of the decimal text.",
+  "given": [
+    { "name": "place", "value": "100" },
+    { "name": "paroi", "value": "3.2" },
+    { "name": "jeu", "value": "0.33" },
+    { "name": "exterieur", "value": "place + 2 x paroi" },
+    { "name": "rainure", "value": "60 + 2 x 1.6" },
+    { "name": "couvercle", "value": "rainure - jeu" },
+    { "name": "long", "value": "exterieur - 1.6" }
+  ],
+  "answers": [
+    {
+      "name": "exterieur",
+      "unit": "mm",
+      "value": 106.4,
+      "tolerance": 0,
+      "sheet": "106.4"
+    },
+    {
+      "name": "rainure",
+      "unit": "mm",
+      "value": 63.2,
+      "tolerance": 0,
+      "sheet": "63.2"
+    },
+    {
+      "name": "couvercle",
+      "unit": "mm",
+      "value": 62.87,
+      "tolerance": 0,
+      "sheet": "62.87"
+    },
+    {
+      "name": "long",
+      "unit": "mm",
+      "value": 104.8,
+      "tolerance": 0,
+      "sheet": "104.8"
+    },
+    {
+      "name": "each value",
+      "property": "the nearest double of the decimal text"
+    }
+  ]
+}

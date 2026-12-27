@@ -1,0 +1,40 @@
+{
+  "case": "SWEEP-11",
+  "title": "Path that crosses itself",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-11",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Path that crosses itself: refused. Two legs 3 apart with half width 2: refused.",
+  "given": [
+    { "name": "outline", "value": "half width 2" },
+    { "name": "first", "value": "(0,0)(40,0)(40,30)(20,30)(20,-20)" },
+    { "name": "second", "value": "(0,0)(40,0)(40,20)(20,20)(20,3)(5,3), legs 3 apart" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-SWEEP-CROSSES",
+      "how": "the middle line meets itself at (20,0)"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-SWEEP-CROSSES",
+      "how": "the middle line does not meet, the band does: 3 < 2 + 2"
+    },
+    {
+      "name": "second: shortest side",
+      "unit": "mm",
+      "value": 13,
+      "tolerance": 1e-9,
+      "how": "so SHORT does not answer first"
+    }
+  ],
+  "plantedError": {
+    "what": "only the middle line is tested.",
+    "wouldGive": "second accepted"
+  }
+}

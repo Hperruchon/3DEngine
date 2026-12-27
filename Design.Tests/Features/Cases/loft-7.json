@@ -1,0 +1,28 @@
+{
+  "case": "LOFT-7",
+  "title": "L outline 30 x 30 x 10 (centre 11, 11) to a circle",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-7",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "L outline 30 x 30 x 10 (centre 11, 11) to a circle: refused, the centre does not see the whole outline.",
+  "given": [
+    { "name": "first", "value": "L outline 30 x 30, legs 10 wide, inner corner (10,10)" },
+    { "name": "centre", "value": "(11,11)" },
+    { "name": "second", "value": "circle" },
+    { "name": "match", "value": "rays" }
+  ],
+  "answers": [
+    {
+      "name": "answer",
+      "verdict": "refused",
+      "code": "E-LOFT-MATCH",
+      "how": "the centre (11,11) is outside the matter"
+    }
+  ],
+  "plantedError": {
+    "what": "test on the corners only.",
+    "wouldGive": "accepted"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "case": "SIZE-15",
+  "title": "A number of more than 512 bits",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-15",
+  "rows": [
+    "B17.18",
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "A number of more than 512 bits: refused. 201 sizes: refused. 65 characters: refused.",
+  "given": [
+    { "name": "p", "value": "4294967296*4294967296*4294967296*4294967296" },
+    { "name": "q", "value": "p*p" },
+    { "name": "first", "value": "q*q" },
+    { "name": "second", "value": "(q-1)*(q+1)" },
+    { "name": "sizes", "value": "201" },
+    { "name": "formula", "value": "65 characters" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-LIMIT",
+      "how": "2^512"
+    },
+    {
+      "name": "first: bits",
+      "unit": "count",
+      "value": 513,
+      "tolerance": 0
+    },
+    {
+      "name": "second",
+      "property": "the number is inside the limit: 2^512 - 1"
+    },
+    {
+      "name": "second: bits",
+      "unit": "count",
+      "value": 512,
+      "tolerance": 0
+    },
+    {
+      "name": "201 sizes",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-LIMIT",
+      "how": "the limit is 200"
+    },
+    {
+      "name": "65 characters",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-LIMIT",
+      "how": "the limit is 64"
+    }
+  ]
+}

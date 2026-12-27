@@ -1,0 +1,36 @@
+{
+  "case": "SKT-12",
+  "title": "Free curve (60,20)(45,26)(30,20)(15,14)(0,20) with lines to (0,0) and (60,0)",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-12",
+  "rows": [
+    "B17.14"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Free curve (60,20)(45,26)(30,20)(15,14)(0,20) with lines to (0,0) and (60,0). Area 1200. 18 steps for each piece. Greatest gap 0.0089.",
+  "given": [
+    { "name": "curve", "value": "(60,20)(45,26)(30,20)(15,14)(0,20)" },
+    { "name": "lines", "value": "(0,20)(0,0)(60,0)(60,20)" }
+  ],
+  "answers": [
+    {
+      "name": "area",
+      "unit": "mm2",
+      "value": 1200,
+      "tolerance": 0.000001,
+      "sheet": "1200"
+    },
+    {
+      "name": "steps of each piece",
+      "unit": "count",
+      "value": 18,
+      "tolerance": 0
+    },
+    {
+      "name": "greatest gap",
+      "unit": "mm",
+      "value": 0.008865184585615311,
+      "tolerance": 0.0001,
+      "sheet": "0.0089"
+    }
+  ]
+}

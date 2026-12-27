@@ -1,0 +1,40 @@
+{
+  "case": "SIZE-8",
+  "title": "Removal of a used size",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-8",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "Removal of a used size: refused, 4 users named. With `keep`: formulas hold (3.2), no shape changes. A size 1/3 used as x 3: the value stays 1.",
+  "given": [
+    { "name": "size", "value": "paroi 3.2, 4 users" },
+    { "name": "second", "value": "size 1/3, used as x 3" }
+  ],
+  "answers": [
+    {
+      "name": "removal",
+      "verdict": "refused",
+      "code": "E-NAMEDSIZE-USED",
+      "how": "the text names the users"
+    },
+    {
+      "name": "users in the text",
+      "unit": "count",
+      "value": 4,
+      "tolerance": 0
+    },
+    {
+      "name": "removal with keep",
+      "verdict": "accepted",
+      "how": "3.2 is written in the formulas; no shape changes"
+    },
+    {
+      "name": "second: value after keep",
+      "unit": "number",
+      "value": 1,
+      "tolerance": 0,
+      "sheet": "1"
+    }
+  ]
+}

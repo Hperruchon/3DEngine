@@ -1,0 +1,30 @@
+{
+  "case": "SWEEP-9",
+  "title": "Closed triangle (0,0)(70,0)(31,47), outline 10 x 5 centred",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-9",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Closed triangle (0,0)(70,0)(31,47), outline 10 x 5 centred. Length 187.376479. Volume 9368.823949.",
+  "given": [
+    { "name": "outline", "value": "10 x 5, centred" },
+    { "name": "path", "value": "closed (0,0)(70,0)(31,47)" }
+  ],
+  "answers": [
+    {
+      "name": "length",
+      "unit": "mm",
+      "value": 187.3764789794469,
+      "tolerance": 1e-9,
+      "sheet": "187.376479"
+    },
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 9368.823948972344,
+      "tolerance": 0.000001,
+      "sheet": "9368.823949"
+    }
+  ]
+}

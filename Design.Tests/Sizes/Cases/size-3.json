@@ -1,0 +1,46 @@
+{
+  "case": "SIZE-3",
+  "title": "0.1 + 0.2 = 0.3, same bits",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-3",
+  "rows": [
+    "B17.18"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "0.1 + 0.2 = 0.3, same bits. c - 0.3 = 0. 1/3 x 3 = 1.",
+  "given": [
+    { "name": "c", "value": "0.1 + 0.2" },
+    { "name": "second", "value": "c - 0.3" },
+    { "name": "third", "value": "1/3 x 3" }
+  ],
+  "answers": [
+    {
+      "name": "c",
+      "unit": "number",
+      "value": 0.3,
+      "tolerance": 0,
+      "sheet": "0.3",
+      "how": "same bits as 0.3"
+    },
+    {
+      "name": "second",
+      "unit": "number",
+      "value": 0,
+      "tolerance": 0,
+      "sheet": "0"
+    },
+    {
+      "name": "third",
+      "unit": "number",
+      "value": 1,
+      "tolerance": 0,
+      "sheet": "1"
+    }
+  ],
+  "plantedError": {
+    "what": "calculation in doubles.",
+    "wouldGive": [
+      0.30000000000000004,
+      5.551115123125783e-17
+    ]
+  }
+}

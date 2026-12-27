@@ -1,0 +1,39 @@
+{
+  "case": "SWEEP-1",
+  "title": "Outline 4 (left-right) x 2, centred, path 30, corner 90 degrees, 20",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-1",
+  "rows": [
+    "B17.2",
+    "B17.10"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Outline 4 (left-right) x 2, centred, path 30, corner 90 degrees, 20. Volume 400 exactly. 8 flat sides.",
+  "given": [
+    { "name": "outline", "value": "4 (left-right) x 2, centred" },
+    { "name": "path", "value": "(0,0)(30,0)(30,20)" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 400,
+      "tolerance": 0.000001,
+      "sheet": "400"
+    },
+    {
+      "name": "flat sides",
+      "unit": "count",
+      "value": 8,
+      "tolerance": 0
+    },
+    {
+      "name": "shortest inner side",
+      "unit": "mm",
+      "value": 18,
+      "tolerance": 1e-9
+    }
+  ],
+  "plantedError": {
+    "what": "corner ring square to the first line."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "case": "SIZE-2",
+  "title": "place becomes 140",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-2",
+  "rows": [
+    "B17.15"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "place becomes 140: exterieur 146.4. Open test box (not box 1): (place + 2 x paroi) x 66.4 x 53.2 with room place x 60 x 50: 75855.872 becomes 97155.072. One undo gives 75855.872.",
+  "given": [
+    { "name": "box", "value": "(place + 2 x paroi) x 66.4 x 53.2" },
+    { "name": "room", "value": "place x 60 x 50" },
+    { "name": "change", "value": "place 100 becomes 140" }
+  ],
+  "answers": [
+    {
+      "name": "exterieur after",
+      "unit": "mm",
+      "value": 146.4,
+      "tolerance": 0,
+      "sheet": "146.4"
+    },
+    {
+      "name": "volume before",
+      "unit": "mm3",
+      "value": 75855.872,
+      "tolerance": 0.000001,
+      "sheet": "75855.872"
+    },
+    {
+      "name": "volume after",
+      "unit": "mm3",
+      "value": 97155.072,
+      "tolerance": 0.000001,
+      "sheet": "97155.072"
+    },
+    {
+      "name": "volume after one undo",
+      "unit": "mm3",
+      "value": 75855.872,
+      "tolerance": 0.000001,
+      "sheet": "75855.872"
+    }
+  ],
+  "plantedError": {
+    "what": "one undo for each step."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "case": "SKT-13",
+  "title": "Closed free curve through (20,0)(0,20)(-20,0)(0,-20)",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-13",
+  "rows": [
+    "B17.14"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Closed free curve through (20,0)(0,20)(-20,0)(0,-20). True area 1093.333333. Facets 1092.987392. 34 steps for each piece.",
+  "given": [
+    { "name": "curve", "value": "closed (20,0)(0,20)(-20,0)(0,-20)" }
+  ],
+  "answers": [
+    {
+      "name": "true area",
+      "unit": "mm2",
+      "value": 1093.3333333333333,
+      "tolerance": 0.000001,
+      "sheet": "1093.333333"
+    },
+    {
+      "name": "facet area",
+      "unit": "mm2",
+      "value": 1092.9873923923326,
+      "tolerance": 0.000001,
+      "sheet": "1092.987392"
+    },
+    {
+      "name": "steps of each piece",
+      "unit": "count",
+      "value": 34,
+      "tolerance": 0
+    }
+  ]
+}

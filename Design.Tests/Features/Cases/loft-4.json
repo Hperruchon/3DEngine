@@ -1,0 +1,102 @@
+{
+  "case": "LOFT-4",
+  "title": "Square 20 to square 20 turned 45 degrees, height 30, `points`. Two shifts have the same sum",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-4",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "Square 20 to square 20 turned 45 degrees, height 30, `points`. Two shifts have the same sum: the smallest is taken. Ideal 10828.427125. Facets 10835.50 within 0.01, 20 layers, 3,200 pieces.",
+  "given": [
+    { "name": "first", "value": "square of side 20, centred" },
+    { "name": "second", "value": "the same square, turned 45 degrees" },
+    { "name": "height", "value": "30" },
+    { "name": "match", "value": "points, then rays" }
+  ],
+  "answers": [
+    {
+      "name": "ideal volume",
+      "unit": "mm3",
+      "value": 10828.427124746191,
+      "tolerance": 0.000001,
+      "sheet": "10828.427125"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 10835.49819255807,
+      "tolerance": 0.01,
+      "sheet": "10835.50"
+    },
+    {
+      "name": "directions",
+      "unit": "count",
+      "value": 4,
+      "tolerance": 0
+    },
+    {
+      "name": "layers",
+      "unit": "count",
+      "value": 20,
+      "tolerance": 0
+    },
+    {
+      "name": "pieces",
+      "unit": "count",
+      "value": 3200,
+      "tolerance": 0
+    },
+    {
+      "name": "sum of squares, shifts 0 and 3",
+      "unit": "mm2",
+      "value": 468.6291501015239,
+      "tolerance": 0.000001,
+      "how": "the smallest sum, two times: shift 0 is taken"
+    },
+    {
+      "name": "sum of squares, shifts 1 and 2",
+      "unit": "mm2",
+      "value": 2731.370849898476,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "rays: ideal volume",
+      "unit": "mm3",
+      "value": 12242.640687119285,
+      "tolerance": 0.000001,
+      "sheet": "12242.640687"
+    },
+    {
+      "name": "rays: facet volume",
+      "unit": "mm3",
+      "value": 12235.425311801067,
+      "tolerance": 0.01,
+      "sheet": "12235.43"
+    },
+    {
+      "name": "rays: directions",
+      "unit": "count",
+      "value": 8,
+      "tolerance": 0
+    },
+    {
+      "name": "rays: layers",
+      "unit": "count",
+      "value": 14,
+      "tolerance": 0
+    },
+    {
+      "name": "rays: pieces",
+      "unit": "count",
+      "value": 3136,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "two triangles for each side, 13656.85 or 8000.00. The same outlines with `rays`: ideal 12242.640687, facets 12235.43 within 0.01.",
+    "wouldGive": [
+      13656.854249492379,
+      8000
+    ]
+  }
+}

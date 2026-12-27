@@ -1,0 +1,40 @@
+{
+  "case": "SWEEP-8",
+  "title": "Closed frame 100 x 60, outline 10 x 5 centred",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-8",
+  "rows": [
+    "B17.2",
+    "B17.10"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Closed frame 100 x 60, outline 10 x 5 centred. Volume 16000 exactly, 16 flat sides, no ends.",
+  "given": [
+    { "name": "outline", "value": "10 x 5, centred" },
+    { "name": "path", "value": "closed frame 100 x 60" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 16000,
+      "tolerance": 0.000001,
+      "sheet": "16000",
+      "how": "50 x 320"
+    },
+    {
+      "name": "flat sides",
+      "unit": "count",
+      "value": 16,
+      "tolerance": 0
+    },
+    {
+      "name": "end faces",
+      "unit": "count",
+      "value": 0,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "two ends inside the frame."
+  }
+}

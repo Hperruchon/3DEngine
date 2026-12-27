@@ -1,0 +1,40 @@
+{
+  "case": "TURN-21",
+  "title": "Outline of 313 lines, none on the axis, full turn",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-21",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Outline of 313 lines, none on the axis, full turn: 20,032 pieces, refused. 312 lines: 19,968, accepted.",
+  "given": [
+    { "name": "first", "value": "closed outline of 313 lines, none on the axis" },
+    { "name": "second", "value": "closed outline of 312 lines, none on the axis" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "pieces of the first",
+      "unit": "count",
+      "value": 20032,
+      "tolerance": 0
+    },
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-REVOLVE-TOO-MANY",
+      "how": "more than 20,000"
+    },
+    {
+      "name": "pieces of the second",
+      "unit": "count",
+      "value": 19968,
+      "tolerance": 0
+    },
+    {
+      "name": "second",
+      "verdict": "accepted",
+      "how": "not more than 20,000"
+    }
+  ]
+}

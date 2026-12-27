@@ -1,0 +1,90 @@
+{
+  "case": "TURN-22",
+  "title": "STEP of TURN-1, 3, 4, 5, 10, 11 read by another program",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-22",
+  "rows": [
+    "B17.1",
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "STEP of TURN-1, 3, 4, 5, 10, 11 read by another program: one solid, true volume within 0.02 % with the judge at 0.02 rad (A7), right count of cylinders, cones, spheres, tori in the text of the file. First part, at B17.1: the count of facet faces and the text are present for 3, 4, 5, 11, and absent for 1 and 10.",
+  "given": [
+    { "name": "shapes", "value": "TURN-1, 3, 4, 5, 10, 11" },
+    { "name": "judge", "value": "another program, angle of 0.02 rad" }
+  ],
+  "answers": [
+    {
+      "name": "TURN-1: volume",
+      "unit": "mm3",
+      "value": 6283.185307179586,
+      "tolerance": 1.2566370614359172,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-1: round faces in the text of the file, at B17.9",
+      "property": "1 cylinder"
+    },
+    {
+      "name": "TURN-3: volume",
+      "unit": "mm3",
+      "value": 2199.114857512855,
+      "tolerance": 0.43982297150257105,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-3: round faces in the text of the file, at B17.9",
+      "property": "1 cone"
+    },
+    {
+      "name": "TURN-4: volume",
+      "unit": "mm3",
+      "value": 4188.790204786391,
+      "tolerance": 0.8377580409572782,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-4: round faces in the text of the file, at B17.9",
+      "property": "1 sphere"
+    },
+    {
+      "name": "TURN-5: volume",
+      "unit": "mm3",
+      "value": 2131.834550635301,
+      "tolerance": 0.42636691012706024,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-5: round faces in the text of the file, at B17.9",
+      "property": "1 torus"
+    },
+    {
+      "name": "TURN-10: volume",
+      "unit": "mm3",
+      "value": 26791.502149813754,
+      "tolerance": 5.3583004299627515,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-10: round faces in the text of the file, at B17.9",
+      "property": "2 cylinders"
+    },
+    {
+      "name": "TURN-11: volume",
+      "unit": "mm3",
+      "value": 6648.346766234217,
+      "tolerance": 1.3296693532468435,
+      "how": "0.02 % relative, one solid"
+    },
+    {
+      "name": "TURN-11: round faces in the text of the file, at B17.9",
+      "property": "1 cylinder and 1 torus"
+    },
+    {
+      "name": "first part, at B17.1",
+      "property": "the count of facet faces and its text are present for 3, 4, 5 and 11, and absent for 1 and 10"
+    }
+  ],
+  "plantedError": {
+    "what": "facets written with no text; the judge left at 0.5 %, which accepts 64 facets."
+  }
+}

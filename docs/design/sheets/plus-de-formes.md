@@ -225,7 +225,7 @@ full turn, outline of lines:  V_facets / V_true = 64·sin(2π/64)/(2π) = 0.9983
 - If the facet search is not complete (`Complete` = false [REPO]): never bon.
 - For a part of a turn, add the wall between the two ends to the search: it comes from the facets, which are exact there.
 
-**Gap, rule.** Each round face has a deviation. For a turned line: `s = 0.0012045·r`, with r the greatest distance from the axis. For a turned arc, two parts: around the axis `0.0012045·r`, and along the outline `0.0012045·radius of the arc`.
+**Gap, rule.** Each round face has a deviation. For a turned line: `s = 0.0012258·r`, with r the greatest distance from the axis. For a turned arc, two parts: around the axis `0.0012258·r`, and along the outline `0.0012258·radius of the arc`. The constant covers the widest permitted step: 1 - sqrt((1 + 0.9951) / 2) = 0.00122575 (corrected on 2026-12-27; 0.0012045 was too small).
 - A part that is **convex** (matter inside the curve) has facets inside the true shape. It goes in `v`.
 - A part that is **hollow** (a hole, a groove) has facets outside the true limit. It goes in `h`.
 - One face can have a part in each: the inner side of a ring made from a circle.
@@ -453,7 +453,7 @@ Why layers: a square 20 joined to a square 20 turned by 45°, height 30, `points
 
 ## C6. Checks and export
 
-Interval: 0.01 in v and in h for a side that is not flat, plus 0.0012045·r for a round outline. STEP: triangles, at most 20,000 (rule of B9.8), and the app says « Cette forme est écrite en facettes ». STL: no change.
+Interval: 0.01 in v and in h for a side that is not flat, plus 0.0012258·r for a round outline. STEP: triangles, at most 20,000 (rule of B9.8), and the app says « Cette forme est écrite en facettes ». STL: no change.
 
 ## C7. Window
 
@@ -599,7 +599,7 @@ area = ( 6[ab] + 3[ac] + [ad] + 3[bc] + 3[bd] + 6[cd] ) / 20
 
 **Limits.** Points nearer than 0.01: refused. The curve crosses itself or another edge: the profile test refuses with the two items, as today. Constraints act on its points only.
 
-**Solid.** Extrude, turn, sweep outline and join use the steps. `side` + id of the curve = ONE curved face. STEP: flat strips, said by the app. Checks: 0.01 in v and in h, and for a turned free curve also `0.0012045·r`. The volume shown uses the steps, unless the shape is an extrude.
+**Solid.** Extrude, turn, sweep outline and join use the steps. `side` + id of the curve = ONE curved face. STEP: flat strips, said by the app. Checks: 0.01 in v and in h, and for a turned free curve also `0.0012258·r`. The volume shown uses the steps, unless the shape is an extrude.
 
 Limits page: a fourth sketch curve, fixed degree 3, through its points, no list of knots. This is not the "general calculation of surfaces" that the limits refuse.
 
@@ -878,7 +878,7 @@ Not taste: 64 steps for a full turn. « Ça dépend » between the design and th
 - TURN-21. Outline of 313 lines, none on the axis, full turn: 20,032 pieces, refused. 312 lines: 19,968, accepted.
 - TURN-22. STEP of TURN-1, 3, 4, 5, 10, 11 read by another program: one solid, true volume within 0.02 % with the judge at 0.02 rad (A7), right count of cylinders, cones, spheres, tori in the text of the file. First part, at B17.1: the count of facet faces and the text are present for 3, 4, 5, 11, and absent for 1 and 10. Planted errors: facets written with no text; the judge left at 0.5 %, which accepts 64 facets.
 - TURN-23. Two shafts of radius 10, side by side, true gap 0.1, both turned by half a step. Facets 0.124091. Interval 0.100000 to 0.124091. Limit 0.09: bon. 0.11: ça dépend. 0.13: refusé. Planted error: the correction of one shaft only gives 0.112045, and 0.11 answers bon.
-- TURN-24. TURN-2 with a line at 0 as the axis. Without `SetSketchConstruction`: `E-SKETCH-PROFILE-INVALID`. With it: volumes of TURN-2. A `distance` of 8 between the axis and the inner side becomes 7: true volume 2 pi x 8.5 x 3 x 30 = 4806.636759. Planted error: the construction line is still an edge.
+- TURN-24. TURN-2 with a line at 0 as the axis. Without `SetSketchConstruction`: `E-SKETCH-PROFILE-INVALID`. With it: volumes of TURN-2. A `distance` of 8 between the axis and the inner side becomes 7: true volume 2 pi x 8.5 x 3 x 30 = 4806.636760. Planted error: the construction line is still an edge.
 - TURN-25. Shaft with a groove (arc of radius 3 that bites into it): the low value of the wall is never above the design wall, for 100 random grooves. Planted error: the facet wall alone is the low value.
 - TURN-26. TURN-10 cut by a slanted plane that meets the round side: the gap answer is pas vérifié with its reason. Cut by a plane square to the axis: the interval is used.
 - TURN-27. TURN-1, 180 degrees: true 3141.592654, 32 steps. `start` and `end` lie in one plane and stay two faces of 200 mm2 each. Planted error: they become one face of 400.

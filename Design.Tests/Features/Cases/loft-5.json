@@ -1,0 +1,32 @@
+{
+  "case": "LOFT-5",
+  "title": "LOFT-1 with the second outline drawn the other way round",
+  "source": "docs/design/sheets/plus-de-formes.md, case LOFT-5",
+  "rows": [
+    "B17.11"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula of the ideal strips; then a flux integral, and a sum over the triangles",
+  "text": "LOFT-1 with the second outline drawn the other way round: same solid as LOFT-1.",
+  "given": [
+    { "name": "first", "value": "square of side 20, centred" },
+    { "name": "second", "value": "square of side 10, drawn the other way round" },
+    { "name": "height", "value": "30" }
+  ],
+  "answers": [
+    {
+      "name": "volume",
+      "unit": "mm3",
+      "value": 7000,
+      "tolerance": 0.000001,
+      "sheet": "7000"
+    },
+    {
+      "name": "solid",
+      "property": "the same as LOFT-1"
+    }
+  ],
+  "plantedError": {
+    "what": "a match turned by half a turn, volume 3000.",
+    "wouldGive": 3000
+  }
+}

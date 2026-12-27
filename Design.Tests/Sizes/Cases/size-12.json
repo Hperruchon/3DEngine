@@ -1,0 +1,23 @@
+{
+  "case": "SIZE-12",
+  "title": "A step with a formula is removed",
+  "source": "docs/design/sheets/plus-de-formes.md, case SIZE-12",
+  "rows": [
+    "B17.4"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: exact fractions; then the nearest double of the decimal text",
+  "text": "A step with a formula is removed: its link goes. Undo: both are back.",
+  "given": [
+    { "name": "change", "value": "removal of a step with a formula, then undo" }
+  ],
+  "answers": [
+    {
+      "name": "removal",
+      "property": "the link goes"
+    },
+    {
+      "name": "undo",
+      "property": "the step and the link are back"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "case": "SKT-16",
+  "title": "Free curve that crosses a line",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-16",
+  "rows": [
+    "B17.14"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Free curve that crosses a line: refused with both names. Point deleted: the curve goes. `SetSketchCurve` with 4 of 5 points: the curve and its face name stay. Two points with free ends: a straight line.",
+  "given": [
+    { "name": "first", "value": "a free curve that crosses a line" },
+    { "name": "second", "value": "a point of the curve is deleted" },
+    { "name": "third", "value": "SetSketchCurve on SKT-12 with (15,14) left out" },
+    { "name": "fourth", "value": "curve with two points and free ends" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "how": "the text gives both names; the sheet does not give the code"
+    },
+    {
+      "name": "second",
+      "property": "the curve goes"
+    },
+    {
+      "name": "third",
+      "property": "the curve and its face name stay"
+    },
+    {
+      "name": "third: true area",
+      "unit": "mm2",
+      "value": 1288.2550257488647,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "third: facet area",
+      "unit": "mm2",
+      "value": 1288.2579517177312,
+      "tolerance": 0.000001
+    },
+    {
+      "name": "third: steps of piece 1",
+      "unit": "count",
+      "value": 18,
+      "tolerance": 0
+    },
+    {
+      "name": "third: steps of piece 2",
+      "unit": "count",
+      "value": 20,
+      "tolerance": 0
+    },
+    {
+      "name": "third: steps of piece 3",
+      "unit": "count",
+      "value": 20,
+      "tolerance": 0
+    },
+    {
+      "name": "fourth",
+      "property": "a straight line"
+    },
+    {
+      "name": "fourth: steps",
+      "unit": "count",
+      "value": 1,
+      "tolerance": 0
+    }
+  ]
+}

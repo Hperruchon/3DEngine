@@ -1,0 +1,52 @@
+{
+  "case": "TURN-11",
+  "title": "Knob",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-11",
+  "rows": [
+    "B17.1"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "Knob: radius 12, height 15, edge rounded by an arc of 3. True 6648.346766. Facets 6636.895443. 1,088 strips and 128 triangles.",
+  "given": [
+    { "name": "outline", "value": "(0,0)(12,0)(12,12) arc of radius 3, centre (9,12), to (9,15)(0,15)" },
+    { "name": "axis", "value": "line x = 0, along y" },
+    { "name": "turn", "value": "1 turn" }
+  ],
+  "answers": [
+    {
+      "name": "true volume",
+      "unit": "mm3",
+      "value": 6648.346766234217,
+      "tolerance": 0.000001,
+      "sheet": "6648.346766"
+    },
+    {
+      "name": "facet volume",
+      "unit": "mm3",
+      "value": 6636.895443209897,
+      "tolerance": 0.000001,
+      "sheet": "6636.895443"
+    },
+    {
+      "name": "steps",
+      "unit": "count",
+      "value": 64,
+      "tolerance": 0
+    },
+    {
+      "name": "strips",
+      "unit": "count",
+      "value": 1088,
+      "tolerance": 0
+    },
+    {
+      "name": "triangles",
+      "unit": "count",
+      "value": 128,
+      "tolerance": 0
+    }
+  ],
+  "plantedError": {
+    "what": "the true volume uses the steps of the arc."
+  }
+}

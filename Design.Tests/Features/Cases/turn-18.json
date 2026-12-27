@@ -1,0 +1,51 @@
+{
+  "case": "TURN-18",
+  "title": "TURN-2, limit of wall",
+  "source": "docs/design/sheets/plus-de-formes.md, case TURN-18",
+  "rows": [
+    "B17.9"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (Pappus, sine of a step); then an integral of the outline and a sum over the facets",
+  "text": "TURN-2, limit of wall: 1.9 gives bon; 2.0 gives ça dépend with 1.998 and 2.000; 2.1 gives refusé.",
+  "given": [
+    { "name": "body", "value": "TURN-2" },
+    { "name": "limits", "value": "1.9, 2.0, 2.1" }
+  ],
+  "answers": [
+    {
+      "name": "low value",
+      "unit": "mm",
+      "value": 1.9975909124103448,
+      "tolerance": 1e-9,
+      "sheet": "1.998",
+      "how": "the smaller of the design wall and the facet wall"
+    },
+    {
+      "name": "high value",
+      "unit": "mm",
+      "value": 2,
+      "tolerance": 1e-9,
+      "sheet": "2.000",
+      "how": "the design wall"
+    },
+    {
+      "name": "limit 1.9",
+      "verdict": "bon",
+      "how": "low >= limit"
+    },
+    {
+      "name": "limit 2.0",
+      "verdict": "ça dépend",
+      "how": "low < limit <= high"
+    },
+    {
+      "name": "limit 2.1",
+      "verdict": "refusé",
+      "how": "high < limit"
+    }
+  ],
+  "plantedError": {
+    "what": "only the design wall is read, and 2.0 gives bon.",
+    "wouldGive": "limit 2.0: bon"
+  }
+}

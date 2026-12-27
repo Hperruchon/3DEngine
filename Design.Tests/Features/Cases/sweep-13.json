@@ -1,0 +1,35 @@
+{
+  "case": "SWEEP-13",
+  "title": "`drawn` with the outline tilted 1 degree",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-13",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "`drawn` with the outline tilted 1 degree: refused, with the button. Line and arc joined with 1 degree of error: refused. Path with a branch: refused.",
+  "given": [
+    { "name": "first", "value": "place drawn, outline tilted 1 degree" },
+    { "name": "second", "value": "line and arc joined with 1 degree of error" },
+    { "name": "third", "value": "path with a branch" }
+  ],
+  "answers": [
+    {
+      "name": "first",
+      "verdict": "refused",
+      "code": "E-SWEEP-START",
+      "how": "with the button"
+    },
+    {
+      "name": "second",
+      "verdict": "refused",
+      "code": "E-SWEEP-PATH",
+      "how": "the joint is not a corner and not smooth"
+    },
+    {
+      "name": "third",
+      "verdict": "refused",
+      "code": "E-SWEEP-PATH",
+      "how": "three edges at one point"
+    }
+  ]
+}

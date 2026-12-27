@@ -1,0 +1,19 @@
+{
+  "case": "SKT-2",
+  "title": "Old file with `tangent`: byte for byte the same replay",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-2",
+  "rows": [
+    "B17.3"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Old file with `tangent`: byte for byte the same replay.",
+  "given": [
+    { "name": "file", "value": "an old file with the constraint tangent" }
+  ],
+  "answers": [
+    {
+      "name": "replay",
+      "property": "byte for byte the same"
+    }
+  ]
+}

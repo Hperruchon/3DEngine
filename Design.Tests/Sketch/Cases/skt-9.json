@@ -1,0 +1,40 @@
+{
+  "case": "SKT-9",
+  "title": "Greatest offset to the inside of 40 x 20",
+  "source": "docs/design/sheets/plus-de-formes.md, case SKT-9",
+  "rows": [
+    "B17.13"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula; then a sum over fine points or a solver of its own",
+  "text": "Greatest offset to the inside of 40 x 20: 10. 9.99 accepted, 10 refused. Trapezoid (0,0)(60,0)(50,20)(10,20): 10.",
+  "given": [
+    { "name": "first", "value": "40 x 20" },
+    { "name": "second", "value": "(0,0)(60,0)(50,20)(10,20)" }
+  ],
+  "answers": [
+    {
+      "name": "first: greatest distance",
+      "unit": "mm",
+      "value": 10.000000000000002,
+      "tolerance": 1e-9,
+      "sheet": "10"
+    },
+    {
+      "name": "first: 9.99",
+      "verdict": "accepted"
+    },
+    {
+      "name": "first: 10",
+      "verdict": "refused",
+      "code": "E-SKETCH-OFFSET-TOO-FAR",
+      "how": "at the greatest distance"
+    },
+    {
+      "name": "second: greatest distance",
+      "unit": "mm",
+      "value": 10.000000000000002,
+      "tolerance": 1e-9,
+      "sheet": "10"
+    }
+  ]
+}

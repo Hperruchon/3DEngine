@@ -1,0 +1,71 @@
+{
+  "case": "SWEEP-7",
+  "title": "Z path 30, 3, 30 with half width 2, height 2",
+  "source": "docs/design/sheets/plus-de-formes.md, case SWEEP-7",
+  "rows": [
+    "B17.2"
+  ],
+  "checked": "one agent, two ways, apart from the code of the app: closed formula (area x length of the centre); then a sum over the mitred facets",
+  "text": "Z path 30, 3, 30 with half width 2, height 2: accepted, 504, shortest side 3. U path 30, 3, 30: refused, `E-SWEEP-SHORT`, 3 for 4. U path 30, 5, 30: accepted, 520, shortest side 1.",
+  "given": [
+    { "name": "outline", "value": "4 x 2, centred, half width 2" },
+    { "name": "Z", "value": "30, 3, 30, one turn left and one turn right" },
+    { "name": "U", "value": "30, 3, 30, two turns left" },
+    { "name": "wideU", "value": "30, 5, 30, two turns left" }
+  ],
+  "answers": [
+    {
+      "name": "Z",
+      "verdict": "accepted",
+      "how": "the two corners take from opposite sides"
+    },
+    {
+      "name": "Z: volume",
+      "unit": "mm3",
+      "value": 504,
+      "tolerance": 0.000001,
+      "sheet": "504"
+    },
+    {
+      "name": "Z: shortest side",
+      "unit": "mm",
+      "value": 3,
+      "tolerance": 1e-9,
+      "sheet": "3"
+    },
+    {
+      "name": "U",
+      "verdict": "refused",
+      "code": "E-SWEEP-SHORT",
+      "how": "the text says 3 for 4"
+    },
+    {
+      "name": "U: shortest side",
+      "unit": "mm",
+      "value": -1,
+      "tolerance": 1e-9
+    },
+    {
+      "name": "wideU",
+      "verdict": "accepted"
+    },
+    {
+      "name": "wideU: volume",
+      "unit": "mm3",
+      "value": 520,
+      "tolerance": 0.000001,
+      "sheet": "520"
+    },
+    {
+      "name": "wideU: shortest side",
+      "unit": "mm",
+      "value": 1,
+      "tolerance": 1e-9,
+      "sheet": "1"
+    }
+  ],
+  "plantedError": {
+    "what": "absolute value of p, which refuses the Z.",
+    "wouldGive": "Z refused"
+  }
+}
