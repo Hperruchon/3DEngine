@@ -41,7 +41,7 @@ names. Do not read all of them.
 | [0025](0025-observe-a-cut.md) | The first demonstration, a device with no window, and an image test | Amended | Rendering, boundary | 0009, 0017, 0022 | 0029, 0094 |
 | [0026](0026-intent-layer.md) | Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse | Amended | Rendering, clients | 0023 | 0027, 0029, 0032, 0034, 0038, 0041, 0241, 0309 |
 | [0027](0027-text-and-panels.md) | Text and panels through Dear ImGui, drawn by a first-party renderer | Amended | Rendering, clients | 0026 | 0029, 0061, 0072, 0091, 0802 |
-| [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049, 0297 |
+| [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049, 0297, 0879 |
 | [0029](0029-selection-and-hide-gestures.md) | The selection, the hide gestures and the frame of the camera in the desktop | Amended | Rendering, clients | 0025, 0026, 0027 | 0034, 0053, 0075, 0109, 0124, 0309 |
 | [0030](0030-document-file-in-the-desktop.md) | The document file in the desktop and for an agent | Amended | Persistence, deployment | — | 0061, 0071, 0080, 0090, 0102, 0294 |
 | [0031](0031-undo-and-redo.md) | Undo and redo as commands of the log | Amended | Contracts, runtime | 0006, 0021 | 0032, 0033, 0037, 0045, 0051, 0071, 0080, 0188 |
@@ -249,8 +249,8 @@ names. Do not read all of them.
 | [0252](0252-the-limits-of-the-print-measures.md) | The limits of the print measures - a wall and a gap against the value of a requirement | Amended | Geometry, assembly, agent | 0250 | 0299, 0401, 0305, 0307 |
 | [0253](0253-the-rule-of-a-gap-in-the-pair-check.md) | The rule of a gap in the pair check - each pair that is apart against the value of a requirement | Amended | Geometry, assembly, agent | 0182 | 0303, 0401, 0403 |
 | [0254](0254-assumptions-and-intended-contacts.md) | An assumption is a requirement of its kind, and an intended contact that no joint declares is a record of the Document | Accepted | Contracts, assembly, agent | 0182, 0226 | — |
-| [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Accepted | Contracts, assembly | — | — |
-| [0256](0256-the-check-of-a-screw.md) | The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it | Amended | Queries, assembly | — | 0401, 0305 |
+| [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Amended | Contracts, assembly | — | 0875 |
+| [0256](0256-the-check-of-a-screw.md) | The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it | Amended | Queries, assembly | — | 0401, 0305, 0875 |
 | [0257](0257-the-window-draws-each-screw.md) | The window draws each screw as lines of two cylinders over the view, with the marks of the constraints | Accepted | Desktop, assembly | — | — |
 | [0258](0258-the-pdf-and-the-dxf-file-draw-the-dimension-lines.md) | The PDF and the DXF file draw the dimension lines and put the text of a dimension beside its line, as the SVG file | Accepted | Drawing, export | 0203 | — |
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
@@ -383,11 +383,14 @@ names. Do not read all of them.
 | [0859](0859-a-shallow-passage-is-not-verified.md) | A short and shallow overlap on the way is not verified | Accepted | Geometry, assembly, checks | 0200, 0239 | — |
 | [0864](0864-a-clip-is-a-rim-lid-with-two-arms.md) | A clip is a lid that is put on, with two arms that bend | Accepted | Geometry, checks, window | 0318 | — |
 | [0869](0869-a-slanted-lip-lies-on-its-slope.md) | The lip of a lid that slides can be slanted, so nothing hangs in the print | Accepted | Geometry, checks, window | 0616, 0618, 0816 | — |
-| [0873](0873-the-sheets-of-screws-and-tools.md) | The library has the sheets of the screws, nuts, washers, inserts and hexagon keys | Accepted | Contracts, calculation | 0604 | — |
+| [0873](0873-the-sheets-of-screws-and-tools.md) | The library has the sheets of the screws, nuts, washers, inserts and hexagon keys | Amended | Contracts, calculation | 0604 | 0875 |
 | [0876](0876-the-hardware-as-data-of-the-project.md) | A piece of hardware is a record of the project, with its sheet, its size and its place | Accepted | Contracts, assembly | 0197 | — |
 | [0872](0872-the-limit-where-one-sharp-edge-ends.md) | The limit place of a point where one sharp edge ends is calculated on its ring | Accepted | Geometry, free form | — | — |
 | [0878](0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md) | A named size is a wish, and the step holds the number | Accepted | Clients, rendering | 0032 | — |
 | [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
+| [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
+| [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Accepted | Queries, assembly | 0255, 0256, 0873 | — |
+| [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

@@ -4,13 +4,14 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
+using Design.Core.FreeForm;
 using Design.Core.Queries;
 using Design.Core.Sketch;
 using Design.Kernel;
 
 namespace Design.Core.ShapeSteps;
 
-internal sealed class CylinderStep(CreateCylinderCommand cylinder) : FirstStep(cylinder)
+internal sealed class CylinderStep(CreateCylinderCommand cylinder) : FirstStep(cylinder), IFreeableStep
 {
     // ADR-0076 item 3: the faces of a cylinder. The side is curved, so only +z and -z carry a datum (item 4).
     private static readonly IReadOnlyList<string> Faces = ["+z", "-z", "side"];
@@ -21,7 +22,13 @@ internal sealed class CylinderStep(CreateCylinderCommand cylinder) : FirstStep(c
         => new Dictionary<string, double>(StringComparer.Ordinal) { ["radius"] = cylinder.Radius, ["height"] = cylinder.Height };
 
     public override Command? Resized(Command size)
-        => size is SetCylinderSizeCommand set ? cylinder with { Radius = set.Radius, Height = set.Height } : null;
+        => size is SetCylinderSizeCommand set ? cylinder with { Radius = set.Radius, Height = set.Height }
+            : size is FreeBaseCommand free ? new FreedBase(cylinder, FreeFormRecord.Start(free.CellsX, free.CellsY, free.CellsZ)) : null;
+
+    public string BodyKind => "Cylinder";
+
+    public (StartGrid? Grid, ErrorDetail? Fault) Grid(long x, long y, long z)
+        => StartGrid.OfCylinder(cylinder.Radius, cylinder.Height, x, y, z);
 
     // P0.295: as for a box.
     public override (Guid Key, bool Changed, string? Failure) Rebuild(Regeneration.Solids run, Guid handle, Guid key)

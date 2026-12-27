@@ -17,7 +17,7 @@ internal static class TongueHandler
         if (body is null)
             return new(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{bodyId}' exists in the Document.");
         if (!body.HasExactSolid())
-            return new(DiagnosticCodes.TongueInvalid, $"The body '{bodyId}' is a mesh body of an STL file: it has triangles, and no face or edge with a name.");
+            return new(DiagnosticCodes.TongueInvalid, $"The body '{bodyId}' is {body.MeshName()}: it has triangles, and no face or edge with a name.");
         return body.OwnFault() is { } broken
             ? new(DiagnosticCodes.GeomBodyFaulted, $"The body '{bodyId}' has the fault {broken.Code}, so its solid comes from an earlier state and it takes no tongue and no groove.")
             : null;

@@ -68,7 +68,7 @@ public sealed class GetFacesQueryHandler : IQueryHandler
         // ADR-0083 item 4 (TASK-0258): a mesh body has no named faces.
         if (!record.HasExactSolid())
             return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(
-                DiagnosticCodes.MeshUnsupported, $"The body '{faces.BodyId}' is a mesh body of an STL file, which has no named faces (ADR-0083 item 4).")));
+                DiagnosticCodes.MeshUnsupported, $"The body '{faces.BodyId}' is {record.MeshName()}, which has no named faces (ADR-0083 item 4).")));
 
         // Item 3: a body with a fault keeps the solid of an earlier state, which the steps in effect no longer give.
         if (record.OwnFault() is { } fault)

@@ -27,11 +27,12 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 108 of the 145 commands and 50 of the 72 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 37 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 109 of the 149 commands and 51 of the 73 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 40 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- free form: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
 - motion: `RemoveContactShape`;
@@ -39,7 +40,6 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid:
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddScrew`,
   `RemoveScrew`, `AddHardware`, `SetHardware`, `RemoveHardware`, `SetStrengthCheck`, `RemoveStrengthCheck`;
 - data: `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMass`;
-- look: `SetBodyLook`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - named sizes: `AddNamedSize`, `SetNamedSize`, `RemoveNamedSize`, `SetSizeFormula`;
 - `NoOp`, which changes nothing and is for the tests.
@@ -47,10 +47,10 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid:
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
+- B9.6: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`;
 - S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - B11.18: the screws and the hardware;
-- B17.15: the four commands of the named sizes;
-- B18.3: `SetBodyLook`.
+- B17.15: the four commands of the named sizes.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
 `AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
@@ -79,7 +79,7 @@ It does not judge the rated effort of a motor on the floor, so a machine that wa
 sooner. A body near the machine that no joint holds gives "pas vérifié", also when only their boxes are near. A joint with a spring gives "pas vérifié". The window shows the answer. It has no place for the mass of a part (`SetBodyMass`), so a printed part gives "ça dépend" there until the agent writes a weighed mass.
 The faces of a body outside its given ball or wheel must be more than 1 mm over the floor. If not, or if nobody knows them, it gives "pas vérifié".
 
-The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.
+The library has one wire (AWG 20) and no ready-made cable of a servo, because no sheet of the others prints the resistance. `CheckElectric` compares a fuse with each wire behind it in a short circuit. With no sheet or no length, the word is "pas vérifié". In a circuit with a motor, `CheckElectric` refuses a fuse that the other loads alone open, if one source feeds the circuit and no number is missing. With a second source, such as the output of a regulator, or with a missing number, it never gives "refusé" for this reason (TASK-1721). « Corriger » tries a thicker wire, one wire for each motor and another fuse, and nothing else. The wiring notice draws a plug as a row of numbered cells, not as it looks in reality. It writes a letter outside Latin-1 as "?" in the PDF. A device keeps the last 500 steps that are done, and the project does not hold them.
 It gives the heat of a linear regulator but does not judge it, and it does not calculate the heat of a switching one. A power pin with no `ampsMax` in its sheet has no line of current.
 `CheckPlugAccess` moves a plug in a straight line over its own length only. The space for the hand, for the wires behind the plug and for the jacket of a cable is not in it. A part with no body is not seen. The path of a wire is a line: only the tool « Câbler » shows it, over the parts, and no drawing or export does. The tool draws a path only when the two plugs have a place, and it does not know a countersunk hole as a hole. `CheckWirePath` does not see the other wires, a part with no body, or a body of its own two parts in the way of the plug. It does not say if a hand can put the wire there. No sheet of the library gives the place of a plug, so a person or the agent must write it.
 `CheckWireMotion` never says "good" without the free length of the wire, because a person can only measure it. It wants one joint between two clamps, and clamps that stand off their bodies. Clamps out of one plane give "ça dépend" for the bend. Its rule for the bend is careful: approximately one good travel in eight gets "ça dépend". It looks at each angle alone, and it supposes that the wire can keep its gentle shape from one angle to the next. A search on 2,717 travels found no failure, but nothing proves it (ADR-0414). Another joint that can move gives "ça dépend" at best. The weight of the wire, its stiffness, the other wires and its life are not in it. It does not give the line of the wire at one pose. The window shows a straight line between the two clamps (S6.4). The free length that a person types in the window is not in the project: type it again after the project opens.
@@ -212,7 +212,8 @@ and no lead-in, and no check says that it holds. A later cut near the tongue or 
 - The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
 - `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
   took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
-- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. For a
+- The check of a screw asks a thread of 2 diameters in one body, in each material (ADR-0875). It does not say which force the thread can hold.
+  Only socket heads M3 to M6 with a length of the sheet can be "good". The other screws have no confirmed sheet and are "undecided". For a
   countersunk head it asks a countersink that fits: one that is wider by more than half a pitch around the head,
   or that is beside the axis, is "undecided".
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
@@ -307,6 +308,7 @@ stays the same. Manifold computes each boolean, each transform and each mesh. Ma
 - **One tolerance.** One length of 0.01 mm for the checks (`Design.Core/Exact/LengthTolerance.cs`, ADR-0225), and one chord value
   for the triangles of a curve.
 - **Surfaces, a closed list of five:** plane, cylinder, cone, sphere, torus. Each one is analytic and exact.
+  A free form is a mesh beside the kernel. It adds no surface, and each exact answer about it is a reason or "not verified" (ADR-0879).
 - **Curves, a closed list of three:** line, circle, ellipse. A fourth type records an approximate intersection, and it says so.
 - **Topology, a closed list of seven:** vertex, edge, coedge, loop, face, shell, solid.
 - **Operations, a closed list of seven:** extrude a sketch, revolve a sketch, boolean, transform, flat chamfer, section by a plane, round of a

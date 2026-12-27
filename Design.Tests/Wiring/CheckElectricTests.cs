@@ -289,6 +289,37 @@ public sealed class CheckElectricTests
         Assert.Equal(("depends", "not-verified", "not-verified"), ((await motor.Line("fuse-current")).Verdict, (await motor.Line("motion")).Verdict, (await motor.Line("battery-time")).Verdict));
     }
 
+    // A card and a motor behind one fuse of 1 A. The card alone opens it above 1.1 A, also with the motors stopped.
+    [Theory]
+    [InlineData("amps 1.2 A", "", "refused", "motors-still")]
+    [InlineData("amps 1.05 A", "", "depends", null)]
+    [InlineData("amps 1.2 A", "regulator", "depends", null)]
+    [InlineData("amps 1.2 A", "missing", "depends", null)]
+    public async Task The_current_with_stopped_motors_can_open_the_fuse(string card, string other, string word, string? situation)
+    {
+        WiringProject project = new();
+        var (battery, fuse) = (await project.Part("battery", BatteryPins, Battery), await project.Part("fuse", "a none, p none", "amps 1 A, voltsMax 32 V, breakingAmps 1000 A" + (other == "missing" ? "" : ", ohmCold 0.05 ohm")));
+        await project.Join(battery, "p", fuse, "a");
+        if (other == "regulator")
+        {
+            var second = await project.Part("regulator", "i plus voltsMin=5.5 voltsMax=12, o plusOut, m minus", "type linear, voltsOutLow 4.9 V, voltsOutHigh 5.1 V, ampsOutMax 1 A, dropVolts 0.4 V, ownAmps 0.01 A");
+            await project.Join(fuse, "p", second, "i");
+            await project.Join(battery, "m", second, "m");
+            await Both(project, second, "o", await project.Part("sensor", "p plus voltsMin=4 voltsMax=6, m minus", "amps 0.1 A"), "p");
+        }
+
+        foreach (var (kind, numbers) in new[] { ("card", card), ("motor", "voltsLow 3 V, voltsHigh 9 V, stallAmps 2 A @6 V") })
+        {
+            var part = await project.Part(kind, kind == "card" ? "p plus voltsMin=4 voltsMax=7, m minus" : "p plus, m minus", numbers);
+            await project.Join(fuse, "p", part, "p");
+            await project.Join(battery, "m", part, "m");
+        }
+
+        var line = await project.Line("fuse-current");
+        Assert.True((word, situation) == (line.Verdict, line.Situation), await project.Words());
+        Assert.True(situation is null || Math.Abs(line.Value!.Value - 1.2) < 1e-9 && line.High == 1, await project.Words());
+    }
+
     // A linear regulator takes at its input what it gives, and a motor on a driver has the current of the two bridges.
     [Fact]
     public async Task A_regulator_and_a_driver_carry_their_current()

@@ -31,7 +31,7 @@ internal static class BooleanStep
 
         // ADR-0181 item 2: a mesh body of an STL file takes no part in a boolean, as it takes no part in a cut.
         if (new[] { first, second }.FirstOrDefault(body => !body.HasExactSolid()) is { } meshBody)
-            return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{meshBody.Handle.Id}' is a mesh body of an STL file, which takes no part in a boolean (ADR-0181 item 2).");
+            return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{meshBody.Handle.Id}' is {meshBody.MeshName()}, which takes no part in a boolean (ADR-0181 item 2).");
 
         // The command consumes both operands, and ADR-0021 item 2 permits a handle one time in the consumed list, so a body
         // with itself is refused before the backend, and the body stays live.

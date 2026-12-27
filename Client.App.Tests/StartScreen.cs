@@ -376,6 +376,7 @@ internal sealed class StartScreen : IDisposable
         _dispatch.ShowTongue(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowHollow(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowCameraLight(Steps.LogCount ?? 0);
+        _dispatch.ShowColours(Steps.LogCount ?? 0);
         // Row B5.7: the card of the catch and the angle of the box.
         Tilted = _dispatch.ShowCatch(Ui.Pieces, Steps.LogCount ?? 0, Camera, Width, Height, body => _bodies.BoxOf(body) is null ? null : Around(body));
         // Rows S4.1 and S8.11: the question « Ça tient ? ».
@@ -551,6 +552,7 @@ internal sealed class StartScreen : IDisposable
         var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
         Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
         renderer.Light = Ui.Pieces.CameraAndLight.Light;
+        (renderer.PartColours, renderer.SelectedSolid) = Ui.Pieces.Colours;
         renderer.Bent = Bending.Whole.Drawing;
         renderer.Update(drawn, new Camera { ZUp = true }, (float)Width / Height);
         if (Camera.NoPerspective && renderer.Bounds is { } box)

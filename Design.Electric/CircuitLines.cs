@@ -38,6 +38,9 @@ public sealed class CircuitLines(CircuitRange range)
     // If the voltages of the circuit of this conductor are lowest with each high resistance and with each load at its most. It has no loop, and no conductor has currents in two directions.
     public bool HasOrder(int conductor) => extremes.HasOrder(conductor);
 
+    // The current that goes through the conductor for certain while no motor takes a current. 0: there is no proof of a current.
+    public double LeastAmpsWithStillMotors(int conductor) => extremes.LeastAmps(conductor, -1);
+
     // Needed and accepted are the lowest and the highest voltage that the load permits.
     public VoltageLine Voltage(int load, double needed, double accepted)
     {

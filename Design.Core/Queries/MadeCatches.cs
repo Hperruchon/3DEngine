@@ -22,7 +22,7 @@ internal static class MadeCatches
             if (bodies is not null && !(lid is not null && bodies.Contains(lid.BodyId)) && !(box is not null && bodies.Contains(box.BodyId)))
                 continue;
             var (_, work, error) = CheckCatchQueryHandler.Prepare(check.Id, document, backend, (parts, plates), ct);
-            jobs.Add((check, lid, box, work, error is null ? null : error.Code == DiagnosticCodes.CheckWorkLimit ? MakingReason.SearchStopped : FitReason.BodyFault));
+            jobs.Add((check, lid, box, work, error is null ? null : error.Code == DiagnosticCodes.CheckWorkLimit ? MakingReason.SearchStopped : document.WhyNoSolid(check.BodyId, check.OtherBodyId ?? default)));
         }
 
         return token => [.. jobs.Select(job => job.Work is null || job.Lid is null || job.Box is null

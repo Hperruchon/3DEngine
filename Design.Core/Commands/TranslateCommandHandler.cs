@@ -74,7 +74,7 @@ public sealed class TranslateCommandHandler : ICommandHandler, ICommandEncoder
         // ADR-0083 item 4 (TASK-0258): a mesh body is viewed, framed and exported as STL only.
         if (!source.HasExactSolid())
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
-                DiagnosticCodes.MeshUnsupported, $"The body '{translate.BodyId}' is a mesh body of an STL file, which does not move (ADR-0083 item 4).")));
+                DiagnosticCodes.MeshUnsupported, $"The body '{translate.BodyId}' is {source.MeshName()}, which does not move (ADR-0083 item 4).")));
 
         // ADR-0227 item 6 (phase K32, TASK-0539, the answer Q2 A): the joint gives the place of its tight child, so a Translate of
         // the child is refused, as a PlaceBody of the child is.

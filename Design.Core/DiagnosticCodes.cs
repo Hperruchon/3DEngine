@@ -478,4 +478,10 @@ public static class DiagnosticCodes
     // Row B18.1, TASK-1734: a colour or a texture that is none, and a field that a union did not keep.
     public const string LookInvalid = "E-LOOK-INVALID";
     public const string LookDropped = "I-LOOK-DROPPED";
+    // Row B9.3, TASK-1740: a cage that gives no good skin, a point or an edge that it does not have, a cage over a limit,
+    // and an operation that a free body does not take.
+    public const string CageInvalid = "E-CAGE-INVALID";
+    public const string CageItemNotFound = "E-CAGE-ITEM-NOT-FOUND";
+    public const string CageLimit = "E-CAGE-LIMIT";
+    public const string FreeUnsupported = "E-FREE-UNSUPPORTED";
 }

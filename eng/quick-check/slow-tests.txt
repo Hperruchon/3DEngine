@@ -72,3 +72,19 @@ Design.Tests.Sketch.FaceFinderTests.Each_Flat_Face_That_GetFaces_Names_Is_Found_
 Client.App.Tests.HeldMachineTests | Client.App/MotionChecks.cs Client.App/MotionCard.cs Client.App/SessionMotion.cs Client.App/WindowDispatch.Motion.cs Design.Core/Mechanics Design.Mechanics/Motion Design.Mechanics/Motors
 # The page of the materials: a person goes through each of its pages, at the two sizes (P0.548).
 Client.App.Tests.MaterialsToolTests | Client.App/Window/MaterialsTool.cs Client.App/WindowDispatch.Materials.cs Client.App/Window/MakingPage.cs Client.App/Ui Design.Values/Library
+# The colour card and the view of the colours, drawn at four sizes (B18.3).
+Client.App.Tests.ColourCardTests.The_Card_Colours_The_Part_And_Its_Copies | Client.App/Window/ColourCard.cs Client.App/WindowDispatch.Colour.cs Client.App/Look Design.Core/Queries/GetLooksQueryHandler.cs
+# Thirteen machines with their circuits: 25 seconds together, at most 6 seconds for one (row S6.7).
+Design.Tests.Scenarios.FaultyMachinesTests.Each_Machine_Has_Its_Word_And_Its_Place | Design.Tests/Scenarios/FaultyMachines.cs Design.Tests/Scenarios/Machines Design.Core/Mechanics Design.Core/Wiring Design.Electric Design.Mechanics
+
+# The bend of a wire against its natural shape and against small steps of its end parts: 5 and 2 seconds (TASK-1714).
+Design.Tests.Electric.MovingWireTests.The_Best_Arcs_Bend_At_Least_Half_As_Much_As_The_Natural_Shape | Design.Electric/WireArcs.cs Design.Electric/MovingWire.cs
+Design.Tests.Electric.MovingWireTests.The_Word_On_The_Bend_Holds_At_Each_Angle_Of_The_Travel | Design.Electric/WireArcs.cs Design.Electric/MovingWire.cs
+# A free form: each pull makes a skin of some ten thousand triangles and tests it (B9.3).
+Design.Tests.FreeForm.FreeFormCommandTests.The_end_of_a_cylinder_moves_and_its_rim_stays | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_side_is_pulled_then_the_box_gets_a_new_length | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_pull_with_a_mirror_moves_both_sides_outward | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_crease_gives_the_radius_and_a_round_before_it_is_refused | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_free_form_is_saved_replayed_undone_and_made_exact_again | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_new_size_that_spoils_the_skin_never_passes | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs
+Design.Tests.FreeForm.FreeFormCommandTests.A_bad_cage_or_a_bad_name_is_refused_with_its_reason | Design.Core/FreeForm Design.Core/ShapeSteps/FreedStep.cs Design.Core/Commands/FreeFormEdit.cs

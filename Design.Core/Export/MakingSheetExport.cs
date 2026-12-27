@@ -271,6 +271,7 @@ internal sealed class MakingSheetExport
         [FitReason.Contact] = ("les pièces se touchent, et personne n'a dit pourquoi", "the parts touch, and nobody said why"),
         [FitReason.EdgeOrPoint] = ("contact par une arête ou un point", "contact on an edge or a point"),
         [FitReason.MeshBody] = ("une pièce vient d'un fichier STL, sans faces exactes", "a part comes from an STL file, with no exact faces"),
+        [FitReason.FreeForm] = ("une pièce est une forme libre, sans faces exactes", "a part is a free form, with no exact faces"),
         [FitReason.LostFace] = ("une face n'existe plus", "a face does not exist now"),
         [FitReason.FaceOnTwoBodies] = ("une face est sur deux pièces", "a face is on two parts"),
         [FitReason.OneBody] = ("les deux faces sont sur une seule pièce", "the two faces are on one part"),

@@ -40,11 +40,15 @@ public sealed class LookImageTests
         var back = Draw();
         await Look("#4f7fe8");
         Draw(selected: body);
+        renderer.SelectedSolid = true; // the card « Couleur » is open
+        var chosen = Draw(selected: body);
+        renderer.SelectedSolid = false;
         renderer.Section = new SectionCut((0, 0, 0), (0, 0, 1));
         Draw(selected: body);
 
         AssertNear((128, 151, 186), usual);
         AssertNear((72, 116, 211), own);
+        AssertNear((72, 116, 211), chosen);
         // #dd800e of COL-6 with the light 0.9115145 of COL-5.
         AssertNear((201, 117, 13), shown);
         Assert.Equal(usual, back);

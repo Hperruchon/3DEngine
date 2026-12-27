@@ -42,7 +42,7 @@ internal sealed partial class WindowDispatch
         {
             using var json = JsonDocument.Parse(text);
             var kind = json.RootElement.TryGetProperty("kind", out var word) ? word.GetString() : null;
-            return new(key, name, kind ?? string.Empty, id, text, values, Friction(key, key), Friction(key, "s235jr"), isOwn);
+            return new(key, MaterialNames.Of(key, name, materials.FirstOrDefault(sheet => sheet.Key == key)?.Name), kind ?? string.Empty, id, text, values, Friction(key, key), Friction(key, "s235jr"), isOwn);
         }
 
         IReadOnlyList<DataValue> Friction(string a, string b)

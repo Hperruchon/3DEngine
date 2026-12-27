@@ -182,6 +182,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         RoundArm.End();
         TongueArm.End();
         Catch.End();
+        ColourCard.Open = false;
         _line.Text = null;
     }
 
@@ -655,6 +656,18 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     AskCatch(question.Body);
                     break;
                 // Row B7.13 (TASK-0695): the tool « Caméra et lumière ».
+                case ColourAction when ColourCard.Open:
+                    ColourCard.Open = false;
+                    break;
+                case ColourAction:
+                    OpenColour();
+                    break;
+                case ChooseColourAction choose:
+                    ChooseColour(choose.Colour);
+                    break;
+                case CopyColourAction:
+                    CopyColour();
+                    break;
                 case CameraLightAction when CameraLight.Open:
                     CameraLight.Open = false;
                     break;

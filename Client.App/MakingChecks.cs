@@ -146,14 +146,17 @@ internal sealed class MakingChecks
         var own = known.Sheets.Where(sheet => sheet.Family == family).ToList();
         return
         [
-            .. own.Select(sheet => new MakingPage.Choice(sheet.Name, family, sheet.Key, sheet.Id)),
-            .. known.Library.Where(sheet => sheet.Family == family && own.All(other => other.Key != sheet.Key)).Select(sheet => new MakingPage.Choice(sheet.Name, family, sheet.Key, null)),
+            .. own.Select(sheet => new MakingPage.Choice(Named(family, sheet.Key, sheet.Name), family, sheet.Key, sheet.Id)),
+            .. known.Library.Where(sheet => sheet.Family == family && own.All(other => other.Key != sheet.Key)).Select(sheet => new MakingPage.Choice(Named(family, sheet.Key, sheet.Name), family, sheet.Key, null)),
         ];
     }
 
     private BodyMaking? Making(Guid body) => _known?.Making.Bodies.FirstOrDefault(making => making.BodyId == body);
 
-    private string? Sheet(Guid? id) => id is null ? null : _known?.Sheets.FirstOrDefault(sheet => sheet.Id == id)?.Name;
+    private string? Sheet(Guid? id) => id is not null && _known?.Sheets.FirstOrDefault(sheet => sheet.Id == id) is { } found ? Named(found.Family, found.Key, found.Name) : null;
+
+    private string Named(string family, string key, string name)
+        => family == DataSheetRecord.Material ? MaterialNames.Of(key, name, _known?.Library.FirstOrDefault(sheet => sheet.Family == family && sheet.Key == key)?.Name) : name;
 
     // A bought part has no plate and no wall, so the check of the parts has no line for it.
     private bool Bought(Guid body) => _info?.Parts.Any(part => part.BodyId == body) == false && Making(body)?.ProcessId is not null;

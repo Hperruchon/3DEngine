@@ -10,6 +10,7 @@ public sealed record GetLooksQuery : Query
 }
 
 // From is own, source, material or usual. A colour that is null is the usual colour of the app.
-public sealed record LookEntry(Guid BodyId, string? Colour, string? Texture, string From);
+// Source is the body that an instance repeats (row B18.3), or null.
+public sealed record LookEntry(Guid BodyId, string? Colour, string? Texture, string From, Guid? Source = null);
 
 public sealed record LooksInfo(IReadOnlyList<LookEntry> Looks);

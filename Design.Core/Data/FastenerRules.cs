@@ -5,7 +5,7 @@ namespace Design.Core.Data;
 
 // ADR-0873 (row B11.2, TASK-1731): the rules between the values of a sheet of screws, nuts, washers, inserts or clearance holes. A wrong number of a
 // table gives a hole or a pocket that does not fit, so the reader refuses the sheet with the line of the value.
-// shortcut: SetDataValue does not pass here, so a person can type one value that breaks a rule. Move the call when a calculation uses typed screws.
+// SetDataValue does not pass here: ScrewSizes runs the rules on the values that a person typed, with no lines (ADR-0875).
 internal static class FastenerRules
 {
     private static readonly string[] Kinds = ["screw", "nut", "washer", "insert", "hole"];
@@ -13,7 +13,7 @@ internal static class FastenerRules
     // The smallest corners of a hexagon are 1.155 x its flats when it is perfect. The standards permit a little less, and never less than this.
     private const double CornersOfFlats = 1.10;
 
-    public static void Check(string? kind, string? maker, string? reference, IReadOnlyList<DataValue> values, IReadOnlyList<int> lines)
+    public static void Check(string? kind, string? maker, string? reference, IReadOnlyList<DataValue> values, IReadOnlyList<int>? lines)
     {
         if (!Kinds.Contains(kind))
             throw new DataSheetText.FaultException($"The kind '{kind}' of a fastener is not one of: {string.Join(", ", Kinds)}.");
@@ -41,7 +41,7 @@ internal static class FastenerRules
             values.Where(other => other.Key == key && Size(other) == Size(value)).Select(side);
 
         DataSheetText.FaultException Fault(int i, string rule) =>
-            new($"Line {lines[i].ToString(CultureInfo.InvariantCulture)}, the key '{values[i].Key}' with the condition '{values[i].Condition}': {rule}");
+            new($"{(lines is null ? "The" : $"Line {lines[i].ToString(CultureInfo.InvariantCulture)}, the")} key '{values[i].Key}' with the condition '{values[i].Condition}': {rule}");
     }
 
     // "M4, fine" has the size "M4".

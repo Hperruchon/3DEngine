@@ -1,4 +1,5 @@
 using System.Numerics;
+using Client.App.Look;
 using Client.Core.Input;
 using Client.Core.Models;
 using Design.Core.Queries;
@@ -33,6 +34,13 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public CatchTool CatchTool { get; } = new();
     public CameraAndLight CameraAndLight { get; } = new();
+
+    public ColourCard ColourCard { get; } = new();
+
+    public PartPalette PartPalette { get; } = new();
+
+    // For the picture: the colours of the view « Couleurs » while it is on, and true while the person chooses a colour.
+    public (Func<string, Vector4?>? Parts, bool Solid) Colours => (PartPalette.Shown ? PartPalette.Fill : null, ColourCard.Open);
 
     // Row S8.11: the colours and the bent shape of a whole part.
     public StrengthTool StrengthTool { get; } = new();
@@ -669,7 +677,7 @@ internal sealed class WindowFrame(WindowTexts texts)
     public void DrawAxes(Vector2 display, Vector4 inset, IEnumerable<Vector4> taken, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         if (Theme.Small(display) && (PartsList.Open || HistoryList.Open || PartFold.Open || AnswerCard.Rectangle is not null || NumberPad.Pad is not null
-            || CommandField.Answer is not null || CommandField.Writes || ProposalPanel.Open || StartSheet.Shown || CameraAndLight.Open))
+            || CommandField.Answer is not null || CommandField.Writes || ProposalPanel.Open || StartSheet.Shown || CameraAndLight.Open || ColourCard.Open))
             FrameAxes.Hide();
         else
             FrameAxes.Draw(new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), [.. taken, .. HiddenChip.Box is { } chip ? [chip] : Array.Empty<Vector4>()], actions, items);
@@ -680,6 +688,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         var bottom = display.Y - inset.W - 8f;
         CatchTool.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), AnswerCard.Rectangle, least, Texts, actions, items);
         CameraAndLight.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), least, Texts, actions, items);
+        ColourCard.Draw(scene, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), least, Texts, actions, items);
         StrengthTool.Draw(scene, AnswerCard.Font, free ?? new(inset.X, inset.Y, display.X - inset.Z, display.Y - inset.W), AnswerCard.Rectangle, least, Texts, actions, items);
         if (free is { } room)
         {

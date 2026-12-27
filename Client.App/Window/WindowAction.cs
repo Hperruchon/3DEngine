@@ -113,6 +113,13 @@ internal sealed record TiltBoxAction(float Degrees) : WindowAction;
 // Row B7.13 (TASK-0695): the tool « Caméra et lumière » opens or closes, a saved view shows, a view is kept (null for a new one), gets a name or goes away.
 internal sealed record CameraLightAction : WindowAction;
 
+// Row B18.3: the card « Couleur » opens or closes; a colour for the part in the hand (null: the usual one); the same look for the parts of its source.
+internal sealed record ColourAction : WindowAction;
+
+internal sealed record ChooseColourAction(string? Colour) : WindowAction;
+
+internal sealed record CopyColourAction : WindowAction;
+
 internal sealed record ShowViewAction(Guid View) : WindowAction;
 
 internal sealed record KeepViewAction(Guid? View, string Name) : WindowAction;

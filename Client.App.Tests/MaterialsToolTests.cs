@@ -1,7 +1,10 @@
+using System.Globalization;
+using System.Text.Json;
 using Client.App.Ui;
 using Client.Core.Input;
 using Client.Vulkan;
 using Design.Core.Commands;
+using Design.Values.Library;
 
 namespace Client.App.Tests;
 
@@ -116,6 +119,27 @@ public sealed class MaterialsToolTests
             Press(screen, MaterialsTool.CopyItem);
             screen.Picture(device, $"p0548-{name}-4-own");
         }
+    });
+
+    // TASK-1745: each sheet of the library has its name in each language, and a phone shows four sheets with a place for a finger.
+    [Fact]
+    public void Each_Sheet_Has_Its_Name_And_A_Phone_Shows_Four() => TestLanguage.In("fr", () =>
+    {
+        foreach (var text in SheetLibrary.Texts())
+        {
+            using var sheet = JsonDocument.Parse(text);
+            if (sheet.RootElement.GetProperty("family").GetString() != "material")
+                continue;
+            var key = MaterialNames.Text(sheet.RootElement.GetProperty("key").GetString()!);
+            Assert.NotNull(key);
+            Assert.All(["fr", "en"], language => Assert.NotEqual(key, WindowTexts.Of(CultureInfo.GetCultureInfo(language)).Get(key)));
+        }
+
+        using var screen = Open(phone: true);
+        var cards = screen.Ui.Pieces.MaterialsTool.Cards!;
+        Assert.Equal("Laiton CuZn39Pb3 R430, barre de 2 à 60 mm", cards.Single(card => card.Key == "cuzn39pb3-r430").Name);
+        var seen = cards.Count(card => screen.Ui.ItemRectangle(MaterialsTool.CardItem(card.Key)) is { } box && box.W <= screen.Height && box.W - box.Y >= 44f);
+        Assert.True(seen >= 4, $"{seen} sheets");
     });
 
     // The window of the row with a selected box, and the page open from the bar.

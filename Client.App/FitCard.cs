@@ -124,7 +124,7 @@ internal static class FitCard
     {
         FitReason.NoFunction or FitReason.Contact => "fit.why-no-function",
         FitReason.EdgeOrPoint => "fit.why-edge",
-        FitReason.MeshBody => "fit.why-mesh",
+        FitReason.MeshBody or FitReason.FreeForm => "fit.why-mesh",
         FitReason.LostFace => "fit.why-lost-face",
         FitReason.FaceOnTwoBodies => "fit.why-two-bodies",
         FitReason.OneBody => "fit.why-one-body",

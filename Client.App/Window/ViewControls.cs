@@ -12,7 +12,7 @@ internal sealed class ViewControls(WindowTexts texts)
     public const string SettingsItem = "Settings";
 
     // The least width of a window that has a control for each thing.
-    private const float WideFrom = 1240f;
+    private const float WideFrom = 1280f;
 
     private enum List
     {
@@ -29,6 +29,7 @@ internal sealed class ViewControls(WindowTexts texts)
         ("joints", "Joints", "joints", "view.joints"),
         ("focus", "Focus", "alone", "view.alone"),
         ("frame", "Frame", "frame", "view.frame"),
+        ("colours", "Colours", "palette", "view.colours"),
     ];
 
     private static readonly (string Command, string Icon, string Text)[] Looks =
@@ -198,7 +199,8 @@ internal sealed class ViewControls(WindowTexts texts)
             if (small)
                 lines.Add(new(ToParts, "parts", texts.Get("bar.parts"), parts));
             lines.AddRange(Shows.Select(line => new Theme.MenuLine(line.Command, line.Icon, Text(line.Command, line.Text, on), run.ContainsKey(line.Command) && on.Contains(line.Command), !run.ContainsKey(line.Command))));
-            lines.Add(new(ToViews, "views", texts.Get("view.views"), false));
+            // Before « Couleurs », so a phone on its side shows « Vues » with no scroll.
+            lines.Insert(lines.Count - 1, new(ToViews, "views", texts.Get("view.views"), false));
             if (small)
                 lines.Add(new("history", "undo", texts.Get("bar.history"), on.Contains("history")));
             if (small && Settings.Any(line => run.ContainsKey(line.Command)))

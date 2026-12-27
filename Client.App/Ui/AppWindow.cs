@@ -100,7 +100,7 @@ internal sealed class AppWindow : IDisposable
     // True when a point of the display is over a window of the last frame. While a menu is open, each point belongs to it, so a press
     // outside closes the menu and does not reach the scene.
     public bool OverPanel(double x, double y)
-        => Pieces.Covers(x, y) || Pieces.CameraAndLight.Covers(x, y)
+        => Pieces.Covers(x, y) || Pieces.CameraAndLight.Covers(x, y) || Pieces.ColourCard.Covers(x, y)
             || PanelRectangles.Concat(FixedRectangles).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W)
             || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || Pieces.SizeLabels.Covers(x, y) || Pieces.PartFold.Covers(x, y) || Pieces.CatchTool.Covers(x, y) || Pieces.StrengthTool.Covers(x, y);
 
@@ -196,7 +196,7 @@ internal sealed class AppWindow : IDisposable
         if (bodies.Count == 0 || Pieces.StartSheet.Page)
         {
             Pieces.SectionControls.Leave();
-            Pieces.CameraAndLight.Open = false;
+            Pieces.CameraAndLight.Open = Pieces.ColourCard.Open = false;
         }
 
         Pieces.SectionControls.Unit = _unit;
@@ -292,7 +292,9 @@ internal sealed class AppWindow : IDisposable
         var (width, height) = (Math.Max(_display.X, 1f), Math.Max(_display.Y, 1f));
         var free = FreePixels(PanelRectangles.Concat(FixedRectangles)) ?? Pieces.AnswerCard.Room(new(0f, 0f, width, height));
         // ADR-0317 item 6: the part shows above the card of the camera, which stands at the bottom.
-        if (Pieces.CameraAndLight.Rectangle is { } card)
+        if (Pieces.ColourCard.Rectangle is { } side && side.X - free.X > side.Y - free.Y)
+            free.Z = Math.Min(side.X - 8f, free.Z);
+        else if ((Pieces.CameraAndLight.Rectangle ?? Pieces.ColourCard.Rectangle) is { } card)
             free.W = Math.Clamp(card.Y - 8f, free.Y + 1f, free.W);
         return ((2.0 * free.X / width) - 1.0, 1.0 - (2.0 * free.W / height), (2.0 * free.Z / width) - 1.0, 1.0 - (2.0 * free.Y / height));
     }

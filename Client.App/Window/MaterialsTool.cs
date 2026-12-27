@@ -131,7 +131,7 @@ internal sealed class MaterialsTool(WindowTexts texts)
             Page.Own when _awaited is null && !string.IsNullOrWhiteSpace(_name) => (texts.Get("materials.make"), () => actions.Add(new AddMaterialAction(_awaited = Text()))),
             _ => null,
         };
-        Shown = new($"{_page} {(_page == Page.List ? null : _key)} {(_page == Page.Compare ? _compared.Count : null)}", title, _page == Page.List ? null : Back, [.. rows], main);
+        Shown = new($"{_page} {(_page == Page.List ? null : _key)} {(_page == Page.Compare ? _compared.Count : null)}", title, _page == Page.List ? null : Back, [.. rows], main, Tall: _page is Page.List or Page.Pick);
         if (Column.Draw(Shown, bars, head, under, items))
             Close();
     }

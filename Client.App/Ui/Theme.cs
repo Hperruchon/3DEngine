@@ -517,6 +517,7 @@ internal static partial class Theme
         ["save"] = "4,4 17,4 20,7 20,20 4,20 4,4|8,4 8,9 15,9 15,4|8,20 8,14 16,14 16,20",
         ["cut"] = "4,4 20,4 20,20 4,20 4,4|12,2 12,22|4,10 8,6|4,16 10,10|7,19 11,15",
         ["lines"] = "4,18 4,9 12,5 20,9 20,18 4,18|4,9 12,12 20,9",
+        ["palette"] = "12,3 7,4 4,8 3,12 4,16 7,20 12,21 14,20 14,17 16,15 20,15 21,12 20,8 17,4 12,3|o8,9,1.4|o12,7,1.4|o16,9,1.4|o7.5,14,1.4",
         ["plus"] = "12,5 12,19|5,12 19,12",
         ["close"] = "6,6 18,18|18,6 6,18",
         ["search"] = "o10.5,10.5,6.5|15.5,15.5 21,21",
@@ -552,6 +553,40 @@ internal static partial class Theme
     }
 
     private static float[] Numbers(string text) => [.. text.Split(',').Select(number => float.Parse(number, System.Globalization.CultureInfo.InvariantCulture))];
+
+    // The parts of a card, such as « Caméra et lumière » and « Couleur ».
+    internal const ImGuiWindowFlags CardFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
+
+    internal static bool CardButton(string item, string text, Vector2 size, bool on, IDictionary<string, Vector4> items)
+    {
+        CardFit(text, size.X - (2f * ImGui.GetStyle().FramePadding.X));
+        if (on)
+            ImGui.PushStyleColor(ImGuiCol.Button, ImGui.ColorConvertU32ToFloat4(Theme.Accent) with { W = 0.3f });
+        var pressed = ImGui.Button(text + "###" + item, size);
+        if (on)
+            ImGui.PopStyleColor();
+        CardKeep(item, items);
+        return pressed;
+    }
+
+    internal static void CardHint(string text, float room)
+    {
+        CardFit(text, room);
+        ImGui.TextUnformatted(text);
+    }
+
+    // The largest letters that keep the text whole.
+    internal static void CardFit(string text, float room)
+    {
+        ImGui.SetWindowFontScale(1f);
+        ImGui.SetWindowFontScale(Math.Clamp(room / Math.Max(ImGui.CalcTextSize(text).X, 1f), 0.55f, 0.8f));
+    }
+
+    internal static void CardKeep(string item, IDictionary<string, Vector4> items)
+    {
+        var (from, to) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        items[item] = new(from.X, from.Y, to.X, to.Y);
+    }
 }
 
 // The look of the list of lines, as the one of « Câbler »: a column on the left of a PC, and a sheet at the bottom of a phone. One tap on a line is one
@@ -569,7 +604,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         IReadOnlyList<(string Text, double? Part)>? Cells = null);
 
     // Page has its own place in its list. Back is null on the first page.
-    public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main);
+    public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main, bool Tall = false);
 
     public string BackItem { get; } = $"{name} back";
 
@@ -612,7 +647,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         var width = !small ? Width : Theme.Low(display) ? MathF.Round((display.X - safe.X - safe.Z) * 0.45f) : MathF.Min(display.X - safe.X - safe.Z, 560f);
         Side = small && Theme.Low(display) ? safe.X + 8f + width : null;
         Ceiling = small && !Theme.Low(display) ? safe.Y + head + MathF.Max(180f, display.Y * 0.25f) : null;
-        if (Ceiling is { } ceiling)
+        if (Ceiling is { } ceiling && !sheet.Tall)
             room = MathF.Min(room, display.Y - safe.W - under - ceiling);
         ImGui.PushFont(Theme.BarFont);
         var text = width - 32f - Theme.ScrollBar;

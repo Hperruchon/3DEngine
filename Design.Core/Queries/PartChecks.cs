@@ -14,7 +14,7 @@ internal static class PartChecks
 {
     private const string MinWall = "minWall";
 
-    private sealed record Job(MadePart Made, CheckInterferenceQueryHandler.Part? Part, IReadOnlyDictionary<FaceTag, SideCurve>? Curves, IReadOnlyList<WallLimit.Rule> Walls);
+    private sealed record Job(MadePart Made, CheckInterferenceQueryHandler.Part? Part, IReadOnlyDictionary<FaceTag, SideCurve>? Curves, IReadOnlyList<WallLimit.Rule> Walls, string NoSolid);
 
     // It reads the Document. The function that it returns does not.
     public static Func<CancellationToken, IReadOnlyList<PartCheck>> Begin(Document document, IGeometryBackend backend, IReadOnlyList<Guid> bodies, IReadOnlyDictionary<Guid, MadePart> parts, PlateFaces plates)
@@ -24,7 +24,7 @@ internal static class PartChecks
         var prepared = made.ToDictionary(part => part.BodyId, part => CheckInterferenceQueryHandler.Prepare(document, backend, records[part.BodyId]).Part);
         var curves = GapLimit.Curves(document, prepared.Values.OfType<CheckInterferenceQueryHandler.Part>());
         var rules = WallLimit.Rules(document, null, [.. made.Select(part => part.BodyId)]).Rules;
-        return Rest([.. made.Select(part => new Job(part, prepared[part.BodyId], curves.GetValueOrDefault(part.BodyId), [.. rules.Where(rule => rule.Covers(part.BodyId))]))], plates);
+        return Rest([.. made.Select(part => new Job(part, prepared[part.BodyId], curves.GetValueOrDefault(part.BodyId), [.. rules.Where(rule => rule.Covers(part.BodyId))], document.WhyNoSolid(part.BodyId)))], plates);
     }
 
     private static Func<CancellationToken, IReadOnlyList<PartCheck>> Rest(IReadOnlyList<Job> all, PlateFaces plates) => ct =>
@@ -36,8 +36,8 @@ internal static class PartChecks
             ct.ThrowIfCancellationRequested();
             var job = read with { Made = plates.On(read.Made) };
             pieces += job.Part?.Pieces ?? 0;
-            var stopped = pieces > CheckInterferenceQueryHandler.PieceLimit ? MakingReason.SearchStopped : FitReason.BodyFault;
-            var body = job.Part is not null && stopped == FitReason.BodyFault ? CheckInterferenceQueryHandler.Resolve(job.Part, ct).Body : null;
+            var stopped = pieces > CheckInterferenceQueryHandler.PieceLimit ? MakingReason.SearchStopped : job.NoSolid;
+            var body = job.Part is not null && stopped == job.NoSolid ? CheckInterferenceQueryHandler.Resolve(job.Part, ct).Body : null;
             checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body, plates) with { NotCounted = "border around the part" },
                 body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)) { InAir = body is null ? null : InAir(job.Made, body.Solid), PlateFace = job.Made.Plate });
         }

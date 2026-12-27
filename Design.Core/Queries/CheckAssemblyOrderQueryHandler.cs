@@ -459,7 +459,9 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var reasons = pinched.Select(step => $"The step '{step.Direction}' of the body '{step.BodyIds[0]}' slides between two sides that it touches, with no gap.").ToList();
         reasons.AddRange(overs);
         if (ScrewWay.Held(document, backend, parts, ct) is { } screw)
-            reasons.Add($"The check finds no straight way out for the screw '{screw}'.");
+            reasons.Add(CheckScrewsQueryHandler.Check(document, backend, document.Screws.First(item => item.Id == screw), ScrewWay.Spaces(document), ct).Fault is { } fault
+                ? $"The check of the screw '{screw}' does not say that it is good. {fault}"
+                : $"The check finds no straight way out for the screw '{screw}'.");
         var answer = reasons.Count == 0
             ? new AssemblyOrderInfo(CheckScrewsQueryHandler.Pass, true, steps, [], null)
             : new AssemblyOrderInfo(CheckScrewsQueryHandler.Undecided, false, steps, [], string.Join(' ', reasons));
