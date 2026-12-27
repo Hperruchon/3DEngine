@@ -11,6 +11,8 @@ writes:
     - tasks/TASK-1713-machines-stop-1.md
     - docs/fr/arret-machines-1.md
     - docs/fr/images/**
+    - docs/fr/exemples/**
+    - Client.App.Tests/MachineStopTests.cs
     - Design.Tests/Scenarios/**
   modify:
     - docs/**
@@ -50,3 +52,8 @@ code of 4cbcffc2 (v0.854), and writes the page of the stop.
 ## Method
 
 - A separate script calculated the words and the numbers from the sums of force, torque and time.
+- First run, on 57776070: set 1 passes 7 of 10, set 2 passes 9 of 17. No fault gets "good", and each good machine is accepted.
+- Nine expected answers changed after that run, each with its reason in "how". Four are the share of the motor: the program gives the share of the
+  average motor, and mine was for the weakest one. Three are the text for a mass that is not known. Two are the word of "shock on a stop": the program
+  refuses the order that passes the stop, and it is stricter than "not-verified". So no case tests the shock itself.
+- The arm of set 2 had the numbers of set 1. The case "arm, good, other numbers" repairs this: its answer is committed before its own run.

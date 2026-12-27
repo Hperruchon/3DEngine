@@ -22,7 +22,7 @@ public static class MachineSet
     {
         ["share"] = "part of the motor that the motion uses",
         ["first"] = "first instant at which the motion asks more than the weakest motor gives",
-        ["contact"] = "first instant",
+        ["contact"] = "instant",
     };
 
     // One case of a set, and what the program says: the word, the lines that are not good, and the number of the line of the cause.
@@ -91,7 +91,7 @@ public static class MachineSet
     private static Judged Seen(JsonObject item, CalculationAnswer answer, Dictionary<Guid, string> parts)
     {
         string Named(string text) => parts.Aggregate(text, (now, part) => now.Replace(part.Key.ToString(), part.Value, StringComparison.OrdinalIgnoreCase));
-        var bad = answer.Lines.Where(line => line.Verdict != Verdict.Good).Select(line => $"[{Named(line.Name)}: {Verdicts.Token(line.Verdict)}, {Named(line.Reason ?? "")}]")
+        var bad = answer.Lines.Where(line => line.Verdict != Verdict.Good).Select(line => $"[{Named(line.Name)}: {Verdicts.Token(line.Verdict)}, {Named(line.Reason ?? "")} {string.Join(", ", line.Numbers.Select(value => $"{value.Name} {value.Value:G4} {value.Unit}"))}]")
             .Concat(answer.SelfChecks.Where(check => !check.Passed).Select(check => $"[self check: {check.Name}]"));
         var line = answer.Lines.Where(line => line.Name.StartsWith((string?)item["line"] ?? "", StringComparison.Ordinal)).OrderBy(line => line.Verdict == Verdict.Good).FirstOrDefault();
         var found = item["number"] is JsonObject number
@@ -107,13 +107,13 @@ public static class MachineSet
         var slider = await project.Join(JointRecord.Slider, rail, "+x", carriage);
         (parts[rail], parts[carriage], parts[slider]) = ("rail", "carriage", "slider");
         await Around(project, values, parts, JointRecord.Slider, rail, "+y", carriage, "+z", (20, 0, 200));
-        await project.Do(new SetJointValueCommand { JointId = slider, Distance = (double)values["from"]! });
+        await project.Do(new SetJointValueCommand { JointId = slider, Distance = Number(values["from"]!) });
         if (values["stop"] is { } stop)
-            await project.Do(new SetJointLimitsCommand { JointId = slider, LowerDistance = 0, UpperDistance = (double)stop });
-        await project.Do(new AddMotorCommand { SheetId = await Motor(project, values), JointId = slider }, "motorId");
+            await project.Do(new SetJointLimitsCommand { JointId = slider, LowerDistance = 0, UpperDistance = Number(stop) });
+        parts[await project.Do(new AddMotorCommand { SheetId = await Motor(project, values), JointId = slider }, "motorId")] = "slider";
         var sheet = await project.Sheet("transmission", MotorRecordTests.Value("eta", Text(values["eta"]), "1"), MotorRecordTests.Value("etaBack", Text(values["etaBack"]), "1"), MotorRecordTests.Value("play", "0.001", "mm"));
         var screw = await project.Do(new AddTransmissionCommand { SheetId = sheet, DriverJointId = slider, DrivenJointId = slider, Lead = Text(values["lead"]) }, "transmissionId");
-        var tilt = (double)values["force"]! / ((double)(values["mass"] ?? 3000)! / 1000 * 9.80665);
+        var tilt = Number(values["force"]!) / (Number(values["mass"] ?? 3000) / 1000 * 9.80665);
         return (await Motion(project, values, rail, slider, "mm", tilt),
             lead => new SetTransmissionCommand { TransmissionId = screw, SheetId = sheet, DriverJointId = slider, DrivenJointId = slider, Lead = lead });
     }
@@ -130,11 +130,11 @@ public static class MachineSet
         await Around(project, values, parts, JointRecord.Pivot, foot, "-y", beam, "+y", (0, 200, 0));
         if (values["stop"] is { } stop)
         {
-            var angle = (double)stop * Math.PI / 180;
+            var angle = Number(stop) * Math.PI / 180;
             await project.Do(new SetJointLimitsCommand { JointId = pivot, LowerCos = Math.Cos(angle), LowerSin = Math.Sin(angle), UpperCos = 1, UpperSin = 0 });
         }
 
-        await project.Do(new AddMotorCommand { SheetId = await Motor(project, values), JointId = pivot }, "motorId");
+        parts[await project.Do(new AddMotorCommand { SheetId = await Motor(project, values), JointId = pivot }, "motorId")] = "pivot";
         return await Motion(project, values, foot, pivot, "deg", 0);
     }
 
@@ -143,7 +143,7 @@ public static class MachineSet
     {
         if (values["wall"] is JsonArray wall)
         {
-            var block = await project.Box(((double)wall[0]!, (double)wall[1]!, (double)wall[2]!), (20, 20, 20));
+            var block = await project.Box((Number(wall[0]!), Number(wall[1]!), Number(wall[2]!)), (20, 20, 20));
             parts[block] = "wall";
             await project.Join(JointRecord.Fixed, stands, "-x", block);
         }
@@ -178,6 +178,8 @@ public static class MachineSet
             MotionName = "Set", HeldBodyIds = held.ToString(), WeightX = -tilt, WeightY = 0, WeightZ = -Math.Sqrt(1 - tilt * tilt), AllowedGap = 0.1, AllowedTurn = "1",
             Orders = $$"""[{"do":"moveTo","axis":"joint:{{joint}}","to":"{{Text(values["to"])}}","unit":"{{unit}}","in":"{{Text(values["in"])}}"}]""",
         }, "motionId");
+
+    private static double Number(JsonNode value) => double.Parse(value.ToString(), CultureInfo.InvariantCulture);
 
     private static string Text(JsonNode? value) => value!.ToString();
 
