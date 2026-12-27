@@ -585,3 +585,11 @@ A removal is one field of the task file, `removed-tests: [Design.Tests.Making 12
 Proofs: two removed methods, a class that is not discovered and a project with no result were injected in the old check and in the new one. The old one gave only numbers for the first two; the new one names each method. The reader agrees with `--list-tests` in three projects.
 Limits: a row of data that leaves a theory is not seen. On GitHub the declared number is a maximum. The names need the standard indentation of the source. The new steps of `ci.yml` did not run on GitHub yet.
 En français : personne ne tient plus le nombre de tests à la main. L'outil nomme chaque test qui n'a pas tourné ou qui a disparu, et retirer un test se dit en une ligne dans la fiche.
+
+## v0.898 — A common behaviour is tested at its common mechanism (P0.557, TASK-1751)
+
+ADR-0884 and step 9 of the plan give the new strategy of the owner. A standard command, query, route, button, text or colour needs no new test. A specific test is only for a new proof, with an expected result from an independent source.
+The rules "one test for each line of the acceptance", "the tests are not longer than the code" and "a test file for each piece of the window" are removed. `WindowPiecesGateTests` no longer asks for the test file.
+Proofs: the governance tests of the documents and of the pieces pass.
+Limits: the old tests stay until P0.554 merges.
+En français : la nouvelle règle des tests est dans le plan. Un comportement commun est testé une seule fois, et une fonction ordinaire ne demande plus de test.

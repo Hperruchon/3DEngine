@@ -1,7 +1,7 @@
 ---
 id: 1751
 title: A common behaviour is tested at its common mechanism
-status: Active
+status: Done
 phase: P0.557
 opened: 2026-12-27
 depends-on: []
@@ -35,7 +35,7 @@ Self-review: I searched the plan, the templates and the ADRs for each old obliga
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.898
 
 ## Progress
 
