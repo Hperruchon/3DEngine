@@ -1,7 +1,7 @@
 ---
 id: 0839
 title: A pivot turns until its sensor touches, then it stops, and the motion gets its word
-status: Active
+status: Done
 phase: S6.11
 opened: 2026-12-27
 depends-on: []
