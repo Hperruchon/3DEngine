@@ -77,6 +77,7 @@ Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.ShaderLibrary.Names
 Design.Mechanics.Bars.Catch.LockDegrees(Design.Values.LowHigh) : used by row B5.10
 Design.Mechanics.Bars.Clip : used by row B5.10
+Design.Mechanics.Motors.JointOrder.Release(double) : used by row S6.8
 Design.Mechanics.Motors.JointOrder.Times(double) : used by row S6.8
 Design.Mechanics.Motors.JointOrder.Turn(double, double) : used by row S6.8
 Design.Mechanics.Motors.LimitSearch.Largest(double, System.Func<double, bool>) : used by row S4.4

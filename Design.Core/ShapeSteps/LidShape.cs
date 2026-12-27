@@ -35,7 +35,7 @@ internal sealed record LidShape(KernelSolid Block, KernelSolid Room, KernelSolid
         if (Hollow(graph, cut.BodyId) is not var (hollow, placed) || placed.Creator is not CreateBoxCommand box)
             return Invalid($"Only a box that HollowBody made hollow can take a lid, with moves and with no other step. The body '{cut.BodyId}' is not one. Make the lid first, then the rounds and the holes.");
         if (cut.Kind != CutForLidCommand.Slide)
-            return Invalid($"The kind '{cut.Kind}' of a lid is not made; the kinds are '{CutForLidCommand.Slide}', '{CutForLidCommand.Hinge}' and '{CutForLidCommand.Rim}'.");
+            return Invalid($"The kind '{cut.Kind}' of a lid is not made; the kinds are '{CutForLidCommand.Slide}', '{CutForLidCommand.Hinge}', '{CutForLidCommand.Rim}' and '{CutForLidCommand.Clip}'.");
         if (hollow.OpenFaces.Trim() != cut.OpenFace)
             return Invalid($"The lid closes the one open face of the body, and '{cut.OpenFace}' is not that face: the open faces are '{hollow.OpenFaces}'.");
         if (cut.GapFunction is not (FitRecord.SlideFine or FitRecord.SlideWide))

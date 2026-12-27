@@ -325,7 +325,7 @@ names. Do not read all of them.
 | [0313](0313-the-size-of-a-cone-and-of-a-sphere.md) | The size of a cone and of a sphere | Accepted | Feature graph, window | 0245 | — |
 | [0314](0314-the-change-of-a-hollow.md) | The change of a hollow | Accepted | Geometry, commands | 0607, 0609 | — |
 | [0315](0315-the-tongue-and-its-groove.md) | The tongue and its groove | Accepted | Contracts, geometry, commands | — | — |
-| [0318](0318-the-lid-that-is-put-on.md) | A lid can be put on, with a rim that goes into the opening with one gap on its four sides | Accepted | Contracts, geometry, assembly | — | — |
+| [0318](0318-the-lid-that-is-put-on.md) | A lid can be put on, with a rim that goes into the opening with one gap on its four sides | Amended | Contracts, geometry, assembly | — | 0864 |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
@@ -381,6 +381,7 @@ names. Do not read all of them.
 | [0849](0849-a-rigid-machine-that-slides-can-be-good.md) | A rigid machine that slides on the floor can be "good", when each friction, bounce and order of the shocks gives the same answer | Accepted | Calculation, queries | 0843 | — |
 | [0856](0856-github-tests-the-optimised-code.md) | GitHub tests the optimised code | Accepted | Process, tests | — | — |
 | [0859](0859-a-shallow-passage-is-not-verified.md) | A short and shallow overlap on the way is not verified | Accepted | Geometry, assembly, checks | 0200, 0239 | — |
+| [0864](0864-a-clip-is-a-rim-lid-with-two-arms.md) | A clip is a lid that is put on, with two arms that bend | Accepted | Geometry, checks, window | 0318 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

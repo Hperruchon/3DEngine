@@ -1,13 +1,13 @@
 ---
 id: 0318
 title: A lid can be put on, with a rim that goes into the opening with one gap on its four sides
-status: Accepted
+status: Amended
 topic: Contracts, geometry, assembly
 date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0864]
 enforced-by: Design.Tests/Lids/RimTests.cs
 notes: Row B5.13, TASK-0696. It adds three optional fields to CutForLid and SetLid. No new kind of record and no new code.
 ---

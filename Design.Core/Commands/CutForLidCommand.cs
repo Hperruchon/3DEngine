@@ -15,6 +15,7 @@ public sealed record CutForLidCommand : Command
     public const string Slide = "slide";
     public const string Hinge = "hinge";
     public const string Rim = "rim";
+    public const string Clip = "clip";
     public const string NoCatch = "none";
     public const string Arms = "arms";
 
@@ -53,7 +54,8 @@ public sealed record CutForLidCommand : Command
     public double? Wall { get; init; }
 
     // Kind rim (ADR-0318): how deep the rim goes into the box, how thick it is, and the total gap of two opposite sides. An absent gap is
-    // the middle of the range of the function.
+    // the middle of the range of the function. Kind clip (ADR-0864) is the same lid with two clips. It also needs the sizes of the arms, without NotchDepth:
+    // RimThickness is the thickness of the arm, ArmWidth its two legs together, NotchLength the window between them, and HookLength the bar at its end.
     public double? RimDepth { get; init; }
     public double? RimThickness { get; init; }
     public double? Gap { get; init; }

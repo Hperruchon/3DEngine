@@ -63,7 +63,7 @@ internal sealed class CatchChecks
 
     private static Reading Of(DocumentSession session, Guid box)
     {
-        if (LidPlan.Read(session, box) is not { Refusal: null, Lid: not null, Loaded.Kind: CutForLidCommand.Slide } plan)
+        if (LidPlan.Read(session, box) is not { Refusal: null, Lid: not null, Loaded.Kind: CutForLidCommand.Slide or CutForLidCommand.Clip } plan)
             return new(null, null, [], null);
         var made = session.Query<MakingInfo>(new GetMakingQuery()).GetAwaiter().GetResult().Result?.Bodies ?? [];
         if (QuestionOf(session, plan) is not { } check)

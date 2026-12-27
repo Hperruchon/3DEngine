@@ -38,7 +38,7 @@ internal static class LidPair
         ArgumentNullException.ThrowIfNull(cut);
         if (cut.Kind == CutForLidCommand.Hinge)
             return HingeShape.Of(cut, graph);
-        if (cut.Kind == CutForLidCommand.Rim)
+        if (cut.Kind is CutForLidCommand.Rim or CutForLidCommand.Clip)
             return RimShape.Of(cut, graph);
         return LidShape.Of(cut, graph);
     }
