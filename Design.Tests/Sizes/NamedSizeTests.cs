@@ -120,6 +120,21 @@ public sealed class NamedSizeTests : IDisposable
         Assert.Null(await Code(session, new SetSketchConstraintValueCommand { SketchId = sketch, ConstraintId = radius, Value = 6 }));
     }
 
+    // SIZE-13 with row B11.6: SetHole is a command of a size, so the diameter of a hole can follow a named size.
+    [NativeManifoldFact]
+    public async Task The_diameter_of_a_hole_takes_only_the_number_of_its_formula()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        await Made(session, New("passage", "4.5"), "namedSizeId");
+        var box = await Made(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 }, "bodyId");
+        var hole = new HoleCommand { BodyId = box, FeatureId = box, Element = "+z", X = 0, Y = 0, Z = 2.5, Diameter = 4.5 };
+        Assert.Null(await session.Apply(hole) is { Error: { } error } ? error.Message : null);
+        Assert.Null(await Code(session, new SetSizeFormulaCommand { TargetId = hole.CommandId, Field = "diameter", Formula = "passage" }));
+        Assert.True(Assert.Single((await Sizes(session)).Links).Follows);
+        Assert.Equal(DiagnosticCodes.NamedSizeLinked, await Code(session, new SetHoleCommand { HoleId = hole.CommandId, Diameter = 6 }));
+    }
+
     [Fact]
     public async Task A_removed_step_takes_its_links_and_undo_gives_both_back()
     {

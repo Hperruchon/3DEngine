@@ -1,0 +1,46 @@
+---
+id: 1743
+title: A screw, its nut, its washers and its holes are one fixing
+status: Active
+phase: B11.6
+opened: 2026-12-27
+depends-on: [1737]
+governed-by: [0289, 0604, 0609, 0614, 0824, 0876, 0881]
+writes:
+  create:
+    - tasks/TASK-1743-fixing-as-one-group.md
+    - docs/adr/0881-a-fixing-is-one-record.md
+    - Design.Contracts/Fasteners/FasteningRecord.cs
+    - Design.Core/**/*Fastening*.cs
+    - Design.Core/Commands/SetHole*.cs
+    - Design.Tests/Commands/FasteningTests.cs
+    - testdata/projects/fastening.*
+  modify:
+    - docs/**
+    - testdata/projects/README.md
+    - Client.App/**
+    - Design.Api.Http/Endpoints/Schema*.cs
+    - Design.Core/DiagnosticCodes.cs
+    - Design.Core/Commands/**
+    - Design.Core/H*/*.cs
+    - Design.Core/ShapeSteps/**
+    - Design.Core/Sizes/SizeFields.cs
+    - Design.Tests/**
+    - Design.Tests/Governance/unused-known-cases.txt
+    - eng/quick-check/readers.txt
+  forbid:
+    - Design.Core/Fasteners/**
+    - Design.Core/Queries/CheckScrewsQueryHandler.cs
+---
+# TASK-1743 — A screw, its nut, its washers and its holes are one fixing
+## Goal
+A person places, changes and removes a fixing as one thing (`vis-montage`, section 4.3). Out of scope: the window (B11.18), the pocket of a nut (B11.7).
+## Acceptance criteria
+- [x] C34: a group places the fixing. One undo removes all of it, and one redo brings it back. A refusal leaves no half fixing.
+- [x] A larger screw with its old holes is refused with the reason. With its new holes, the bodies follow.
+- [x] An old project keeps its bytes and its answers.
+## Method
+The plan names `CutForHardware`. This task uses `Hole` and adds `SetHole` (ADR-0881).
+Self-review: SetHole did not rebuild its body at first, and the part `Hole` of a step gave the id of its face. The tests hold both.
+## Outcome
+Status: Active

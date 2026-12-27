@@ -356,7 +356,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `DeformBase`, `SetDeform` | forme-libre §8 | B10.5 |
 | `AddHardware`, `SetHardware`, `RemoveHardware` | fields of `HardwareRecord`; sheet? only when the document does not hold it | B11.4 |
 | `SetBodyRole` [REPO] | accepts `bought` | B11.4 |
-| `CutForHardware`, `SetCutForHardware` | vis-montage §5 | B11.6, hexagon B11.7 |
+| `CutForHardware`, `SetCutForHardware` | vis-montage §5 | B11.7. B11.6 uses `Hole` and adds `SetHole` (ADR-0881) |
 | `AddFastening`, `SetFastening`, `RemoveFastening` | fields of `FasteningRecord` | B11.6 |
 | `AddAssemblyPlan`, `SetAssemblyPlan` | baseBodyId, baseBy, steps (JSON text); `Set` takes planId | B11.17 |
 | `SetAssemblyStep` | planId, stepId, step (JSON text) | B11.17 |

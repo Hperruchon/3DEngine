@@ -141,6 +141,10 @@ public static class HandlerCatalog
         new AddHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
         new SetHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
         new RemoveHardwareCommandHandler(), // ADR-0876 item 2, TASK-1737
+        new AddFasteningCommandHandler(), // ADR-0881 item 3, TASK-1743
+        new SetFasteningCommandHandler(), // ADR-0881 item 4, TASK-1743
+        new RemoveFasteningCommandHandler(), // ADR-0881 item 5, TASK-1743
+        new SetHoleCommandHandler(), // ADR-0881 item 2, TASK-1743
         new AddTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new SetTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
         new RemoveTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
@@ -230,6 +234,7 @@ public static class HandlerCatalog
         new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetHardwareQueryHandler(), // ADR-0876 item 4, TASK-1737
+        new GetFasteningsQueryHandler(), // ADR-0881 item 6, TASK-1743
         new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
         new GetMotionsQueryHandler(), // ADR-0808 item 4, TASK-1627
         new GetMotionConditionsQueryHandler(), // ADR-0854 item 1, TASK-1700

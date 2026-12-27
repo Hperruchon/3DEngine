@@ -391,6 +391,7 @@ names. Do not read all of them.
 | [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
 | [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Accepted | Queries, assembly | 0255, 0256, 0873 | — |
 | [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
+| [0881](0881-a-fixing-is-one-record.md) | A fixing is one record that names its pieces of hardware and its holes | Accepted | Contracts, assembly | — | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

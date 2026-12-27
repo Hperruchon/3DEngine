@@ -161,6 +161,10 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.HardwareIdInUse, "Error", "HARDWARE"), // ADR-0876 item 2, TASK-1737
         new(DiagnosticCodes.HardwareNotFound, "Error", "HARDWARE"), // ADR-0876 item 2, TASK-1737
         new(DiagnosticCodes.HardwareInvalid, "Error", "HARDWARE"), // ADR-0876 item 2, TASK-1737
+        new(DiagnosticCodes.FasteningIdInUse, "Error", "FASTENING"), // ADR-0881 item 3, TASK-1743
+        new(DiagnosticCodes.FasteningNotFound, "Error", "FASTENING"), // ADR-0881 item 3, TASK-1743
+        new(DiagnosticCodes.FasteningInvalid, "Error", "FASTENING"), // ADR-0881 item 3, TASK-1743
+        new(DiagnosticCodes.FasteningNotJudged, "Warning", "FASTENING"), // ADR-0881, TASK-1743
         new(DiagnosticCodes.FitIdInUse, "Error", "FIT"), // ADR-0298 item 2, TASK-0659
         new(DiagnosticCodes.FitNotFound, "Error", "FIT"), // ADR-0298 item 2, TASK-0659
         new(DiagnosticCodes.FitInvalid, "Error", "FIT"), // ADR-0298 item 2, TASK-0659

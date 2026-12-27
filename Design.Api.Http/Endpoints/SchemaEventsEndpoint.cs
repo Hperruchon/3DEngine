@@ -265,7 +265,9 @@ internal static class SchemaEventsEndpoint
         new("screw.removed", Fields(("screwId", "guid"))), // ADR-0255 item 2, TASK-0571
         new("hardware.created", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
         new("hardware.changed", Fields(("hardwareId", "guid"), ("kind", "string"), ("sheetId", "guid"), ("size", "string"), ("length", "number"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"), ("offset", "number"), ("turn", "object"), ("flip", "boolean"))), // ADR-0876 item 2, TASK-1737
-        new("hardware.removed", Fields(("hardwareId", "guid"))), // ADR-0876 item 2, TASK-1737
+        new("hardware.removed", Fields(("hardwareId", "guid"))), // ADR-0876 item 2, TASK-1737,
+        new("fastening.created", Fields(("fasteningId", "guid"), ("hold", "string"), ("headBodyId", "guid"), ("holdBodyId", "guid"), ("hardwareIds", "array"), ("cutIds", "array"))), // ADR-0881 item 1, TASK-1743
+        new("fastening.removed", Fields(("fasteningId", "guid"))), // ADR-0881 item 1, TASK-1743
         new("fit.created", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.changed", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.removed", Fields(("fitId", "guid"))), // ADR-0298 item 1, TASK-0659

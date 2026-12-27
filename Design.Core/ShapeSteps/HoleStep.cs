@@ -13,13 +13,15 @@ namespace Design.Core.ShapeSteps;
 // rebuild moves (item 6).
 internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole)
 {
+    public (Guid Id, double Diameter, double? Depth) Values => (hole.CommandId, hole.Diameter, hole.Depth);
+
     public override IReadOnlyList<Guid> Operands => [hole.BodyId];
 
     public override IReadOnlyList<Guid> Names => [hole.FeatureId];
 
     public override IReadOnlyDictionary<string, double>? Sizes => null;
 
-    public override Command? Resized(Command size) => null;
+    public override Command? Resized(Command size) => size is SetHoleCommand set ? hole with { Diameter = set.Diameter, Depth = set.Depth } : null;
 
     public override IEnumerable<Guid> Copies => [];
 
@@ -46,7 +48,7 @@ internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole)
         var (source, changed, failure) = run.Evaluate(hole.BodyId);
         if (failure is not null)
             return (handle, false, failure);
-        if (!changed)
+        if (!changed && !run.HasNewSize(handle))
             return (handle, false, null);
         if (run.Backend.TryGet<IExtrudeOps>() is not { } extrude || run.Backend.TryGet<IBooleanOps>() is not { } boolean)
             return (handle, false, "the active backend does not implement IExtrudeOps and IBooleanOps");

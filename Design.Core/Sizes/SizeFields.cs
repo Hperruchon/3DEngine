@@ -32,6 +32,7 @@ internal static class SizeFields
         new(new SetExtrudeDistanceCommandHandler(), "extrudeId", new ExtrudeCommandHandler()),
         new(new SetChamferCommandHandler(), "chamferId", new ChamferEdgesCommandHandler()),
         new(new SetRoundCommandHandler(), "roundId", new RoundEdgesCommandHandler()),
+        new(new SetHoleCommandHandler(), "holeId", new HoleCommandHandler()),
         new(new SetHollowCommandHandler(), "hollowId", new HollowBodyCommandHandler()),
         new(new SetTongueCommandHandler(), "tongueId", new AddTongueCommandHandler()),
         new(new SetLidCommandHandler(), "cutId", new CutForLidCommandHandler()),

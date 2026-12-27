@@ -92,6 +92,7 @@ internal static class OldProjectContent
             IntendedContacts = document.IntendedContacts.OrderBy(contact => contact.Id).ToList(),
             Screws = document.Screws.OrderBy(screw => screw.Id).ToList(),
             Hardware = document.Records<HardwareRecord>().OrderBy(piece => piece.Id).ToList(),
+            Fastenings = document.Records<FasteningRecord>().OrderBy(one => one.Id).ToList(),
             Fits = document.Records<FitRecord>().OrderBy(fit => fit.Id).ToList(),
             DataSheets = document.Records<DataSheetRecord>().OrderBy(sheet => sheet.Id).ToList(),
             Motors = document.Records<MotorRecord>().OrderBy(motor => motor.Id).ToList(),

@@ -37,6 +37,8 @@ public sealed class SetHardwareCommandHandler : ICommandHandler, ICommandEncoder
         var (hardware, refusal) = HardwareResults.Checked(document, set.Hardware);
         if (refusal is not null)
             return refusal;
+        if (FasteningResults.Owner(document, before.Id) is { } fastening && FasteningResults.Fault(document, fastening, [hardware!]) is { } fault)
+            return FasteningResults.Invalid($"The piece is in the fixing '{fastening.Id}'. {fault}");
         return hardware == before
             ? HardwareResults.Invalid($"The hardware '{before.Id}' already has these values, so the command changes nothing (ADR-0876 item 2).")
             : MechanicsResults.Success("hardwareId", RecordChange.Changed(hardware!));
