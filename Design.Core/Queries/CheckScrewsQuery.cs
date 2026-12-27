@@ -18,7 +18,7 @@ public sealed record CheckScrewsQuery : Query
 public sealed record ScrewCrossing(Guid BodyId, string Class, double? HoleDiameter, double From, double To);
 
 // ADR-0256 items 1 to 5: the check of one screw. Outcome is pass, fail or undecided (a screw with no place now, or a body that the check cannot read; Fault says why).
-// Bodies are in the order of From. Engagement is the length of the shank in tapped holes, and it also counts the part
+// Bodies are in the order of From. Engagement is the length of the shortest screw of its size (ADR-0875) in tapped holes, and it also counts the part
 // where a hole is open on a side. HeadSeated is true when the hole at the seat is smaller than the head and no material is in the space of the
 // head (ADR-0305 item 3). TipBlocked is true when the shank reaches the end of a blind hole.
 public sealed record ScrewCheck(Guid ScrewId, string Outcome, IReadOnlyList<ScrewCrossing> Bodies, double Engagement, bool HeadSeated, bool TipBlocked, string? Fault);

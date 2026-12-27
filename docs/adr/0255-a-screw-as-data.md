@@ -1,13 +1,13 @@
 ---
 id: 0255
 title: A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0875']
 enforced-by: Design.Tests/Commands/ScrewTests.cs
 notes: Row P19, TASK-0571. The owner took the recommended option A of Q3, Q4 and Q5 on 2026-12-18 ("All a"); ADR-0254 gives the questions.
 ---
@@ -40,7 +40,7 @@ and the moves of a body. `GetConnectors` gives a cylinder axis only for a body o
    bus treats the screws with the rule of the intended contacts (ADR-0254 item 3): the events `screw.created` (the whole record)
    and `screw.removed` come after the contact events, and an Undo and a Redo move a screw. The codes are `E-SCREW-ID-IN-USE`,
    `E-SCREW-NOT-FOUND` and `E-SCREW-INVALID`.
-3. **The table (Q4 A).** `ScrewTable` gives each size M2, M2.5, M3, M4, M5, M6, M8, M10 and M12 with its nominal diameter and its
+3. **The table (Q4 A; ADR-0875 item 1: the sizes with a sheet come from it).** `ScrewTable` gives each size M2, M2.5, M3, M4, M5, M6, M8, M10 and M12 with its nominal diameter and its
    coarse pitch (ISO 261), and for each head standard the maximum head diameter dk and the maximum head height k: ISO 4762 (plain
    head) from M2, ISO 7380-1 and ISO 10642 (theoretical dk) from M3, because those standards start at M3. The length is the
    nominal length: under the head for ISO 4762 and ISO 7380, and the whole screw for ISO 10642. A length must be above 0 (above
@@ -83,3 +83,4 @@ and the moves of a body. `GetConnectors` gives a cylinder axis only for a body o
 
 - 2026-12-18 · TASK-0571 · Accepted with the answers "All a" of the owner of 2026-12-18 (Q3 to Q5).
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-27 · TASK-1736 · ADR-0875 amends item 3: the sizes M3 to M6 come from the sheets.

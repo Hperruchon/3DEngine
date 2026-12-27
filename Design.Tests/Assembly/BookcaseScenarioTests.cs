@@ -90,7 +90,7 @@ public sealed class BookcaseScenarioTests
         var screw = await Screw(session);
         Assert.Equal((CheckScrewsQueryHandler.Pass, true, false), (screw.Outcome, screw.HeadSeated, screw.TipBlocked));
         Assert.Equal([module.Back, module.Shelf], screw.Bodies.Select(crossing => crossing.BodyId));
-        Assert.Equal(24, Math.Round(screw.Engagement, 9));
+        Assert.Equal(23.58, Math.Round(screw.Engagement, 9));
 
         var load = (await session.Query<RequirementsInfo>(new GetRequirementsQuery())).Result!.Requirements.Single(requirement => requirement.Id == module.Load);
         Assert.Equal((RequirementRecord.ToVerify, (RequirementVerification?)null), (load.Status, load.Verification));

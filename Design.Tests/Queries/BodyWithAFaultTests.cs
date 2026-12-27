@@ -160,7 +160,7 @@ public sealed class BodyWithAFaultTests : IDisposable
     public async Task No_Check_Passes_Over_A_Body_With_A_Fault()
     {
         var part = await Sketched();
-        var (plate, screw) = await _objects.Screwed(16);
+        var (plate, screw) = await _objects.Screwed(25);
         await _objects.Tapped(-15, -5);
         var (parent, child) = (await _objects.Block(200, 210, 0, 10, 0, 10), await _objects.Block(220, 230, 0, 10, 0, 10));
         var joint = await _objects.Made(new AddJointCommand
@@ -269,10 +269,10 @@ public sealed class BodyWithAFaultTests : IDisposable
     }
 
     // Item 2: an STL model has no exact solid. It leaves the screw and the tool undecided when it can be where they are, and it changes
-    // nothing when its box is beside them. The head has a radius of 4.25, the tool of 2, and the tool goes from z = 10 to z = 35.
+    // nothing when its box is beside them. The largest head has a radius of 4.36, the tool of 2, and the tool goes from z = 10 to z = 35.
     [NativeManifoldTheory]
     [InlineData(-5, -5, -15, false, true)]
-    [InlineData(4.25f, -5, 5, true, true)]
+    [InlineData(4.36f, -5, 5, true, true)]
     [InlineData(4, -5, 5, false, true)]
     [InlineData(-5, -5, 15, true, false)]
     [InlineData(-5, -5, 25, true, false)]
@@ -280,7 +280,7 @@ public sealed class BodyWithAFaultTests : IDisposable
     [InlineData(-5, -5, 35, true, true)]
     public async Task A_Mesh_Leaves_A_Screw_Undecided_Only_Where_It_Can_Be_In_Its_Way(float x, float y, float z, bool screwPasses, bool toolPasses)
     {
-        var (_, screw) = await _objects.Screwed(25);
+        var (_, screw) = await _objects.Screwed(35);
         await _objects.Tapped(-25, -15);
         var cube = await _objects.MeshCube(x, y, z, 10);
 
