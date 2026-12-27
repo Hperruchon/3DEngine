@@ -35,6 +35,8 @@ Out of scope: hardware (B11.4), the asked force and the load for months (B11.6),
 - Judge outside the repository: a separate calculation on 300,000 random joints. No difference in a force or a word.
 - 19 typed values at the edges, through the query. They found one fault: a mode with no known force was named. It is corrected with a test.
 - Two planted faults: no factor 0.66, and no boss mode. The tests caught both.
+- One review by another agent. It calculated C16 and C18 again with the same numbers. It found three faults, and each input is a test:
+  a false "pass" with material under the tip in a second hole or body, the same with a sheet of the owner, and a high side too low with two plates.
 Self-review: a hold exists only for a screw that passes. A new doubt changes a `pass` to `undecided` only. No record and no code changes.
 ## Outcome
 Status: Active

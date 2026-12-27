@@ -107,4 +107,30 @@ public sealed class ScrewHoldTests
         Assert.Equal((word, weakest, hasLow ? 205.3 : (double?)null), (check.Outcome, check.Hold!.Weakest, check.Hold.LowN is { } low ? Math.Round(low, 1) : null));
         Assert.Equal((weakest is not null, 6.0), (check.Hold.HighN is not null, check.Hold.Needed));
     }
+
+    // The findings of the review: 0.25 mm free under the tip of a screw of 12 (12.35 at most), with the material in any body. Only a known metal needs no room.
+    [NativeManifoldTheory]
+    [InlineData(9.6, 1.5, "pla-basic", false, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(20.4, 0, "pla-basic", true, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(9.6, 0, "my-pla", false, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(9.6, 0, null, false, CheckScrewsQueryHandler.Undecided)]
+    [InlineData(9.6, 0, "6082-t6", false, CheckScrewsQueryHandler.Pass)]
+    public async Task A_Plastic_Needs_Room_Under_The_Tip(double depth, double pilot, string? material, bool other, string word)
+    {
+        using var objects = new PlantedObjects();
+        if (other)
+            await objects.Bar(1, 0, 0, -15, -11.1);
+        var check = await RealScrewSizesTests.Checked(objects, "M3", 3, 3.4, 2.5, depth, 12, material is not null, "full", material ?? "", pilot: pilot);
+        Assert.Equal((word, word == CheckScrewsQueryHandler.Undecided), (check.Outcome, check.Fault?.Contains("under the tip", StringComparison.Ordinal) ?? false));
+    }
+
+    // The finding of the review: a plate of 10 under a lid of 0.5 holds the head too. The lid alone gave a high side of 200.9 N.
+    [NativeManifoldFact]
+    public async Task A_Second_Piece_Under_The_Head_Takes_The_High_Side_Of_The_Lid_Away()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(-10, 10, -10, 10, -10.25, -0.25), await objects.Bar(3.4, 0, 0, -11, 0));
+        var check = await RealScrewSizesTests.Checked(objects, "M3", 0.5, 3.4, 2.5, 20.4, 20, true, "full", gap: 10);
+        Assert.Equal((CheckScrewsQueryHandler.Pass, 1850.5), (check.Outcome, Math.Round(check.Hold!.HighN!.Value, 1)));
+    }
 }

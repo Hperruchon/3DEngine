@@ -45,6 +45,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
     // The sheet of a wood for a building. No rule for a metric thread is for it.
     private const string Wood = "c24";
+    private const string Metal = "6082-t6";
 
     // The distance of the true face from a flat piece of a round face with no curve, as a torus, for one unit of the longest line of the piece. A face
     // with 8 pieces for a turn has tan(180 / 16 degrees) / 2, and each face with more pieces has less.
@@ -107,13 +108,14 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
         // ADR-0401 item 2: a body with no exact solid that can be where the screw is. R-0111: a countersunk head can go lower by most.
         var most = countersunk ? size.Pitch / 2 / Slope(head, size.Diameter) : 0;
-        var zone = new UnreadBodies.Zone(At(o, n, headFrom), At(o, n, Math.Max(headTo, end) + most), Math.Max(head.Diameter, size.Diameter) / 2);
+        var tipRoom = (TipRoom * size.Diameter) - Bottom;
+        var zone = new UnreadBodies.Zone(At(o, n, headFrom), At(o, n, Math.Max(headTo, end) + Math.Max(most, tipRoom)), Math.Max(head.Diameter, size.Diameter) / 2);
         var unread = new List<Guid>();
 
         var crossings = new List<ScrewCrossing>();
         var (headBlocked, tipBlocked, held, open) = (false, false, false, false);
         var (sure, longest, plastic) = (0.0, 0.0, false);
-        var (wood, under) = (false, double.PositiveInfinity);
+        var (wood, tight, soft) = (false, false, false);
         var turn = size.Pitch - FitTable.OnLimit;
         var room = new Room(null, null, null);
         foreach (var other in LogOrder.Bodies(document))
@@ -154,6 +156,11 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 (longest, plastic) = (whole, IsPlastic(document, other));
             wood |= whole > 0 && MaterialKey(document, other) == Wood;
 
+            // ADR-0882 item 7: the room under the tip is in any body. A material that is not the known metal can be a plastic.
+            var stops = InTheWay(solid, holes, line, o, n, size, sizes.Clearance, end, tipRoom);
+            tight |= stops;
+            soft |= (stops || whole > 0) && MaterialKey(document, other) != Metal;
+
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
             // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
             if (countersunk)
@@ -178,8 +185,6 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
                 // Item 4: material that starts where a hole of the same body ends is the bottom of a blind hole.
                 var isBottom = holes.Any(hole => Math.Abs(hole.To - from) <= Bottom);
-                if (isBottom && from >= end && IsPlastic(document, other))
-                    under = Math.Min(under, from - end);
                 if (b <= a)
                     continue;
                 if (isBottom)
@@ -215,7 +220,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             : longest > 0 && sure < needed - Bottom ? $"The thread holds on {Text(sure)} to {Text(longest)} mm. The check is sure only from {Text(needed)} mm."
             : !countersunk && place.HoleDiameter > sizes.Bearing ? $"The face under the head can be only {Text(sizes.Bearing)} mm wide, and the hole is {Text(place.HoleDiameter)} mm wide."
             : wood ? "The thread is in wood, and no source gives the length that a metric thread needs there."
-            : under < (TipRoom * size.Diameter) - Bottom ? $"The hole has {Text(under)} mm free under the tip, and a plastic needs {Text(TipRoom * size.Diameter)} mm."
+            : tight && soft ? $"There is material less than {Text(TipRoom * size.Diameter)} mm under the tip, and a plastic needs this room."
             : sizes.Doubt;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
@@ -274,8 +279,10 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
         // The least section of the first piece must go around the whole head. The cone of a countersunk head has no rule here, so it has no low side.
         var isWhole = lidIsFull && !countersunk && first.From <= Touch && Reach(document, first, first.From, first.To, o, n) >= sizes.Head.Diameter / 2;
+        // A piece between the first one and the thread can hold the head too. Its strength is not calculated, so the first piece then has no high side.
+        var isAlone = crossings.First(crossing => crossing.BodyId == tapped[0].BodyId).From <= parts[^1].To + Touch;
         var lid = new ScrewHold.Lid(
-            Between(isWhole ? first.To - first.From : null, parts.Sum(part => part.To - part.From)),
+            Between(isWhole ? first.To - first.From : null, isAlone ? parts.Sum(part => part.To - part.From) : null),
             LowHigh.Exact(first.HoleDiameter ?? 0), Between(countersunk ? null : sizes.Bearing, sizes.Head.Diameter), lidPull);
 
         // A body is no round boss, so the nearest face gives a low side only.
@@ -450,11 +457,16 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         {
             if (MeasureTarget.SolidOf(document, body).Solid is not { } solid)
                 return false;
-            var holes = Holes(document, body.Handle.Id, solid, line, o, n);
-            var rooms = holes.Where(hole => ScrewTable.ClassOf(size, hole.Diameter, clearance) != ScrewTable.Overlap).Select(hole => (hole.From, hole.To, hole.Inner));
-            return Material(solid, line).Any(part => part.To > end && part.From < end + drop)
-                || Entered(solid, o, n, end, end + drop, size.Diameter / 2, [.. rooms]) is not null;
+            return InTheWay(solid, Holes(document, body.Handle.Id, solid, line, o, n), line, o, n, size, clearance, end, drop);
         });
+
+    // True when the body has material in the way of the tip, from the end of the screw over the drop. A tapped or a clearance hole is room.
+    private static bool InTheWay(KernelSolid solid, List<Hole> holes, Line line, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, ScrewTable.Size size, double clearance, double end, double drop)
+    {
+        var rooms = holes.Where(hole => ScrewTable.ClassOf(size, hole.Diameter, clearance) != ScrewTable.Overlap).Select(hole => (hole.From, hole.To, hole.Inner));
+        return Material(solid, line).Any(part => part.To > end && part.From < end + drop)
+            || Entered(solid, o, n, end, end + drop, size.Diameter / 2, [.. rooms]) is not null;
+    }
 
     // Item 2: true when the axis of the round face is the axis of the screw.
     private static bool About(Drawing.SideCurve curve, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)

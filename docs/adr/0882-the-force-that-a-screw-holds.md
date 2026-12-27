@@ -26,7 +26,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 4. "Good" needs the high side of the load at or under the low side of the hold. Over the high side is "refused". A load for months is never "good".
 5. Out of the rules of the makers (hole 0.70 to 0.85 d, boss 2 d, thread 2 d) the thread has no low side.
 6. `CheckScrews` gives the hold only for a screw that passes with its thread in one body. Without the filling "full" it has no low side.
-7. A thread in the wood C24, or less than 0.6 d free under the tip in a plastic, is `undecided`. This changes ADR-0875.
+7. A thread in the wood C24, or less than 0.6 d free under the tip, is `undecided`. The material under the tip can be in any body. Only the known metal 6082-T6 needs no room: another sheet, or no material, can be a plastic. This changes ADR-0875.
 
 ## Alternatives
 - One number with a safety factor. It hides which value is a guess.
@@ -36,7 +36,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 - The force is calculated and not measured, for a short load at room temperature.
 - The factor 0.45 comes from one published study, and 0.66 comes from printed ABS. No source gives them for PLA or PETG.
 - The width of the boss is two times the nearest face, for the low side only. A neck below the tip, a hidden void and the bending of the lid are not seen.
-- A countersunk head has no low side. The print direction is not used.
+- With another piece between the lid and the thread, the lid has no high side. A countersunk head has no low side. The print direction is not used.
 - `pass` still speaks of the fit only. The asked force comes with B11.6, and the safe torque with B11.7.
 - An old project keeps its design. A screw in wood or near the bottom of its hole becomes `undecided`, also in `CheckAssemblyOrder`.
 
