@@ -499,3 +499,13 @@ A sheet that a person made keeps its name, also with the key of a library sheet.
 On a phone the list and the choice take the whole height. The sheet and compare pages stay low. "Matières" has the icon "sphere".
 Limits: messages and files of Design.Core keep the sheet name. "sphere" is also the icon of the new sphere, in the Draw space.
 Proofs (local): one test for the names and for four sheets at 360x640; all window tests (1797), governance tests (1024); pictures at three sizes.
+
+## v0.889 — The codebase review of 2026-12-27 is a record (P0.552, TASK-0838)
+
+The review examines v0.881: 25 product rows follow the last one, and the plan asks for a review at 23. It changes no code.
+It found no critical and no high finding. One new medium finding, E309: a bought part does not count in the mass of a machine. The balance then says "depends", but its line "what it can take" stays "good" with an angle that is too large. A run confirms it.
+Four new low findings: V267, V268, V269 and T229. P0.551 corrected T229 before this merge.
+E308, V266 and T226 are fixed. Open at v0.881: 8 medium and 18 low.
+Two pages counted the commands of the window wrong. It sends 110 of the 149 commands and 51 of the 73 queries. The head of the register has the highest used numbers of today.
+Limits: the review read by risk. It started no app and no phone, and it did not read the calculation of the free forms.
+The job of the write set on `main` is red for `5dd9ce4a` only, a commit with no task (`docs/design/order.md`, section 2, step 14).

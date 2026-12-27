@@ -49,13 +49,13 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 
 ## The highest used numbers
 
-| Block | Lane | Highest used number, 2026-12-25 |
+| Block | Lane | Highest used number, 2026-12-27 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0116 |
+| R-0106 to R-0299 | B | R-0201 |
 | R-0300 to R-0499 | S | R-0301 |
-| R-0500 to R-0699 | B2 | R-0501 |
-| R-0700 to R-0899 | S2 | R-0703 |
+| R-0500 to R-0699 | B2 | R-0504 |
+| R-0700 to R-0899 | S2 | R-0715 |
 
 ## Default lifetimes
 

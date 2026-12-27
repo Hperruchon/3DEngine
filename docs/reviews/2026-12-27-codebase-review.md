@@ -148,7 +148,7 @@ The review read these parts by risk and found no fault. **[Observed]**
 
 No finding stops a product row. The first row that changes a file of a finding corrects it.
 
-1. **S6.8** closes the block of the electricity and the motion. Its machines have bought motors, so it corrects E309 first. **[Recommended]**
+1. **S6.8** is the second stop of the machines, and it changes no file of E309. A machine of a person can have bought parts, so a small repair of E309 before this stop is useful. **[Recommended]**
 2. **S11.2** adds the ball joint and the turning slide. It must also change the places of `Client.App`, and its row does not name them (v0.881). **[Observed]**
 3. **B9.6** gives the free form its place in the window. This review did not read the calculation of `FreeForm/`. **[Recommended]**
 

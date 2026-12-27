@@ -1,7 +1,7 @@
 ---
-id: 838
+id: 0838
 title: The codebase review of 2026-12-27 is a record
-status: Active
+status: Done
 phase: P0.552
 opened: 2026-12-27
 depends-on: []
@@ -47,10 +47,20 @@ at 23, because the other lanes add rows while it runs.
 
 ## Acceptance criteria
 
-- [ ] Each open finding of the last review has a line with its evidence.
-- [ ] The record says what the review read when it found no fault, and what it did not read.
+- [x] Each open finding of the last review has a line with its evidence.
+- [x] The record says what the review read when it found no fault, and what it did not read.
 
 ## Progress
 
 - 2026-12-27: the row is open.
 - 2026-12-27: two agents read the range by risk, and one ran the case of E309. The record is written.
+- 2026-12-27: `main` at v0.888 is in the branch. The counts of two pages and the head of the register are corrected.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.889
+
+## Method
+Mechanical: the measures and the count of the commands, with scripts. The same scripts give the numbers of the last review at its commit.
+Judgement:  E309 is medium. A line is "good" with a wrong angle, but the whole word is "depends" and the answer names the part.
+Weakest:    most states are read and not run. V267, V268 and V269 have no run.
+Self-review: the coordinator read the two places of E309 in the code after the agent, and read the record again. The row changes no code, so it has no other reviewer.
