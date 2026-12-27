@@ -1,0 +1,25 @@
+{
+  "case": "JNT-19",
+  "title": "A ball that moves in one plane is a pivot",
+  "source": "step-couleur-liaisons, JNT-19; section 3.6",
+  "rows": ["S11.7"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "rod", "value": "the one of JNT-18" },
+    { "name": "start", "value": "at rest, 90 degrees from the vertical" },
+    { "name": "step", "value": "one period in 256 steps, section 3.6" }
+  ],
+  "answers": [
+    { "name": "period", "unit": "s", "value": 1.93333485437, "tolerance": 0.000001, "sheet": "1.933334854", "how": "4 K(sin 45) / sqrt(m g l / I), with the mean of two numbers for K" },
+    { "name": "distance of the end to its start after one period", "unit": "m", "atMost": 0.00001, "how": "6.316e-6 in the program of this file" },
+    { "name": "pivot of S2.4", "property": "the same period", "how": "the same rod on a pivot" }
+  ],
+  "plantedErrors": [
+    { "error": "The formula of a small swing.", "name": "period", "unit": "s", "value": 1.63794658591 },
+    { "error": "The state has three numbers and passes through a blocked place.", "name": "pivot of S2.4", "property": "another period" }
+  ],
+  "readings": [
+    "The sheet gives 6.3e-6 for the distance.",
+    "At half step this distance is divided by about 8, not 4, because the rod is at rest there. The stop rule of the sheet reads JNT-18 only."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "case": "JNT-25",
+  "title": "The two parts of the joint in the travel",
+  "source": "step-couleur-liaisons, JNT-25; section 3.5",
+  "rows": ["S11.5"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "ball", "value": "radius 5" },
+    { "name": "cup", "value": "the child of nothing, inside radius 5.2, outside radius 8, flat lip 1.5 past the centre" },
+    { "name": "neck", "value": "radius 2 on the axis of the ball, it ends 40 from the centre" },
+    { "name": "a", "value": "lean at most 45 degrees, each direction, own turn free" },
+    { "name": "b", "value": "lean at most 55 degrees" },
+    { "name": "c", "value": "as a, with a neck that ends 60 from the centre" }
+  ],
+  "answers": [
+    { "name": "lean at the contact", "unit": "deg", "value": 50.6142620793, "tolerance": 0.0001, "sheet": "50.61", "how": "90 - atan(1.5 / 4.978956) - asin(2 / 5.2), at the inside edge of the lip" },
+    { "name": "a, smallest gap of the neck", "unit": "mm", "value": 0.459993176677, "tolerance": 0.05, "sheet": "0.460", "how": "5.2 sin(73.234 - 45) - 2, at the inside edge of the lip" },
+    { "name": "a", "verdict": "good", "how": "free. The gap of the ball, 0.2, is measured one time" },
+    { "name": "a, cells", "unit": "cells", "atMost": 10000, "how": "a trial used 4,977" },
+    { "name": "b", "verdict": "refused", "how": "neck and lip" },
+    { "name": "b, place", "property": "neck and lip, at a lean from 50.73 to 55 degrees", "how": "the contact of two joined parts is an overlap thicker than 0.01, and the overlap is 0.01 at 50.7336" },
+    { "name": "c", "verdict": "good", "how": "the same shapes, and a trial used 11,105 cells" }
+  ],
+  "plantedErrors": [
+    { "error": "The pair of the joint is left out.", "name": "b", "verdict": "good" },
+    { "error": "The gap of 0.2 between the ball and the lip stays in the cells.", "name": "a, cells", "unit": "cells", "value": 70545 },
+    { "error": "The same with the neck of 60: above 100,000 cells.", "name": "c", "verdict": "not-verified" }
+  ],
+  "readings": [
+    "The count of the planted error is the smallest one. With the facet distance of a ball it can be 278,365.",
+    "The smallest gap is the one of the true radii. On facets it is 0.456 to 0.460.",
+    "The own turn changes nothing here, because each face that moves is round around the axis of the ball. A trial with an own turn needs many more cells.",
+    "The nearest place of the neck at 45 degrees is where it leaves the ball. This changes the gap by less than 0.00001."
+  ]
+}

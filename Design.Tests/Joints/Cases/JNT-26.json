@@ -1,0 +1,36 @@
+{
+  "case": "JNT-26",
+  "title": "Facets of a shaft beside a wall",
+  "source": "step-couleur-liaisons, JNT-26; section 3.5",
+  "rows": ["S11.5"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "shaft", "value": "radius 20, 64 facets, on the axis of a turning slide" },
+    { "name": "wall", "value": "flat, parallel to the axis and 20.02 from it. It is not a part of the joint" },
+    { "name": "full range", "value": "full turn, travel 0 to 10" },
+    { "name": "small range", "value": "the middle of a facet is opposite the wall at the turn 0; turn -0.5 to 0.5 degrees, travel 0 to 1" },
+    { "name": "ball", "value": "a ball of radius 20 with its centre on the same axis, in place of the shaft, 64 x 32 facets. Its poles are 2.8125 degrees off the axis, so the middle of a facet is opposite the wall at the turn 0" }
+  ],
+  "answers": [
+    { "name": "true gap", "unit": "mm", "value": 0.02, "tolerance": 1e-9, "sheet": "0.02", "how": "20.02 - 20" },
+    { "name": "largest gap on facets", "unit": "mm", "value": 0.0440908758966, "tolerance": 0.000001, "sheet": "0.044", "how": "20.02 - 20 cos(180 / 64)" },
+    { "name": "smallest gap on facets", "unit": "mm", "value": 0.02, "tolerance": 1e-9, "sheet": "0.0200", "how": "an edge of the facets is opposite the wall" },
+    { "name": "smallest safe gap", "unit": "mm", "value": -0.00409087589655, "tolerance": 0.000005, "sheet": "-0.0041", "how": "0.02 less 0.0241" },
+    { "name": "ball, gap on facets at the turn 0", "unit": "mm", "value": 0.068036868858, "tolerance": 0.000001, "how": "20.02 less the farthest corner towards the wall" },
+    { "name": "ball, small range, tolerance 0.03", "notVerdict": "good", "how": "the true gap of 0.02 is below 0.03" },
+    { "name": "full range, tolerance 0.03", "notVerdict": "good", "how": "the true gap of 0.02 is below 0.03" },
+    { "name": "small range, tolerance 0.03", "notVerdict": "good", "how": "the true gap of 0.02 is below 0.03" },
+    { "name": "full range, tolerance 0.01", "notVerdict": "refused", "how": "the true gap of 0.02 is above 0.01" }
+  ],
+  "plantedErrors": [
+    { "error": "The gap on facets is above 0.03: 0.0363 to 0.0441 in this range.", "name": "small range, tolerance 0.03", "verdict": "good" },
+    { "error": "The safe gap alone, -0.0041, is below 0.01.", "name": "full range, tolerance 0.01", "verdict": "refused" },
+    { "error": "The ball gets the facet distance of a cylinder, 0.0241. So the safe gap in this range is 0.0362 or more.", "name": "ball, small range, tolerance 0.03", "verdict": "good" }
+  ],
+  "readings": [
+    "The ranges and the ball are not in the sheet. Over the full range an edge is opposite the wall at one turn. The gap on facets is 0.02 there, so the first and the third planted error do not show. The small range shows them. One agent calculated the small range, after the second agent found this.",
+    "The facet distance of a ball is two times the one of a cylinder, because its facets are flat in two directions. RoundGap.cs uses 0.002408 of the radius.",
+    "With the true radii (S11.4) the answers can be \"refused\" at 0.03 and \"good\" at 0.01.",
+    "At the tolerance 0.01, step 0 of the sheet leaves this pair out, because the true rings stay 0.02 apart. The answer is then good with no cell. A check that keeps the pair needs more than 10,000,000 cells for the full range, and it says \"not verified\". Each of the two is accepted."
+  ]
+}

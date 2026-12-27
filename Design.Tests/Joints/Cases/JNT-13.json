@@ -1,0 +1,33 @@
+{
+  "case": "JNT-13",
+  "title": "Two movements together",
+  "source": "step-couleur-liaisons, JNT-13; section 3.5",
+  "rows": ["S11.5"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "finger", "value": "cylinder of radius 1, its axis across the joint from radius 10 to 15, at the height of the travel, at the angle of the turn" },
+    { "name": "washer", "value": "inside radius 12, outside radius 30, height 8 to 12, a slot of 40 degrees centred on 90" },
+    { "name": "a", "value": "full turn, travel 0 to 6" },
+    { "name": "b", "value": "full turn, travel 0 to 20" },
+    { "name": "c", "value": "turn 80 to 100, travel 0 to 20" },
+    { "name": "d", "value": "as a, with the tolerance of the check at 1.5 mm" }
+  ],
+  "answers": [
+    { "name": "a, smallest gap", "unit": "mm", "value": 1, "tolerance": 0.05, "sheet": "1", "how": "8 - 6 - 1" },
+    { "name": "a", "verdict": "good", "how": "free in the whole range" },
+    { "name": "b", "verdict": "refused", "how": "contact, for example at 180 degrees and 10 mm" },
+    { "name": "c, smallest gap", "unit": "mm", "value": 1.083778132, "tolerance": 0.05, "sheet": "1.083778", "how": "12 sin 10 - 1, at the inside edge of the slot" },
+    { "name": "c", "verdict": "good", "how": "free in the whole range" },
+    { "name": "d", "verdict": "refused", "how": "the true gap of 1 is below the tolerance of 1.5" }
+  ],
+  "plantedErrors": [
+    { "error": "The turn is checked at travel 0 (gap 7) and the travel at 90 degrees (gap 3.104).", "name": "b", "verdict": "good" },
+    { "error": "A cell is free when the move is below the safe gap, and the tolerance is forgotten: each centre that is measured has 1.75 or more.", "name": "d", "verdict": "good" }
+  ],
+  "readings": [
+    "A smallest gap is the true value. A test measures at its place and accepts at most 0.05 below.",
+    "The case d is not in the sheet. Its rule was: free when the move is below the safe gap. That is a false good for each tolerance above 0.01. The move must be below the safe gap less the tolerance, as in ADR-0619.",
+    "With the tolerance 0.01 a trial used 215 cells for a and 43 for c. They are no rule.",
+    "The smallest gap that a check measures can be far above 1: the two trials found 1.70 to 1.75."
+  ]
+}

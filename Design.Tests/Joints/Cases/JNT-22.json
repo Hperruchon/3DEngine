@@ -1,0 +1,27 @@
+{
+  "case": "JNT-22",
+  "title": "Motor on a turning slide and on a ball",
+  "source": "step-couleur-liaisons, JNT-22; section 3.6",
+  "rows": ["S11.6"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "a", "value": "a motor on a ball" },
+    { "name": "b", "value": "a motor on a turning slide, with no Part" },
+    { "name": "c", "value": "a motor on a turning slide, Part = turn" },
+    { "name": "d", "value": "a motor on a turning slide, Part = travel" }
+  ],
+  "answers": [
+    { "name": "a", "property": "E-MOTOR-JOINT-KIND", "how": "section 3.6" },
+    { "name": "b", "property": "E-MOTOR-JOINT-KIND", "how": "the same code" },
+    { "name": "c", "property": "accepted, and the travel stays free", "how": "the motor holds one freedom" },
+    { "name": "d", "property": "accepted, and the turn stays free", "how": "the same" }
+  ],
+  "plantedErrors": [
+    { "error": "The motor holds the two freedoms.", "name": "c", "property": "accepted, and the travel is held" },
+    { "error": "The turn is taken when Part is absent.", "name": "b", "property": "accepted" }
+  ],
+  "readings": [
+    "The case d is not in the sheet.",
+    "With b the card asks « Il fait tourner, ou il fait glisser ? »."
+  ]
+}

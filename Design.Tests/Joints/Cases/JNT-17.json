@@ -1,0 +1,29 @@
+{
+  "case": "JNT-17",
+  "title": "Poses with the new values",
+  "source": "step-couleur-liaisons, JNT-17; section 3.5",
+  "rows": ["S11.4"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "a", "value": "jointId:0.866025404:0.5:12 for a turning slide" },
+    { "name": "b", "value": "jointId:1:2:3:4 for a ball" },
+    { "name": "c", "value": "jointId:0.866025404:0.5 for a ball" },
+    { "name": "d", "value": "jointId:1:2:3:4 for a turning slide" },
+    { "name": "old", "value": "the forms of a pivot and of a slider" }
+  ],
+  "answers": [
+    { "name": "a", "property": "turn 30 degrees and travel 12", "how": "three numbers" },
+    { "name": "b", "property": "the place of JNT-04", "how": "four numbers" },
+    { "name": "c", "property": "E-CHECK-POSE-INVALID", "how": "a ball has four numbers" },
+    { "name": "d", "property": "E-CHECK-POSE-INVALID", "how": "a turning slide has three numbers" },
+    { "name": "old", "property": "the same results", "how": "nothing changes" },
+    { "name": "text between two poses", "property": "the card never says that the movement is free", "how": "section 3.5" }
+  ],
+  "plantedErrors": [
+    { "error": "Four numbers are read as two pivots.", "name": "b", "property": "two places of a pivot" },
+    { "error": "The two numbers are read as a pivot.", "name": "c", "property": "accepted" }
+  ],
+  "readings": [
+    "The case d is not in the sheet."
+  ]
+}

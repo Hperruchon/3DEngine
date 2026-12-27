@@ -1,0 +1,36 @@
+{
+  "case": "JNT-20",
+  "title": "Does it hold alone",
+  "source": "step-couleur-liaisons, JNT-20; section 3.6",
+  "rows": ["S11.7"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "rod", "value": "0.5 kg, centre of mass 60 mm from the ball, lean 30 degrees" },
+    { "name": "a", "value": "friction 0.16 to 0.20 N.m" },
+    { "name": "b", "value": "friction 0.10 to 0.14" },
+    { "name": "c", "value": "friction 0.14 to 0.16" },
+    { "name": "d", "value": "0.16 alone" },
+    { "name": "e", "value": "no friction typed" },
+    { "name": "f", "value": "lean towards 45 degrees, friction 0.10 to 0.14" },
+    { "name": "h", "value": "lean towards 45 degrees, friction 0.12 to 0.14" }
+  ],
+  "answers": [
+    { "name": "moment that it needs", "unit": "N.m", "value": 0.14715, "tolerance": 1e-9, "sheet": "0.14715", "how": "0.5 x 9.81 x 0.06 x sin 30" },
+    { "name": "a", "verdict": "good", "how": "0.14715 is at most 0.16" },
+    { "name": "b", "verdict": "refused", "how": "0.14715 is above 0.14" },
+    { "name": "c", "verdict": "depends", "how": "between the two" },
+    { "name": "d", "verdict": "depends", "how": "one number never gives good" },
+    { "name": "e", "verdict": "not-verified", "how": "Il manque le frottement" },
+    { "name": "f", "verdict": "refused", "how": "the length of the moment does not change with the direction" },
+    { "name": "h", "verdict": "refused", "how": "the same" }
+  ],
+  "plantedErrors": [
+    { "error": "Friction in x and in y apart, 0.10405 each.", "name": "f", "verdict": "depends" },
+    { "error": "Friction in x and in y apart, 0.10405 each.", "name": "h", "verdict": "good" },
+    { "error": "One number is read as low and high.", "name": "d", "verdict": "good" },
+    { "error": "A default friction.", "name": "e", "verdict": "depends" }
+  ],
+  "readings": [
+    "The sheet gives a text for e and no word. The word here is \"not verified\", because the calculation did not run."
+  ]
+}

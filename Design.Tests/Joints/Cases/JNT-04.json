@@ -1,0 +1,30 @@
+{
+  "case": "JNT-04",
+  "title": "Quaternion with no unit length",
+  "source": "step-couleur-liaisons, JNT-4; section 3.3",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "value", "value": "(1, 2, 3, 4), so n = 30" },
+    { "name": "point", "value": "(0, 0, 50) of the child connector" },
+    { "name": "empty", "value": "(0, 0, 0, 0)" }
+  ],
+  "answers": [
+    { "name": "point, x", "unit": "mm", "value": 36.6666666667, "tolerance": 1e-9, "how": "the third column of the turn, divided by n = 30" },
+    { "name": "point, y", "unit": "mm", "value": 33.3333333333, "tolerance": 1e-9, "how": "the third column of the turn, divided by n = 30" },
+    { "name": "point, z", "unit": "mm", "value": 6.66666666667, "tolerance": 1e-9, "how": "the third column of the turn, divided by n = 30" },
+    { "name": "cosine of the lean", "unit": "1", "value": 0.133333333333, "tolerance": 1e-12, "sheet": "0.133333", "how": "1 - 2 (4 + 9) / 30" },
+    { "name": "own turn, cosine", "unit": "1", "value": -0.882352941176, "tolerance": 1e-12, "sheet": "-0.882353", "how": "(1 - 16) / 17" },
+    { "name": "own turn, sine", "unit": "1", "value": 0.470588235294, "tolerance": 1e-12, "sheet": "0.470588", "how": "2 x 1 x 4 / 17" },
+    { "name": "record", "property": "the four numbers are kept as given", "how": "section 3.3" },
+    { "name": "empty", "property": "E-JOINT-INVALID", "how": "a length of 0 is no turn" }
+  ],
+  "plantedErrors": [
+    { "error": "The division by 30 is forgotten.", "name": "point, x", "unit": "mm", "value": 1100 },
+    { "error": "The four zeros are read as no turn.", "name": "empty", "property": "accepted" }
+  ],
+  "readings": [
+    "The sheet gives (36.666667, 33.333333, 6.666667).",
+    "Only an absent quaternion means no turn. Four zeros are refused."
+  ]
+}

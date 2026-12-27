@@ -1,0 +1,26 @@
+{
+  "case": "JNT-15",
+  "title": "Envelope of a ball",
+  "source": "step-couleur-liaisons, JNT-15; section 3.5",
+  "rows": ["S11.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "points", "value": "A (0, 0, 60) and B (4, 0, 60) from the centre" },
+    { "name": "limit", "value": "lean at most 15 degrees, own turn free" }
+  ],
+  "answers": [
+    { "name": "A, across", "unit": "mm", "value": 15.5291427062, "tolerance": 0.000001, "sheet": "15.529143", "how": "60 sin 15" },
+    { "name": "B, across", "unit": "mm", "value": 19.3928460113, "tolerance": 0.000001, "sheet": "19.392846", "how": "r sin(a + 15), r = 60.133186, a = 3.814 degrees" },
+    { "name": "A, lowest on the axis", "unit": "mm", "value": 57.9555495773, "tolerance": 0.000001, "sheet": "57.955550", "how": "60 cos 15" },
+    { "name": "A, highest on the axis", "unit": "mm", "value": 60, "tolerance": 0.000001, "sheet": "60", "how": "at rest" },
+    { "name": "B, lowest on the axis", "unit": "mm", "value": 56.9202733969, "tolerance": 0.000001, "sheet": "56.920273", "how": "r cos(a + 15)" },
+    { "name": "B, highest on the axis", "unit": "mm", "value": 60.1331855135, "tolerance": 0.000001, "sheet": "60.133186", "how": "r, because a is below 15" }
+  ],
+  "plantedErrors": [
+    { "error": "60 sin 15 for the two points.", "name": "B, across", "unit": "mm", "value": 15.5291427062 },
+    { "error": "The highest place is the one at rest.", "name": "B, highest on the axis", "unit": "mm", "value": 60 }
+  ],
+  "readings": [
+    "The envelope uses no angle function: cos(a + T) = cos a cos T - sin a sin T."
+  ]
+}

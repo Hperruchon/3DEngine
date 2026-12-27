@@ -1,0 +1,31 @@
+{
+  "case": "JNT-08",
+  "title": "The two limits of a turning slide are independent",
+  "source": "step-couleur-liaisons, JNT-8; section 3.3",
+  "rows": ["S11.2"],
+  "checked": "two agents read it apart against sections 3.3 to 3.6 and the list of codes, and they agree. It has no number to calculate, or simple ones",
+  "given": [
+    { "name": "a", "value": "only the travel has limits, 0 to 20 mm" },
+    { "name": "b", "value": "only the turn has limits, -90 to 90 degrees" },
+    { "name": "old", "value": "a pivot and a slider with limits, saved by the version before" }
+  ],
+  "answers": [
+    { "name": "a, Free", "property": "turn", "how": "section 3.3" },
+    { "name": "a, turn 179 degrees", "property": "accepted", "how": "the half with no limit is not read" },
+    { "name": "a, travel 20", "property": "accepted", "how": "on the limit" },
+    { "name": "a, travel 20.001", "property": "E-JOINT-LIMIT", "how": "above 20" },
+    { "name": "b, Free", "property": "travel", "how": "section 3.3" },
+    { "name": "b, travel 1000", "property": "accepted", "how": "the half with no limit is not read" },
+    { "name": "b, turn 91 degrees", "property": "E-JOINT-LIMIT", "how": "above 90" },
+    { "name": "old, bytes", "property": "the same", "how": "an empty field is not written" }
+  ],
+  "plantedErrors": [
+    { "error": "The missing half is read as 0 to 0.", "name": "a, turn 179 degrees", "property": "E-JOINT-LIMIT" },
+    { "error": "The missing half is read as 0 to 0.", "name": "b, travel 1000", "property": "E-JOINT-LIMIT" },
+    { "error": "The limits accept each value of a kind that they do not know.", "name": "a, travel 20.001", "property": "accepted" },
+    { "error": "The new field is always written.", "name": "old, bytes", "property": "changed" }
+  ],
+  "readings": [
+    "The limits of b are not in the sheet."
+  ]
+}

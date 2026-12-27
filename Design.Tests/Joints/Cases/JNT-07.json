@@ -1,0 +1,30 @@
+{
+  "case": "JNT-07",
+  "title": "A value exactly on its limit",
+  "source": "step-couleur-liaisons, JNT-7; section 3.4",
+  "rows": ["S11.2"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "leans", "value": "each whole degree from 1 to 179, towards 0, 37, 90 and 213 degrees: 716 values, each one with its own lean as limit, in double numbers" },
+    { "name": "over", "value": "lean 30.01 and 30.0001 with the limit 30" },
+    { "name": "own turn", "value": "limits -45 to 45, with a lean limit of 30" },
+    { "name": "alone", "value": "a limit of the own turn with no lean limit" }
+  ],
+  "answers": [
+    { "name": "good values that are refused", "unit": "of 716", "value": 0, "tolerance": 0, "sheet": "0", "how": "exact fractions, with the margin of 1e-9 n" },
+    { "name": "30.01", "property": "E-JOINT-LIMIT", "how": "the margin is 1.1e-7 degree at 30" },
+    { "name": "30.0001", "property": "E-JOINT-LIMIT", "how": "the same" },
+    { "name": "own turn 45 and -45", "property": "accepted", "how": "on the limit" },
+    { "name": "own turn 46", "property": "E-JOINT-LIMIT", "how": "above it" },
+    { "name": "alone", "property": "E-JOINT-INVALID", "how": "section 3.4" },
+    { "name": "largest extra lean of the margin, near 0", "unit": "deg", "value": 0.00256234512028, "tolerance": 0.000001, "sheet": "0.0026", "how": "acos(1 - 1e-9)" }
+  ],
+  "plantedErrors": [
+    { "error": "Exact comparison with no margin.", "name": "good values that are refused", "unit": "of 716", "value": 343 },
+    { "error": "A margin of 0.02 degree.", "name": "30.01", "property": "accepted" }
+  ],
+  "readings": [
+    "The count 343 depends on the rounding of the sine and the cosine of the computer. Only 0 is a rule.",
+    "The sheet plants a margin of 0.01 degree. This value is itself on the edge of 30.01, so the margin here is 0.02."
+  ]
+}

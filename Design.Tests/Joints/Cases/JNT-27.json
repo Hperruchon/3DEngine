@@ -1,0 +1,27 @@
+{
+  "case": "JNT-27",
+  "title": "Ball that cannot be forced in",
+  "source": "step-couleur-liaisons, JNT-27; section 3.5",
+  "rows": ["S11.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "ball", "value": "radius 5" },
+    { "name": "cup", "value": "radius 5.2, mouth 3 past the centre" },
+    { "name": "material", "value": "PLA, strain at break 3.127 %, high value" },
+    { "name": "a", "value": "the lip is one full circle with no slot" },
+    { "name": "b", "value": "the same cup with 4 slots" }
+  ],
+  "answers": [
+    { "name": "radius of the opening", "unit": "mm", "value": 4.24735211632, "tolerance": 0.000001, "sheet": "4.247352", "how": "sqrt(5.2^2 - 3^2)" },
+    { "name": "stretch of the lip", "unit": "%", "value": 17.720402337, "tolerance": 0.001, "sheet": "17.72", "how": "5 / 4.247352 - 1" },
+    { "name": "smallest ball at break", "unit": "mm", "value": 4.84365, "tolerance": 1e-9, "sheet": "4.8437", "how": "5 (1 - e)" },
+    { "name": "largest lip at break", "unit": "mm", "value": 4.380166817, "tolerance": 0.000001, "sheet": "4.3802", "how": "4.247352 (1 + e)" },
+    { "name": "a", "verdict": "refused", "how": "4.8437 is above 4.3802" },
+    { "name": "b", "verdict": "depends", "how": "the parts of the lip bend, and this is not calculated" }
+  ],
+  "plantedErrors": [
+    { "error": "The slots are not read.", "name": "b", "verdict": "refused" },
+    { "error": "A lip with slots always passes.", "name": "b", "verdict": "good" },
+    { "error": "The strain is not compared.", "name": "a", "verdict": "depends" }
+  ]
+}

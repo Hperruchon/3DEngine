@@ -1,0 +1,27 @@
+{
+  "case": "JNT-11",
+  "title": "True gap of a ball in its cup",
+  "source": "step-couleur-liaisons, JNT-11; section 3.5",
+  "rows": ["S11.4"],
+  "checked": "two agents calculated it apart, and their numbers agree. An answer with no \"sheet\" is not in the sheet",
+  "given": [
+    { "name": "ball", "value": "radius 5" },
+    { "name": "cup", "value": "radius 5.2, the same centre" },
+    { "name": "limit", "value": "smallest gap permitted 0.19" },
+    { "name": "facets", "value": "64 around and 32 from pole to pole, near the equator" }
+  ],
+  "answers": [
+    { "name": "gap, for each value", "unit": "mm", "value": 0.2, "tolerance": 1e-9, "sheet": "0.2", "how": "R(cup) - R(ball) - distance of the centres" },
+    { "name": "word at the limit 0.19", "verdict": "good", "how": "0.2 is above 0.19" },
+    { "name": "word at the limit 0.21", "verdict": "refused", "how": "0.2 is below 0.21" }
+  ],
+  "plantedErrors": [
+    { "error": "The gap comes from the facets, corner of the ball on the middle of a facet of the cup.", "name": "gap, for each value", "unit": "mm", "value": 0.18749532458 },
+    { "error": "The gap comes from the facets.", "name": "word at the limit 0.19", "verdict": "refused" }
+  ],
+  "readings": [
+    "The sheet gives 0.1995 at rest and 0.1875 at 2.8125 degrees on facets. These two depend on the facets. The rule is only that the gap is 0.2.",
+    "The gap of 0.1875 needs a lean and an own turn of 2.8125 degrees together. With one of the two at 2.8125 it is above 0.19, and the limit does not see the error.",
+    "The limit 0.21 is not in the sheet."
+  ]
+}
