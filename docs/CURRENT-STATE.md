@@ -444,3 +444,12 @@ The second measure of a run is always the faster one and the PC was busy: this p
 Proofs: the governance tests and all the window tests, local. Pictures looked at in 1440 x 900 and 360 x 640. No reviewer.
 Limits: one part at a time. Part 8 of the view has the colour of part 1 until B18.4. On a phone on its side, « Couleurs » needs a scroll of the list.
 Not tried on a real phone. Nobody looked at a picture of the proposal of `SetBodyLook` by the assistant.
+
+## v0.882 — Ten faulty machines and three good ones for the motion with electricity (S6.7, TASK-1712)
+
+A fresh agent wrote thirteen machines and their answers, and committed them before the first run. No fault got the word "good" in either run.
+Frozen answers: 6 of 10 faults with the right word and place, 0 of 3 good machines accepted. After the corrections of inputs and answers: 10 of 10, and 2 of 3.
+TASK-1714 corrected the bend of a moving wire (R-0715, ADR-0863). Now 3 of 3 good machines are accepted.
+The later scores are a weaker proof, because the agent saw the answers of the program. The task file names each change.
+TASK-1721 corrected the fuse that a card alone opens. Now the thirteen machines have their right word, with no second word, and both criteria are met.
+Proofs, local: the thirteen machines and the governance tests. This task changed no calculation, so it had no review.

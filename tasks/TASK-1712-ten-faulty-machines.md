@@ -1,7 +1,7 @@
 ---
 id: 1712
 title: Ten faulty machines and three good ones
-status: Active
+status: Done
 phase: S6.7
 opened: 2026-12-27
 depends-on: []
@@ -43,9 +43,13 @@ Row S6.7. A fresh agent writes thirteen machines with sensors, moving wires and 
 - [x] The answers are committed before the first question to the program.
 - [x] Each fault is found with the right word and place, no fault is "good", and each good machine is accepted.
 
+## Outcome
+
+Status: Done · the commit that closes this task · v0.883
+
 ## Method
 
-- Self-review: the frozen commit 42052335 holds the machines, the answers and the judge; before it, only the commands ran. The second commit changes inputs, answers and the judge, and no calculation.
+Self-review: the frozen commit 42052335 holds the machines, the answers and the judge; before it, only the commands ran. The second commit changes inputs, answers and the judge, and no calculation.
 - Score of the frozen files: 6 of 10 faults with the right word and place, 0 of 3 good machines, no fault "good". After the corrections: 10 of 10, 2 of 3, no fault "good". The program was visible then, so this second score is a weaker proof.
 - First, the second criterion stayed open: `CheckWireMotion` said "it depends" for the bend of good-moving-wire. The stop condition of the row names this case (R-0715).
 - Changed answers: `CheckElectric` is "not verified" with a motor by design (the two good arms, and the battery, whose time is judged by `CheckMotion`). Two lines name the motor D1 and not its component M1 (voltage too low, missing number). good-moving-wire and fuse-too-small kept the right word, with the word of that day beside it, until TASK-1714 and TASK-1721.
