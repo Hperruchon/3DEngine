@@ -329,7 +329,7 @@ names. Do not read all of them.
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
-| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807, 0812 |
+| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807, 0812, 0873 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Amended | Geometry, commands | — | 0316 |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608, 0314 |
@@ -383,6 +383,7 @@ names. Do not read all of them.
 | [0859](0859-a-shallow-passage-is-not-verified.md) | A short and shallow overlap on the way is not verified | Accepted | Geometry, assembly, checks | 0200, 0239 | — |
 | [0864](0864-a-clip-is-a-rim-lid-with-two-arms.md) | A clip is a lid that is put on, with two arms that bend | Accepted | Geometry, checks, window | 0318 | — |
 | [0869](0869-a-slanted-lip-lies-on-its-slope.md) | The lip of a lid that slides can be slanted, so nothing hangs in the print | Accepted | Geometry, checks, window | 0616, 0618, 0816 | — |
+| [0873](0873-the-sheets-of-screws-and-tools.md) | The library has the sheets of the screws, nuts, washers, inserts and hexagon keys | Accepted | Contracts, calculation | 0604 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

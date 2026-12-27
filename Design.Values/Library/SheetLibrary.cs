@@ -11,9 +11,11 @@ public static class SheetLibrary
         "component/fuse-holder-fhac0001", "component/nimh-5aa-pololu-2223", "component/pico-h", "component/regulator-5v-d24v50f5", "component/sts3215-12v",
         "component/sts3215-7v4", "component/sts3215-c046", "component/supply-12v-gst25e12", "component/supply-5v-gst25e05", "component/tb6612fng-pololu-713",
         "component/wire-silicone-awg20", "component/xl330-m288", "component/xt30u",
+        "fastener/insert-albany-county", "fastener/insert-ruthex-rx", "fastener/iso-10642", "fastener/iso-273", "fastener/iso-4017", "fastener/iso-4032",
+        "fastener/iso-4762", "fastener/iso-7089", "fastener/iso-7380-1", "fastener/thread-forming-tx",
         "material/6082-t6", "material/c24", "material/other", "material/petg-basic", "material/petg-hf", "material/pla-basic", "material/s235jr",
         "process/bought", "process/common-machining", "process/desktop-print", "process/measured-print", "process/other-process",
-        "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "transmission/other-transmission",
+        "process/precise-machining", "spring/other-spring", "surface-pair/petg+petg", "surface-pair/petg+steel", "surface-pair/pla+pla", "surface-pair/pla+steel", "tool/iso-2936", "transmission/other-transmission",
     ];
 
     // A file has other line ends on another system, and the text goes into the log, so the text has one form here.

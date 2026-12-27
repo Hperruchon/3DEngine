@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "insert",
+  "key": "insert-albany-county",
+  "version": 1,
+  "name": "Heat-set insert Albany County Fasteners",
+  "maker": "Albany County Fasteners",
+  "reference": "Heat-set insert, M3 to M6",
+  "values": [
+    {"key":"hole","value":"4.0","unit":"mm","condition":"M3","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"hole","value":"5.3","unit":"mm","condition":"M4","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"hole","value":"6.4","unit":"mm","condition":"M5","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"hole","value":"7.6","unit":"mm","condition":"M6","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"wall","low":"0.95","unit":"mm","condition":"M3","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"wall","low":"1.25","unit":"mm","condition":"M4","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"wall","low":"1.45","unit":"mm","condition":"M5","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"},
+    {"key":"wall","low":"1.55","unit":"mm","condition":"M6","state":"sheet","source":"Maker PDF, heat-set insert specs.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"Heat-set insert specs","link":"https://www.albanycountyfasteners.com/media/64/3d/5a/1764619189/heat-set-insert-specs.pdf","date":"2026-12-24"}
+  ]
+}

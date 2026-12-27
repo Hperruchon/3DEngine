@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "family": "fastener",
+  "kind": "screw",
+  "key": "iso-10642",
+  "version": 1,
+  "name": "Countersunk screw ISO 10642",
+  "standard": "ISO 10642",
+  "edition": "2020",
+  "values": [
+    {"key":"diameter","value":"3","unit":"mm","condition":"M3","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"4","unit":"mm","condition":"M4","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"5","unit":"mm","condition":"M5","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"diameter","value":"6","unit":"mm","condition":"M6","state":"standard","source":"The size of the thread.","date":"2026-12-24"},
+    {"key":"head","high":"6.72","unit":"mm","condition":"M3","state":"chosen","source":"The theoretical head of the table of the screws of the app. It is larger than the real head, so a seat for it is safe.","date":"2026-12-24"},
+    {"key":"head","high":"8.96","unit":"mm","condition":"M4","state":"chosen","source":"The theoretical head of the table of the screws of the app. It is larger than the real head, so a seat for it is safe.","date":"2026-12-24"},
+    {"key":"head","high":"11.2","unit":"mm","condition":"M5","state":"chosen","source":"The theoretical head of the table of the screws of the app. It is larger than the real head, so a seat for it is safe.","date":"2026-12-24"},
+    {"key":"head","high":"13.44","unit":"mm","condition":"M6","state":"chosen","source":"The theoretical head of the table of the screws of the app. It is larger than the real head, so a seat for it is safe.","date":"2026-12-24"},
+    {"key":"key","value":"2","unit":"mm","condition":"M3","state":"unconfirmed","source":"One table only, fasten.it, edition 2020.","date":"2026-12-24"},
+    {"key":"key","value":"2.5","unit":"mm","condition":"M4","state":"unconfirmed","source":"One table only, fasten.it, edition 2020.","date":"2026-12-24"},
+    {"key":"key","value":"3","unit":"mm","condition":"M5","state":"unconfirmed","source":"One table only, fasten.it, edition 2020.","date":"2026-12-24"},
+    {"key":"key","value":"4","unit":"mm","condition":"M6","state":"unconfirmed","source":"One table only, fasten.it, edition 2020.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.1","unit":"mm","condition":"M3","state":"unconfirmed","source":"One table only, fasten.it, edition 2020. The edition of 2013 gives other depths, 1.5 for M4 and 1.9 for M5.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.4","unit":"mm","condition":"M4","state":"unconfirmed","source":"One table only, fasten.it, edition 2020. The edition of 2013 gives other depths, 1.5 for M4 and 1.9 for M5.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"1.75","unit":"mm","condition":"M5","state":"unconfirmed","source":"One table only, fasten.it, edition 2020. The edition of 2013 gives other depths, 1.5 for M4 and 1.9 for M5.","date":"2026-12-24"},
+    {"key":"keyDepth","low":"2.2","unit":"mm","condition":"M6","state":"unconfirmed","source":"One table only, fasten.it, edition 2020. The edition of 2013 gives other depths, 1.5 for M4 and 1.9 for M5.","date":"2026-12-24"}
+  ],
+  "sources": [
+    {"title":"ISO 10642, table of fasten.it","link":"https://fasten.it/Norms/Norm/DIN_EN_ISO_10642","date":"2026-12-24"}
+  ]
+}

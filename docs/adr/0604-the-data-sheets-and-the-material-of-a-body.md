@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
-amended-by: ['0610', '0805', '0807', '0812']
+amended-by: ['0610', '0805', '0807', '0812', '0873']
 enforced-by: Design.Tests/Data/DataSheetTests.cs
 notes: Row B2.1, TASK-1205. MakingTests holds items 5 and 6, and SheetLibraryTests holds items 9 to 12 (row B5.4, TASK-1207). It adds records to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---

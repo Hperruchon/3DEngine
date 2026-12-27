@@ -95,6 +95,8 @@ internal static class DataSheetText
             throw new FaultException($"The kind '{kind}' of a component is not in the list: {string.Join(", ", DataKeys.KindNames)}.");
         Sources(root);
         var (values, parts) = (Values(root, DataKeys.ListOf(family, kind), lines("values")), ComponentParts.Read(root, kind, lines));
+        if (family == DataSheetRecord.Fastener)
+            FastenerRules.Check(kind, texts["maker"], texts["reference"], values, lines("values"));
         if (values.Select(value => ComponentParts.PinMapFault(value.Key, parts)).FirstOrDefault(text => text is not null) is { } fault)
             throw new FaultException($"The key '{DataKeys.PinMap}': {fault}.");
         return new Content(family, kind, key, version, texts["name"]!, texts["reference"], string.Empty, values, Errors(root, lines("errors")), parts);
