@@ -604,7 +604,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         IReadOnlyList<(string Text, double? Part)>? Cells = null);
 
     // Page has its own place in its list. Back is null on the first page.
-    public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main);
+    public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main, bool Tall = false);
 
     public string BackItem { get; } = $"{name} back";
 
@@ -647,7 +647,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         var width = !small ? Width : Theme.Low(display) ? MathF.Round((display.X - safe.X - safe.Z) * 0.45f) : MathF.Min(display.X - safe.X - safe.Z, 560f);
         Side = small && Theme.Low(display) ? safe.X + 8f + width : null;
         Ceiling = small && !Theme.Low(display) ? safe.Y + head + MathF.Max(180f, display.Y * 0.25f) : null;
-        if (Ceiling is { } ceiling)
+        if (Ceiling is { } ceiling && !sheet.Tall)
             room = MathF.Min(room, display.Y - safe.W - under - ceiling);
         ImGui.PushFont(Theme.BarFont);
         var text = width - 32f - Theme.ScrollBar;
