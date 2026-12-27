@@ -25,6 +25,7 @@ public sealed class MakingFaultsTests
     [InlineData("two classes", "depends", "gap 0-1|depends|the made parts decide|0.25|worst 0.09..0.41")]
     [InlineData("no plate height", "not-verified", "0 plate|not-verified|missing value", "0 plate needs plateZ")]
     [InlineData("no wall limit", "not-verified", "0 wall|not-verified|missing value", "0 wall needs minWall")]
+    [InlineData("no material", "not-verified", "gap 0-1|not-verified|missing value|0.25|worst 0.188..0.312")]
     [InlineData("no process", "not-verified", "0 plate|not-verified|no process", "0 wall|not-verified|no process")]
     [InlineData("no opposite side", "not-verified", "0 wall|not-verified|no opposite side")]
     // The sheet makes a surface in the air an information that changes no word (section 7.7).
@@ -53,12 +54,14 @@ public sealed class MakingFaultsTests
             return [body];
         }
 
-        async Task<Guid[]> Gap(string[] grades, double low, double high)
+        async Task<Guid[]> Gap(string[] grades, double low, double high, bool material = true)
         {
             var (box, lid) = await Slide(objects, 40, 39.75, FitRecord.SlideWide, low, high);
             var process = await Own(objects, [Value("minWall", "1"), .. Plate(180, 180, 90), .. grades]);
             await Way(objects, box, process, (0, 0, -1));
             await Way(objects, lid, process, (0, 0, -1));
+            if (material)
+                await Material(objects, box, lid);
             return [lid, box];
         }
 
@@ -81,9 +84,11 @@ public sealed class MakingFaultsTests
                 var layers = await Own(objects, [Value("minWall", "1"), .. Plate(180, 180, 90), .. Grade(7), Value("firstLayer", "0.3"), Value("layer", "0.3"), Value("lipDrop", "0.02")]);
                 await Way(objects, slot, layers, (0, 0, -1));
                 await Way(objects, tongue, layers, (0, 0, -1));
+                await Material(objects, slot, tongue);
                 return [tongue, slot];
             case "errors too large": return await Gap(Grade(11), 0.2, 0.3);
             case "two classes": return await Gap(Grades(9, 11, 9, 11), 0.15, 0.35);
+            case "no material": return await Gap(Grade(9), 0.15, 0.35, material: false);
             case "good gap": return await Gap(Grade(9), 0.15, 0.35);
             case "no plate height": return await Printed(await Block(40, 30, 20), values: [Value("minWall", "1"), .. Plate(180, 180, 90).Where(value => !value.Contains("plateZ"))]);
             case "no wall limit": return await Printed(await Block(40, 30, 20), values: Plate(180, 180, 90));
@@ -103,7 +108,8 @@ public sealed class MakingFaultsTests
     private static string[] Plate(double x, double y, double z, double cornerX = 0, double cornerY = 0) =>
         [Value("plateX", N(x)), Value("plateY", N(y)), Value("plateZ", N(z)), Value("cornerX", N(cornerX)), Value("cornerY", N(cornerY))];
 
-    private static string N(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+    // The zero that is added takes the sign off a zero.
+    private static string N(double value) => (Math.Round(value, 3) + 0.0).ToString("0.###", CultureInfo.InvariantCulture);
 
     // What the check says, one text for each line. A body has its place in the list of the case.
     private static List<string> Say(MakingCheckInfo check, Guid[] bodies)
