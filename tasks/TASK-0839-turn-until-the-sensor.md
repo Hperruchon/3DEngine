@@ -1,7 +1,7 @@
 ---
 id: 0839
 title: A pivot turns until its sensor touches, then it stops, and the motion gets its word
-status: Active
+status: Done
 phase: S6.11
 opened: 2026-12-27
 depends-on: []
@@ -72,6 +72,10 @@ A person writes « tourne à 90 °/s en 0,2 s », « attends Butée, au plus 2 s
 - 2026-12-27 · A motor of 60 deg/s for a turn at 90 deg/s is refused too. The calculation takes 16 s, so this case is not in the tests. A strong motor that is a little too slow takes 34 s with a
   normal move also, and gets no "good" (`docs/limits.md` has this time).
 - 2026-12-27 · `main` taken in at v0.893. Conflicts in the list of the decisions, the choices of the owner page and the test counts: both sides stay.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.894
 
 ## Method
 
