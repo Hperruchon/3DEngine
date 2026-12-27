@@ -354,7 +354,7 @@ names. Do not read all of them.
 | [0811](0811-parallel-runs-give-the-same-bytes.md) | Parallel runs give the same bytes | Amended | Calculation | — | 0822 |
 | [0813](0813-the-connections-and-the-check-of-the-electricity.md) | A project keeps its connections, and the check of the electricity gives a word to each line | Amended | Contracts, calculation | 0812 | 0834 |
 | [0834](0834-the-path-of-a-wire.md) | A project keeps the drawn path of a wire, and its length is the length of the wire | Accepted | Contracts, calculation, queries | 0813 | — |
-| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816, 0837 |
+| [0814](0814-the-question-of-the-catch-and-its-check.md) | A project keeps the question of a catch, and the check reads the catch on the two solids | Amended | Contracts, calculation | — | 0816, 0837, 0870 |
 | [0815](0815-the-word-of-a-motion.md) | The word of a motion is the worst of its lines, and a line is good only with each value and each side | Amended | Calculation, queries | — | 0410, 0412 |
 | [0816](0816-the-layers-of-a-printed-part.md) | CheckMaking counts the layers of a print - the face on the plate, the heights, the lip in the air and the catch | Amended | Contracts, calculation | 0613, 0615, 0814 | 0869 |
 | [0817](0817-the-files-to-make-the-parts.md) | The files to make the parts - one STL as it lies on the plate, one STEP and one sheet that says what is not verified | Accepted | Export, printing | 0197, 0401 | — |
@@ -392,6 +392,7 @@ names. Do not read all of them.
 | [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Accepted | Queries, assembly | 0255, 0256, 0873 | — |
 | [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
 | [0881](0881-a-fixing-is-one-record.md) | A fixing is one record that names its pieces of hardware and its holes | Accepted | Contracts, assembly | — | — |
+| [0870](0870-the-page-fabriquer-takes-the-limits-of-a-person.md) | « Fabriquer » takes the filling, the plate and two limits, and the catch reads the filling of the box | Accepted | Checks, window | 0814 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 
 ## Topics

@@ -16,7 +16,7 @@ public sealed class CatchToolTests
     [Theory]
     [InlineData(true, null, null, "Pas vérifié. Il manque la matière du couvercle.", "Choisir")]
     [InlineData(true, "full", "23", "Bon. Le couvercle ne tombe pas, même boîte retournée. Il tient au moins 2,7 fois son poids.", null)]
-    [InlineData(true, "", null, "Ça dépend : le couvercle tient, mais de peu. Le remplissage décide. Dis comment tu imprimes.", null)]
+    [InlineData(true, "", null, "Ça dépend : le remplissage décide. Dis comment tu imprimes la boîte et le couvercle.", null)]
     [InlineData(true, "20", null, "Pas vérifié. Je n’ai pas de mesure pour une pièce remplie à moins de 25 %.", null)]
     [InlineData(false, "full", null, "Refusé. Le couvercle glisse dès que tu penches la boîte de 7 à 21 degrés.", "Ajouter un cran")]
     public void Each_State_Has_Its_Sentence(bool held, string? filling, string? load, string sentence, string? does) => TestLanguage.In("fr", () =>

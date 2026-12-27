@@ -187,6 +187,26 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     }
 
     // One step for the person: the sheet of the library and the choice of the part.
+    // A value of a part in « Fabriquer »: the pad asks it, then its commands go as one group.
+    private void Set(SetMakingAction set)
+    {
+        if (set.Values is null)
+        {
+            _ui.Pieces.NumberPad.Open(Making.Pad(set), values => set with { Values = values }, NumberPad.Scope.Body);
+            return;
+        }
+
+        // The same numbers again change nothing.
+        if (Making.Pad(set).Fields.Select(field => field.Text).SequenceEqual(set.Values.Select(SessionDrives.Text)))
+        {
+            _ui.Pieces.NumberPad.End(null);
+            return;
+        }
+
+        var group = Guid.NewGuid();
+        _ui.Pieces.NumberPad.End(Making.Set(set, group) is { Count: > 0 } commands ? SendUnit(commands, group, WindowTexts.Say($"making.field-{set.Key}")) : WindowTexts.Say("making.field-refused"));
+    }
+
     private void Choose(ChooseMakingAction choice)
     {
         var group = Guid.NewGuid();
@@ -452,6 +472,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case OpenBalanceAction:
                     if (!_ui.Pieces.FloorTool.Open)
                         _ui.Pieces.FloorTool.Toggle();
+                    break;
+                case SetMakingAction set:
+                    Set(set);
                     break;
                 case ChooseMakingAction choice:
                     Choose(choice);
@@ -921,8 +944,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = RestContacts();
                     break;
                 case CloseFunctionAction:
+                    EndArms();
                     Fits.End();
-                    _line.Text = null;
                     break;
                 case SnapBodyAction snapBody:
                     _line.Text = ArmSnap(snapBody.Body);

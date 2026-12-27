@@ -200,7 +200,7 @@ The last line is « Impression de bureau, sans mesure ». The gap of the lid is 
 - « ✓ Bon. Tu l’ouvres à la main : 12,5 N au plus. »
 - « ✓ Bon. Les bras plient sans s’abîmer : 0,453 % pour 0,465 % au plus. »
 - « Ça dépend de ce qui appuie sur le couvercle. Sûr jusqu’à 23 g, pour une charge courte. »
-- Filling not named, in place of the first and the fourth line: « Ça dépend : le couvercle tient, mais de peu. Le remplissage décide. Dis comment tu imprimes. » with the choice « Rempli à fond » and the field « Remplissage, en % ». Below 25 %: « Je n’ai pas de mesure pour une pièce remplie à moins de 25 %. »
+- Filling not named, in place of the first and the fourth line: « Ça dépend : le remplissage décide. Dis comment tu imprimes la boîte et le couvercle. » with the choice « Rempli à fond » and the field « Remplissage, en % ». Below 25 %: « Je n’ai pas de mesure pour une pièce remplie à moins de 25 %. »
 - Always: « Pas compté : usure, poussière, charge longue, chute. Calculé, pas mesuré. » Reason: `resistance` A7. This line does not change the word (`screens.md` 2.4).
 - The size of the card is in `screens.md` 5.2. The short sentences of the drawing stand on it, and the full sentences above go in « Détail » (`drawings/dessins.md` 4).
 

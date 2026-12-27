@@ -7,7 +7,7 @@ date: 2026-12-26
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0816', '0837']
+amended-by: ['0816', '0837', '0870']
 enforced-by: Design.Tests/Lids/CheckCatchTests.cs
 notes: Row B5.6, TASK-1639. It adds one record to Design.Contracts, so another agent reviews it (ADR-0289).
 ---

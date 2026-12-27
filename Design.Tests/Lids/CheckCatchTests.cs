@@ -232,6 +232,10 @@ public sealed class CheckCatchTests
         await Says("not-verified", CatchWords.NoMaterial);
         await Printed(objects, lid);
         await Says("not-verified", CatchWords.NoMaterial);
+        await Printed(objects, box, null);
+        await Says("depends", CatchWords.Filling);
+        await Printed(objects, box, "5");
+        await Says("depends", CatchWords.LowFilling);
         await Printed(objects, box);
         await Printed(objects, lid, null);
         await Says("depends", CatchWords.Filling);
@@ -239,6 +243,11 @@ public sealed class CheckCatchTests
         await Says("not-verified", CatchWords.LowFilling);
 
         await Printed(objects, lid);
+        // A sheet of the box with values for a full part only says nothing of an unknown filling.
+        var onlyFull = string.Join("\n", Pla.Split('\n').Where(line => !line.Contains("\"condition\":\"part\"", StringComparison.Ordinal))).Replace("\"version\": 1,", "\"version\": 2,", StringComparison.Ordinal);
+        await Sent(objects, new SetBodyMaterialCommand { BodyId = box, MaterialId = await objects.Made(new AddDataSheetCommand { Sheet = onlyFull }, "sheetId") });
+        await Says("depends", CatchWords.Filling);
+        await Printed(objects, box);
         await objects.Made(new AddJointCommand { Kind = JointRecord.Planar, ParentBodyId = box, ParentFeatureId = box, ParentElement = "groove-x", ChildBodyId = lid, AsPlaced = true }, "jointId");
         await Says("not-verified", CatchWords.OtherJoint);
         await Sent(objects, new RemoveBodyCommand { BodyId = box });

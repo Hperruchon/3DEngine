@@ -42,7 +42,17 @@ internal static class BarHand
 
         Press(ui, SpaceBar.MoreItem, step, kind);
         var name = WindowTexts.Of(System.Globalization.CultureInfo.CurrentUICulture).Get("tool." + key);
-        Press(ui, SpaceBar.LineItem(ui.Pieces.SpaceBar.Listed.ToList().IndexOf(name)), step, kind);
+        var index = ui.Pieces.SpaceBar.Listed.ToList().IndexOf(name);
+        // A small list hides its last lines, so the wheel brings the line.
+        for (var turn = 0; turn < 30 && index >= 0 && ui.ItemRectangle(SpaceBar.LineItem(index)) is null; turn++)
+        {
+            var on = Enumerable.Range(0, index).Select(line => ui.ItemRectangle(SpaceBar.LineItem(line))).First(box => box is not null)!.Value;
+            step([new PointerSample(DeviceKind.Mouse, 1, 0, on.X + 20f, on.Y + 10f, 0, PointerButtons.None, KeyModifiers.None, PointerPhase.Move, 1), new WheelSample(-1, 1)]);
+            step([]);
+            step([]);
+        }
+
+        Press(ui, SpaceBar.LineItem(index), step, kind);
     }
 
     // A control of the view: a control of its own on a wide display, a line of the menu on each other one.

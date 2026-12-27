@@ -58,6 +58,9 @@ internal sealed record SlantLipAction(Guid Box) : WindowAction;
 
 internal sealed record ChooseMakingAction(Guid Body, string Family, string Key, Guid? Sheet) : WindowAction;
 
+// One value of a part, by the key of its field. With no values the pad asks them.
+internal sealed record SetMakingAction(Guid Body, string Key, double[]? Values = null) : WindowAction;
+
 // ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
 internal sealed record ExportStepAction : WindowAction;
 

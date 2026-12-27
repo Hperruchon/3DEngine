@@ -14,11 +14,15 @@ internal sealed class WallChecks
     // The answer of one part, or null for a part whose check stopped.
     private sealed record Line(Guid Body, WallMeasure? Wall, LimitCheck? Limit);
 
+    // The walls, and the gap that « Fabriquer » asked. Limit is null when its check gave no answer.
+    private sealed record Found(IReadOnlyList<Line> Lines, bool AsksGap, LimitCheck? Gap);
+
     private (object Session, long Changes)? _key;
-    private Task<IReadOnlyList<Line>>? _reading;
+    private Task<Found>? _reading;
     private CancellationTokenSource _stop = new();
     private long _restUntil;
-    private IReadOnlyList<Line>? _lines;
+    private Found? _found;
+    private IReadOnlyList<Line>? _lines => _found?.Lines;
 
     // For a test: the number of calculations that started.
     internal int Computed { get; private set; }
@@ -49,14 +53,17 @@ internal sealed class WallChecks
                     lines.Add(new Line(part, answer?.Walls.FirstOrDefault(), answer?.Limits.OrderBy(limit => limit.Outcome switch { LimitCheck.Fail => 0, LimitCheck.Pass => 2, _ => 1 }).ThenByDescending(limit => limit.Limit).FirstOrDefault()));
                 }
 
+                var asked = (await session.Query<RequirementsInfo>(new GetRequirementsQuery(), stop).ConfigureAwait(false)).Result?.Requirements.Where(MakingChecks.AsksGap).MaxBy(requirement => requirement.Value);
+                var gaps = asked is null || parts.Count < 2 ? null
+                    : (await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = string.Join(',', parts), GapRequirementId = asked.Id }, stop).ConfigureAwait(false)).Result;
                 Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
-                return (IReadOnlyList<Line>)lines;
+                return new Found(lines, asked is not null && parts.Count > 1, gaps?.Limits.FirstOrDefault(limit => limit.Measure == LimitCheck.Gap));
             }, stop);
             Computed++;
         }
 
         Ended = _key == key && _reading is { IsCompleted: true };
-        _lines = Ended && _reading!.IsCompletedSuccessfully ? _reading.Result : null;
+        _found = Ended && _reading!.IsCompletedSuccessfully ? _reading.Result : null;
         _ = Ended ? _reading!.Exception : null;
     }
 
@@ -67,7 +74,21 @@ internal sealed class WallChecks
         => _lines is not { } lines ? [new(CheckList.Sign.NotVerified, texts.Get("walls.stopped"), null)]
             : [.. lines.Select(line => new CheckList.Row(SignOf(line),
                 string.Join(" ", new[] { $"{Title(line.Body, bodies, texts)}.", Sentence(line, texts) }.Concat(Numbers(line, texts))),
-                bodies.Any(body => body.Id == line.Body && body.Visible) ? new OpenWallAction(line.Body) : null))];
+                bodies.Any(body => body.Id == line.Body && body.Visible) ? new OpenWallAction(line.Body) : null)), .. GapRow(texts)];
+
+    private IEnumerable<CheckList.Row> GapRow(WindowTexts texts)
+    {
+        if (_found is not { AsksGap: true } found)
+            yield break;
+        var sign = SignOf(found.Gap);
+        var least = found.Gap?.Items.Where(item => item.Outcome == LimitCheck.Fail).Min(item => item.Value);
+        yield return new(sign, string.Join(" ", new[]
+        {
+            $"{texts.Get("making.field-gap")}.",
+            texts.Get(sign switch { CheckList.Sign.Good => "fit.good", CheckList.Sign.Refused => "fit.refused", _ => "fit.not-verified" }),
+            least is { } gap ? FitCard.With(texts.Get("making.wall-size"), FitCard.Down(gap), FitCard.Up(found.Gap!.Limit)) : null,
+        }.Where(text => text is not null)), null);
+    }
 
     public AnswerCard.Answer CardOf(Guid body, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
         => _lines?.FirstOrDefault(line => line.Body == body) is not { } found ? new(Title(body, bodies, texts), texts.Get(Ended ? "walls.stopped" : "strength.running"), [])
@@ -78,7 +99,9 @@ internal sealed class WallChecks
         => _lines?.FirstOrDefault(line => line.Body == body) is { Wall: { PointA: { } a, PointB: { } b } } found
             ? new[] { a, b }.Select(point => ((point.X, point.Y, point.Z), SignOf(found) == CheckList.Sign.Refused)) : [];
 
-    private static CheckList.Sign SignOf(Line line) => line.Limit?.Outcome switch
+    private static CheckList.Sign SignOf(Line line) => SignOf(line.Limit);
+
+    private static CheckList.Sign SignOf(LimitCheck? limit) => limit?.Outcome switch
     {
         LimitCheck.Pass => CheckList.Sign.Good,
         LimitCheck.Fail => CheckList.Sign.Refused,
