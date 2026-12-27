@@ -7,56 +7,28 @@
 //   node eng/quick-check/quick-check.js --files a,b  takes these files as the change (for the tests of this program)
 //
 // The change: each file that differs from the common ancestor with origin/main, committed or not. eng/quick-check/plan.js makes
-// the choice. Exit code 0: each part passed. 1: the build or a part failed, or a part ran no test. 2: a wrong argument.
+// the choice. Exit code 0: each part passed. 1: the build or a part failed, a part ran no test, a test
+// method of the source did not run, or one disappeared and no task file says so (eng/count-tests.js). 2: a wrong argument.
 // The write-set check is a separate command, because it needs the number of the task (CLAUDE.md, section "Method").
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { GATES, PRIVATE, gone, notRun, selects, short, sourceMethods, trxTexts } = require('../count-tests.js');
 const { plan } = require('./plan.js');
 
 const GATE_PARTS = 4;
 const root = path.resolve(__dirname, '..', '..');
 const git = (...words) => execFileSync('git', words, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
 
+const mergeBase = () => git('merge-base', 'origin/main', 'HEAD').trim();
+
 function changedFiles() {
-  const base = git('merge-base', 'origin/main', 'HEAD').trim();
   const lines = text => text.split('\0').filter(Boolean);
   return [...new Set([
-    ...lines(git('diff', '--name-only', '--no-renames', '-z', base)),
+    ...lines(git('diff', '--name-only', '--no-renames', '-z', mergeBase())),
     ...lines(git('ls-files', '--others', '--exclude-standard', '-z')),
   ])].sort();
-}
-
-// The filters of the step "Test" of the pipeline, on Linux and on the other systems (Design.Tests/OneSystem.cs).
-const GATES = ['(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.)', 'FullyQualifiedName!~.DiagnosticsRegistryGateTests.'];
-const OTHER_SYSTEMS = 'FullyQualifiedName!~.Governance.&Systems!=Linux';
-// These tests need files of the owner that are not in the repository, so the pipeline and this program never run them. Each other
-// skipped test is a fault: a test that did not run is not evidence. QuickCheckTests compares this list with the attribute.
-const PRIVATE = ['Assembly.RobotPartsProbeTests.Each_Robot_File_And_Each_Pair_Gives_Its_Measure', 'Assembly.SixpackScenarioTests.The_Sixpack_From_Start_To_End',
-  'Http.AgentForkTests.The_Replay_Of_The_Sixpack_With_40_Commands_Is_Under_The_Limit', 'Scenarios.ScenarioHarnessTests.The_Sixpack_Meets_Each_Criterion']
-  .map(name => `FullyQualifiedName!=Design.Tests.${name}`);
-
-// The pipeline fails when a project does not run the exact count of eng/test-floor.txt. It runs after the merge, so this part
-// finds a wrong count before it. A picture test ([VulkanImageFact]) runs on Linux only, and --list-tests names it on each system.
-function pictureTests(project) {
-  const folder = path.join(root, path.dirname(project.file));
-  return fs.readdirSync(folder).filter(file => file.endsWith('.cs'))
-    .reduce((sum, file) => sum + (fs.readFileSync(path.join(folder, file), 'utf8').match(/^\s*\[VulkanImageFact\b/gm) ?? []).length, 0);
-}
-function countPart(project, system) {
-  const line = fs.readFileSync(path.join(root, 'eng', 'test-floor.txt'), 'utf8').split(/\r?\n/).find(one => one.startsWith(`${project.name} `)) ?? '';
-  const [, others, ...rest] = line.split(/\s+/);
-  const expected = Number((system === 'linux' && rest.find(word => word.startsWith('linux='))?.slice(6)) || others);
-  const filter = [...(project.name !== 'Design.Tests' ? [] : system === 'linux' ? GATES : [OTHER_SYSTEMS]), ...PRIVATE].join('&');
-  const absent = project.name === 'Client.App.Tests' && system !== 'linux' ? pictureTests(project) : 0;
-  return {
-    name: `count of ${project.name}, ${system}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', '--list-tests', '--filter', filter],
-    read: text => {
-      const count = (text.match(/^ {4}(?:Design|Client)\.\w/gm) ?? []).length - absent;
-      return { count, problem: count === expected ? null : `eng/test-floor.txt gives ${expected || 'no count'} for ${project.name} (${system}), and the project has ${count}` };
-    },
-  };
 }
 
 // The answer of "dotnet test".
@@ -81,11 +53,9 @@ function parts(choice) {
       ? [['a', 'FullyQualifiedName~.ResponsiveLayoutTests.'], ['b', 'FullyQualifiedName!~.ResponsiveLayoutTests.']] : [['', '']];
     for (const [cut, extra] of cuts) {
       const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not, ...(extra ? [extra] : [])].join('&');
-      list.push({ name: `${project.name}${cut && ` ${cut}`}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], read: readTests });
+      list.push({ name: `${project.name}${cut && ` ${cut}`}`, project: project.name, filter, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], read: readTests });
     }
   }
-  for (const project of choice.counts)
-    list.push(countPart(project, 'linux'), ...(['Design.Tests', 'Client.App.Tests'].includes(project.name) ? [countPart(project, 'other systems')] : []));
   return list;
 }
 
@@ -123,6 +93,20 @@ async function runAll(list) {
   return results.every(result => result.passed);
 }
 
+// The parts passed: did each test method run that the source holds and that a filter of the parts takes (ADR-0886)?
+function eachRan(tests, folder) {
+  const source = sourceMethods(root), expected = new Map();
+  for (const { project } of tests)
+    expected.set(project, source.get(project).filter(method => tests.some(part => part.project === project && selects(part.filter, method.name))));
+  return notRun(trxTexts(folder), expected, [...source.values()].flat());
+}
+
+function report(name, problems) {
+  console.log(`${problems.length ? 'FAIL' : 'pass'}  ${name}`);
+  for (const problem of short(problems)) console.log(`      ${problem}`);
+  return problems.length === 0;
+}
+
 async function main(words) {
   const known = ['--all', '--plan', '--files'];
   const files = words.includes('--files') ? words[words.indexOf('--files') + 1] : null;
@@ -138,12 +122,17 @@ async function main(words) {
   const left = choice.projects.reduce((sum, project) => sum + project.without.length, 0);
   console.log(`${changed.length} changed files. Test projects: ${choice.projects.map(project => project.name).join(', ') || 'none, only the gates'}. Slow tests that the change does not touch: ${left}`);
   for (const note of choice.notes) console.log(`note  ${note}`);
+  const kept = report('no test method disappeared', gone(root, mergeBase()));
   const build = await run({ name: 'build', file: 'dotnet', args: ['build', choice.projects.length ? '3DEngine.sln' : 'eng/repo-gates', '--nologo', '-v', 'q'] });
   show(build);
-  const passed = build.passed && await runAll(parts(choice));
+  const list = parts(choice), tests = list.filter(part => part.project);
+  const results = fs.mkdtempSync(path.join(os.tmpdir(), 'quick-check-'));
+  for (const part of tests) part.args.push('--logger', `trx;LogFileName=${part.name}.trx`, '--results-directory', results);
+  const passed = build.passed && await runAll(list) && report('each test method of the source ran', eachRan(tests, results)) && kept;
+  fs.rmSync(results, { recursive: true, force: true });
   console.log(`${passed ? 'PASS' : 'FAIL'}: the quick check took ${((Date.now() - start) / 1000).toFixed(0)} s on ${os.cpus().length} processors`);
   return passed ? 0 : 1;
 }
 
-module.exports = { parts, countPart, readTests, run, runAll };
+module.exports = { parts, readTests, run, runAll };
 if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; }, error => { console.error(error); process.exitCode = 1; });

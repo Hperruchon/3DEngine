@@ -269,7 +269,7 @@ names. Do not read all of them.
 | [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
 | [0273](0273-a-step-reader-of-another-vendor-in-the-pipeline.md) | A STEP reader of another vendor reads the sample files in the pipeline | Accepted | Export, pipeline | — | — |
 | [0274](0274-a-client-reads-the-origin-of-a-body-from-the-surface.md) | A client reads the origin of a body from GetBodyInfo, GetBodies and the snapshot | Accepted | Queries, events | 0227 | — |
-| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Amended | Pipeline | — | 0290 |
+| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Amended | Pipeline | — | 0290, 0886 |
 | [0276](0276-the-long-checks-run-after-the-serial-section.md) | The long checks run their long part after the serial section of the session | Accepted | Queries, session | — | — |
 | [0277](0277-a-failed-command-releases-its-solids.md) | A command that does not commit releases each solid that its handler made | Accepted | Geometry, command bus | — | — |
 | [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
@@ -287,7 +287,7 @@ names. Do not read all of them.
 | [0291](0291-four-lanes-two-for-each-list.md) | Four lanes work at the same time, two for each list of rows | Accepted | Process, run | 0289 | — |
 | [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
 | [0293](0293-the-old-documents-leave.md) | The old documents leave the repository, and git keeps them | Accepted | Process | — | — |
-| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Amended | Pipeline, run | 0074, 0275, 0280 | 0614 |
+| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Amended | Pipeline, run | 0074, 0275, 0280 | 0614, 0886 |
 | [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | 0030, 0044 | — |
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
@@ -395,6 +395,7 @@ names. Do not read all of them.
 | [0881](0881-a-fixing-is-one-record.md) | A fixing is one record that names its pieces of hardware and its holes | Accepted | Contracts, assembly | — | — |
 | [0870](0870-the-page-fabriquer-takes-the-limits-of-a-person.md) | « Fabriquer » takes the filling, the plate and two limits, and the catch reads the filling of the box | Accepted | Checks, window | 0814 | — |
 | [0882](0882-the-force-that-a-screw-holds.md) | The force that a screw holds is the weakest of its modes of failure, with a low and a high side | Accepted | Queries, assembly | 0256, 0875 | — |
+| [0886](0886-the-tests-are-checked-by-their-names.md) | The tests are checked by their names, and no file holds their number | Accepted | Pipeline | 0275, 0290 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 | [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Accepted | Contracts, workflow | 0013 | — |
 

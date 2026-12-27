@@ -52,26 +52,13 @@ public sealed class QuickCheckTests
     [InlineData("Client.App/FaceArm.cs", "Client.App.Tests a,Client.App.Tests b,Design.Tests")]
     [InlineData("Client.Core/Any.cs", "Client.App.Tests a,Client.App.Tests b,Client.Core.Tests,Design.Tests")]
     public void A_Project_Runs_The_Test_Projects_That_Use_It(string file, string expected)
-        => Assert.Equal([.. Gates, .. expected.Split(',')], Parts(Plan(file)).Where(part => !part.StartsWith("count of ", StringComparison.Ordinal)));
-
-    // The pipeline fails when a project does not run its count of eng/test-floor.txt, and it runs after the merge. So the quick
-    // check compares the count of each project that it runs.
-    [Fact]
-    public void Each_Test_Project_Has_Its_Count()
-    {
-        Assert.Equal(["count of Client.App.Tests, linux", "count of Client.App.Tests, other systems", "count of Design.Tests, linux", "count of Design.Tests, other systems"],
-            Parts(Plan("Design.Kernel/Rational.cs")).Where(part => part.StartsWith("count of ", StringComparison.Ordinal)));
-        var program = RepositoryFiles.Read("eng", "quick-check", "quick-check.js");
-        Assert.Contains($"'{OneSystem.Filter}'", program, StringComparison.Ordinal);
-        // A change of the counts alone compares each project.
-        Assert.Equal(6, Parts(Plan("eng/test-floor.txt")).Count(part => part.StartsWith("count of ", StringComparison.Ordinal)));
-    }
+        => Assert.Equal([.. Gates, .. expected.Split(',')], Parts(Plan(file)));
 
     // The quick check leaves out exactly the tests that need files of the owner. Each other skipped test is a fault for it.
     [Fact]
     public void Only_The_Tests_That_Need_Files_Of_The_Owner_Are_Left_Out()
     {
-        var program = RepositoryFiles.Read("eng", "quick-check", "quick-check.js");
+        var program = RepositoryFiles.Read("eng", "count-tests.js");
         var list = Regex.Match(program, @"const PRIVATE = \[(.*?)\]", RegexOptions.Singleline).Groups[1].Value;
         var left = Regex.Matches(list, "'([^']+)'").Select(one => "Design.Tests." + one.Groups[1].Value).Order();
         var tests = typeof(QuickCheckTests).Assembly.GetTypes().SelectMany(type => type.GetMethods())
@@ -91,7 +78,7 @@ public sealed class QuickCheckTests
     [InlineData("Design.Tests/Assembly/BookcaseCase.cs", "Client.App.Tests.SectionViewTests")]
     [InlineData("Client.App.Tests/SheetAddTests.cs", "Design.Tests.Pipeline.QuickCheckTests")]
     [InlineData("docs/adr/0008-command-query-event-triad.md", "Design.Tests.Http.SchemaEndpointGateTests")]
-    [InlineData("eng/count-tests.js", "Design.Tests.Governance.WriteSetJudgeTests")]
+    [InlineData("eng/count-tests.js", "Design.Tests.Pipeline.")]
     public void A_Test_That_Reads_A_File_Runs_When_The_File_Changes(string file, string test)
         => Assert.Contains(test, Plan(file).GetProperty("projects").EnumerateArray().Where(one => one.TryGetProperty("only", out _))
             .SelectMany(one => one.GetProperty("only").EnumerateArray()).Select(one => one.GetString()));
@@ -131,7 +118,7 @@ public sealed class QuickCheckTests
         foreach (var project in plan.GetProperty("projects").EnumerateArray())
             Assert.Equal(0, project.GetProperty("without").GetArrayLength());
         Assert.Equal([.. Gates, "Client.App.Tests a", "Client.App.Tests b", "Client.Core.Tests", "Client.OpenCv.Tests", "Design.Tests"],
-            Parts(plan).Where(part => !part.StartsWith("count of ", StringComparison.Ordinal)));
+            Parts(plan));
     }
 
     // A slow test runs when the change touches what it proves, or the test itself. Another change leaves it to GitHub.
@@ -154,7 +141,7 @@ public sealed class QuickCheckTests
     public void A_Script_Runs_The_Tests_Of_The_Scripts()
     {
         var plan = Plan("eng/lane/lane.js");
-        Assert.Equal([.. Gates, "Design.Tests", "count of Design.Tests, linux", "count of Design.Tests, other systems"], Parts(plan));
+        Assert.Equal([.. Gates, "Design.Tests"], Parts(plan));
         Assert.Equal(["Design.Tests.Pipeline.LaneToolTests"], Slow(plan, "Design.Tests", "with"));
         Assert.Contains("Design.Tests.Pipeline.", Slow(plan, "Design.Tests", "only"));
         Assert.Contains("Design.Tests.Pipeline.LaneToolTests", Slow(Plan("docs/design/order.md"), "Design.Tests", "only"));
@@ -195,17 +182,17 @@ public sealed class QuickCheckTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
-    // The quick check leaves out the gates of the program repo-gates with the words of the pipeline.
+    // The quick check and the check of the tests that ran leave out the gates with the words of the pipeline.
     [Fact]
     public void The_Quick_Check_And_The_Pipeline_Leave_Out_The_Same_Gates()
     {
-        var program = RepositoryFiles.Read("eng", "quick-check", "quick-check.js");
+        var program = RepositoryFiles.Read("eng", "count-tests.js");
         foreach (var word in OneSystem.LinuxFilter.Split('&'))
             Assert.Contains($"'{word}'", program, StringComparison.Ordinal);
     }
 
-    // A part that fails, a part that cannot start, a part that ran no test, a part with a skipped test and a part with a wrong count
-    // each give a red answer, and a part that passes does not hide them.
+    // A part that fails, a part that cannot start, a part that ran no test and a part with a skipped test each
+    // give a red answer, and a part that passes does not hide them.
     [Theory]
     [InlineData("{name:'a',file:'node',args:['-e','console.log(\"Failed: 0, Passed: 3, Skipped: 0, Total: 3\")'],read:q.readTests}", true)]
     [InlineData("{name:'a',file:'node',args:['-e','console.log(\"Failed: 0, Passed: 3, Skipped: 0, Total: 3\");process.exit(1)'],read:q.readTests}", false)]
@@ -214,8 +201,6 @@ public sealed class QuickCheckTests
     [InlineData("{name:'a',file:'node',args:['-e','console.log(\"No test matches\")'],read:q.readTests}", false)]
     [InlineData("{name:'a',file:'no-such-program',args:[],read:q.readTests}", false)]
     [InlineData("{name:'a',file:'no-such-program',args:[]}", false)]
-    [InlineData("{...q.countPart({name:'Client.App.Tests',file:'Client.App.Tests/a.csproj'},'other systems'),name:'a',file:'node',args:['-e','for(let i=0;i<1300;i++)console.log(\"    Client.One\")']}", false)]
-    [InlineData("{...q.countPart({name:'Design.Tests',file:''},'linux'),name:'a',file:'node',args:['-e','console.log(\"    Design.Tests.One\")']}", false)]
     public void A_Part_That_Fails_Or_Runs_Nothing_Is_Red(string part, bool passes)
     {
         const string good = "{name:'b',file:'node',args:['-e','console.log(\"Failed: 0, Passed: 1, Skipped: 0\")'],read:q.readTests}";
@@ -223,6 +208,73 @@ public sealed class QuickCheckTests
         Assert.Equal(0, code);
         Assert.Contains($"answer {(passes ? "true" : "false")}", text, StringComparison.Ordinal);
         Assert.Contains(passes ? "pass  a" : "FAIL  a", text, StringComparison.Ordinal);
+    }
+
+    // A small test project of two classes, for the two checks of eng/count-tests.js. A string holds a brace and a word of a test.
+    private const string Two = """
+        namespace A.Tests.Parts;
+
+        public sealed class OneTests
+        {
+            [Fact]
+            public void First() => Assert.Equal($"{(true ? "{" : "[Fact] void No()")}", Text());
+
+            [A.Tests.Theory]
+            [InlineData(1)]
+            public async Task Second(int value) { Assert.Equal(1, value); }
+        }
+
+        internal class TwoTests
+        {
+            [VulkanImageFact(Skip = "")]
+            public void Third() { Draw(); }
+        }
+        """;
+
+    // Each method of the source must have a result, by its name. A run gives "class.method" for each test, and "-" before one with no outcome.
+    [Theory]
+    [InlineData("OneTests.First OneTests.Second TwoTests.Third", "")]
+    [InlineData("OneTests.First OneTests.Second", "A.Tests.Parts.TwoTests.Third did not run")]
+    [InlineData("OneTests.First OneTests.Second -TwoTests.Third", "A.Tests.Parts.TwoTests.Third did not run")]
+    [InlineData("OneTests.First OneTests.Second TwoTests.Third Forged.Test", "A.Tests.Parts.Forged.Test is in the results, and the source of the test projects does not hold it")]
+    [InlineData("OneTests.First OneTests.Second TwoTests.Third OneTests.First", "two result files hold A.Tests.Parts.OneTests.First")]
+    [InlineData("", "A.Tests ran no test")]
+    public void A_Test_Method_That_Did_Not_Run_Is_Named(string run, string expected)
+    {
+        const string program = """
+            const c = require('./eng/count-tests.js'), [source, run] = process.argv.slice(1), all = c.methodsOf(source);
+            const files = run.split(' ').filter(Boolean).map(word => {
+              const [type, name] = word.replace('-', '').split('.');
+              return '<UnitTestResult testId="' + type + name + '" outcome="' + (word[0] === '-' ? 'NotExecuted' : 'Passed') + '" /><UnitTest id="' + type + name
+                + '"><TestMethod className="A.Tests.Parts.' + type + '" name="' + name + '" /></UnitTest>';
+            });
+            console.log(c.notRun(files, new Map([['A.Tests', all]]), all).join('\n'));
+            """;
+        var (_, text) = Node("-e", program, Two, run);
+        Assert.Equal(expected, text.Trim());
+    }
+
+    // A method that leaves needs a word in a task file. A rename, a move and an addition need none.
+    [Theory]
+    [InlineData("First() =>", "Renamed() =>", "", "")]
+    [InlineData("A.Tests.Parts", "A.Tests.Other", "", "")]
+    [InlineData("class OneTests", "class OtherTests", "", "")]
+    [InlineData("[InlineData(1)]", "[InlineData(1)] [InlineData(2)]", "", "")]
+    [InlineData("[VulkanImageFact(Skip = \"\")]", "", "", "A.Tests.Parts.TwoTests.Third disappeared|removed-tests: [A.Tests.Parts.TwoTests 1]")]
+    [InlineData("[VulkanImageFact(Skip = \"\")]", "", "A.Tests.Parts.TwoTests 1", "")]
+    [InlineData("[VulkanImageFact(Skip = \"\")]", "", "A.Tests 1", "")]
+    [InlineData("[VulkanImageFact(Skip = \"\")]", "", "A.Tests.Parts.OneTests 1", "A.Tests.Parts.TwoTests.Third disappeared")]
+    [InlineData("[VulkanImageFact(Skip = \"\")]", "", "A.Tests.Parts.TwoTests 2", "A.Tests.Parts.TwoTests.Third disappeared")]
+    [InlineData("First() =>", "First() =>", "A.Tests 1", "No test disappeared")]
+    public void A_Test_Method_That_Disappears_Needs_A_Word(string word, string other, string declared, string expected)
+    {
+        const string program = """
+            const c = require('./eng/count-tests.js'), [old, now, declared] = process.argv.slice(1);
+            console.log(c.vanished([{ old, new: now }, { old: '', new: '---\nremoved-tests: [' + declared + ']\n---\n' }], true).join('\n'));
+            """;
+        var (_, text) = Node("-e", program, Two, Two.Replace(word, other, StringComparison.Ordinal), declared);
+        Assert.All(expected.Split('|'), part => Assert.Contains(part, text, StringComparison.Ordinal));
+        Assert.Equal(expected.Length == 0, text.Trim().Length == 0);
     }
 
     // The parts of the gates hold each check one time: --part takes the places of one list, and a wrong part is refused.

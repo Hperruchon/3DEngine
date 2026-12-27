@@ -192,15 +192,10 @@ jobs:
           path: ${{ runner.temp }}/pictures
           if-no-files-found: ignore
 
-      # Each test project must execute its exact count of eng/test-floor.txt, with one
-      # result file and no other. Until TASK-0073 a file that is not a gate file could
-      # take a test project out of the step above, and the step passed with no test
-      # (finding T48 of the codebase review of 2026-10-13); the one floor of TASK-0073
-      # missed a project that left the run while another one grew, and a result file
-      # that a test wrote (findings T54 and T58 of the review of 2026-10-17, TASK-0078).
-      # Both files are gate files.
-      - name: Count the tests
-        run: node eng/count-tests.js "$RUNNER_TEMP/test-results" eng/test-floor.txt
+      # Each test method of the source must be in the result files, with its result (ADR-0886).
+      # A project with no result fails, and a method that did not run fails by its name.
+      - name: Compare the tests that ran with the source
+        run: node eng/count-tests.js ran "$RUNNER_TEMP/test-results"
 
       # A reader of another vendor reads each STEP file of StepSampleFilesTests: Open
       # CASCADE Technology, as the WebAssembly build of the npm package occt-import-js at
@@ -542,6 +537,13 @@ jobs:
             dotnet "$judge" --merge-base origin/main || status=$?
           fi
           exit "$status"
+
+      # A test method of the base that is absent needs the field "removed-tests" of a task file (ADR-0886).
+      - name: Compare the tests of the source with those of the base
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
+        env:
+          BASE: ${{ steps.range.outputs.base }}
+        run: node eng/count-tests.js gone "$BASE" HEAD
 
       # The gates that read only files of the repository (TASK-0064). Until that
       # task they ran only inside the test process of the judged commit, and a file
