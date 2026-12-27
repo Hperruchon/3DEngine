@@ -1,7 +1,7 @@
 ---
 id: 0835
 title: A leg and a held robot get their word in the window
-status: Active
+status: Done
 phase: S4.4
 opened: 2026-12-27
 depends-on: []
@@ -69,7 +69,7 @@ It says that the base holds the machine and that no part touches the floor.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.865
 
 ## Method
 
