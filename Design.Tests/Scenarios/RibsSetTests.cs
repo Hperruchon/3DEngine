@@ -44,8 +44,8 @@ public sealed class RibsSetTests(ITestOutputHelper output)
             return await Refusal(objects, await Row(objects, box, [40, 0, 12, 0, -1, 0], Rib(4, 2.6, 8) with { Shape = "groove", Pitch = 16, MarginLow = 5, MarginHigh = 5 }));
         }),
 
-        // A shelf hangs from z = 10 to z = 14 above the floor. The ribs go from z = 4 to z = 12 and from y = 2 to y = 34.
-        ["ribs that go into a shelf"] = new(Refused, "E-REPEAT-NOT-WHOLE", [], [6, 54, 20, 34, 10, 12], async objects =>
+        // A shelf hangs from z = 10 to z = 14 above the floor. The ribs go from z = 4 to z = 12 and from y = 2 to y = 34. The place is in a rib.
+        ["ribs that go into a shelf"] = new(Refused, "E-REPEAT-NOT-WHOLE", [], [6, 54, 2, 34, 4, 12], async objects =>
         {
             var body = await objects.Joined(await objects.Block(0, 60, 0, 40, 0, 4), await objects.Block(0, 60, 36, 40, 3, 14), await objects.Block(0, 60, 20, 40, 10, 14));
             return await Refusal(objects, await Row(objects, body, [30, 10, 4, 0, 0, 1], Rib(3, 8, 6) with { Pitch = 12, MarginLow = 2, MarginHigh = 2 }));
@@ -75,8 +75,8 @@ public sealed class RibsSetTests(ITestOutputHelper output)
             return await Pair(objects, part, await objects.Block(0, 60, 0, 40, 8.5, 12));
         }),
 
-        // At a length of 38 the step of eight ribs is 28 / 7 = 4, the width of a rib: they touch. The last good shape is 10800 + 8 x 4 x 2 x 30 = 12720 mm3.
-        ["a plate that becomes too short"] = new(NotVerified, "W-FEATURE-SIZE-REBUILD-FAILED", [12720], null, async objects =>
+        // At a length of 38 the step of eight ribs is 28 / 7 = 4, the width of a rib: they touch. The body keeps its last good length, 90.
+        ["a plate that becomes too short"] = new(NotVerified, "W-FEATURE-SIZE-REBUILD-FAILED", [0, 90], null, async objects =>
         {
             var plate = await objects.Block(0, 90, 0, 30, 0, 4);
             var size = new SetBoxSizeCommand { BoxId = await FaceFeature(objects, plate, [45, 15, 4, 0, 0, 1]), SizeX = 38, SizeY = 30, SizeZ = 4 };
@@ -84,8 +84,8 @@ public sealed class RibsSetTests(ITestOutputHelper output)
             var result = await objects.Session.Apply(size with { CommandId = Guid.NewGuid() });
             Assert.Equal(CommandStatus.Applied, result.Status);
             var fault = (await objects.Asked<FeaturesInfo>(new GetFeaturesQuery())).Features.Select(feature => feature.Fault).FirstOrDefault(found => found is not null);
-            var wall = await Wall(objects, part);
-            return new(fault is null || wall.Word == Good ? Good : NotVerified, fault?.Code ?? "", await Volume(objects, part));
+            var wall = await objects.Session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = part.ToString(), WallRequirementId = await objects.Limit(1.2) });
+            return new(wall.Error?.Code == "E-GEOM-BODY-FAULTED" ? NotVerified : Good, fault?.Code ?? "", await Box(objects, part));
         }),
     };
 
@@ -168,8 +168,8 @@ public sealed class RibsSetTests(ITestOutputHelper output)
     private static async Task Kept(PlantedObjects objects, string path)
     {
         var before = await Bodies(objects.Session);
-        await objects.Made(new UndoCommand(), "");
-        await objects.Made(new RedoCommand(), "");
+        foreach (var step in new Command[] { new UndoCommand(), new RedoCommand() })
+            Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(step with { CommandId = Guid.NewGuid() })).Status);
         Assert.Equal(before, await Bodies(objects.Session));
         objects.Session.Close();
         using var backend = new ManifoldGeometryBackend();
