@@ -42,11 +42,11 @@ internal sealed partial class WindowDispatch
         {
             using var json = JsonDocument.Parse(text);
             var kind = json.RootElement.TryGetProperty("kind", out var word) ? word.GetString() : null;
-            return new(key, name, kind ?? string.Empty, id, text, [.. values, .. Friction(MaterialsTool.FrictionSelf, key, key), .. Friction(MaterialsTool.FrictionSteel, key, "s235jr")], isOwn);
+            return new(key, name, kind ?? string.Empty, id, text, values, Friction(key, key), Friction(key, "s235jr"), isOwn);
         }
 
-        IEnumerable<DataValue> Friction(string line, string a, string b)
-            => MaterialSurfaces.Pair(a, b) is { } pair && pairs.TryGetValue(pair, out var values) ? values.Where(value => value.Key == "friction").Select(value => value with { Key = line }) : [];
+        IReadOnlyList<DataValue> Friction(string a, string b)
+            => MaterialSurfaces.Pair(a, b) is { } pair && pairs.TryGetValue(pair, out var values) ? [.. values.Where(value => value.Key == "friction")] : [];
     }
 
     // One sheet is one step of the person.

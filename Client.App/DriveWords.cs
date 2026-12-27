@@ -40,9 +40,9 @@ internal sealed class DriveWords(WindowTexts texts)
         "N.m" => "N·m",
         "N" => "N",
         "A" => "A",
-        "MPa" => "MPa",
+        "MPa" => WindowTexts.Say("drive.unit.pressure"),
         // The font of the window has no raised 3.
-        "kg/m3" or "kg/m³" => "kg/m3",
+        "kg/m3" or "kg/m³" => WindowTexts.Say("drive.unit.density"),
         "C" or "°C" => "°C",
         "V" => "V",
         "%" => "%",

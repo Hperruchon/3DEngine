@@ -12,17 +12,16 @@ namespace Client.App.Ui;
 internal sealed class MaterialsTool(WindowTexts texts)
 {
     // The two frictions come from the sheets of the pairs of surfaces, so they are no value of a sheet of a material.
-    public const string FrictionSelf = "friction-self", FrictionSteel = "friction-steel";
+    private const string FrictionSelf = "friction-self", FrictionSteel = "friction-steel";
 
     public const string SearchItem = "Material search", NewItem = "Material name", KindItem = "Material kind", OriginItem = "Material origin", CompareItem = "Material compare", CopyItem = "Material copy";
 
     private static readonly string[] Kinds = ["plastic", "metal", "wood", "other"];
 
-    // The values in the order of the page, with the unit of a number that the person types. A null unit: the person does not type it.
-    private static readonly (string Key, string? Unit)[] Lines =
+    // The values in the order of the page.
+    private static readonly string[] Lines =
     [
-        ("density", "kg/m3"), ("stiffnessInPlane", "MPa"), ("stiffnessAcross", "MPa"), ("stiffnessBending", "MPa"), ("strengthInPlane", "MPa"), ("strengthAcross", "MPa"), ("strengthSlip", "MPa"),
-        ("strainBreak", "%"), ("softening", "C"), ("useUpTo", "C"), (FrictionSelf, null), (FrictionSteel, null),
+        "density", "stiffnessInPlane", "stiffnessAcross", "stiffnessBending", "strengthInPlane", "strengthAcross", "strengthSlip", "strainBreak", "softening", "useUpTo", FrictionSelf, FrictionSteel,
     ];
 
     private static readonly NumberFormatInfo Groups = new() { NumberGroupSeparator = "\u00A0" };
@@ -40,7 +39,15 @@ internal sealed class MaterialsTool(WindowTexts texts)
     public enum Page { List, Sheet, Source, Pick, Compare, Own }
 
     // Sheet is the sheet of the project, or null while the material is only in the library.
-    public sealed record Card(string Key, string Name, string Kind, Guid? Sheet, string Text, IReadOnlyList<DataValue> Values, bool Own);
+    public sealed record Card(string Key, string Name, string Kind, Guid? Sheet, string Text, IReadOnlyList<DataValue> Values, IReadOnlyList<DataValue> OnItself, IReadOnlyList<DataValue> OnSteel, bool Own)
+    {
+        internal IEnumerable<DataValue> Line(string key) => key switch
+        {
+            FrictionSelf => OnItself,
+            FrictionSteel => OnSteel,
+            _ => Values.Where(value => value.Key == key),
+        };
+    }
 
     public ToolLines Column { get; } = new(texts, "Materials");
 
@@ -48,8 +55,6 @@ internal sealed class MaterialsTool(WindowTexts texts)
 
     // Null until the first reading ends.
     public IReadOnlyList<Card>? Cards { get; private set; }
-
-    public Page Now => _page;
 
     // What the page draws now.
     public ToolLines.Sheet? Shown { get; private set; }
@@ -98,7 +103,7 @@ internal sealed class MaterialsTool(WindowTexts texts)
             };
     }
 
-    public void Draw(BarsState bars, float head, float under, MakingPage.Part? part, Action<NumericPad, Action<double[]>> local, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    public void Draw(BarsState bars, float head, float under, (Guid Id, string Name, string? Material)? part, Action<NumericPad, Action<double[]>> local, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
     {
         var card = Of(_key);
         var rows = Cards is null ? [new(null, texts.Get("making.running"), Whole: true)] : _page switch
@@ -121,8 +126,8 @@ internal sealed class MaterialsTool(WindowTexts texts)
         (string, Action)? main = _page switch
         {
             Page.List when Cards is not null => (texts.Get("materials.new"), () => Start(null)),
-            Page.Sheet when part is not null && !IsOf(part, card!) => (FitCard.With(texts.Get("materials.give"), part.Name),
-                () => actions.Add(new ChooseMakingAction(part.Id, DataSheetRecord.Material, card!.Key, card.Sheet))),
+            Page.Sheet when part is { } body && body.Material != card!.Name => (FitCard.With(texts.Get("materials.give"), body.Name),
+                () => actions.Add(new ChooseMakingAction(body.Id, DataSheetRecord.Material, card.Key, card.Sheet))),
             Page.Own when _awaited is null && !string.IsNullOrWhiteSpace(_name) => (texts.Get("materials.make"), () => actions.Add(new AddMaterialAction(_awaited = Text()))),
             _ => null,
         };
@@ -131,11 +136,41 @@ internal sealed class MaterialsTool(WindowTexts texts)
             Close();
     }
 
-    private static bool IsOf(MakingPage.Part part, Card card) => part.Material == card.Name;
-
     private Card? Of(string? key) => Cards?.FirstOrDefault(card => card.Key == key);
 
-    private string Name(string key) => texts.Get($"materials.{key}");
+    private string Name(string key) => texts.Get(key switch
+    {
+        "density" => "materials.density",
+        "stiffnessInPlane" => "materials.stiffness-in-plane",
+        "stiffnessAcross" => "materials.stiffness-across",
+        "stiffnessBending" => "materials.stiffness-bending",
+        "strengthInPlane" => "materials.strength-in-plane",
+        "strengthAcross" => "materials.strength-across",
+        "strengthSlip" => "materials.strength-slip",
+        "strainBreak" => "materials.strain-break",
+        "softening" => "materials.softening",
+        "useUpTo" => "materials.use-up-to",
+        FrictionSelf => "materials.friction-self",
+        _ => "materials.friction-steel",
+    });
+
+    private string KindName(string kind) => texts.Get(kind switch
+    {
+        "plastic" => "materials.kind.plastic",
+        "metal" => "materials.kind.metal",
+        "wood" => "materials.kind.wood",
+        _ => "materials.kind.other",
+    });
+
+    // The unit of a number that the person types. Null: he does not type it.
+    private static string? TypedUnit(string key) => key switch
+    {
+        "density" => "kg/m3",
+        "strainBreak" => "%",
+        "softening" or "useUpTo" => "C",
+        FrictionSelf or FrictionSteel => null,
+        _ => "MPa",
+    };
 
     private IEnumerable<ToolLines.Row> List()
     {
@@ -148,7 +183,7 @@ internal sealed class MaterialsTool(WindowTexts texts)
         {
             var group = found.Where(card => KindOf(card) == kind).OrderBy(card => card.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             if (group.Count > 0)
-                yield return new(null, texts.Get($"materials.kind.{kind}"), Whole: true);
+                yield return new(null, KindName(kind), Whole: true);
             foreach (var card in group)
                 yield return new(CardItem(card.Key), card.Name, Right: card.Own ? texts.Get("materials.own") : null, Run: () => Take(card));
         }
@@ -169,7 +204,7 @@ internal sealed class MaterialsTool(WindowTexts texts)
 
     private IEnumerable<ToolLines.Row> Sheet(Card card)
     {
-        foreach (var (key, _) in Lines)
+        foreach (var key in Lines)
         {
             if (Main(card, key) is not { } value)
             {
@@ -192,22 +227,30 @@ internal sealed class MaterialsTool(WindowTexts texts)
 
     private IEnumerable<ToolLines.Row> Source(Card card)
     {
-        foreach (var value in card.Values.Where(value => value.Key == _value))
+        foreach (var value in card.Line(_value!))
         {
-            var numbers = Read(value.Key, value);
-            yield return new(null, value.Condition is { } condition ? Condition(condition) : Name(value.Key), numbers.Value is null ? null : Range(numbers), Said(numbers));
+            var numbers = Read(_value!, value);
+            yield return new(null, value.Condition is { } condition ? Condition(condition) : Name(_value!), numbers.Value is null ? null : Range(numbers), Said(numbers));
             yield return new(null, string.Join(" · ", new[] { _words.State(value.State), value.Source, value.Date }.Where(part => !string.IsNullOrWhiteSpace(part))), Whole: true);
         }
     }
 
     // The condition of a value is a word of the sheet: the known ones have the words of the person.
-    private string Condition(string condition) => condition is "full" or "part" or "bending" or "start" or "slide" ? texts.Get($"materials.at.{condition}") : WindowTexts.Number(condition);
+    private string Condition(string condition) => condition switch
+    {
+        "full" => texts.Get("materials.at.full"),
+        "part" => texts.Get("materials.at.part"),
+        "bending" => texts.Get("materials.at.bending"),
+        "start" => texts.Get("materials.at.start"),
+        "slide" => texts.Get("materials.at.slide"),
+        _ => WindowTexts.Number(condition),
+    };
 
     private IEnumerable<ToolLines.Row> Compare()
     {
         var cards = _compared.Select(key => Of(key)!).ToList();
         yield return new(null, string.Empty, Cells: [.. cards.Select(card => (card.Name, (double?)null))]);
-        foreach (var (key, _) in Lines)
+        foreach (var key in Lines)
         {
             var numbers = cards.Select(card => Main(card, key) is { } value ? Read(key, value) : (Numbers?)null).ToList();
             var units = numbers.OfType<Numbers>().Select(entry => entry.Unit).Distinct().ToList();
@@ -234,12 +277,12 @@ internal sealed class MaterialsTool(WindowTexts texts)
     private IEnumerable<ToolLines.Row> Own(Action<NumericPad, Action<double[]>> local)
     {
         yield return new(NewItem, texts.Get("materials.name"), Right: _name, Write: written => (_name, _awaited) = (written, null));
-        yield return new(KindItem, texts.Get("materials.kind"), Right: texts.Get($"materials.kind.{_kind}"), Run: () => (_kind, _awaited) = (Kinds[(Array.IndexOf(Kinds, _kind) + 1) % Kinds.Length], null));
-        foreach (var (key, unit) in Lines)
+        yield return new(KindItem, texts.Get("materials.kind"), Right: KindName(_kind), Run: () => (_kind, _awaited) = (Kinds[(Array.IndexOf(Kinds, _kind) + 1) % Kinds.Length], null));
+        foreach (var key in Lines)
         {
-            if (unit is null)
+            if (TypedUnit(key) is not { } unit)
                 continue;
-            var shown = Read(key, new DataValue(key, null, null, null, null, unit, null, string.Empty, string.Empty, null)).Unit;
+            var shown = Scale(key, unit).Unit;
             Numbers? now = _typed.TryGetValue(key, out var typed) ? typed is { } number ? new(null, number, null, shown) : null
                 : _from is { } from && Main(from, key) is { } value ? Read(key, value) : null;
             yield return new(ValueItem(key), Name(key), Right: now is { } known ? Said(known) : texts.Get("materials.unknown"), Run: () =>
@@ -262,10 +305,10 @@ internal sealed class MaterialsTool(WindowTexts texts)
     // A value that the person did not touch keeps its sides, its condition and its source. One that he typed replaces each value of its key.
     private string Text()
     {
-        var kept = (_from?.Values ?? []).Where(value => !_typed.ContainsKey(value.Key) && value.Key is not (FrictionSelf or FrictionSteel)).Select(Json);
+        var kept = (_from?.Values ?? []).Where(value => !_typed.ContainsKey(value.Key)).Select(Json);
         // A typed number of a plastic is for the full plastic: a part with a low filling must not take it as its own.
-        var typed = Lines.Where(line => _typed.GetValueOrDefault(line.Key) is not null)
-            .Select(line => SessionDrives.Value(line.Key, _typed[line.Key]!.Value, line.Unit!, _kind == "plastic" && line.Unit != "C" ? "full" : null, DriveWords.Origins[_origin]));
+        var typed = Lines.Where(key => _typed.GetValueOrDefault(key) is not null)
+            .Select(key => SessionDrives.Value(key, _typed[key]!.Value, TypedUnit(key)!, _kind == "plastic" && TypedUnit(key) != "C" ? "full" : null, DriveWords.Origins[_origin]));
         return SessionDrives.NewText(DataSheetRecord.Material, _kind, _name.Trim(), [.. kept, .. typed]);
     }
 
@@ -283,22 +326,25 @@ internal sealed class MaterialsTool(WindowTexts texts)
 
     // The value of the full material comes first. The page of the source gives the others.
     private static DataValue? Main(Card card, string key)
-        => card.Values.Where(value => value.Key == key).OrderBy(value => value.Condition is null or "full" ? 0 : 1).FirstOrDefault();
+        => card.Line(key).OrderBy(value => value.Condition is null or "full" ? 0 : 1).FirstOrDefault();
 
     // A unit that the page does not know stays as the sheet writes it.
+    private static (string Unit, double Factor, double Shift) Scale(string key, string unit) => unit switch
+    {
+        "1" when key == "strainBreak" => ("%", 100, 0),
+        "1" => (string.Empty, 1, 0),
+        "K" => ("°C", 1, -273.15),
+        "C" => ("°C", 1, 0),
+        "MPa" => (DriveWords.Unit("MPa"), 1, 0),
+        "GPa" => (DriveWords.Unit("MPa"), 1000, 0),
+        "g/cm3" => (DriveWords.Unit("kg/m3"), 1000, 0),
+        "kg/m3" => (DriveWords.Unit("kg/m3"), 1, 0),
+        _ => (unit, 1, 0),
+    };
+
     private static Numbers Read(string key, DataValue value)
     {
-        var (unit, factor, shift) = value.Unit switch
-        {
-            "1" when key == "strainBreak" => ("%", 100, 0),
-            "1" => (string.Empty, 1, 0),
-            "K" => ("°C", 1, -273.15),
-            "C" => ("°C", 1, 0),
-            "GPa" => ("MPa", 1000, 0),
-            "g/cm3" => ("kg/m3", 1000, 0),
-            "kg/m3" => ("kg/m3", 1, 0),
-            _ => (value.Unit, 1d, 0d),
-        };
+        var (unit, factor, shift) = Scale(key, value.Unit);
         double? Of(string? text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? (number * factor) + shift : null;
         return new(Of(value.Low), Of(value.Value), Of(value.High), unit);
     }

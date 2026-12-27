@@ -55,7 +55,7 @@ public sealed class MaterialsToolTests
         Press(screen, MaterialsTool.ValueItem("strainBreak"));
         DriveToolTests.Keys(screen, "12");
         Press(screen, tool.Column.MainItem);
-        Until(screen, () => tool.Now == MaterialsTool.Page.Sheet);
+        Until(screen, () => tool.Shown!.Page.StartsWith("Sheet", StringComparison.Ordinal));
         Assert.Null(screen.Line.Text);
         Assert.Equal(("7\u00A0800\u00A0kg/m3", "inconnu", "12\u00A0%"), (Right(tool, "Poids"), Right(tool, "Force avant de s’abîmer"), Right(tool, "Allongement avant de casser")));
 
@@ -66,7 +66,7 @@ public sealed class MaterialsToolTests
         Press(screen, MaterialsTool.NewItem);
         Enter(screen, "Bois du jardin");
         Press(screen, tool.Column.MainItem);
-        Until(screen, () => tool.Now == MaterialsTool.Page.Sheet);
+        Until(screen, () => tool.Shown!.Page.StartsWith("Sheet", StringComparison.Ordinal));
         Assert.Equal("inconnu", Right(tool, "Poids"));
         var made = tool.Cards!.Single(card => card.Name == "Bois du jardin");
         Assert.True(made.Own);
@@ -78,7 +78,7 @@ public sealed class MaterialsToolTests
         screen.Do(new UndoAction());
         screen.Do(new UndoAction());
         Until(screen, () => tool.Cards!.All(card => card.Name != made.Name));
-        Assert.Equal(MaterialsTool.Page.List, tool.Now);
+        Assert.StartsWith("List", tool.Shown!.Page, StringComparison.Ordinal);
     });
 
     [Theory]

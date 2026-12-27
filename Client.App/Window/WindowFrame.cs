@@ -472,7 +472,7 @@ internal sealed class WindowFrame(WindowTexts texts)
         {
             PartsList.Hide();
             MakingPage.Hide();
-            MaterialsTool.Draw(state, TopBar.SmallRoom, under, MakingPage.Shown?.Parts.FirstOrDefault(part => part.Id == state.Selection), NumberPad.OpenLocal, actions, items);
+            MaterialsTool.Draw(state, TopBar.SmallRoom, under, MakingPage.Shown?.Parts.FirstOrDefault(part => part.Id == state.Selection) is { } chosen ? (chosen.Id, chosen.Name, chosen.Material) : null, NumberPad.OpenLocal, actions, items);
         }
         else if (OrdersTool.Open)
         {
