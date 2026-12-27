@@ -1,7 +1,7 @@
 ---
 id: 1731
 title: The library has the sheets of the screws, nuts, washers, inserts and hexagon keys
-status: Active
+status: Done
 phase: B11.2
 opened: 2026-12-27
 depends-on: []
@@ -40,4 +40,4 @@ Out of scope: the bearings, the pins, the wood screws, the screwdriver, the hand
 - No calculation reads the new sheets now, so the word "not verified" of DAT-117 and DAT-118 is shown by the state and by the refusal.
 Self-review: the diff changes no check that says "good" and no saved form. `SetDataValue` does not pass the new rules (ADR-0873).
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.868

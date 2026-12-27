@@ -297,3 +297,13 @@ Limits: the box is 0.83 mm higher. The gap is good with IT9 and layers of 0.08 m
 Limit: a flat lid with a raised grip can give the reason "arm-shape" in place of "box-shape". Both are "not verified".
 Proofs (local): the case M7-29, two planted faults, 34 random lids against a separate calculation, and a review by another agent with no finding.
 Open: no test holds the three refusals of the ribs (too low, too high, no room). No print was made.
+
+## v0.867 — The library has the sheets of the screws, nuts, washers, inserts and hexagon keys (B11.2, TASK-1731)
+
+The families `fastener` (ten sheets) and `tool` (one sheet) use the reader of ADR-0604. ADR-0873 gives the form.
+One sheet holds one standard or one model line of a maker, because each sheet names its source. The condition of a value is the size.
+The reader refuses wrong corners, a wrong head, lengths that do not rise, and an insert with no maker or no model.
+Limits: `SetDataValue` does not pass these rules. No calculation reads the sheets before B11.3, and `ScrewTable` did not change.
+DAT-117 and DAT-118 are proved by the state of the value and by the refusal, not by a word of a calculation.
+Proofs: `FastenerSheetTests`, the data tests, the governance tests and the write-set check. No reviewer: no calculation changed.
+No sheet: bearings, pins, wood screws, the screwdriver and the hand.
