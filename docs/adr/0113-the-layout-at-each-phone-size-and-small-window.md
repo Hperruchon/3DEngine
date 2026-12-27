@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: ['0081', '0092', '0098']
 amended-by: ['0108', '0114', '0163', '0172', '0221']
-enforced-by: UNENFORCED (TASK-1748 removed its test)
+enforced-by: Client.App.Tests/EachScreenTests.cs
 ---
 
 # ADR-0113 — The layout keeps each control in the display and free for a tap at each phone size and in a small window

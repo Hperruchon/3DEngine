@@ -1,7 +1,7 @@
 ---
 id: 1748
 title: The old tests whose protection is somewhere else leave
-status: Active
+status: Done
 phase: P0.554
 opened: 2026-12-27
 depends-on: []
@@ -41,6 +41,6 @@ Out of scope: one common test of the screens of `Client.App`, which another task
 A script compared the methods with the base. The lines that only removed tests ran gave the list of what came back.
 Self-review: I read the diff of the product code. It only removes members that no product code used. 28 decisions lose their test.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.900
 - 2026-12-27 · The tests of the lost surface of the phone came back.
 - 2026-12-27 · The tests of the wiring notice, the sketch, the actions on a body and the drawing page came back, because the common test of the screens does not see a wrong result.

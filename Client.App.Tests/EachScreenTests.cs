@@ -91,6 +91,76 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
         Assert.Equal(NotReached.Keys.Order(StringComparer.Ordinal), files.Where(file => !screens.Reached.Contains(file)).Order(StringComparer.Ordinal));
     }
 
+    // The faults of the last frame: a control out of the display, under a bar or under a window, and two windows that overlap.
+    private static List<string> Measure(AppWindow ui, float width, float height, bool menu)
+    {
+        var panels = ui.PanelRectangles.ToList();
+        var accept = ui.ItemRectangle(ProposalPanel.AcceptItem);
+        // The sheet is the smallest panel that holds Accept; on a phone the panel of the bodies holds it too.
+        Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
+        var windows = panels.Concat(ui.FixedRectangles).ToList();
+        var faults = new List<string>();
+        foreach (var (name, r) in ui.ItemRectangles)
+        {
+            if (panels.Any(panel => Scrolled(panel, r)))
+                continue;
+            if (r.X < -0.5f || r.Y < -0.5f || r.Z > width + 0.5f || r.W > height + 0.5f)
+                faults.Add($"{name} {Text(r)} goes out of the display");
+            var middle = new Vector2((r.X + r.Z) / 2f, (r.Y + r.W) / 2f);
+            if (menu)
+                continue;
+            if (!BarHand.Holds(name) && ui.Pieces.Covers(middle.X, middle.Y))
+                faults.Add($"{name} {Text(r)} is under a bar");
+            foreach (var window in windows)
+            {
+                if (!Inside(window, middle) )
+                    continue;
+                if (Own(window, r))
+                {
+                    if (r.Z > window.Z + 0.5f)
+                        faults.Add($"{name} {Text(r)} goes past the right edge of its window {Text(window)}");
+                    continue;
+                }
+
+                if (window == sheet)
+                    continue;
+                faults.Add($"{name} {Text(r)} is under the window {Text(window)}");
+            }
+        }
+
+        // ADR-0114 item 4 (finding T181 of the codebase review of 2026-11-10, TASK-0339): each pair of windows, two panels too.
+        // A control is the control of the window that holds its upper left corner, so a panel over a control of another
+        // panel passed the check of the controls; the check of the pairs finds it. The sheet may cover the panel.
+        for (var i = 0; i < windows.Count; i++)
+        {
+            for (var j = i + 1; j < windows.Count; j++)
+            {
+                if (windows[i] != sheet && windows[j] != sheet && Overlap(windows[i], windows[j]))
+                    faults.Add($"the window {Text(windows[i])} overlaps the window {Text(windows[j])}");
+            }
+        }
+
+        return faults;
+    }
+
+    private static bool Inside(Vector4 box, Vector2 point) => point.X >= box.X && point.X < box.Z && point.Y >= box.Y && point.Y < box.W;
+
+    private static bool Holds(Vector4 box, Vector4 r) => r.X >= box.X - 0.5f && r.Z <= box.Z + 0.5f && r.Y >= box.Y - 0.5f && r.W <= box.W + 0.5f;
+
+    // A control of a window: its left side is in the window and its top is in the window, so the window clips the rest.
+    private static bool Own(Vector4 box, Vector4 r) => r.X >= box.X - 0.5f && r.X < box.Z && r.Y >= box.Y - 0.5f && r.Y < box.W;
+
+    // A control that its panel scrolls out of view: in the columns of the panel, and its top at or below the bottom of it.
+    // ADR-0163 item 4 (TASK-0404): or its top in the panel and its middle at or below the bottom, so the panel clips the
+    // lower half and a tap on its visible part reaches it. Until TASK-0404 such a row under Undo and Redo was a fault at
+    // each height where the bottom of the panel cut a row, for example 1280 by 380 and 1280 by 500.
+    private static bool Scrolled(Vector4 panel, Vector4 r) => r.X >= panel.X - 0.5f && r.X < panel.Z
+        && (r.Y >= panel.W - 0.5f || (r.Y >= panel.Y - 0.5f && (r.Y + r.W) / 2f >= panel.W - 0.5f));
+
+    private static bool Overlap(Vector4 p, Vector4 q) => Math.Min(p.Z, q.Z) - Math.Max(p.X, q.X) > 1f && Math.Min(p.W, q.W) - Math.Max(p.Y, q.Y) > 1f;
+
+    private static string Text(Vector4 r) => $"({r.X:0}, {r.Y:0}, {r.Z:0}, {r.W:0})";
+
     public sealed class Screens : IDisposable
     {
         private static readonly Dictionary<string, StartScreen> Shown = [];
@@ -295,7 +365,7 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
             foreach (var key in Asked.Where(key => !Texts.Values.Any(texts => Of(texts).ContainsKey(key))).ToList())
                 yield return $"the text {key} is absent";
             Asked.Clear();
-            foreach (var fault in ResponsiveLayoutTests.Measure(screen.Ui, screen.Width, screen.Height, menu: true).Concat(Small(screen)))
+            foreach (var fault in Measure(screen.Ui, screen.Width, screen.Height, menu: true).Concat(Small(screen)))
             {
                 if (!Accepted.Keys.Any(name => fault.StartsWith(name, StringComparison.Ordinal)))
                     yield return fault;
