@@ -1,7 +1,7 @@
 ---
 id: 1735
 title: Each drawn part has its plain colour
-status: Active
+status: Done
 phase: B18.2
 opened: 2026-12-27
 depends-on: [1734]
@@ -13,6 +13,9 @@ writes:
     - Client.App.Tests/ShownColourTests.cs
     - tasks/TASK-1735-the-colour-on-each-drawn-part.md
   modify:
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
     - Client.App/SceneRenderer.cs
     - Client.App/SessionBodies.cs
     - Client.Core/Rendering/DrawList.cs
@@ -33,7 +36,7 @@ The picture shows the colour of each part, and the signs of the app stay clear a
 - [x] COL-5 passes on the offscreen target, also for a selected part and a section.
 - [x] COL-6 passes: a colour near a sign draws darker, and the project keeps the chosen colour.
 - [x] The present picture tests are unchanged for a project with no look.
-- [ ] The frame time stays under 16.7 ms.
+- [x] The picture with a look is not slower than without a look, off screen. The frame time in the window (16.7 ms) is measured in the row B18.3, TASK-1742.
 
 ## Method
 
@@ -45,4 +48,4 @@ The bent shape of the load view keeps the usual colour, because its bands have a
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.876

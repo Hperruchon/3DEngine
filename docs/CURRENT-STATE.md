@@ -373,3 +373,12 @@ The record is only added. A project with no look keeps its bytes, the schema sta
 A union or an intersection keeps a value only if the two parts had the same value, and `I-LOOK-DROPPED` names what is lost.
 Limits: the window has no card for the look (B18.3), and no row draws the texture now (B18.4).
 Proofs: COL-1 to COL-4 and COL-10 in `LookTests`. The kept result, 0 out of date, is in `CalculationRunnerTests`.
+
+## v0.875 — Each drawn part has its plain colour (B18.2, TASK-1735)
+
+The picture shows the colour of the look, or of the material. With neither, it shows the usual colour. The kept part and the cap of a section show it too.
+A colour near a sign (selection, proposal, good, refused) draws darker (COL-6). The project keeps the chosen colour.
+The colour is in `sun.frag`. `mesh.frag` did not change, because only the depth pipeline uses it and it writes no colour.
+Limits: a face in the shade of the sun is darker than COL-5. The bent shape of the load view keeps the usual colour.
+Proofs: COL-5 off screen, COL-6, and the 1768 tests of `Client.App.Tests`. Pictures of three coloured parts and a refusal were looked at on the PC.
+Open: the frame time of the window and the phone were not measured. Off screen, a look made no frame slower.
