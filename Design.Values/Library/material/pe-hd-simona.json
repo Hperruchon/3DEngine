@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pe-hd-simona",
+  "version": 1,
+  "name": "PE-HD (SIMONA natural)",
+  "maker": "SIMONA",
+  "reference": "SIMONA PE-HD natural",
+  "values": [
+    {"key":"density","value":"950","unit":"kg/m3","state":"sheet","source":"SIMONA PE-HD natural, sheet of the maker, revision of 2022-04-29. 0.950 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"1100","unit":"MPa","state":"sheet","source":"SIMONA PE-HD natural, sheet of the maker, revision of 2022-04-29. Tension test. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","value":"23","unit":"MPa","state":"sheet","source":"SIMONA PE-HD natural, sheet of the maker, revision of 2022-04-29. Tension test, at yield. It yields at 9 %. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"80","unit":"C","state":"sheet","source":"SIMONA PE-HD natural, sheet of the maker, revision of 2022-04-29. Service temperature from -50 to 80.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.00018","unit":"1/K","state":"sheet","source":"SIMONA PE-HD natural, sheet of the maker, revision of 2022-04-29. Mean value. Typical value, no low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"SIMONA PE-HD naturel, sheet of the maker","link":"https://sunclear.fr/img/medias/bt/POLYOLEFINES_PE_HD_300__SIMONA_joncs_naturel_fiche_technique_130923.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

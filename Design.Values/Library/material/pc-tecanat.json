@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pc-tecanat",
+  "version": 1,
+  "name": "PC (TECANAT natural)",
+  "maker": "Ensinger",
+  "reference": "TECANAT natural",
+  "values": [
+    {"key":"density","value":"1190","unit":"kg/m3","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. 1.19 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","value":"2200","unit":"MPa","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Tension test. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessBending","value":"2300","unit":"MPa","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Bending test. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"strengthInPlane","value":"69","unit":"MPa","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Tension test, at yield and at the maximum. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"strainBreak","value":"90","unit":"%","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Stretch at break in the tension test. It yields at 6 %. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"useUpTo","high":"120","unit":"C","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Service temperature for a long time. For a short time: 140. The maker found it in public sources.","date":"2026-12-27"},
+    {"key":"expansion","value":"0.00008","unit":"1/K","state":"sheet","source":"TECANAT natural, sheet of the maker. Bars cut from extruded material. Along the bar, 23 to 60 C and 23 to 100 C. Typical value, no low and no high.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"TECANAT natural, sheet of the maker","link":"https://www.ensinger-online.com/modules/public/sheet/createsheet.php?SID=1346&FL=0&FILENAME=TECANAT_natural_0.PDF&ZOOM=1.2","date":"2026-12-27","licence":"No open licence: numbers only, no text"},
+    {"title":"TECANAT natural, page of the maker","link":"https://www.ensingerplastics.com/en/shapes/polycarbonate-tecanat-natural","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}

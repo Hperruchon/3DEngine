@@ -29,8 +29,7 @@ public sealed class MakingPageTests
         // The choice brings the sheet of the library one time. One choice is one step.
         Choose(screen, box, MakingPage.ProcessItem, "measured-print");
         Choose(screen, lid, MakingPage.ProcessItem, "measured-print");
-        // The first sheet of the list: the list is longer than the page, and a person scrolls to the others.
-        Choose(screen, lid, MakingPage.MaterialItem, "304");
+        Choose(screen, lid, MakingPage.MaterialItem, "pla-basic");
         Assert.Equal(2, screen.Log().OfType<AddDataSheetCommand>().Count());
         screen.Do(new UndoAction());
         Settle(screen);

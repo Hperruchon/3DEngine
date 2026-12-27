@@ -102,6 +102,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dire si un fil qui passe par une articulation est trop court, se plie trop ou peut toucher une pièce, sur toute la course. Il faut donner sa longueur libre entre deux attaches. Sa durée de vie reste inconnue. Un appui sur la phrase montre l’endroit, et le mouvement se joue avec le fil | Fenêtre |
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
+| Fiches fournies avec l'app pour douze autres plastiques. À imprimer : ABS, ASA, TPU 95A, PC, PA6 et PETG avec fibre de carbone, PLA Pro. En plaques et barres : POM-C, PMMA, PA6, PC et PE-HD | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
 | Page « Matières » : chercher une matière, lire ses chiffres et leur source, en comparer deux ou trois, en donner une à une pièce, ou créer la sienne | Fenêtre |
 | Une image de 1920 x 1080 depuis une vue gardée, avec sa lumière et son ombre, sans aucun bouton dessus | Fenêtre |

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "kind": "plastic",
+  "key": "pc-polymax",
+  "version": 1,
+  "name": "PC PolyMax",
+  "maker": "Polymaker",
+  "reference": "PolyMax PC V5.5",
+  "values": [
+    {"key":"density","value":"1190","unit":"kg/m3","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. 1.19 g/cm3. Typical value, no low and no high.","date":"2026-12-27"},
+    {"key":"stiffnessInPlane","low":"2372","value":"2435","high":"2498","unit":"MPa","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 2435 ± 63.","date":"2026-12-27"},
+    {"key":"stiffnessAcross","low":"2030","value":"2149","high":"2268","unit":"MPa","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 2149 ± 119.","date":"2026-12-27"},
+    {"key":"stiffnessBending","low":"1971","value":"2050","high":"2498","unit":"MPa","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Bending test: 2050 ± 79 in the plane, and no number across the layers. The low side and the high side are the smallest and the largest of the bending and tension tests.","date":"2026-12-27"},
+    {"key":"strengthInPlane","low":"52.84","value":"53.44","high":"54.04","unit":"MPa","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 53.44 ± 0.6.","date":"2026-12-27"},
+    {"key":"strengthAcross","low":"39.93","value":"41.43","high":"42.93","unit":"MPa","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Tension test: 41.43 ± 1.5.","date":"2026-12-27"},
+    {"key":"strainBreak","low":"2.58","value":"4.53","high":"4.98","unit":"%","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Stretch at break in the tension test: 4.53 ± 0.45 in the plane, 2.79 ± 0.21 across the layers. The low side is the one across the layers.","date":"2026-12-27"},
+    {"key":"softening","low":"99","high":"114","unit":"C","condition":"full","state":"sheet","source":"PolyMax PC V5.5, sheet of the maker. Its bars are printed with 100 % filling, and it does not say what its ± means. Heat deflection temperature (ISO 75): 99 at 1.8 MPa, 114 at 0.45 MPa.","date":"2026-12-27"}
+  ],
+  "sources": [
+    {"title":"PolyMax PC V5.5, sheet of the maker","link":"https://polymaker.com/wp-content/uploads/TDS_Polymaker_PolyMax-PC_V5.5_2026-01-05_EN.pdf","date":"2026-12-27","licence":"No open licence: numbers only, no text"}
+  ]
+}
