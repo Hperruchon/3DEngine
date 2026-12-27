@@ -537,3 +537,12 @@ The volumes, travel, order, walls, plate and catch agree with the sheet. Five li
 P0.547 repaired the lacks 1, 3, 4, 5 and 6 of the table in the task file. The lack 2 stays open.
 Limit: the process is given after the check of the catch. An unmeasured printer gives « Ça dépend » for the catch, and the sheet names no printer.
 Proofs: the test at the two sizes, the governance tests, and the write-set check.
+
+## v0.893 — The check of a screw gives the force that it holds, in six modes, with a low and a high side (B11.5, TASK-1744)
+
+The check of a screw gives the force of each of the six modes of failure, and the weakest one decides (ADR-0882).
+Only the low side of the hold against the high side of the load can say "good". A missing, unconfirmed or typical value never does.
+Limits: a body with no material counts as plastic for the room under the tip, so an old project can go from "pass" to "undecided". A chamfered exit near the tip can give "undecided". A gap or a chamfer between the lid and the thread removes the high side of the lid.
+Proofs: the cases C16 to C19 and C33; two planted faults caught; a second calculation outside the repository on 300,000 random screws, 0 differences, before the review (the calculation of the hold did not change after it).
+A review by another agent found a false "pass" (material under the tip in a second hole or in another body) and two other faults. All three are corrected, each with a test. A second look found three more: another screw under the tip, an own sheet with the key of the metal (both a false "pass"), and a plate in the slot of a lid. They are corrected, each with a test that fails on the old code. No review followed this last correction.
+Not checked: a cone at the bottom of the hole, the making tolerance of the hole, two close screws side by side, a truly rotated screw, other platforms.

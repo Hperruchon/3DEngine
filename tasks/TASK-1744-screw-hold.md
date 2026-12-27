@@ -1,7 +1,7 @@
 ---
 id: 1744
 title: The check of a screw gives the force that it holds, with a low and a high side
-status: Active
+status: Done
 phase: B11.5
 opened: 2026-12-27
 depends-on: []
@@ -13,6 +13,7 @@ writes:
     - Design.Core/Fasteners/ScrewHold.cs
     - Design.Tests/Queries/ScrewHoldTests.cs
   modify:
+    - eng/test-floor.txt
     - docs/**
     - tasks/TASK-1744-screw-hold.md
     - Design.Core/Queries/CheckScrews*.cs
@@ -41,4 +42,4 @@ Out of scope: hardware (B11.4), the asked force and the load for months (B11.6),
   a plate in the slot of a lid, and an own sheet with the key `6082-t6`. No review followed this last correction.
 Self-review: a hold exists only for a screw that passes. A new doubt changes a `pass` to `undecided` only. No record and no code changes.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.893
