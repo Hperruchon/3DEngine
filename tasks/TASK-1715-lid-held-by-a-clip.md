@@ -74,3 +74,7 @@ Status: Active
 ## Method
 
 Self-review: no new field, no new code and no change of `Catch.cs`. A lid that is printed flat stays "not verified".
+
+Two planted faults made `ClipTests` fail: the high force of one clip in the place of two, and a quarter of the play in the place of half.
+An agent with fresh eyes calculated both drawn clips again. It found no false "good". Its one low finding asks to say in the ledger that the drawn 10 mm clip is refused by the force, and that its line "breaks" is "depends".
+The check of the bar below the window uses the drawn sizes, not the made ones. It is a limit of the model at 1 % and gives no word of force.
