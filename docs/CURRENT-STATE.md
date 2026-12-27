@@ -317,3 +317,11 @@ Proofs, local on win-x64: replay equal, an old project with `AddScrew` opens and
 Limits: a piece with no turn has an unknown corner. A pin and a bearing are refused until a sheet exists. A program from before this row does not open a project with hardware.
 Limits: `CheckScrews` and `CheckToolAccess` read only the old screws. The kept project `hardware` was made by the present code.
 Open: the sheet of the print export does not name a bought body (B11.8). `GetComponentBodySteps` still gives `context` to the body of a component.
+
+## v0.869 — A cage of points gives a smooth surface with a mesh at one fixed level (B9.2, TASK-1730)
+
+The new folder Design.Core/FreeForm has the cage, its refinement with creases, the limit places and the level rule R1. No command uses it before row B9.3.
+Choice (ADR-0872): where one sharp edge ends, the limit place is calculated on the ring of the point, because the sheet gave no mask there and R1 freezes later.
+Limits: a cage that points inward or crosses itself is not refused. A point more than 1e9 mm from the origin is refused. The estimate of the distance is information, not a proof.
+Proofs: the cases C1 to C6; the estimate against a finer mesh for 3 to 24 edges at a point; the places and volumes of a separate program on a cage with mixed faces and creases.
+A review by another agent gave 1 medium and 3 low findings, all corrected. The corrections had no second review.

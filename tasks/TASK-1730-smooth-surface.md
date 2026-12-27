@@ -1,7 +1,7 @@
 ---
 id: 1730
 title: A cage of points gives a smooth surface with a mesh at one fixed level
-status: Active
+status: Done
 phase: B9.2
 opened: 2026-12-27
 depends-on: []
@@ -43,4 +43,4 @@ Out of scope: a command, a window, the exact zones and the normals for the drawi
 - No planted fault, because no result here can say "good".
 Self-review: each file was read again. No saved form, no command and no gap changes. The corrections after the review had no second review.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.870
