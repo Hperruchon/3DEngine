@@ -41,3 +41,4 @@ The flat lip of ADR-0616 hangs in the air: 431.36 mm2 on the box 1. Nobody measu
 - An agent that changes the size of a box without the window leaves the joint of the lid as it was. The check then refuses until the window
   changes a size. A lid that was open is closed after a change of size.
 - Not taken: the slope as the first choice. A flat lip stays the choice of a new lid, and the box 1 does not change.
+- A flat lid with a thing on its plate can give another reason than before. The word stays "not verified".

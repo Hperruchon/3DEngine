@@ -85,3 +85,7 @@ Self-review: no new command and no new code. An absent `lipRise` gives the flat 
 
 Two planted faults made `SlopedLipTests` fail: half of the effect of the widths on the gap, and a hold without the push of the slope.
 A separate small calculation compared the drawn gap on 60 random sizes. It agreed on the 34 sizes that a lid can have, to 2e-14.
+
+Another agent (`engine-review`) read the diff and calculated the gap and the hold of M7-29 again by hand. It has no finding and accepts ADR-0869.
+It ran no program. It saw no test of the refusals of the ribs: too low, too high and no room.
+A flat lid with a raised grip can now have the reason "arm-shape" in place of "box-shape". At three heights both are "not verified".
