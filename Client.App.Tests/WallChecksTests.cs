@@ -100,9 +100,10 @@ public sealed class WallChecksTests
     [Theory]
     [InlineData(0.05, true, false, "Jeu minimum. Pas vérifié.")]
     [InlineData(1.9, false, false, "Jeu minimum. Bon.")]
+    [InlineData(1.9, false, false, "Jeu minimum. Pas vérifié.", RequirementRecord.Estimated)]
     [InlineData(5, false, false, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
     [InlineData(5, false, true, "Jeu minimum. Refusé. Mesuré 2,00 mm, il faut 5,00 mm au moins.")]
-    public async Task The_Smallest_Gap_Has_Its_Line(double least, bool touches, bool bought, string words)
+    public async Task The_Smallest_Gap_Has_Its_Line(double least, bool touches, bool bought, string words, string status = RequirementRecord.Measured)
     {
         using var screen = await FitScreen.Open(1440, 900, false, button: false, functions: true);
         if (!touches)
@@ -113,7 +114,7 @@ public sealed class WallChecksTests
                 await screen.Send(new SetBodyRoleCommand { BodyId = block, Role = BodyRecord.Context });
         }
 
-        await screen.Send(new AddRequirementCommand { Text = WindowTexts.Say("making.field-gap"), Value = least, Unit = "mm", Status = RequirementRecord.Measured });
+        await screen.Send(new AddRequirementCommand { Text = WindowTexts.Say("making.field-gap"), Value = least, Unit = "mm", Status = status });
         await screen.Wait();
         screen.Press(CheckList.CountsItem);
         Assert.Equal(words, screen.Ui.Pieces.CheckList.Texts.Single(text => text.StartsWith("Jeu minimum", StringComparison.Ordinal)));

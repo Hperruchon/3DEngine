@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Client.App.Ui;
 using Design.Contracts;
+using Design.Contracts.Requirements;
 using Design.Core;
 using Design.Core.Queries;
 
@@ -56,8 +57,10 @@ internal sealed class WallChecks
                 var asked = (await session.Query<RequirementsInfo>(new GetRequirementsQuery(), stop).ConfigureAwait(false)).Result?.Requirements.Where(MakingChecks.AsksGap).MaxBy(requirement => requirement.Value);
                 // Each body counts, also a bought one: with no list, the check reads each body that is not excluded.
                 var several = await session.Read((document, _) => LogOrder.Bodies(document).Count(body => body.RoleOrPrint != BodyRecord.Excluded) > 1).ConfigureAwait(false);
-                var gaps = asked is null || !several ? null
-                    : (await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { GapRequirementId = asked.Id }, stop).ConfigureAwait(false)).Result;
+                // An estimated limit gives no word, as for a wall (WallLimit.Confirmed).
+                var confirmed = asked is { Status: RequirementRecord.Measured } or { Verification.Result: RequirementVerification.Pass };
+                var gaps = !confirmed || !several ? null
+                    : (await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { GapRequirementId = asked!.Id }, stop).ConfigureAwait(false)).Result;
                 Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
                 return new Found(lines, asked is not null && several, gaps?.Limits.FirstOrDefault(limit => limit.Measure == LimitCheck.Gap));
             }, stop);

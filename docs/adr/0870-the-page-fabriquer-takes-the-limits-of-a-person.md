@@ -28,7 +28,7 @@ The catch said "good" with a box of unknown filling, but the wall of the box car
 3. An empty field means "not verified", or "your measure" for the plate. The app proposes no value. A limit of zero is refused, because each part would pass it.
 4. The plate and its corner belong to the sheet of the process. All the parts with this process share them.
 5. A smallest wall belongs to a part. An old limit stays when another part needs it or when it was not typed here. The largest limit decides.
-6. The smallest gap is for the whole project, also for a part that is not printed. An excluded part does not count. The record has no mark for it, so its text in French or in English tells it. A mark would change the saved files.
+6. The smallest gap is for the whole project, also for a part that is not printed. An excluded part does not count. An estimated limit gives "not verified". The record has no mark for it, so its text in French or in English tells it. A mark would change the saved files.
 7. A typed limit has the status `measured` and the source « tapé dans Fabriquer ».
 
 ## Consequences
