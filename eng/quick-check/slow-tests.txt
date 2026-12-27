@@ -95,3 +95,6 @@ Client.App.Tests.BoxOneByHandTests.Box_1_Is_Drawn_By_Hand_And_Gives_The_Kept_Pro
 
 # Undo of each step and redo over the kept projects: 24 seconds together, at most 4 seconds for one (TASK-1749).
 Design.Tests.Hosting.AllCommandsTests.Undo_Of_Each_Step_Then_Redo_Gives_The_Same_Design | @design
+
+# Each screen of the window, opened and closed on a phone and on a desktop: 42 seconds together (TASK-1752).
+Client.App.Tests.EachScreenTests | Client.App Client.Core

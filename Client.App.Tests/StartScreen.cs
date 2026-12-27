@@ -135,10 +135,10 @@ internal sealed class StartScreen : IDisposable
     private readonly ConstraintScene? _constraints;
     private readonly ScrewsInfo? _screws;
 
-    public StartScreen(bool phone, string? open = null, Design.Core.Assets.IAssetSource? assets = null)
+    public StartScreen(bool phone, string? open = null, Design.Core.Assets.IAssetSource? assets = null, string language = "fr")
     {
         _host = new LocalSessionHost(_geometry, assets, forks: () => new ManifoldGeometryBackend(), open: open);
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
         _phone = phone;
         (Width, Height) = phone ? (384u, 823u) : (1440u, 900u);
         T Own<T>(T one)
@@ -286,6 +286,13 @@ internal sealed class StartScreen : IDisposable
         Frames(3);
     }
 
+    // The code of each command that the design refuses while the caller listens.
+    public IDisposable Refusals(Action<string> take) => _host.Subscribe(record =>
+    {
+        if (record.Kind == "command.rejected")
+            take($"{((IReadOnlyDictionary<string, object?>)record.Payload!)["errorCode"]}");
+    });
+
     public IReadOnlyList<LiveBody> Live => _bodies.LiveBodies;
 
     public IReadOnlyList<SketchInfo> Sketches => [.. _sketches.Live];
@@ -365,11 +372,11 @@ internal sealed class StartScreen : IDisposable
             strokes = strokes with { Lines = [.. strokes.Lines, .. drawn.Lines], Labels = [.. strokes.Labels, .. drawn.Labels] };
         Preview = _shape.Preview(Camera, Width, Height)?.Labels.Single().Text;
         Start.Drawing = Preview is not null;
-        _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         // Row B5.3: the card of a lid reads the gaps of its parts.
-        _lid |= _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active || _dispatch.RoundArm.Body is not null || _dispatch.TongueArm.Body is not null;
+        _lid |= _dispatch.JoinArm.Body is not null || _dispatch.LidArm.Box is not null || _dispatch.RepeatArm.Active || _dispatch.HollowArm.Active || _dispatch.RoundArm.Body is not null || _dispatch.TongueArm.Body is not null;
         if (_lid)
             _dispatch.Fits.Show(Ui.Pieces, _host.Session, Steps.LogCount ?? 0, _bodies.LiveBodies, Actions.Selection, Camera, Width, Height, _ => null);
+        _dispatch.ShowJoin(Ui.Pieces.FunctionTool);
         _dispatch.ShowLid(Ui.Pieces.FunctionTool, Steps.LogCount ?? 0);
         _dispatch.ShowRepeat(Ui.Pieces, Camera, Width, Height);
         _dispatch.ShowRound(Ui.Pieces, Camera, Width, Height);

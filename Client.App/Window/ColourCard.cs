@@ -15,7 +15,7 @@ internal sealed class ColourCard
     public const string OtherItem = "Colour other", HueItem = "Colour hue", LightItem = "Colour light", ValueItem = "Colour value", CopyItem = "Colour copy",
         UsualItem = "Colour usual", DoneItem = "Colour done";
 
-    private const float Gap = 6f, ChipGap = 2f, Edge = 6f;
+    private const float Gap = 6f, ChipGap = 0f, Edge = 6f;
 
     // Under the first height, as on a small phone, the two strips are side by side and the sentence on the material is left out, so that
     // the part stays in sight. Under the second one, as on a phone on its side, the title is left out too.

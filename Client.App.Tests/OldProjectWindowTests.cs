@@ -28,14 +28,16 @@ public sealed class OldProjectWindowTests : IDisposable
         return data;
     }
 
-    private StartScreen Opened(string project, bool phone)
+    private StartScreen Opened(string project, bool phone) => OpenedAt(_folder, project, phone);
+
+    internal static StartScreen OpenedAt(string folder, string project, bool phone, string language = "fr")
     {
-        var copy = Path.Combine(_folder, $"{project}-{phone}.3de");
+        var copy = Path.Combine(folder, $"{project}-{phone}.3de");
         File.Copy(Path.Combine(Projects, project + ".3de"), copy, overwrite: true);
         var assets = new AssetBytes();
         foreach (var stl in Directory.GetFiles(Path.Combine(Projects, "..", "stl"), "*.stl"))
             assets.Add(File.ReadAllBytes(stl));
-        var screen = new StartScreen(phone, copy, assets);
+        var screen = new StartScreen(phone, copy, assets, language);
         if (screen.Live.FirstOrDefault(body => body.Visible) is { } first)
         {
             var boxes = screen.Live.Where(body => body.Visible).Select(body => screen.Box(body.Id)).ToList();

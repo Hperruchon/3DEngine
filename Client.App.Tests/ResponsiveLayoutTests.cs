@@ -294,13 +294,18 @@ public sealed class ResponsiveLayoutTests
             ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, history: history, proposals: cards);
 
         inspect?.Invoke(ui);
+        // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
+        return Measure(ui, width, height, state is State.FileMenu or State.ViewsOpen || (state == State.StructureOpen && Theme.Small(display)));
+    }
+
+    // The faults of the last frame: a control out of the display, under a bar or under a window, and two windows that overlap.
+    internal static List<string> Measure(AppWindow ui, float width, float height, bool menu)
+    {
         var panels = ui.PanelRectangles.ToList();
         var accept = ui.ItemRectangle(ProposalPanel.AcceptItem);
         // The sheet is the smallest panel that holds Accept; on a phone the panel of the bodies holds it too.
         Vector4? sheet = accept is { } a ? panels.Where(panel => Holds(panel, a)).Cast<Vector4?>().MinBy(panel => panel!.Value.W - panel.Value.Y) : null;
         var windows = panels.Concat(ui.FixedRectangles).ToList();
-        // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
-        var menu = state is State.FileMenu or State.ViewsOpen || (state == State.StructureOpen && Theme.Small(display));
         var faults = new List<string>();
         foreach (var (name, r) in ui.ItemRectangles)
         {
