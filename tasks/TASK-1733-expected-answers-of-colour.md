@@ -1,5 +1,5 @@
 ---
-id: TASK-1733
+id: 1733
 title: The expected answers COL-1 to COL-11 for the colour and the texture of a part
 status: Active
 phase: B18.0
