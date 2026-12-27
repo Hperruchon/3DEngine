@@ -1,7 +1,7 @@
 ---
 id: 0837
 title: A kind of a joint that the code does not know stops at each place
-status: Active
+status: Done
 phase: S11.1
 opened: 2026-12-27
 depends-on: []
@@ -101,7 +101,7 @@ The two new kinds of S11.2 cannot pass a check in silence. Today an unknown kind
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.881
 
 ## Method
 
