@@ -1,7 +1,7 @@
 ---
 id: 1757
 title: The tests of the window end in time on a slow machine
-status: Active
+status: Done
 phase: P0.562
 opened: 2026-12-27
 depends-on: []
@@ -40,3 +40,12 @@ GitHub found on v0.903 two tests that fail on macOS because the machine is slow.
 
 - 2026-12-27 · 217 cases pass in 1 min 46 s. The planted fault (`FrameAxes` out of the list) failed the last case.
 - 2026-12-27 · Limit: the check of the pieces runs only when all cases run together. A run with a filter does not do it.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.905
+
+
+## Method
+
+Self-review: the diff of the three files was read again, and a planted fault made the last case fail.
