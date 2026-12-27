@@ -557,3 +557,13 @@ The window plays such a turn with the longest wait, and it shows no place past t
 The methods of `CheckMotion` (10) and `CheckStrength` (3) have a new number: each kept result is out of date one time.
 Limits: a slider cannot stop at its sensor, and a released motor has no word. A late motor can still take half a minute. Not tried on the real phone.
 A fresh agent reviewed the calculation and found no false "good". Its five findings are corrected: three wrong refusals of the window before the calculation, and two faults in a change of direction.
+
+## v0.895 — Named sizes change in one gesture, and the person sees each part before (B17.15, TASK-1746)
+
+The window has a page for the named sizes: make, change, link, detach and remove. A change is tried on a copy first.
+The page names each part that changes and each new fault before the accept. One accept is one step of undo. « Recalculer » appears when a size does not follow.
+A new query, ProposeNamedSizeChange, gives the commands of the parts. No ADR: ADR-0878 already gives the choice.
+Proofs: SIZE-1, SIZE-2 and SIZE-11, and pictures at 1440x900, 384x823, 823x384 and 360x640.
+Time with 12 links on the PC (debug build, PC busy): preview 120 to 165 ms, apply 28 to 45 ms. The phone is not measured.
+Limit: a refusal that has no English sentence, for example of a shape, shows only its code in English.
+No planted fault and no review by another agent: the prompt of the row asked for none.

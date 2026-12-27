@@ -2,8 +2,8 @@
 
 État de la version v0.814. Les nombres ont été recomptés dans le code de la version v0.888, le 27 décembre 2026.
 
-L'app compte 153 commandes, qui changent le dessin, et 74 questions, qui le lisent ou le vérifient. La fenêtre utilise 110
-commandes et 51 questions. Le reste passe par l'agent.
+L'app compte 153 commandes, qui changent le dessin, et 75 questions, qui le lisent ou le vérifient. La fenêtre utilise 114
+commandes et 53 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -40,7 +40,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Un contour dessiné sur une face se colle aux bords et au milieu, puis grandit avec la pièce | Fenêtre |
 | Percer une pièce : dessiner un cercle dessus, puis « Percer » | Fenêtre |
 | Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
-| Donner un nom à une mesure, comme « paroi », et une formule à une cote. L’app dit quelle pièce ne suit plus | Agent |
+| Donner un nom à une cote, comme « paroi », et la lier à d’autres par une formule. L’app montre chaque pièce qui va changer, et chaque défaut nouveau, avant « Appliquer » | Fenêtre |
 | Voir chaque étape du projet dans « Histoire », et toucher une étape pour montrer sa pièce ou ouvrir son esquisse | Fenêtre |
 | Montrer ou cacher les marques des liaisons, des vis et des contraintes | Fenêtre |
 | Retrouver un contour sur une photo | Fenêtre |

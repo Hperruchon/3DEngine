@@ -240,6 +240,7 @@ public static class HandlerCatalog
         new GetMotionConditionsQueryHandler(), // ADR-0854 item 1, TASK-1700
         new GetMotionTrialsQueryHandler(), // ADR-0854 item 3, TASK-1700
         new GetNamedSizesQueryHandler(), // ADR-0878 item 4, TASK-1739
+        new ProposeNamedSizeChangeQueryHandler(), // ADR-0878 item 5, TASK-1746
         new CheckMotionQueryHandler(), // ADR-0815, TASK-1640
         new CheckStanceQueryHandler(), // ADR-0818, TASK-1648
         new GetStanceMarksQueryHandler(), // ADR-0846, TASK-1688

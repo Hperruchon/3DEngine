@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Design.Contracts;
 using Design.Contracts.Geometry;
+using Design.Contracts.Handlers;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
@@ -63,6 +64,62 @@ public sealed class NamedSizeTests : IDisposable
     }
 
     private static Task<string> Log(DocumentSession session) => session.Read((document, _) => string.Join(",", document.Log.Select(entry => entry.Command.Name)));
+
+    // The commands of the query, as a client makes them.
+    private static async Task<(Command[] Steps, IReadOnlyList<NamedSizeChange> Changes)> Proposed(DocumentSession session, Guid? size = null, string? formula = null)
+    {
+        var result = await session.Query<NamedSizeChangeInfo>(new ProposeNamedSizeChangeQuery { NamedSizeId = size, Formula = formula });
+        Assert.Null(result.Error);
+        var handlers = HandlerCatalog.CommandHandlers();
+        var group = Guid.NewGuid();
+        return ([.. result.Result!.Steps.Select(step => handlers.First(one => one.CommandName == step.Name && one.SchemaVersion == step.SchemaVersion)
+            .Create(new CommandInput(step.Parameters, step.CommandId, null)) with { GroupId = group })], result.Result.Changes);
+    }
+
+    [Fact]
+    public async Task One_change_moves_each_linked_part_and_one_undo_gives_all_back()
+    {
+        var session = NewSession(new Design.Geometry.Manifold.ManifoldGeometryBackend());
+        var place = await Made(session, New("place", "100"), "namedSizeId");
+        foreach (var (name, formula) in new[] { ("paroi", "3.2"), ("jeu", "0.33"), ("exterieur", "place + 2 * paroi"), ("rainure", "60 + 2 * 1.6"), ("couvercle", "rainure - jeu"), ("long", "exterieur - 1.6") })
+            await Made(session, New(name, formula), "namedSizeId");
+        foreach (var size in (await Sizes(session)).Sizes.Where(size => size.Name is not ("place" or "paroi" or "jeu")))
+            Assert.Equal((double)Answer(1, size.Name)!, size.Value);
+
+        var outer = await Made(session, new CreateBoxCommand { SizeX = 106.4, SizeY = 66.4, SizeZ = 53.2 }, "bodyId");
+        var room = await Made(session, new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 50 }, "bodyId");
+        Assert.Null(await Code(session, new SetSizeFormulaCommand { TargetId = outer, Field = "sizeX", Formula = "exterieur" }));
+        Assert.Null(await Code(session, new SetSizeFormulaCommand { TargetId = room, Field = "sizeX", Formula = "place" }));
+        // The top of the room is flush with the top of the box: an open box.
+        var moved = await Made(session, new TranslateCommand { BodyId = room, Dx = 0, Dy = 0, Dz = 1.6 }, "bodyId");
+        var open = await Made(session, new SubtractCommand { MinuendBodyId = outer, SubtrahendBodyId = moved }, "bodyId");
+        async Task<double> Volume() => (await session.Query<MassProperties>(new GetMassPropertiesQuery { BodyId = open })).Result!.Volume;
+        Assert.Equal((double)Answer(2, "volume before")!, await Volume(), 1e-6);
+
+        var (steps, changes) = await Proposed(session, place, "140");
+        Assert.Equal([(outer, "sizeX", 106.4, (double)Answer(2, "exterieur after")!), (room, "sizeX", 100, 140)], changes.Select(one => (one.TargetId, one.Field, one.Old, one.New)));
+        Assert.Equal(["SetNamedSize", "SetBoxSize", "SetBoxSize"], steps.Select(step => step.Name));
+        Assert.Null((await session.ApplyGroup(steps, null, CancellationToken.None)).FailedIndex);
+        Assert.Equal((double)Answer(2, "volume after")!, await Volume(), 1e-6);
+        Assert.Empty((await Proposed(session)).Steps);
+        Assert.Null(await Code(session, new UndoCommand()));
+        Assert.Equal((double)Answer(2, "volume after one undo")!, await Volume(), 1e-6);
+        Assert.Equal("100", (await Sizes(session)).Sizes.First(size => size.Id == place).Formula);
+    }
+
+    [Fact]
+    public async Task A_proposal_takes_what_does_not_follow_and_passes_on_a_refusal()
+    {
+        var (session, wall, first, second) = await Four();
+        Assert.Equal(Codes.NamedSizeNotFollowed, await Code(session, new SetNamedSizeCommand { NamedSizeId = wall, SizeName = "paroi", Formula = "4" }));
+        var (steps, changes) = await Proposed(session);
+        Assert.Equal([(first, "sizeX", 4), (first, "sizeY", 8), (first, "sizeZ", 4), (second, "sizeY", 4)], changes.Select(one => (one.TargetId, one.Field, one.New)));
+        Assert.Null((await session.ApplyGroup(steps, null, CancellationToken.None)).FailedIndex);
+        Assert.All((await Sizes(session)).Links, link => Assert.True(link.Follows));
+
+        foreach (var (size, formula, code) in new (Guid?, string?, string)[] { (Guid.NewGuid(), "4", Codes.NamedSizeNotFound), (null, "4", Codes.NamedSizeNotFound), (wall, "4*", Codes.NamedSizeFormula) })
+            Assert.Equal(code, (await session.Query<NamedSizeChangeInfo>(new ProposeNamedSizeChangeQuery { NamedSizeId = size, Formula = formula })).Error?.Code);
+    }
 
     [Fact]
     public async Task A_new_name_and_a_kept_removal_change_no_shape()

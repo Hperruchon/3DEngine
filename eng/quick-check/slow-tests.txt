@@ -59,6 +59,7 @@ Client.App.Tests.MachineStopTests | docs/fr/exemples/chariot-en-retard.3de Clien
 
 # The pictures of a typed motor at the two sizes: each one calculates a whole motion (P0.543).
 Client.App.Tests.DriveToolTests.A_Typed_Motor_Has_Its_Pictures | Client.App/DriveWords.cs Client.App/SessionDrives.cs Client.App/MotionCard.cs Client.App/Window/DriveTool.cs
+Client.App.Tests.NamedSizesTests.Each_Page_Has_Its_Picture | Client.App/Window/NamedSizes.cs Client.App/WindowDispatch.NamedSizes.cs
 # A box with 72 ribs, and the set of row B6.8.
 Design.Tests.Scenarios.RibsSetTests.Each_Part_Has_The_Answer_That_Was_Calculated_By_Hand | @design
 

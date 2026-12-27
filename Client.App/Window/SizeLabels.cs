@@ -92,6 +92,9 @@ internal sealed class SizeLabels(WindowTexts texts)
         return _labels.FirstOrDefault(label => Inside(label.Zone, point)).Value is { } near && OnPart?.Invoke(point.X, point.Y) != true ? near : null;
     }
 
+    // True for a value that follows a formula: its label has the sign « ƒ ».
+    public Func<EdgeValues.Value, bool> Follows { get; set; } = _ => false;
+
     // Draws the labels on the background list, and opens the pad of the size that the person pressed.
     public void Draw(SizeFrame frame, IDictionary<string, Vector4> items, ICollection<WindowAction> actions)
     {
@@ -113,7 +116,7 @@ internal sealed class SizeLabels(WindowTexts texts)
                 shown = value with { Text = EdgeValues.PendingText(value.Text, number) };
             }
 
-            Add(frame, shown with { Text = WindowTexts.Number(shown.Text) });
+            Add(frame, shown with { Text = (Follows(value) ? "ƒ " : "") + WindowTexts.Number(shown.Text) });
         }
 
         var io = ImGui.GetIO();
