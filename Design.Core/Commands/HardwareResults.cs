@@ -2,6 +2,7 @@ using System.Globalization;
 using Design.Contracts;
 using Design.Contracts.Data;
 using Design.Contracts.Fasteners;
+using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
@@ -120,6 +121,20 @@ internal static class HardwareResults
             ? null
             : $"The data sheet '{given.SheetId}' does not list the length {length.ToString(CultureInfo.InvariantCulture)} mm: {string.Join(", ", lengths)} (ADR-0876 item 3).";
     }
+
+    // Item 4: Rotate and Translate put the placement of the body into its shape, so the frame of the body changes. The corner of each piece
+    // of the body takes the same turn: first the placement, then the turn of the command.
+    public static IReadOnlyList<RecordChange> InNewFrame(Document document, BodyRecord source, Rotation? turn)
+        => [.. ((IDocumentView)document).Records<HardwareRecord>()
+            .Where(piece => piece.Turn is not null && piece.BodyId == GroupResults.Identity(source))
+            .Select(piece =>
+            {
+                var (x, y, z) = Placements.Direction(Placements.Of(source), piece.Turn!.X, piece.Turn.Y, piece.Turn.Z);
+                (x, y, z) = turn?.Apply(x, y, z) ?? (x, y, z);
+                return (Piece: piece, Turn: new DatumAxis(x, y, z));
+            })
+            .Where(one => one.Turn != one.Piece.Turn)
+            .Select(one => RecordChange.Changed(one.Piece with { Turn = one.Turn }))];
 
     // Item 4: the place of the piece on its live body: the place of a screw (ADR-0255 item 4), moved by Offset, turned over by Flip, with U
     // toward the corner that Turn gives.

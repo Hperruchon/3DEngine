@@ -43,6 +43,7 @@ Out of scope: each check of the hardware, the window, and `ScrewTable` (row B11.
 ## Method
 - The two longer tests take 0.9 s and 1.8 s when they run alone. Their steps show the start of the program, and no long step.
 - The new kept project `hardware` was made by the program of this task. No older kept project changes.
+- The review found a false corner after `Rotate` and after `Translate` of a placed body. Its three inputs are test steps.
 Self-review: the row gives no word "good". No contract field of an old record changes.
 ## Outcome
 Status: Active

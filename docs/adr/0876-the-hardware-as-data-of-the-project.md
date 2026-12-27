@@ -34,10 +34,13 @@ the nut, the washer and the insert, with the sizes of the data sheets of ADR-087
    - a length that the sheet does not list, no length for a screw, or a length for another piece;
    - an offset that is not finite, or a turn along the axis of the hole;
    - a hole and a seat that give no place.
-4. The place is the place of a screw (ADR-0255). A positive offset goes out of the body. A piece with no turn has an unknown corner:
+4. The place is the place of a screw (ADR-0255). The turn is in the frame of the body. `Rotate` and `Translate` put the placement of
+   the body into its shape, so they also turn the turn of each piece of that body, in the same commit. A positive offset goes out of the body. A piece with no turn has an unknown corner:
    a later check that needs the corner must not say "good". `GetHardware` gives the hardware and the old screws, in the order of the
    log. A piece that has lost its body or its faces has no place and a fault, and it stays in the count.
 5. A body has a fourth role, `bought`. The print export does not make it. The checks and the parts list keep it.
+   `GetComponentBodySteps` still gives `context` to the body of a component: a later row changes it. The sheet of the print export does not name such a body: the list to
+   buy is row B11.8.
 
 ## Consequences
 

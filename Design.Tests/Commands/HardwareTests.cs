@@ -104,6 +104,25 @@ public sealed class HardwareTests : IDisposable
         opened.Close();
     }
 
+    // Item 4: Rotate and Translate put the placement into the shape, and the corner stays on the same side of the body. One undo gives it back.
+    [NativeManifoldFact]
+    public async Task The_Corner_Follows_Each_Command_That_Moves_The_Body()
+    {
+        var (session, body, nut) = await Scene();
+        var half = Math.Sqrt(0.5);
+        await Applied(session, new AddHardwareCommand { Hardware = nut with { Turn = new(0, 3, 0) } });
+        var turned = await Applied(session, new RotateCommand { BodyId = body, Qw = half, Qx = 0, Qy = 0, Qz = half }, "bodyId");
+        At(Assert.Single(await Hardware(session)), new(0, 0, 5), new(0, 0, -1), new(-1, 0, 0));
+        await Applied(session, new PlaceBodyCommand { BodyId = turned, Qw = half, Qx = 0, Qy = 0, Qz = half, Dx = 10, Dy = 0, Dz = 0 }, "bodyId");
+        At(Assert.Single(await Hardware(session)), new(10, 0, 5), new(0, 0, -1), new(0, -1, 0));
+        var moved = await Applied(session, new TranslateCommand { BodyId = turned, Dx = 1, Dy = 0, Dz = 0 }, "bodyId");
+        At(Assert.Single(await Hardware(session)), new(11, 0, 5), new(0, 0, -1), new(0, -1, 0));
+        await Applied(session, new RotateCommand { BodyId = moved, Qw = half, Qx = half, Qy = 0, Qz = 0 }, "bodyId");
+        At(Assert.Single(await Hardware(session)), new(11, -5, 0), new(0, 1, 0), new(0, 0, -1));
+        await Applied(session, new UndoCommand());
+        At(Assert.Single(await Hardware(session)), new(11, 0, 5), new(0, 0, -1), new(0, -1, 0));
+    }
+
     // The "done when": an old project with screws opens, and GetHardware counts each screw with the place that GetScrews gives.
     [NativeManifoldFact]
     public async Task An_Old_Project_With_Screws_Opens_And_Counts_Them()
