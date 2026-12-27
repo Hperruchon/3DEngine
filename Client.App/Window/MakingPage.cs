@@ -21,6 +21,7 @@ internal sealed class MakingPage(WindowTexts texts)
     // A family that opens comes to the top of the list, so its choices are in sight.
     private bool _reveal;
     private Guid? _selected;
+    private bool _materials;
 
     // Word is null while the check runs.
     public sealed record Part(Guid Id, string Name, string? Process, string? Material, string? Word, bool Fails, bool Good, bool Stale);
@@ -28,11 +29,19 @@ internal sealed class MakingPage(WindowTexts texts)
     // Sheet is null for a sheet of the library that the project does not have.
     public sealed record Choice(string Name, string Family, string Key, Guid? Sheet);
 
-    public sealed record State(bool Running, bool Stopped, IReadOnlyList<Part> Parts, int NotVerified, IReadOnlyList<Choice> Processes, IReadOnlyList<Choice> Materials);
+    public sealed record State(bool Running, bool Stopped, IReadOnlyList<Part> Parts, int NotVerified, IReadOnlyList<Choice> Processes);
 
     public static string LineItem(Guid part) => $"Making part {part}";
 
     public static string ChoiceItem(string key) => $"Making choice {key}";
+
+    // The person asks for the page « Matières ».
+    public bool TakeMaterials()
+    {
+        var asked = _materials;
+        _materials = false;
+        return asked;
+    }
 
     // What the page shows.
     public State? Shown { get; private set; }
@@ -50,14 +59,14 @@ internal sealed class MakingPage(WindowTexts texts)
     {
         var (display, safe, small) = (bars.Display, bars.Safe, Theme.Small(bars.Display));
         var fresh = Box is null;
-        var state = Shown ?? new State(true, false, [], 0, [], []);
+        var state = Shown ?? new State(true, false, [], 0, []);
         if (_selected != bars.Selection)
             (_selected, _family) = (bars.Selection, null);
         var (least, side, high) = small ? (Theme.Finger, Theme.Finger, 54f) : (Theme.Pointer, 32f, 46f);
         var notes = Notes(state).ToList();
         var foot = least + 16f + (notes.Count * 18f);
         var head = side + 12f;
-        var open = state.Parts.Any(part => part.Id == _selected) ? (small ? 3 : 2) + (_family is null ? 0 : Choices(state).Count) : 0;
+        var open = state.Parts.Any(part => part.Id == _selected) ? (small ? 3 : 2) + (_family is null ? 0 : state.Processes.Count) : 0;
         var content = head + foot + 8f + (MathF.Max(state.Parts.Count, 1) * high) + (open * least);
         var top = safe.Y + (small ? Theme.Low(display) ? 58f : 64f : 72f);
         var room = display.Y - safe.W - under - top - 8f;
@@ -96,7 +105,8 @@ internal sealed class MakingPage(WindowTexts texts)
             if (part.Id != _selected)
                 continue;
             Sheets(ProcessItem, "making.process", part.Process, DataSheetRecord.Process, state.Processes);
-            Sheets(MaterialItem, "making.material", part.Material, DataSheetRecord.Material, state.Materials);
+            if (Next(MaterialItem, texts.Get("making.material"), part.Material ?? texts.Get("making.none"), 12f, Theme.BarText))
+                _materials = true;
             if (small && Next(WhyItem, texts.Get("making.reasons"), null, 12f, Theme.BarText))
             {
                 actions.Add(new ShowMakingAction(part.Id));
@@ -169,8 +179,6 @@ internal sealed class MakingPage(WindowTexts texts)
             return pressed;
         }
     }
-
-    private IReadOnlyList<Choice> Choices(State state) => _family == DataSheetRecord.Process ? state.Processes : state.Materials;
 
     private IEnumerable<string> Notes(State state)
     {

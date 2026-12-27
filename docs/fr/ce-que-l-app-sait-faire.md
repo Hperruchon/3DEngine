@@ -103,6 +103,7 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Dire si l'air d'une boîte fermée en PLA devient trop chaud pour elle, avec la chaleur de ce qu'elle contient | Agent |
 | Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
 | Page « Fabriquer » : choisir comment chaque pièce est fabriquée et sa matière, lire si elle passe et pourquoi, puis créer les fichiers | Fenêtre |
+| Page « Matières » : chercher une matière, lire ses chiffres et leur source, en comparer deux ou trois, en donner une à une pièce, ou créer la sienne | Fenêtre |
 | Une image de 1920 x 1080 depuis une vue gardée, avec sa lumière et son ombre, sans aucun bouton dessus | Fenêtre |
 | Sens de pose d'une pièce vers le bas, et erreurs de taille d'un procédé | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Fenêtre |

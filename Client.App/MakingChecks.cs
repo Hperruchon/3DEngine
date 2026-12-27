@@ -135,7 +135,7 @@ internal sealed class MakingChecks
             return new MakingPage.Part(body.Id, body.Label, Sheet(making?.ProcessId), Sheet(making?.MaterialId), word is { } known ? Say(known, texts) : null,
                 word == Verdict.Refused, word == Verdict.Good, _files.GetValueOrDefault(body.Id) == MadeState.Stale);
         }).ToList();
-        return new(!_ended, _ended && _info is null, parts, parts.Count(part => Word(part.Id) is Verdict.NotVerified), Choices(DataSheetRecord.Process), Choices(DataSheetRecord.Material));
+        return new(!_ended, _ended && _info is null, parts, parts.Count(part => Word(part.Id) is Verdict.NotVerified), Choices(DataSheetRecord.Process));
     }
 
     // The sheets of the project first, then those of the library that the project does not have.

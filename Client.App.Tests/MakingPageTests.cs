@@ -125,7 +125,10 @@ public sealed class MakingPageTests
     {
         Line(screen, part);
         screen.Press(item);
-        screen.Press(MakingPage.ChoiceItem(key));
+        if (item == MakingPage.MaterialItem)
+            MaterialsToolTests.Give(screen, key);
+        else
+            screen.Press(MakingPage.ChoiceItem(key));
         Assert.Null(screen.Line.Text);
         Settle(screen);
     }

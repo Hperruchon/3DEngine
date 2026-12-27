@@ -565,7 +565,8 @@ internal sealed class ToolLines(WindowTexts texts, string name)
 
     // A line of the page. A text that is Whole takes the lines that it needs. Marked is the accent of a line that waits for the person.
     // Write makes the right side a field, and gives each change of its text.
-    public sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, bool Marked = false, bool Whole = false, Action? Run = null, Action<string>? Write = null);
+    public sealed record Row(string? Item, string Text, string? Under = null, string? Right = null, Verdict? Word = null, bool Marked = false, bool Whole = false, Action? Run = null, Action<string>? Write = null, string? Hint = null,
+        IReadOnlyList<(string Text, double? Part)>? Cells = null);
 
     // Page has its own place in its list. Back is null on the first page.
     public sealed record Sheet(string Page, string Title, Action? Back, IReadOnlyList<Row> Rows, (string Name, Action Run)? Main);
@@ -645,6 +646,14 @@ internal sealed class ToolLines(WindowTexts texts, string name)
             y += size.Y;
         }
 
+        // The names of the columns stay at the top while the rows move under them.
+        if (sheet.Rows is [{ Cells: { } names, Text: "" } first, ..])
+        {
+            var (rows, place) = (ImGui.GetWindowDrawList(), ImGui.GetWindowPos());
+            rows.AddRectFilled(place, place + new Vector2(wide, High(first)), Theme.Bar | 0xFF000000);
+            SideBySide(rows, first.Text, names, place, new Vector2(wide, High(first)));
+        }
+
         ImGui.SetCursorPos(new Vector2(0f, y));
         ImGui.Dummy(Vector2.One);
         ImGui.EndChild();
@@ -664,7 +673,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         run?.Invoke();
         return closed;
 
-        float High(Row row) => row.Whole ? ImGui.CalcTextSize(Theme.Lines(row.Text, text - 20f), text - 20f).Y + 14f : row.Under is null ? least : small ? 54f : 46f;
+        float High(Row row) => row.Whole ? ImGui.CalcTextSize(Theme.Lines(row.Text, text - 20f), text - 20f).Y + 14f : row.Cells is not null ? row.Text.Length == 0 ? 32f : 62f : row.Under is null ? least : small ? 54f : 46f;
     }
 
     private bool Line(Row row, Vector2 at, Vector2 size, float text, IDictionary<string, Vector4> items)
@@ -685,6 +694,12 @@ internal sealed class ToolLines(WindowTexts texts, string name)
             return pressed;
         }
 
+        if (row.Cells is { } cells)
+        {
+            SideBySide(list, row.Text, cells, at, size);
+            return pressed;
+        }
+
         if (row.Marked)
             list.AddRectFilled(at + new Vector2(0f, 5f), at + new Vector2(3f, size.Y - 5f), Theme.Accent, 2f);
         var middle = at.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f);
@@ -697,7 +712,7 @@ internal sealed class ToolLines(WindowTexts texts, string name)
             ImGui.SetNextItemWidth(size.X - left - 4f);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(8f, (high - ImGui.GetTextLineHeight()) / 2f));
             var written = row.Right ?? string.Empty;
-            if (ImGui.InputTextWithHint($"###{row.Item}", texts.Get("drive.no-value"), ref written, 60))
+            if (ImGui.InputTextWithHint($"###{row.Item}", row.Hint ?? texts.Get("drive.no-value"), ref written, 60))
                 write(written);
             ImGui.PopStyleVar();
             return false;
@@ -723,6 +738,26 @@ internal sealed class ToolLines(WindowTexts texts, string name)
         ImGui.PopFont();
         list.AddText(new Vector2(at.X + 8f, line), row.Marked ? Theme.Accent : Theme.BarText, Theme.Fit(row.Text, size.X - 28f - wide));
         return pressed;
+    }
+
+    // The numbers of one row side by side. A bar is a length from zero, always in one colour: it says no good and no bad.
+    private static void SideBySide(ImDrawListPtr list, string name, IReadOnlyList<(string Text, double? Part)> cells, Vector2 at, Vector2 size)
+    {
+        var wide = (size.X - 8f) / cells.Count;
+        ImGui.PushFont(Theme.LabelFont);
+        list.AddText(at + new Vector2(8f, 6f), Theme.BarQuiet, Theme.Fit(name, size.X - 16f));
+        foreach (var (index, (text, part)) in cells.Index())
+        {
+            var left = at + new Vector2(8f + (index * wide), name.Length == 0 ? 8f : 26f);
+            list.AddText(left, Theme.BarText, Theme.Fit(text, wide - 8f));
+            if (part is not { } length)
+                continue;
+            var (bar, end) = (left + new Vector2(0f, 20f), new Vector2(wide - 8f, 5f));
+            list.AddRectFilled(bar, bar + end, Theme.BarRaised, 2f);
+            list.AddRectFilled(bar, bar + end with { X = MathF.Max(2f, end.X * (float)length) }, Theme.BarText, 2f);
+        }
+
+        ImGui.PopFont();
     }
 
     // The word always has its sign, so the state never stands by its colour.

@@ -949,7 +949,7 @@ public sealed class SessionScreen : IDisposable
 
         // Row B2.10 (TASK-0677): the shape under the finger, with its size.
         var drawn = _shapeDrag.Preview(Camera, window.width, window.height);
-        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open || _ui.Pieces.DriveTool.Open is not null || _ui.Pieces.FloorTool.Open;
+        _ui.Pieces.StartSheet.Drawing = drawn is not null || _ui.Pieces.WiringTool.Open || _ui.Pieces.DriveTool.Open is not null || _ui.Pieces.FloorTool.Open || _ui.Pieces.MaterialsTool.Open;
         if (drawn is { } shape)
         {
             var strokes = sketches ?? new SketchOverlay.Strokes([], [], [], []);
@@ -1184,6 +1184,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowWiring(version, ScreenBox);
         _dispatch.ShowDrives(version);
         _dispatch.ShowFloor(version, window.width, window.height);
+        _dispatch.ShowMaterials(version);
         var poses = _dispatch.ShowMotion(version, _turn?.Joint is not null || _jointMove?.Joint is not null, window.width, window.height);
         _renderer.PreviewMotion(poses);
         _ui.Pieces.AssemblyMarks.ShowConstraints(_joints?.Live is { Count: > 0 } links

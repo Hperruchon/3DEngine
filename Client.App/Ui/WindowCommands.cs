@@ -119,6 +119,11 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
             }));
             if (bodies.Count > 0)
                 commands.Add((_texts.Get("tool.balance"), pieces.FloorTool.Toggle));
+            commands.Add((_texts.Get("tool.materials"), () =>
+            {
+                pieces.SpaceBar.Go(Space.Make);
+                pieces.MaterialsTool.Toggle();
+            }));
             commands.Add((SketchOnFaceLabel, () => actions.Add(new SketchOnFaceAction())));
             commands.Add((DimensionsLabel, () => Dimensions = !Dimensions));
             if (Dimensions)

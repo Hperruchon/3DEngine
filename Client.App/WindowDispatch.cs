@@ -445,6 +445,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case FloorAction floor:
                     Floor(floor);
                     break;
+                case AddMaterialAction material:
+                    AddMaterial(material);
+                    break;
                 case OpenBalanceAction:
                     if (!_ui.Pieces.FloorTool.Open)
                         _ui.Pieces.FloorTool.Toggle();

@@ -1,6 +1,7 @@
 {
   "format": 1,
   "family": "material",
+  "kind": "plastic",
   "key": "petg-hf",
   "version": 1,
   "name": "PETG HF",

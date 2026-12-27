@@ -645,6 +645,9 @@ internal sealed record RemoveDriveAction(Guid Id) : DriveAction;
 // Row S7.13 (TASK-1688): the line of « Vérifier » opens « Équilibre ».
 internal sealed record OpenBalanceAction : WindowAction;
 
+// P0.548: a material of the person, as the text of its data sheet.
+internal sealed record AddMaterialAction(string Text) : WindowAction;
+
 // Row S7.13: one step of the person on the floor, or on a part that touches it.
 internal abstract record FloorAction : WindowAction;
 

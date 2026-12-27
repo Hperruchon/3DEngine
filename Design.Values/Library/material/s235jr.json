@@ -1,6 +1,7 @@
 {
   "format": 1,
   "family": "material",
+  "kind": "metal",
   "key": "s235jr",
   "version": 1,
   "name": "Acier S235JR, up to 40 mm thick",
