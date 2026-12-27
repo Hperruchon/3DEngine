@@ -62,6 +62,21 @@ public sealed class ReasonTextsTests
         });
     }
 
+    // A finding of the machine is a line that starts with its words: the motion card has a text for each of them.
+    [Fact]
+    public void The_Motion_Card_Knows_Each_Finding_Of_The_Machine()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "3DEngine.sln")))
+            root = root.Parent!;
+        string source = File.ReadAllText(Path.Combine(root.FullName, "Design.Core", "Mechanics", "Machine.cs"));
+        source = source[source.IndexOf("class MachineWords", StringComparison.Ordinal)..];
+        source = source[..Regex.Match(source, @"^\}", RegexOptions.Multiline).Index];
+        var words = Regex.Matches(source, "const string \\w+ = \"([^\"]+)\"").Select(match => match.Groups[1].Value).ToList();
+        Assert.True(words.Count > 20);
+        Assert.All(words, word => Assert.Contains(MotionCard.Reasons, known => word.StartsWith(known.Start, StringComparison.Ordinal)));
+    }
+
     // The start of the program gives the reason of a project that does not open: a path that cannot be made, and a file that cannot be read.
     [Fact]
     public void The_Start_Gives_The_Reason_Of_A_File()

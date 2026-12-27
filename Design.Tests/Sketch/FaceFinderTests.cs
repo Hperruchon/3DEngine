@@ -7,6 +7,7 @@ using Design.Core.Hosting;
 using Design.Core.Queries;
 using Design.Geometry.Manifold;
 using Design.Tests.Geometry;
+using Design.Tests.Lids;
 
 namespace Design.Tests.Sketch;
 
@@ -52,6 +53,39 @@ public sealed class FaceFinderTests
 
     private static async Task<DatumReference?> Face(DocumentSession session, Guid body, (double X, double Y, double Z) point, (double X, double Y, double Z) normal)
         => (await At(session, body, point, normal)).Result?.Reference;
+
+    // P0.546: a point on each flat face that GetFaces names gives that name, also on a wall that a later step makes. A point 0.1 off the
+    // face gives the refusal. The point is the middle of a side of the outline, because the middle of a rim is empty.
+    [NativeManifoldTheory]
+    [InlineData("inside")]
+    [InlineData("outside")]
+    public async Task Each_Flat_Face_That_GetFaces_Names_Is_Found_By_Its_Point(string keep)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 30 }), "bodyId");
+        var hollow = Output(await Applied(session, new HollowBodyCommand { BodyId = box, Thickness = 3.2, OpenFaces = "+z", Keep = keep }), "bodyId");
+        await Names(hollow, 11);
+        var cut = Output(await Applied(session, LidTests.Cut(hollow)), "bodyId");
+        await Names(cut, 12);
+        var hole = Output(await Applied(session, new HoleCommand { BodyId = cut, FeatureId = cut, Element = "+x", X = keep == "inside" ? 53.2 : 50, Y = 0, Z = -10, Diameter = 4 }), "bodyId");
+        await Names(hole, 12);
+        await Names(Output(await Applied(session, new RoundEdgesCommand { BodyId = hole, Radius = 2, Edges = $"face:{cut}:-x,face:{cut}:-y" }), "bodyId"), 12);
+
+        async Task Names(Guid body, int least)
+        {
+            var flat = (await session.Query<FacesInfo>(new GetFacesQuery { BodyId = body })).Result!.Faces.Where(face => face.Normal is not null).ToList();
+            Assert.True(flat.Count >= least, $"{flat.Count} flat faces");
+            foreach (var face in flat)
+            {
+                var (n, side) = (face.Normal!, face.Outline[0]);
+                var at = (X: (side.Start.X + side.End.X) / 2, Y: (side.Start.Y + side.End.Y) / 2, Z: (side.Start.Z + side.End.Z) / 2);
+                Assert.Equal(face.Reference, await Face(session, body, at, (n.X, n.Y, n.Z)));
+                var off = await At(session, body, (at.X + (0.1 * n.X), at.Y + (0.1 * n.Y), at.Z + (0.1 * n.Z)), (n.X, n.Y, n.Z));
+                Assert.Equal(DiagnosticCodes.DatumFaceNotFound, off.Error?.Code);
+            }
+        }
+    }
 
     // Items 1 and 3: each face of a box at its centre. A point off the rectangle of a face, or a normal of another face,
     // gives no face; the box has its centre at the origin.

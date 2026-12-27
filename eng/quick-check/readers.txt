@@ -110,3 +110,4 @@ Design.Tests.Features.ShapeStepTests | Client.Android Client.App Client.Core Cli
 Client.App.Tests.ToolRingTests | Client.App/Texts/fr.json
 Design.Tests.Mechanics.Ground.WalkTests | Design.Tests/Mechanics/Cases/Ground
 Design.Tests.View.SavedViewCommandTests | Design.Api.Http Design.Api.Http.Server Design.Cli Design.Contracts Design.Core Design.Electric Design.Geometry.Manifold Design.Kernel Design.Making Design.Mechanics Design.Values
+Client.App.Tests.ReasonTextsTests | Design.Core/Mechanics/Machine.cs

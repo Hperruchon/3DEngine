@@ -129,11 +129,7 @@ internal sealed record HollowPlace(Guid Body, Guid? Hollow, Guid First, string K
             }
         }
 
-        // GetFaceAt names no outside of a hollow that keeps the inside.
-        return faces.FirstOrDefault(face => (face.Reference.FeatureId == First || face.Reference.FeatureId == Hollow) && face.Normal is { } n
-            && (n.X * hit.Normal.X) + (n.Y * hit.Normal.Y) + (n.Z * hit.Normal.Z) > 0.999
-            && Math.Abs(((face.Point.X - hit.Point.X) * n.X) + ((face.Point.Y - hit.Point.Y) * n.Y) + ((face.Point.Z - hit.Point.Z) * n.Z)) < 1e-3
-            && RepeatPlace.Covers(face, (hit.Point.X, hit.Point.Y, hit.Point.Z)))?.Reference is { } flat ? Side(flat.Element) : null;
+        return new BodyActions(session).FaceAt(hit) is { } flat && (flat.FeatureId == First || flat.FeatureId == Hollow) ? Side(flat.Element) : null;
     }
 
     // A side that can be open, or null for another face.

@@ -56,3 +56,11 @@ Client.App.Tests.MachineStopTests | docs/fr/exemples/chariot-en-retard.3de Clien
 
 # The pictures of a typed motor at the two sizes: each one calculates a whole motion (P0.543).
 Client.App.Tests.DriveToolTests.A_Typed_Motor_Has_Its_Pictures | Client.App/DriveWords.cs Client.App/SessionDrives.cs Client.App/MotionCard.cs Client.App/Window/DriveTool.cs
+# A box with 72 ribs, and the set of row B6.8.
+Design.Tests.Scenarios.RibsSetTests.Each_Part_Has_The_Answer_That_Was_Calculated_By_Hand | @design
+
+# The third task of the mock-up is one chain of a box, a lid, rounds and ribs (row B6.8).
+Client.App.Tests.MockUpTasksTests.Task_3_The_Box_Grows_And_All_Follows | Client.App/LidPlan.cs Client.App/WindowDispatch.Lid.cs Client.App/RepeatPlan.cs Client.App/WindowDispatch.Repeat.cs Design.Core/Sketch/FaceFinder.cs Design.Core/Features Design.Core/Commands
+
+# Each flat face of a hollow box, of its lid cut, of its hole and of its round (P0.546).
+Design.Tests.Sketch.FaceFinderTests.Each_Flat_Face_That_GetFaces_Names_Is_Found_By_Its_Point | Design.Core/Sketch/FaceFinder.cs

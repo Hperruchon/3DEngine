@@ -130,6 +130,7 @@ public sealed class DriveToolTests
     [InlineData(360, 640, true, "0.4", "rotorInertia", "Pas vérifié. Il manque dans la fiche du moteur de Roue : inertie du rotor.")]
     [InlineData(1440, 900, false, "0.4", "Drive model", "Pas vérifié. Il manque dans la fiche du moteur de Roue : modèle exact.")]
     [InlineData(360, 640, true, "0.4", "Drive spread", "Ça dépend. Une valeur de la fiche d’un moteur")]
+    [InlineData(360, 640, true, "0.00005", null, "Ça dépend. Pour Roue, la réponse change avec une valeur qui n’est pas connue exactement.")]
     public void A_Typed_Motor_Gets_Its_Word(int width, int height, bool phone, string stall, string? missing, string sentence) => TestLanguage.In("fr", () => TypeWhole((uint)width, (uint)height, phone, stall, missing, sentence, null));
 
     [VulkanImageFact]
