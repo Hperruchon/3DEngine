@@ -655,3 +655,9 @@ GitHub found on v0.903 two tests that failed on macOS because the machine is slo
 The last case of `EachScreenTests` now checks that each piece is reached, and the other test waits for both answers. A line of the window that is drawn whole and has other texts now stops the test (found by eye in B11.8).
 Limit: the check of the pieces runs only when all the cases run together.
 En français : deux tests trop lents sur les Mac de GitHub sont réparés, et un nombre qui ne s'affiche pas dans une ligne arrête maintenant le test.
+
+## v0.906 — A long test that works is not stopped on a slow machine (P0.563, TASK-1758)
+
+The macOS job of v0.905 stopped a test after 2 minutes, and no file names it. The probable one is `MachineStopTests`: one case takes 48 seconds on the PC of the owner. The limit of one test on GitHub is now 5 minutes (ADR-0173). No test is removed.
+Limit: the cause is probable and not proved. The macOS run after the merge decides.
+En français : un test long mais bon n'est plus arrêté trop tôt sur les Mac de GitHub.

@@ -23,7 +23,7 @@ public class HttpConcurrencyTests : IClassFixture<WebApplicationFactory<Program>
     // deadlock fails only when no operation ends for 60 s. Until TASK-0426 a request stopped after 10 s, and the test of a
     // deadlock failed when the work took more than 11 s, also with progress (run 44814556105: 73 commands and 48 subscriptions).
     // Finding T185 of the codebase review of 2026-11-21 (TASK-0431): a request stops only after 90 s, after the stall limit, so a
-    // deadlock fails with its own text and not as a cancel; 90 s is under the hang limit of 2 minutes of the step "Test".
+    // deadlock fails with its own text and not as a cancel; 90 s is under the hang limit of 5 minutes of the step "Test".
     private static readonly TimeSpan OperationLimit = TimeSpan.FromSeconds(90);
 
     private readonly WebApplicationFactory<Program> _baseFactory;

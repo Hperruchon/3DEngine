@@ -156,7 +156,7 @@ jobs:
             filter=(--filter "FullyQualifiedName!~.Governance.&Systems!=Linux")
           fi
           dotnet test --no-build "${filter[@]}" --logger trx --results-directory "$results" \
-              --blame-hang-timeout 2m --blame-hang-dump-type none --blame-crash --blame-crash-dump-type mini \
+              --blame-hang-timeout 5m --blame-hang-dump-type none --blame-crash --blame-crash-dump-type mini \
             || { node eng/report-failed-tests.js "$results"; exit 1; }
 
       # A failed job keeps each crash dump and each sequence file of the step "Test", with
