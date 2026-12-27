@@ -56,6 +56,8 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
   Corrected to (40, 0). (3) Open: the shown radius can be too small, 8.4 mm for 13.4 mm at one pose. That shape crosses itself, and the word is right.
 - After the correction, 1600 random travels against the search of the reviewer: 580 good, none with only crossing shapes at 13 poses. The refused ones
   are the same 232. 46 travels with a clean shape at these poses go back to "it depends".
+- Second review, of the correction only: no finding. 36,000 accepted poses gave 0 crossings, and 240 random travels gave no "good" with only
+  crossing shapes. The largest real change was 0.76 of the bound that the proof uses.
 - Two planted faults, no wide arc and a turn below zero, each failed three tests.
 
 ## Outcome
