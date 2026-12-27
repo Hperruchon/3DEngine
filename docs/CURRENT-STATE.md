@@ -307,3 +307,13 @@ Limits: `SetDataValue` does not pass these rules. No calculation reads the sheet
 DAT-117 and DAT-118 are proved by the state of the value and by the refusal, not by a word of a calculation.
 Proofs: `FastenerSheetTests`, the data tests, the governance tests and the write-set check. No reviewer: no calculation changed.
 No sheet: bearings, pins, wood screws, the screwdriver and the hand.
+
+## v0.868 — The nuts, washers, inserts and screws are data of the project (B11.4, TASK-1737)
+
+Choice (ADR-0876): a piece of hardware is a new record with its sheet, its size and its place on a hole and a seat. The old screws keep their record, because an old project must open with the same design.
+`GetHardware` gives the old screws and the new pieces in the order of the log. The role `bought` marks a body that is not printed. It stays counted and checked.
+The review found a false corner after `Rotate`, and after `Translate` of a placed body. It is corrected with its three inputs as test steps. The second look accepted the ADR.
+Proofs, local on win-x64: replay equal, an old project with `AddScrew` opens and counts its screws, a newer sheet does not change an old project. The governance tests pass.
+Limits: a piece with no turn has an unknown corner. A pin and a bearing are refused until a sheet exists. A program from before this row does not open a project with hardware.
+Limits: `CheckScrews` and `CheckToolAccess` read only the old screws. The kept project `hardware` was made by the present code.
+Open: the sheet of the print export does not name a bought body (B11.8). `GetComponentBodySteps` still gives `context` to the body of a component.

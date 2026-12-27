@@ -1,7 +1,7 @@
 ---
 id: 1737
 title: The nuts, washers, inserts and screws are data of the project
-status: Active
+status: Done
 phase: B11.4
 opened: 2026-12-27
 depends-on: [1731]
@@ -48,4 +48,4 @@ Out of scope: each check of the hardware, the window, and `ScrewTable` (row B11.
 - The full check found three codes with no sentence in the window. They have one now, and the test of the steps makes a piece of hardware.
 Self-review: the row gives no word "good". No contract field of an old record changes.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.869
