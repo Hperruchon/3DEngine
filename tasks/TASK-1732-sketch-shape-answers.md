@@ -1,7 +1,7 @@
 ---
 id: 1732
 title: The expected answers for named sizes, sketch tools, turn, sweep and join
-status: Active
+status: Done
 phase: B17.0
 opened: 2026-12-27
 depends-on: []
@@ -39,4 +39,4 @@ Out of scope: the code, and the tests that read the files.
 - The sheet gives no code for a curve that crosses a line (SKT-16) and for 7/2 in a count (SIZE-5). The files say it.
 Self-review: a program compared each number that the sheet gives with the value of the file, at the digits of the sheet. No test reads the files yet. The refusals and the words come from the rules of the sheet, not from a second calculation.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.871

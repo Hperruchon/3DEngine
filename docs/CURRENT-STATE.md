@@ -325,3 +325,13 @@ Choice (ADR-0872): where one sharp edge ends, the limit place is calculated on t
 Limits: a cage that points inward or crosses itself is not refused. A point more than 1e9 mm from the origin is refused. The estimate of the distance is information, not a proof.
 Proofs: the cases C1 to C6; the estimate against a finer mesh for 3 to 24 edges at a point; the places and volumes of a separate program on a cage with mixed faces and creases.
 A review by another agent gave 1 medium and 3 low findings, all corrected. The corrections had no second review.
+
+## v0.870 — The expected answers for named sizes, sketch tools, turn, sweep and join are written before the code (B17.0, TASK-1732)
+
+84 case files hold the inputs, the numbers with a tolerance, the words and the planted error of the sheet `plus-de-formes`.
+They are in `Design.Tests/Features/Cases`, `Design.Tests/Sketch/Cases` and `Design.Tests/Sizes/Cases`.
+Proof: each calculated number comes from two ways, by one agent, apart from the code of the app. No reviewer read the files.
+Correction: the volume of TURN-24 is 4806.636760. The sheet had 4806.636759.
+Correction: the constant of the gap of a turned shape was 0.0012045 in the sheet. It is 0.0012258, the value for the widest permitted step. With the old one TURN-23 could answer "bon" by error.
+Open: the sheet gives no code for SKT-16 (a curve that crosses a line) and for SIZE-5 (7/2 in a count).
+Limit: no test reads the files yet. The rows B17.1 to B17.19 read them. The registry already had the areas and the prefixes.
