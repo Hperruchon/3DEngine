@@ -39,7 +39,7 @@ public sealed class GetTransmissionsQueryHandler : IQueryHandler
         List<string> missing = [];
         Need("eta", MechanicsWords.NoEfficiency);
         Need("etaBack", MechanicsWords.NoBackEfficiency);
-        Need(driven.Kind == JointRecord.Pivot ? "turnPlay" : "play", MechanicsWords.NoPlay);
+        Need(JointKinds.Of(driven.Kind, @fixed: "play", pivot: "turnPlay", slider: "play", planar: "play"), MechanicsWords.NoPlay);
         if (driven.State == JointRecord.Waiting || JointResults.Find(document, transmission.DriverJointId)!.State == JointRecord.Waiting)
             missing.Add(MechanicsWords.Waiting);
         var (word, reasons) = MechanicsValues.Word(missing, used);

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Client.App.Ui;
 using Design.Contracts.Joints;
+using Design.Core.Commands;
 using Design.Core.Preview;
 
 namespace Client.App;
@@ -155,7 +156,7 @@ internal static class PreviewTexts
     {
         ArgumentNullException.ThrowIfNull(change);
         string Range(JointLimits? limits) => limits is null ? WindowTexts.Say("preview.no-limits")
-            : change.Kind == JointRecord.Pivot ? WindowTexts.Say("preview.range", TurnHandle.Text(limits.Lower), TurnHandle.Text(limits.Upper))
+            : JointKinds.Of(change.Kind, @fixed: false, pivot: true, slider: false, planar: false) ? WindowTexts.Say("preview.range", TurnHandle.Text(limits.Lower), TurnHandle.Text(limits.Upper))
             : $"{WindowTexts.Say("preview.range", Number(limits.Lower.Distance), Number(limits.Upper.Distance))} {unit}";
         return WindowTexts.Say("preview.limit", child, Change(Range(change.Before), Range(change.After)));
     }

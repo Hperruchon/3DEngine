@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Design.Contracts.Joints;
+using Design.Core.Commands;
 using Design.Core.Persistence;
 using Design.Values;
 
@@ -205,9 +205,10 @@ internal static partial class OrderText
         if (!axis.StartsWith(Joint, StringComparison.Ordinal) || !Guid.TryParseExact(axis[Joint.Length..], "D", out var id) || Joint + id != axis)
             throw new FaultException($"{place}: the axis '{axis}' does not have the form {Joint}<id>, with the id in small letters.");
         var kind = kindOf(id) ?? throw new FaultException($"{place}: the project has no joint '{id}'.");
-        if (kind != JointRecord.Pivot && (kind != JointRecord.Slider || word == "turnAt"))
+        var turns = JointKinds.Of(kind, @fixed: (bool?)null, pivot: true, slider: false, planar: null);
+        if (turns is null || (turns is false && word == "turnAt"))
             throw new FaultException($"{place}: the joint '{id}' is '{kind}', and '{word}' needs {(word == "turnAt" ? "a pivot" : "a pivot or a slider")}.");
-        return kind == JointRecord.Pivot;
+        return turns.Value;
     }
 
     private static string? Text(JsonElement order, string name, string place)

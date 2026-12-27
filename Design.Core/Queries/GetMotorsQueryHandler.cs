@@ -51,7 +51,7 @@ public sealed class GetMotorsQueryHandler : IQueryHandler
         else if (!isStepper && !voltages.All(volts => used.Any(value => value.Key == "ratedTorque" && value.Condition == volts)))
             missing.Add(MechanicsWords.NoRatedTorque);
         // A motor turns, so on a slider it needs a transmission on this same joint. One from another joint does not turn this motor.
-        if (joint.Kind == JointRecord.Slider && !((IDocumentView)document).Records<TransmissionRecord>().Any(other => other.DriverJointId == joint.Id && other.DrivenJointId == joint.Id))
+        if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false) && !((IDocumentView)document).Records<TransmissionRecord>().Any(other => other.DriverJointId == joint.Id && other.DrivenJointId == joint.Id))
             missing.Add(MechanicsWords.NeedsLead);
         if (joint.State == JointRecord.Waiting)
             missing.Add(MechanicsWords.Waiting);

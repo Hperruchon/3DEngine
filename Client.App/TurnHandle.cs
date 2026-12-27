@@ -2,6 +2,7 @@ using System.Numerics;
 using Design.Contracts;
 using Design.Contracts.Joints;
 using Design.Core;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using Client.Core.Gizmo;
 using Client.Core.Models;
@@ -399,7 +400,7 @@ internal sealed class TurnActions(DocumentSession session)
             // (phase R38b2, TASK-0554): and a press on the body of a pivot, which turns it as the ring does.
             case Client.Core.Input.GizmoStartIntent start when shown is { } handle
                 && (start.Handle == Client.Core.Input.GizmoHandle.Turn
-                    || (start.Handle == Client.Core.Input.GizmoHandle.Body && handle.Joint.Kind == JointRecord.Pivot)):
+                    || (start.Handle == Client.Core.Input.GizmoHandle.Body && JointKinds.Of(handle.Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false))):
                 Reset(preview);
                 if (TurnHandle.Direction(camera, width, height, handle.Axis, start.X, start.Y) is { } from)
                     (_joint, _axis, _from, Value) = (handle.Joint, handle.Axis, from, handle.Joint.Value);

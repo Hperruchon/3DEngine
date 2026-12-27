@@ -190,7 +190,7 @@ public sealed class CheckStrengthQueryHandler : IQueryHandler, ISplitQueryHandle
         lines.AddRange(machine.Findings.Where(finding => finding.Best is not (Verdict.NotVerified or Verdict.Good)).Select(finding => finding.Kind).Distinct().Select(kind => Line(StrengthWords.Motion, kind)));
         Add(reading.Transmissions.Count > 0, StrengthWords.Motion, StrengthWords.Transmission);
         Add(reading.Floor is not null, StrengthWords.Motion, StrengthWords.Floor);
-        Add(machine.Joints.Where((joint, at) => joint.Link.Kind != JointKind.Fixed && !machine.Motors.Any(motor => motor.Joint == at)).Any(), StrengthWords.Motion, StrengthWords.NoMotor);
+        Add(machine.Joints.Where((joint, at) => JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: true) && !machine.Motors.Any(motor => motor.Joint == at)).Any(), StrengthWords.Motion, StrengthWords.NoMotor);
         Add(IsOnHeld(faces, joints.Values.OfType<FaceTag>()), StrengthWords.Load, StrengthWords.ForceOnHeldFace);
         return canCalculate ? Bend(lines, new(solid, matter!, faces.Held, joints), on!, tell, stop) : Answer(lines, matter);
     }

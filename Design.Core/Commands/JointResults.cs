@@ -129,12 +129,14 @@ internal static class JointResults
                 // ADR-0231 item 4 (phase P11c2, TASK-0543): a planar joint takes its value from the place of its child or from
                 // its parts (PlanarParts), and no limits.
                 return (null, Invalid($"A planar joint takes no {what} of this form: AddJoint takes its value from the place of the child, and SetJointValue takes cos and sin, u, v and distance (ADR-0231 item 4)."));
-            default:
+            case JointRecord.Slider:
                 if (cos is not null || sin is not null)
                     return (null, Invalid($"A slider takes a distance for its {what}, and no cosine and no sine (ADR-0193 item 4)."));
                 if (distance is not { } d || !double.IsFinite(d))
                     return (null, Invalid($"A slider takes a finite distance for its {what} (ADR-0193 item 4)."));
                 return (new JointValue(1, 0, d), null);
+            default:
+                throw JointKinds.Unknown(kind);
         }
     }
 
@@ -160,17 +162,17 @@ internal static class JointResults
     public static (JointLimits? Limits, CommandHandlerResult? Refusal) Limits(
         string kind, double? lowerCos, double? lowerSin, double? upperCos, double? upperSin, double? lowerDistance, double? upperDistance)
     {
+        var none = JointKinds.Of(kind, @fixed: "A fixed joint has no limits (ADR-0193 item 5).", pivot: null, slider: null, planar: "A planar joint has no limits (ADR-0231 item 4).");
         double?[] turns = [lowerCos, lowerSin, upperCos, upperSin];
         double?[] distances = [lowerDistance, upperDistance];
         if (turns.All(part => part is null) && distances.All(part => part is null))
             return (null, null);
-        if (kind == JointRecord.Fixed)
-            return (null, Invalid("A fixed joint has no limits (ADR-0193 item 5)."));
-        if (kind == JointRecord.Planar)
-            return (null, Invalid("A planar joint has no limits (ADR-0231 item 4)."));
-        if (kind == JointRecord.Pivot && (distances.Any(part => part is not null) || turns.Any(part => part is null)))
+        if (none is not null)
+            return (null, Invalid(none));
+        var isPivot = JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false);
+        if (isPivot && (distances.Any(part => part is not null) || turns.Any(part => part is null)))
             return (null, Invalid("The limits of a pivot are lowerCos, lowerSin, upperCos and upperSin, all four, and no distance (ADR-0193 item 5)."));
-        if (kind == JointRecord.Slider && (turns.Any(part => part is not null) || distances.Any(part => part is null)))
+        if (!isPivot && (turns.Any(part => part is not null) || distances.Any(part => part is null)))
             return (null, Invalid("The limits of a slider are lowerDistance and upperDistance, both, and no cosine and no sine (ADR-0193 item 5)."));
 
         var (lower, refusal) = Value(kind, "lower limit", lowerCos, lowerSin, lowerDistance);
@@ -179,7 +181,7 @@ internal static class JointResults
         var (upper, second) = Value(kind, "upper limit", upperCos, upperSin, upperDistance);
         if (second is not null)
             return (null, second);
-        if (kind == JointRecord.Slider && lower!.Distance > upper!.Distance)
+        if (!isPivot && lower!.Distance > upper!.Distance)
             return (null, Invalid($"The lower distance {lower.Distance} of a slider is above its upper distance {upper.Distance} (ADR-0193 item 5)."));
         return (new JointLimits(lower!, upper!), null);
     }
@@ -188,7 +190,7 @@ internal static class JointResults
     public static CommandHandlerResult? OutsideLimits(string kind, JointValue value, JointLimits? limits)
         => JointTree.InLimits(kind, value, limits)
             ? null
-            : Failure(DiagnosticCodes.JointLimit, kind == JointRecord.Pivot
+            : Failure(DiagnosticCodes.JointLimit, JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false)
                 ? $"The turn ({value.Cos}, {value.Sin}) is outside the limits of the pivot, counterclockwise from ({limits!.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin}) (ADR-0193 item 5)."
                 : $"The distance {value.Distance} is outside the limits of the slider, from {limits!.Lower.Distance} to {limits.Upper.Distance} (ADR-0193 item 5).");
 
@@ -199,7 +201,7 @@ internal static class JointResults
     // joint that stops waiting (ADR-0807 item 5) read this. A waiting joint is in no tree, so it passes both.
     public static CommandHandlerResult? TreeFault(IReadOnlyCollection<JointRecord> joints, string kind, Guid parent, Guid child)
     {
-        if (JointTree.ParentOf(joints, child) is { } held && kind != JointRecord.Planar)
+        if (!JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: true) && JointTree.ParentOf(joints, child) is { } held)
             return Failure(DiagnosticCodes.JointParentInUse, $"The body '{child}' is the child of the joint '{held.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The state \"waiting\" keeps the joint (ADR-0807 item 5).");
         return JointTree.IsAncestor(joints, child, parent)
             ? Failure(DiagnosticCodes.JointLoop, $"The body '{child}' is above the body '{parent}' in the tree of the joints, so the joint closes a loop (ADR-0193 item 6). The state \"waiting\" keeps the joint (ADR-0807 item 5).")
@@ -212,7 +214,7 @@ internal static class JointResults
     {
         var order = JointTree.LogOrder(document);
         var place = order.GetValueOrDefault(joint.Id, JointTree.Last);
-        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && other.Kind != JointRecord.Planar
+        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && !JointKinds.Of(other.Kind, @fixed: false, pivot: false, slider: false, planar: true)
                 && order.GetValueOrDefault(other.Id, JointTree.Last).CompareTo(place) > 0) is { } later
             ? Failure(DiagnosticCodes.JointParentInUse, $"The body '{joint.ChildBodyId}' is the child of the later joint '{later.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The joint stays waiting (ADR-0807 item 5).")
             : null;

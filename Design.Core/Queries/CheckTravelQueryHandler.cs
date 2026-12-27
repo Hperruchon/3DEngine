@@ -91,13 +91,13 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         if (document.Joints.FirstOrDefault(joint => joint.Id == travel.JointId) is not { } joint)
             return Refused(DiagnosticCodes.JointNotFound, $"No joint with id '{travel.JointId}' exists in the document.");
         // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
-        if (joint.Kind == JointRecord.Planar)
+        if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true))
             return Refused(DiagnosticCodes.JointKindUnsupported, $"The joint '{joint.Id}' is planar, and CheckTravel moves a pivot or a slider only (ADR-0231 item 5).");
         // ADR-0237 item 6 (phase P11d2, TASK-0550): the travel moves the tree under the joint, so a body with several parents is refused.
         if (JointTree.SeveralParentsBelow(document, joint.ChildBodyId) is { } several)
             return Refused(DiagnosticCodes.JointParentsUnsupported, $"The joint '{joint.Id}' moves the body '{several}' has several parent joints, and CheckTravel moves a body with one parent joint only (ADR-0237 item 6).");
         // ADR-0196 item 1 (phase K12b, TASK-0491): a slider with limits has a travel too.
-        if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider) || joint.Limits is not { } limits)
+        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false) || joint.Limits is not { } limits)
             return Refused(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");
         if (joint.State == JointRecord.Waiting)
             return Refused(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' waits, so it moves nothing (ADR-0807 item 6).");
@@ -142,7 +142,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var waiting = JointTree.WaitingAt(document, turning, asOnePiece: true);
         var transmissions = JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { joint.Id });
         // ADR-0618 item 6: only a slider moves a lid along its way with no turn.
-        var catches = joint.Kind == JointRecord.Slider ? LidCatch.Of(document, document.Bodies) : [];
+        var catches = JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false) ? LidCatch.Of(document, document.Bodies) : [];
         var sameCut = LidCatch.SameCut(document, live.Keys);
         return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, catches, sameCut, joints, order, live, token), waiting, transmissions);
     }
@@ -192,7 +192,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             return placed;
         }
 
-        if (joint.Kind == JointRecord.Slider)
+        if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false))
         {
             var slid = Slide(joint, limits, parentPlacement, At, pairs, jointPairs, sameCut, tolerance, travel.WorkLimit, ct);
             return slid.Result is TravelInfo way && touches.FindAll(touch => way.Contact is null || touch.Touch < way.Contact.Distance - way.Lower.Distance) is { Count: > 0 } passed

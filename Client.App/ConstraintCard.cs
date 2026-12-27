@@ -32,10 +32,11 @@ internal static class ConstraintCard
                 continue;
             var kind = texts.Get(joint.Kind switch
             {
+                JointRecord.Fixed => "status.fixed-joint",
                 JointRecord.Pivot => "status.pivot",
                 JointRecord.Slider => "status.slider",
                 JointRecord.Planar => "status.planar",
-                _ => "status.fixed-joint",
+                _ => throw new ArgumentException("The window has no text for this kind of a joint."),
             });
             var state = texts.Get(constraint.State switch
             {

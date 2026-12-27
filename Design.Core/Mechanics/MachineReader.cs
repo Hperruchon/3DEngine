@@ -52,7 +52,7 @@ internal static class MachineReader
         foreach (var (joint, agrees) in tree.Closing.Select(edge => (edge, true)).Concat(others))
         {
             // A joint between two parts that move as one piece changes nothing, when it agrees with their places.
-            if (agrees && joint.Kind is JointRecord.Fixed or JointRecord.Planar && tree.AreOnePiece(joint.ParentBodyId, joint.ChildBodyId))
+            if (JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: true) && agrees && tree.AreOnePiece(joint.ParentBodyId, joint.ChildBodyId))
                 continue;
             if (tree.Has(joint.ParentBodyId) || tree.Has(joint.ChildBodyId))
                 find(MachineWords.Loop, Verdict.NotVerified, [joint.Id, joint.ParentBodyId, joint.ChildBodyId]);
@@ -72,7 +72,7 @@ internal static class MachineReader
         foreach (var spring in drives.Springs)
         {
             var joint = tree.Joints[spring.Joint];
-            if (joint.Link.Kind == JointKind.Pivot && MachineTree.OfTurn(spring.FreePlace, joint.Now, joint.Low, joint.High) is { } best)
+            if (JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: false) && MachineTree.OfTurn(spring.FreePlace, joint.Now, joint.Low, joint.High) is { } best)
                 find(MachineWords.TurnNotKnown, best, [spring.Id, joint.JointId!.Value]);
         }
 
@@ -112,7 +112,7 @@ internal static class MachineReader
             var first = placed.Roles[0].Joint;
             edges.Add(first);
             others.AddRange(placed.Roles.Skip(1).Select(role => (role.Joint, role.Role != ParentPass.Fails)));
-            if (first.Kind == JointRecord.Planar && !(placed.Forms && placed.FreeTurns + placed.FreeMoves == 0))
+            if (JointKinds.Of(first.Kind, @fixed: false, pivot: false, slider: false, planar: true) && !(placed.Forms && placed.FreeTurns + placed.FreeMoves == 0))
                 find(MachineWords.CountedAsFixed, Verdict.Depends, [first.Id, child, first.ParentBodyId]);
         }
 
@@ -153,7 +153,7 @@ internal static class MachineReader
             var group = new List<Guid> { start };
             for (var at = 0; at < group.Count; at++)
                 group.AddRange(edges.Where(edge => edge.ParentBodyId == group[at] || edge.ChildBodyId == group[at]).SelectMany(edge => new[] { edge.ParentBodyId, edge.ChildBodyId }).Where(seen.Add).ToList());
-            if (edges.Any(edge => group.Contains(edge.ChildBodyId) && edge.Kind is JointRecord.Pivot or JointRecord.Slider))
+            if (edges.Any(edge => JointKinds.Of(edge.Kind, @fixed: false, pivot: true, slider: true, planar: false) && group.Contains(edge.ChildBodyId)))
                 find(MachineWords.NotHeld, Verdict.NotVerified, group);
             else
                 alone.AddRange(group);

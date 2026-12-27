@@ -83,7 +83,7 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
     // from its test, with the body at the place of the pass.
     private static ConstraintState State(IReadOnlyDictionary<Guid, BodyRecord> live, ParentPass.Placed pass, (JointRecord Joint, string Role) role)
     {
-        if (role.Role != ParentPass.Fails || role.Joint.Kind != JointRecord.Planar)
+        if (!JointKinds.Of(role.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true) || role.Role != ParentPass.Fails)
             return new ConstraintState(role.Joint.Id, role.Role);
         var (gap, cos, sin) = PlanarForms.Miss(pass.Placement, ParentPass.Face(role.Joint, Placements.Of(live[role.Joint.ParentBodyId])));
         return new ConstraintState(role.Joint.Id, role.Role) { Miss = new ConstraintMiss(gap, cos, sin) };
@@ -166,6 +166,7 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
         var value = joint.Value;
         return joint.Kind switch
         {
+            JointRecord.Fixed => [],
             JointRecord.Pivot => [new FreeMotion(joint.Id, FreeMotion.Turn, Point(0, 0, 0), Axis(0, 0, 1))],
             JointRecord.Slider => [new FreeMotion(joint.Id, FreeMotion.Move, Point(0, 0, value.Distance), Axis(0, 0, 1))],
             JointRecord.Planar =>
@@ -174,7 +175,7 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
                 new FreeMotion(joint.Id, FreeMotion.Move, Point(value.U, value.V, value.Distance), Axis(0, 1, 0)),
                 new FreeMotion(joint.Id, FreeMotion.Turn, Point(value.U, value.V, value.Distance), Axis(0, 0, 1)),
             ],
-            _ => [],
+            _ => throw JointKinds.Unknown(joint.Kind),
         };
     }
 }

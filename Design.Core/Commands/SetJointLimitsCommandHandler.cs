@@ -73,7 +73,7 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
 
         // Item 2 (Q3 A): a pivot or a slider only. A fixed joint and a planar joint have no limits, so the command has nothing to
         // set.
-        if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider))
+        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false))
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is a {joint.Kind} joint, and only a pivot or a slider has limits (ADR-0249 item 2)."));
 
         // Item 1 (Q1 A): none removes the limits, and a command with no limits and no none is refused, so a field that a client

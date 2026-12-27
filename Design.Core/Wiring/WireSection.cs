@@ -16,7 +16,7 @@ internal sealed record WireSection(int First, int Last, JointRecord? Joint, Hash
         List<int> clamps = [.. Enumerable.Range(0, path.Points.Count).Where(i => i == 0 || i == path.Points.Count - 1 || path.Points[i].Clamp)];
         // A loose joint still holds its two bodies in the machine, so it counts here.
         List<JointRecord> held = [.. document.Joints.Select(joint => joint with { State = JointRecord.Tight })];
-        var joints = document.Joints.Where(joint => joint.Kind != JointRecord.Fixed).ToList().ConvertAll(joint => (Joint: joint, Moves: Below(document, held, joint.ChildBodyId)));
+        var joints = document.Joints.Where(joint => !JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: false)).ToList().ConvertAll(joint => (Joint: joint, Moves: Below(document, held, joint.ChildBodyId)));
         List<WireSection> sections = [];
         foreach (var (first, last) in clamps.Zip(clamps.Skip(1)))
         {
@@ -44,7 +44,7 @@ internal sealed record WireSection(int First, int Last, JointRecord? Joint, Hash
         => [child, .. JointTree.Subtree(document, joints, child, BodyPlacement.Identity).Select(one => one.Body.Handle.Id)];
 
     private static string? FaultOf(Document document, JointRecord joint, HashSet<Guid> moves)
-        => joint.Kind != JointRecord.Pivot ? "joint-kind"
+        => !JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) ? "joint-kind"
             : MotionResults.BodyOf(document, joint.ParentBodyId) is null ? WirePlan.BodyMissing
             : joint.Limits is null ? "limits-missing"
             : JointTree.SeveralParentsBelow(document, joint.ChildBodyId) is not null ? "joint-loop"

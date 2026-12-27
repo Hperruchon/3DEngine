@@ -2,6 +2,7 @@ using System.Globalization;
 using Design.Contracts;
 using Design.Contracts.Mechanics;
 using Design.Core.Analysis;
+using Design.Core.Commands;
 using Design.Core.Persistence;
 using Design.Core.Queries;
 using Design.Mechanics;
@@ -244,7 +245,7 @@ internal sealed class StanceCheck
         var held = new Dictionary<int, string>();
         for (var joint = 0; joint < machine.Joints.Count; joint++)
         {
-            if (machine.Joints[joint] is not { Link.Kind: not JointKind.Fixed, JointId: { } id })
+            if (!JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: false, pivot: true, slider: true) || machine.Joints[joint].JointId is not { } id)
                 continue;
             var (effort, reason) = MotionCheck.HeldAtJoint(machine, joint);
             var name = Names("the hold of a joint", [id]);
@@ -408,7 +409,7 @@ internal sealed class StanceCheck
             Add(name, found ?? Verdict.Depends, "the machine does not surely stand, so nobody knows the load of this joint");
             return;
         }
-        var unit = machine.Joints[joint].Link.Kind == JointKind.Pivot ? "N.m" : "N";
+        var unit = JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: "N", pivot: "N.m", slider: "N");
         var (low, high) = (typical.Efforts[joint].Low!.Value, typical.Efforts[joint].High!.Value);
         if (corners.Length > 0)
         {

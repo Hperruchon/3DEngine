@@ -68,12 +68,13 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
         var parents = ParentPass.Parents(document.Joints, JointTree.LogOrder(document), document.Bodies.ToDictionary(body => body.Handle.Id), joint.ChildBodyId);
         if (parents.Count > 1 && parents.Skip(1).Any(other => other.Id == joint.Id) && parents[0] is var first)
             return Task.FromResult(JointResults.Refused(DiagnosticCodes.JointLaterParent, $"The joint '{joint.Id}' is a later parent joint of the body '{joint.ChildBodyId}', whose first parent joint is '{first.Id}'. Only the first parent joint takes a value (ADR-0237 item 5).").Result);
-        if (joint.Kind == Contracts.Joints.JointRecord.Fixed)
+        if (JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: false))
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0193 item 4)."));
 
-        if (joint.Kind != Contracts.Joints.JointRecord.Planar && (set.U is not null || set.V is not null))
+        var isPlanar = JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true);
+        if (!isPlanar && (set.U is not null || set.V is not null))
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is a {joint.Kind}, and only a planar joint takes u and v (ADR-0231 item 4)."));
-        var (value, refusal) = joint.Kind == Contracts.Joints.JointRecord.Planar
+        var (value, refusal) = isPlanar
             ? JointResults.PlanarParts(joint.Value, set.Cos, set.Sin, set.Distance, set.U, set.V)
             : JointResults.Value(joint.Kind, "value", set.Cos, set.Sin, set.Distance);
         if (refusal is not null)

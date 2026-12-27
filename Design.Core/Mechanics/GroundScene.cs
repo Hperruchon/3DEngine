@@ -1,5 +1,6 @@
 using Design.Contracts.Geometry;
 using Design.Contracts.Mechanics;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Mechanics;
 using Design.Mechanics.Ground;
@@ -130,7 +131,7 @@ internal sealed class GroundScene
             .. between.Select(pair => (pair.First, pair.Second, pair.Friction, (LowHigh?)null))];
         shortest = orders.Joints.Values.Select(order => order.Instants.Append(0).Append(orders.End).Distinct().Order().ToList()).SelectMany(times => times.Zip(times.Skip(1), (one, next) => next - one))
             .Where(time => time > 1e-9).Append(orders.End).Min();
-        margins = [Turn, Length, .. bodies.Select(_ => Length), .. moved.Select(drive => machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot ? Turn : Length), 0.5];
+        margins = [Turn, Length, .. bodies.Select(_ => Length), .. moved.Select(drive => JointKinds.Of(machine.Joints[drive.Joint].Link.Kind, @fixed: Length, pivot: Turn, slider: Length)), 0.5];
 
         weight = machine.Parts.Skip(1).Sum(part => (part.High ?? part.Value)!.Value.Mass) * machine.Gravity.Length();
 
@@ -164,7 +165,7 @@ internal sealed class GroundScene
         log: new(point, normal, [.. centres.Skip(1)], orders.End, [.. moved.Select(drive => (EffortOf(drive.Joint), drive.Motor!(new double[GroundDrive.Sides]).Line.Stall))]));
 
     // Where a state has the effort of the motor of a joint: after the friction of this joint, and after the two efforts of each moving joint before it.
-    private int EffortOf(int joint) => 2 * machine.Joints.Take(joint).Count(other => other.Link.Kind != JointKind.Fixed) + 1;
+    private int EffortOf(int joint) => 2 * machine.Joints.Take(joint).Count(other => JointKinds.Of(other.Link.Kind, @fixed: false, pivot: true, slider: true)) + 1;
 
     // One of the 60 runs: "refused" when a body falls, "good" when none does, and another word when the run does not say it.
     public Verdict Word(IReadOnlyList<double> numbers, CancellationToken stop, int slice)
@@ -203,7 +204,7 @@ internal sealed class GroundScene
     public bool Walks(double gap, CancellationToken stop, int slice, int workers)
     {
         var floor = pairs.Where(pair => pair.First == 0 && !hangs[pair.Second - 1]).ToList();
-        if (!(gap > 0) || !isFree || machine.Joints.Skip(1).Any(joint => joint.Link.Kind != JointKind.Fixed) || machine.Springs.Count > 0 || !heights.Any(height => height <= Stands)
+        if (!(gap > 0) || !isFree || machine.Joints.Skip(1).Any(joint => JointKinds.Of(joint.Link.Kind, @fixed: false, pivot: true, slider: true)) || machine.Springs.Count > 0 || !heights.Any(height => height <= Stands)
             || MassRatio > StandCase.MostRatio
             || floor.Any(pair => pair.Friction is not { State: > ValueState.Supposed, Low: >= 0, High: <= StandCase.MostFriction } || pair.Bounce is not { State: > ValueState.Supposed, Low: not null, High: not null }))
             return false;
@@ -339,7 +340,7 @@ internal sealed class GroundScene
         }
     }
 
-    private bool IsPivot(int joint) => machine.Joints[joint].Link.Kind == JointKind.Pivot;
+    private bool IsPivot(int joint) => JointKinds.Of(machine.Joints[joint].Link.Kind, @fixed: false, pivot: true, slider: false);
 
     // The distance from the axis of the joint to the farthest place where the bodies that it carries touch the floor, in m.
     private double ReachOf(int joint, BodyMotion[] now, GroundState state)
@@ -434,7 +435,7 @@ internal sealed class GroundScene
     // Each joint that moves, with its stops, its springs and its motor. Two springs of one joint act as one.
     private IEnumerable<GroundJoint> JointsOf(IReadOnlyList<double> numbers)
     {
-        foreach (var (index, joint) in machine.Joints.Index().Where(item => item.Item.Link.Kind != JointKind.Fixed))
+        foreach (var (index, joint) in machine.Joints.Index().Where(item => JointKinds.Of(item.Item.Link.Kind, @fixed: false, pivot: true, slider: true)))
         {
             var state = ValueState.Standard;
             var (stiffness, pull, damping) = (0.0, 0.0, 0.0);

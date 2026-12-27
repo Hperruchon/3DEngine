@@ -438,7 +438,7 @@ internal sealed partial record LidPlan
 
     private static PlaceBodyCommand Place(Guid body, BodyPlacement at) => new() { BodyId = body, Qw = at.Qw, Qx = at.Qx, Qy = at.Qy, Qz = at.Qz, Dx = at.Dx, Dy = at.Dy, Dz = at.Dz };
 
-    private SetJointValueCommand Rest(Guid joint) => Joint?.Kind == JointRecord.Pivot || Joint is null ? new() { JointId = joint, Cos = 1, Sin = 0 } : new() { JointId = joint, Distance = 0 };
+    private SetJointValueCommand Rest(Guid joint) => Joint is null || JointKinds.Of(Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) ? new() { JointId = joint, Cos = 1, Sin = 0 } : new() { JointId = joint, Distance = 0 };
 
     private List<Command> Again(JointRecord joint)
         => [new RemoveJointCommand { JointId = joint.Id }, Place(Lid!.Value, Placement),
@@ -454,7 +454,7 @@ internal sealed partial record LidPlan
         ? new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerCos = 1, LowerSin = 0, UpperCos = Cos(choice.Opening), UpperSin = Sin(choice.Opening) }
         : new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerDistance = 0, UpperDistance = IsRim(choice.Kind) ? choice.RimDepth + RimOut : Value(choice, LidField.Length) };
 
-    private static SetJointLimitsCommand LimitsOf(JointRecord joint) => joint.Kind == JointRecord.Pivot
+    private static SetJointLimitsCommand LimitsOf(JointRecord joint) => JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false)
         ? new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerCos = joint.Limits?.Lower.Cos, LowerSin = joint.Limits?.Lower.Sin, UpperCos = joint.Limits?.Upper.Cos, UpperSin = joint.Limits?.Upper.Sin }
         : new() { CommandId = Guid.Empty, JointId = Guid.Empty, LowerDistance = joint.Limits?.Lower.Distance, UpperDistance = joint.Limits?.Upper.Distance };
 

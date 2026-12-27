@@ -1,5 +1,5 @@
 using System.Numerics;
-using Design.Contracts.Joints;
+using Design.Core.Commands;
 using ImGuiNET;
 
 namespace Client.App.Ui;
@@ -29,7 +29,7 @@ internal sealed class JointControls
     public bool Held(Guid body) => Joint?.Body == body;
 
     // Item 2: true when the body is the child of a pivot that holds it.
-    public bool Turns(Guid body) => Held(body) && Joint!.Kind == JointRecord.Pivot;
+    public bool Turns(Guid body) => Held(body) && JointKinds.Of(Joint!.Kind, @fixed: false, pivot: true, slider: false, planar: false);
 
     // The handle and the value of a move, on the background list: over the scene and under each window.
     // Row B2.12: a text of the joint goes above or below the labels of the sizes, never over them (screens.md 2.2, rule 3).

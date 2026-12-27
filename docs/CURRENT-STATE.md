@@ -421,3 +421,15 @@ The PA6 with carbon fibre has its wet numbers as low sides: with water it keeps 
 Limits: no maker gives the strain for many bends, so the bend and the catch stay "not verified". Only the PMMA has a side contraction. No print has an expansion.
 The strength of the ABS has no low side: its sheet prints ± 92.7 MPa, which is an error.
 On a phone, a finger now moves the longer list of materials (page « Fabriquer »); a test holds it. Proofs: tests of the data sheets, governance tests and window tests (local).
+
+## v0.881 — A kind of a joint that the code does not know stops at each place (S11.1, TASK-0837)
+
+Before the ball joint and the turning slide exist, each place that decides on a kind of a joint must decide on them. An unknown kind was inside each limit, had no free motion, or counted as a slider or as a fixed joint.
+`JointKinds.Of` in `Design.Core/Commands/` takes one answer for each kind, and an unknown kind throws. A new kind is a new parameter there, so each place that did not decide does not compile. That is the reason for this form, in place of a test only.
+The calculation of a motion has its own list of three kinds, and `JointKinds.Of` takes this list too.
+32 files of `Design.Core` and 15 files of `Client.App` use it, or a `switch` whose last line throws. The list of the sheet was older, so the list comes from a search. A test does this search again.
+The four kinds of today keep their answers. No saved file and no command changes.
+Review by a fresh agent: no wrong answer for the four kinds. One medium finding is corrected: at eight places of the motion, each kind that was not a pivot counted as a slider.
+Limits: `Design.Mechanics` itself is not changed, so S11.6 and S11.7 must decide there on each new kind. S11.2 adds the two kinds, so it must also change the places of `Client.App`, and its row does not name them. `CatchReading.cs` keeps its comparison, because the open branch of B8.1 changes this file. It looks for sliders only, and another kind gives a doubt.
+The places that read a motor, a spring or a transmission with its data sheet have no test of their own with an unknown kind: the search and the compiler hold them.
+Proofs: case JNT-09 on 25 places of the calculation and 10 places of the window, and two planted errors that four tests found (local).

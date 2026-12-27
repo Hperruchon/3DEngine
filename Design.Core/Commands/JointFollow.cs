@@ -124,7 +124,7 @@ internal static class JointFollow
 
         // ADR-0237 item 1 (phase P11d2, TASK-0550): the result takes several parent joints when each later one is planar.
         var parents = after.Where(pair => pair.Merged.ChildBodyId == first).ToList();
-        if (parents.Skip(1).FirstOrDefault(pair => pair.Joint.Kind != JointRecord.Planar) is { Joint: not null } later)
+        if (parents.Skip(1).FirstOrDefault(pair => !JointKinds.Of(pair.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true)) is { Joint: not null } later)
             return new Break(later.Joint, parents[0].Joint);
         var merged = after.Select(pair => pair.Merged).ToList();
         return parents.FirstOrDefault(pair => JointTree.IsAncestor(merged, first, pair.Merged.ParentBodyId)) is { Joint: not null } loop ? new Break(loop.Joint, null) : null;

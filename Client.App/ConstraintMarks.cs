@@ -3,6 +3,7 @@ using Design.Contracts;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using Client.Core.Models;
 
@@ -50,14 +51,7 @@ internal static class ConstraintMarks
     public const float MoveHalf = 28f;
     public const float TurnRadius = 16f;
 
-    public static Symbol SymbolOf(string kind) => kind switch
-    {
-        JointRecord.Fixed => Symbol.Square,
-        JointRecord.Pivot => Symbol.Circle,
-        JointRecord.Slider => Symbol.DoubleArrow,
-        JointRecord.Planar => Symbol.Flat,
-        _ => throw new ArgumentException($"The kind '{kind}' has no mark.", nameof(kind)),
-    };
+    public static Symbol SymbolOf(string kind) => JointKinds.Of(kind, @fixed: Symbol.Square, pivot: Symbol.Circle, slider: Symbol.DoubleArrow, planar: Symbol.Flat);
 
     public static Picture Layout(Camera camera, double width, double height, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies,
         Func<Guid, BodyPlacement> placementOf, ConstraintScene? scene, Guid? selection,

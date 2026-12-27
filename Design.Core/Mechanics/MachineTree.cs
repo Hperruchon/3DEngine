@@ -79,10 +79,10 @@ internal sealed class MachineTree
             find(MachineWords.OutOfStops, Verdict.NotVerified, [edge.Id]);
 
         var parent = places[from];
-        if (kind == JointKind.Fixed)
+        if (JointKinds.Of(kind, @fixed: true, pivot: false, slider: false))
             Add(to, parent.Piece, parent.Reach);
         else
-            Add(to, Bodies.Count + 1, MachineReach.After(parent.Reach, frame.Position, kind == JointKind.Slider ? Math.Max(Math.Abs(low - now), Math.Abs(high - now)) : 0));
+            Add(to, Bodies.Count + 1, MachineReach.After(parent.Reach, frame.Position, JointKinds.Of(kind, @fixed: false, pivot: false, slider: true) ? Math.Max(Math.Abs(low - now), Math.Abs(high - now)) : 0));
 
         // The child goes along the axis z of the frame of the parent. Its own frame is that frame after the move of now, because the two bodies are at their places of now.
         var axis = new Vector3D(0, 0, 1);
@@ -90,7 +90,8 @@ internal sealed class MachineTree
         {
             JointKind.Pivot => frame with { Turn = frame.Turn * UnitQuaternion.About(axis, now) },
             JointKind.Slider => frame with { Position = frame.Position + frame.Turn * axis * now },
-            _ => frame,
+            JointKind.Fixed => frame,
+            _ => throw JointKinds.Unknown(kind.ToString()),
         };
         Joints.Add(new(edge.Id, new("joint:" + edge.Id, kind, places[edge.ParentBodyId].Part, places[edge.ChildBodyId].Part, frame, child), now, low, high));
     }
@@ -106,9 +107,11 @@ internal sealed class MachineTree
     internal static (JointKind Kind, double Now, double Low, double High) Values(JointRecord joint)
     {
         var (value, limits) = (joint.Value, joint.Limits);
-        if (joint.Kind == JointRecord.Slider)
+        // A planar joint counts as fixed here, and MachineReader says so (CountedAsFixed).
+        var kind = JointKinds.Of(joint.Kind, @fixed: JointKind.Fixed, pivot: JointKind.Pivot, slider: JointKind.Slider, planar: JointKind.Fixed);
+        if (JointKinds.Of(kind, @fixed: false, pivot: false, slider: true))
             return (JointKind.Slider, value.Distance / 1000, limits?.Lower.Distance / 1000 ?? double.NegativeInfinity, limits?.Upper.Distance / 1000 ?? double.PositiveInfinity);
-        if (joint.Kind != JointRecord.Pivot)
+        if (JointKinds.Of(kind, @fixed: true, pivot: false, slider: false))
             return (JointKind.Fixed, 0, 0, 0);
         if (limits is null)
             return (JointKind.Pivot, Half(value), double.NegativeInfinity, double.PositiveInfinity);

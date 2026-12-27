@@ -112,7 +112,7 @@ internal sealed class MotionGround
 
         // The two bodies of a joint are always at the same place, near its axis or its rail. Bodies that no joint moves apart do not touch more than at the start.
         var pieces = Enumerable.Range(0, reading.Bodies.Count + 1).ToArray();
-        foreach (var link in reading.Joints.Select(joint => joint.Link).Where(link => link.Kind == JointKind.Fixed))
+        foreach (var link in reading.Joints.Select(joint => joint.Link).Where(link => JointKinds.Of(link.Kind, @fixed: true, pivot: false, slider: false)))
             pieces = Joined(pieces, link);
         var intended = CheckInterferenceQueryHandler.Intended(intendedPairs, [.. live.Keys]).Pairs ?? [];
         var conditions = MotionConditions.Of(document);
@@ -265,7 +265,7 @@ internal sealed class MotionGround
 
         return [new(Line, word, reason, shown), .. shocks,
             .. moved.Select((drive, index) => run.Numbers is null ? new(drive.Name, Verdict.Depends, NoNumbers, [])
-                : run.Numbers[GroundScene.FirstSlip + bodies.Count + index] is var gapNow && machine.Joints[drive.Joint].Link.Kind == JointKind.Pivot
+                : run.Numbers[GroundScene.FirstSlip + bodies.Count + index] is var gapNow && JointKinds.Of(machine.Joints[drive.Joint].Link.Kind, @fixed: false, pivot: true, slider: false)
                 ? Followed(index, gapNow, 1 / SineCosine.Degree, "deg") : Followed(index, gapNow, 1000, "mm"))];
 
         ResultLine Followed(int index, double most, double factor, string unit) => new(moved[index].Name, Verdict.Depends, OneRun, [new("largest gap to the order", most * factor, unit),
@@ -374,13 +374,13 @@ internal sealed class FloorWalk(Document document, IGeometryBackend backend, Mac
         for (var part = reading.Bodies.ToList().FindIndex(item => item.Id == body) + 1; part > 0;)
         {
             var link = reading.Joints[part - 1].Link;
-            if (link.Kind != JointKind.Fixed)
+            if (JointKinds.Of(link.Kind, @fixed: false, pivot: true, slider: true))
             {
                 var gap = MotionCheck.MostLate(reading.Motion, orders, part - 1, link.Kind);
                 var (own, start) = (reading.Bodies[link.Parent - 1].Id, link.InParent.Position * 1000);
                 var from = moved(own, start);
-                way += gap * (link.Kind == JointKind.Pivot ? (at - from).Cross(moved(own, start + link.InParent.Turn * new Vector3D(0, 0, 1)) - from).Length() : 1000);
-                turns += link.Kind == JointKind.Pivot ? gap : 0;
+                way += gap * (JointKinds.Of(link.Kind, @fixed: false, pivot: true, slider: false) ? (at - from).Cross(moved(own, start + link.InParent.Turn * new Vector3D(0, 0, 1)) - from).Length() : 1000);
+                turns += JointKinds.Of(link.Kind, @fixed: 0, pivot: gap, slider: 0);
             }
 
             part = link.Child == part ? link.Parent : link.Child;
