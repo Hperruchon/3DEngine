@@ -1,12 +1,14 @@
 using System.Security.Cryptography;
 using Design.Mechanics.Motion;
 using Design.Mechanics.Motors;
+using Design.Tests.Mechanics.Ground;
 using static Design.Tests.Mechanics.MotionInTimeTests;
 
 namespace Design.Tests.Mechanics;
 
 // Case MOT-34: the motions of five cases give the same bits on Windows, Linux and macOS (docs/design/sheets/pieces-reliees.md, section 8.2). Each system
 // runs this test in the continuous integration, with the same expected numbers. Android waits for the probe of S3.12.
+// One run on the floor does the same (sol-chocs-marche.md, S14); the real phone and the probe wait for S7.17.
 public sealed class SameBitsTests
 {
     private const double Degree = Math.PI / 180;
@@ -37,6 +39,11 @@ public sealed class SameBitsTests
                 numbers.AddRange([part.End.Time, .. part.End.Values, .. part.End.Speeds, .. part.Forces.Select(force => force.Effort), .. part.Pushes, .. part.Motors]);
             state = parts[^1].End;
         }
+        return Short(numbers);
+    }
+
+    private static string Short(List<double> numbers)
+    {
         var bytes = new byte[8 * numbers.Count];
         for (var i = 0; i < numbers.Count; i++)
             System.Buffers.Binary.BinaryPrimitives.WriteDoubleLittleEndian(bytes.AsSpan(8 * i), numbers[i]);
@@ -53,5 +60,28 @@ public sealed class SameBitsTests
     {
         var hash = Hash(name);
         Assert.True(hash == expected, $"{name}: the numbers changed: {hash}");
+    }
+
+    // The walk of the robot for 1 s: two half cycles, 18 motors with orders, 14 points on the floor.
+    [Fact]
+    public void A_walk_on_the_floor_gives_the_same_bits_on_each_system()
+    {
+        var numbers = new List<double>();
+        new WalkRobot().Go(1, 50, piece =>
+        {
+            var end = piece.End;
+            numbers.Add(end.Time);
+            foreach (var group in end.Groups)
+            {
+                var (at, turn) = group.Base;
+                numbers.AddRange([at.X, at.Y, at.Z, turn.W, turn.X, turn.Y, turn.Z, .. group.Values, .. group.Speeds]);
+            }
+            foreach (var contact in end.Contacts)
+                numbers.AddRange([contact.Force.X, contact.Force.Y, contact.Force.Z, contact.Place.X, contact.Place.Y, contact.Place.Z]);
+            numbers.AddRange(end.Efforts);
+            return true;
+        });
+        var hash = Short(numbers);
+        Assert.True(hash == "78B1B79FE3F3D235E4B21F8AE4A4FB63", $"the numbers changed: {hash}");
     }
 }

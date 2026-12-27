@@ -8,14 +8,14 @@ using Design.Tests.Scenarios;
 // ENGINE_ROBOT_FILES.
 //
 //   dotnet run --project eng/scenario-run -- <bookcase | lamp | sixpack> [--robot-files <folder>]
-//   dotnet run --project eng/scenario-run -- <box-1-set-2 | hinge-box-set-2> [--commands]     (row B5.9: the second set of the stop of the boxes)
-// The judge of a second set reads the solids of the engine, which only the test project may see. So the program runs the judge in the
+//   dotnet run --project eng/scenario-run -- <box-1-set-3 | hinge-box-set-3> [--commands] [good | 1-A]     (row B5.9: a later set of the stop of the boxes)
+// The judge of a later set reads the solids of the engine, which only the test project may see. So the program runs the judge in the
 // built test project: build the solution first.
-if (args is [var set, ..] && set.EndsWith("-set-2", StringComparison.Ordinal))
+if (args is [var set, ..] && set.Contains("-set-", StringComparison.Ordinal))
 {
     var tests = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory.Replace(Path.Combine("eng", "scenario-run"), "Design.Tests"), "Design.Tests.dll"));
     var judge = Assembly.LoadFrom(tests).GetType("Design.Tests.Scenarios.SecondSet", throwOnError: true)!.GetMethod("Run")!;
-    return await (Task<int>)judge.Invoke(null, [set, args is [_, "--commands"], Console.Out])!;
+    return await (Task<int>)judge.Invoke(null, [set, args.Contains("--commands"), args.Skip(1).FirstOrDefault(arg => arg != "--commands"), Console.Out])!;
 }
 
 return await ScenarioReport.Run(args, Console.Out, ScenarioFixtures.All, () => new ManifoldGeometryBackend(),

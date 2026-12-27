@@ -56,18 +56,25 @@ internal sealed record WalkRobot
         if (IsKneeFixed)
         {
             var far = Math.Sqrt((Reach - HipLength) * (Reach - HipLength) + Depth * Depth);
-            return [-Hips[leg].Side * Math.Asin(x / Reach), lift + Math.Asin(Depth / far) - Math.Asin(down / far)];
+            return [-Hips[leg].Side * Arc(x / Reach), lift + Arc(Depth / far) - Arc(down / far)];
         }
         (lift, knee) = Bend(Math.Sqrt(x * x + Reach * Reach), down);
-        return [-Hips[leg].Side * Math.Atan2(x, Reach), lift, knee];
+        return [-Hips[leg].Side * Angle(x, Reach), lift, knee];
     }
 
     public static (double Lift, double Knee) Bend(double reach, double down)
     {
         var far = Math.Sqrt((reach - HipLength) * (reach - HipLength) + down * down);
-        return (Math.Acos((UpperLength * UpperLength + far * far - LowerLength * LowerLength) / (2 * UpperLength * far)) - Math.Atan2(down, reach - HipLength),
-            Math.Acos((UpperLength * UpperLength + LowerLength * LowerLength - far * far) / (2 * UpperLength * LowerLength)) - Math.PI);
+        return (Between((UpperLength * UpperLength + far * far - LowerLength * LowerLength) / (2 * UpperLength * far)) - Angle(down, reach - HipLength),
+            Between((UpperLength * UpperLength + LowerLength * LowerLength - far * far) / (2 * UpperLength * LowerLength)) - Math.PI);
     }
+
+    // The orders must have the same bits on each system (SameBitsTests): these are the functions of PlaneAngle, not those of the system.
+    private static double Angle(double y, double x) => y < 0 ? -PlaneAngle.Of(x, -y) : PlaneAngle.Of(x, y);
+
+    private static double Arc(double sine) => Angle(sine, Math.Sqrt((1 - sine) * (1 + sine)));
+
+    private static double Between(double cosine) => Angle(Math.Sqrt((1 - cosine) * (1 + cosine)), cosine);
 
     private JointMotion Order(int leg, int joint, double time)
     {

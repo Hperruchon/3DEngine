@@ -7,16 +7,14 @@ using Design.Tests.Objects;
 
 namespace Design.Tests.Scenarios;
 
-// Row B5.9 (TASK-1702): the second set of the big stop 1 of the boxes. A fresh agent wrote its answers before the first run and before it read the
-// calculation. Each answer has a word, the parts and a number. A number passes at 0.01 mm at most. A fault passes only with its word "refused": "not-verified"
+// Row B5.9 (TASK-1702, TASK-1710): the later sets of the big stop 1 of the boxes. A fresh agent wrote the answers of each set before the first run and before
+// it read the calculation. Each answer has a word, the parts and a number. A number passes at 0.01 mm at most. A fault passes only with its word "refused": "not-verified"
 // is a fault that nobody found. The lines of the other words are shown too, so a person sees what a good object shows.
 internal static class SecondSet
 {
-    public const string Suffix = "-set-2";
+    public static readonly string[] Files = ["box-1-set-2", "hinge-box-set-2", "box-1-set-3", "hinge-box-set-3"];
 
-    public static readonly string[] Files = ["box-1" + Suffix, "hinge-box" + Suffix];
-
-    // The parts that a wrong answer must name. They come from the texts "how" of the set.
+    // The parts that a wrong answer must name. They come from the texts "how" of set 2. A later set gives them in its answer.
     private static readonly Dictionary<string, string> WrongParts = new()
     {
         ["1-A"] = "box, lid", ["1-B"] = "box, lid", ["1-C"] = "box, lid", ["1-D"] = "box", ["1-E"] = "box, lid", ["1-F"] = "box, lid",
@@ -48,9 +46,9 @@ internal static class SecondSet
 
     // The program scenario-run: the good object, then its faults, as the set draws them. The code is 0 when each answer passes and 1 when one fails.
     // With "commands", only the variants that the two lid commands can make, made by them: it is a second line and never corrects the first one.
-    public static async Task<int> Run(string name, bool commands, TextWriter output)
+    public static async Task<int> Run(string name, bool commands, string? only, TextWriter output)
     {
-        var (missed, faults) = (0, Faults(name).Prepend(null).Where(fault => !commands || ObjectFile.ByCommands(name, fault)).ToList());
+        var (missed, faults) = (0, Faults(name).Prepend(null).Where(fault => (!commands || ObjectFile.ByCommands(name, fault)) && (only is null || only == (fault ?? "good"))).ToList());
         foreach (var fault in faults)
         {
             var (judged, other) = await Judge(name, fault, commands);
@@ -62,8 +60,8 @@ internal static class SecondSet
                 output.WriteLine($"  shows: {line}");
         }
 
-        output.WriteLine($"{name}: 1 good object and {faults.Count - 1} faults, {missed} with a wrong answer");
-        return missed == 0 ? 0 : 1;
+        output.WriteLine($"{name}: {faults.Count} objects, {missed} with a wrong answer");
+        return missed == 0 && faults.Count > 0 ? 0 : 1;
     }
 
     // The answers of the good object or of one fault, and each line of the checks that is not "good". The question of the catch comes first: a part gets a
@@ -98,7 +96,7 @@ internal static class SecondSet
         var tolerance = answer.TryGetProperty("tolerance", out var typed) ? typed.GetDouble() : 0;
         var colon = name.IndexOf(": ", StringComparison.Ordinal);
         var (of, kind) = colon < 0 ? (name, "") : (name[..colon], name[(colon + 2)..]);
-        var parts = word == "refused" ? WrongParts[fault!] : null;
+        var parts = word != "refused" ? null : answer.TryGetProperty("parts", out var wrong) ? wrong.GetString() : WrongParts[fault!];
         Judged Said(string? said, double[] found, IEnumerable<Guid?>? named = null) => new(name, word, said, [.. wanted, .. bought], found, tolerance, parts,
             named is null ? null : string.Join(", ", named.OfType<Guid>().Select(body => file.PartOf(body).Split(' ')[0]).Distinct().Order(StringComparer.Ordinal)));
 

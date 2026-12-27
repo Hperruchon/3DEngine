@@ -371,7 +371,7 @@ He can change each one later:
 
 ## 13. Weak points
 
-- Speed on the phone: not measured. The 2.3 s are for a script on this PC. S14 measures it. Above 10 s the run goes to the background.
+- Speed on the phone: not measured. The 2.3 s were for a script on this PC. S14 (TASK-1711) measured the program on this PC: the walk of 4 s at 1000 steps each second takes 2.3 s, the median of five runs. Above 10 s the run goes to the background.
 - Part on part: 150 cubes thrown on a plate with a hole gave 145 at rest, 3 over the side, 2 not at rest after 1.2 s. The energy never grew by more than 6e-6 J. But one correction was 0.74 mm, and 18 solves stayed above the limit. S5b must bring the first below 1e-5 m, or answer "pas vérifié". The row S7.8 did it: 114 at rest, 36 over the side, correction 7.4e-6 m, gain 2.7e-6 J.
 - A ball that settles on the rim of a hole made about 520 small shocks in 0.6 s. It is right but slow.
 - 6 of 30,000 hard shocks stay unsolved: "pas vérifié".

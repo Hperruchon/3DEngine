@@ -174,3 +174,21 @@ The run of GitHub of `1eebb81d` (v0.851) is green on Windows, macOS and Linux. I
 The job of Windows on GitHub was red at `d879f9d9` (v0.853). `CheckStrengthTests` waited for a first partial answer before the stop, and the calculation ended first. The test now stops the calculation as soon as it runs. The app does not change.
 The test passed 16 runs of 16 on Windows, four at a time, with 2, 4, 8 and 28 processors. The proof on GitHub is the next run.
 The job of macOS did not start in that run, because GitHub had no free computer.
+
+## v0.855 — Boxes stop 1, the third set of the two boxes (B5.9, TASK-1710)
+
+Set 3 has new numbers. Its answers were frozen in ee30d81c before the first run and before a look at the calculation code.
+Result: 12 of 12 faults refused with the right parts and number, 0 "good" on a fault, 0 good objects refused. The drawn catch is "not-verified", as foreseen.
+Two answers changed after the run, both my errors: the lid weight of box 1 (0.2723395, rounded too early) and the tolerance of the lid volume of the hinge box (0.6, a 64-sided round loses 0.516).
+Open fault, not corrected: the good wall of 1.8 mm of fault 2-F is "not-verified" (R-0201, item 3). No false "good".
+Limit: with `--commands`, six numbers follow the shape of the tool and have no hand calculation. Fault 1-C does not exist there, because the tool makes its own notch.
+Limit: the phone was not tried, nothing was printed. R-0201 stays open for question 3 of the owner and for item 3.
+Proofs: 15 runs of set 3, the 2 good objects again after the corrections, SecondSetTests 10, governance 1024. No product code changed, so no review.
+
+## v0.856 — One run on the floor has the same bits on each system, and its time on the PC is measured (S7.16, TASK-1711)
+
+`SameBitsTests` hashes a walk of 1 s of the robot with six legs: each place, speed, contact force and motor effort. It has one expected hash.
+The orders of the test robot used the angle functions of the system, which can give other bits on another system. They now use `PlaneAngle`. The app does not change.
+The walk of 4 s at 1000 steps each second (GND-27) takes 2.3 s on the PC, the median of five runs (2.2 to 2.6 s). The goal of 10 s holds, so the run does not go to the background.
+Local result on Windows, the same hash in Debug and in Release. The run of GitHub after the merge is the proof on macOS and Linux.
+The emulator did not run, because this PC has none. The speed on the phone is not measured: the probe and the phone wait for S7.17.

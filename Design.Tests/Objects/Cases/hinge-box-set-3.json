@@ -1,0 +1,62 @@
+{
+  "about": "Row B5.9, big stop 1. The third set of the hinge box: other numbers, and three faults of a kind that sets 1 and 2 do not have. Each answer comes from docs/design/objects.md, sections 5, and from a separate calculation, before the run and with no look at the calculation code. Nobody changes an answer here after the run.",
+  "form": {"frame":"mm. x 0 to 92 along the pin, y 0 front to 42 back, floor z 0. The base is z 0 to 17, and the closed lid is z 17 to 35.8. Pin axis: y 46, z 17.","steps":"As in box-1.json, and: hexagon: [across the flats, z0, z1], about x 0, y 0, with a corner toward the front. rod: [diameter, y, z, x0, x1], along x, and its axis goes toward x 0, so a positive turn of the joint opens the lid. slab: corners [y, z], with x: [x0, x1]. meet: what two bodies share. A step with at makes one body at each place [x, y].","faces":"As in box-1.json. A function with at has one line for each place: the places of its faces, and the bodies of its steps, go with the place."},
+  "parts": {"base":"Socle","lid":"Couvercle","pin":"Axe","bits":"Embout"},
+  "material": {"sheet":"pla-basic","filling":"full"},
+  "steps": [
+    {"name":"block","block":[0,92,0,42,0,17]},
+    {"name":"pockets","hexagon":[6.53,4,21],"at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]]},
+    {"name":"base block","from":"block","less":["pockets"]},
+    {"name":"left round","rod":[7.4,46,17,30,38]},
+    {"name":"left arm","slab":[[42,7.76741],[48.616295,14.383705],[46,17],[42,17]],"x":[30,38]},
+    {"name":"right round","rod":[7.4,46,17,55,63]},
+    {"name":"right arm","slab":[[42,7.76741],[48.616295,14.383705],[46,17],[42,17]],"x":[55,63]},
+    {"name":"base hole","rod":[2.9885,46,17,24,69]},
+    {"name":"base","from":"base block","plus":["left arm","left round","right arm","right round"],"less":["base hole"]},
+    {"name":"shell outside","block":[0,92,0,42,17,35.8]},
+    {"name":"shell inside","block":[2.8,89.2,2.8,39.2,11,33.2]},
+    {"name":"shell","from":"shell outside","less":["shell inside"]},
+    {"name":"lid round","rod":[7.4,46,17,38.105,54.895]},
+    {"name":"lid arm","slab":[[42,26.23259],[42,17],[46,17],[48.616295,19.616295]],"x":[38.105,54.895]},
+    {"name":"lid hole","rod":[3.14,46,17,24,69]},
+    {"name":"lid","from":"shell","plus":["lid arm","lid round"],"less":["lid hole"]},
+    {"name":"pin","rod":[3,46,17,30,63]},
+    {"name":"six sides","hexagon":[6.35,4,29],"at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]]},
+    {"name":"cut corners","bar":[7.18,0,0,4,29],"at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]]},
+    {"name":"bits","meet":["six sides","cut corners"]}
+  ],
+  "functions": [
+    {"name":"bit in its pocket","function":"drop-in","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",-3.175,0,11,-1,0,0],["base",-3.265,0,11,1,0,0],["bits",3.175,0,11,1,0,0],["base",3.265,0,11,-1,0,0]]},
+    {"name":"bit on the floor of its pocket","function":"rest","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",0,0,4,0,0,-1],["base",0,0,4,0,0,1]]},
+    {"name":"bit below the roof","function":"never-touch","minimum":0.5,"source":"He types it: docs/design/objects.md, section 5.2.","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",0,0,29,0,0,1],["lid",0,0,33.2,0,0,-1]]},
+    {"name":"pin in the lid","function":"turn-wide","faces":[["pin",46,46,18.5,0,0,1],["lid",46,46,18.57,0,0,-1]]},
+    {"name":"knuckle in its slot","function":"turn-wide","faces":[["lid",38.105,46,19.7,-1,0,0],["base",38,46,19.7,1,0,0],["lid",54.895,46,19.7,1,0,0],["base",55,46,19.7,-1,0,0]]},
+    {"name":"pin in the base","function":"press","faces":[["pin",34,46,18.5,0,0,1],["base",34,46,18.49425,0,0,-1]]},
+    {"name":"rim","function":"rest","faces":[["lid",1.4,21,17,0,0,-1],["base",1.4,21,17,0,0,1]]}
+  ],
+  "joint": {"name":"hinge","kind":"pivot","parent":["pin",46,46,18.5,0,0,1],"child":"lid","lower":[1,0],"upper":[-0.1736481776669303,0.984807753012208]},
+  "limits": {"wall":1.2,"gap":0.05},
+  "answers": [
+    {"name":"base: volume","unit":"mm3","value":61777.604545,"tolerance":0.7,"how":"92 x 42 x 17 - ten pockets of 13 + 16 x (62.655613 - the area of the hole 2.9885). The facets of a round change it by at most the tolerance"},
+    {"name":"lid: volume","unit":"mm3","value":22616.81882,"tolerance":0.6,"how":"92 x 42 x 18.8 - 86.4 x 36.4 x 16.2 + 16.79 x (the same area - the area of the hole 3.14). Tolerance corrected after the run: rounds of 64 sides take away 0.516, and 0.5 was a copy from set 2"},
+    {"name":"base: thinnest wall","unit":"mm","value":2.20575,"tolerance":0.01,"how":"(7.4 - 2.9885) / 2"},
+    {"name":"lid: thinnest wall","unit":"mm","value":2.13,"tolerance":0.01,"how":"(7.4 - 3.14) / 2"},
+    {"name":"bit in its pocket: total gap","unit":"mm","value":0.18,"tolerance":1e-9,"bought":[0.18,0.238],"range":[0.08,0.26],"verdict":"good","how":"6.53 - 6.35, and 6.53 - 6.292 for the smallest bit"},
+    {"name":"bit on the floor of its pocket: gap","unit":"mm","value":0,"tolerance":1e-9,"verdict":"good","how":"both faces are at z 4"},
+    {"name":"bit below the roof: distance","unit":"mm","value":4.2,"tolerance":1e-9,"verdict":"good","how":"33.2 - 29, for at least 0.5"},
+    {"name":"pin in the lid: total gap","unit":"mm","value":0.14,"tolerance":1e-9,"bought":[0.14,0.154],"range":[0.07,0.22],"verdict":"good","how":"3.14 - 3, and 3.14 - 2.986 for the smallest pin"},
+    {"name":"knuckle in its slot: total gap","unit":"mm","value":0.21,"tolerance":1e-9,"range":[0.095,0.315],"verdict":"good","how":"17 - 16.79"},
+    {"name":"pin in the base: tightening","unit":"mm","value":0.0115,"tolerance":1e-9,"bought":[-0.0025,0.0115],"range":[-0.004,0.012],"verdict":"not-verified","how":"3 - 2.9885, and 2.986 - 2.9885. Both ends are in the range. The hold is not calculated"},
+    {"name":"rim: gap","unit":"mm","value":0,"tolerance":1e-9,"verdict":"good","how":"both faces are at z 17"},
+    {"name":"order","verdict":"good","how":"the base, the ten bits from above, the lid, then the pin along x"},
+    {"name":"hinge: free","unit":"degrees","value":[0,100],"tolerance":0,"verdict":"good","how":"the typed limits. The nearest bit passes at 4.692 mm of the front wall, and the lid touches the table at 164.2 degrees"}
+  ],
+  "faults": [
+    {"fault":"2-A","title":"Pockets 6.37 across the flats","verdict":"refused","steps":[{"name":"pockets","hexagon":[6.37,4,21],"at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]]}],"functions":[{"name":"bit in its pocket","function":"drop-in","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",-3.175,0,11,-1,0,0],["base",-3.185,0,11,1,0,0],["bits",3.175,0,11,1,0,0],["base",3.185,0,11,-1,0,0]]}],"answers":[{"name":"bit in its pocket: total gap","unit":"mm","value":0.02,"tolerance":1e-9,"bought":[0.02,0.078],"range":[0.08,0.26],"verdict":"refused","how":"6.37 - 6.35, and 6.37 - 6.292","parts":"base, bits"}]},
+    {"fault":"2-B","title":"The roof of the lid is 1 thick (a new place)","verdict":"refused","steps":[{"name":"shell inside","block":[2.8,89.2,2.8,39.2,11,34.8]}],"functions":[{"name":"bit below the roof","function":"never-touch","minimum":0.5,"source":"He types it: docs/design/objects.md, section 5.2.","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",0,0,29,0,0,1],["lid",0,0,34.8,0,0,-1]]}],"answers":[{"name":"lid: thinnest wall","unit":"mm","value":1,"tolerance":0.000001,"how":"35.8 - 34.8, for at least 1.2","verdict":"refused","parts":"lid"}]},
+    {"fault":"2-C","title":"The roof is 0.3 above the bits, with no overlap","verdict":"refused","steps":[{"name":"shell inside","block":[2.8,89.2,2.8,39.2,11,29.3]}],"functions":[{"name":"bit below the roof","function":"never-touch","minimum":0.5,"source":"He types it: docs/design/objects.md, section 5.2.","at":[[14,13],[30,13],[46,13],[62,13],[78,13],[14,29],[30,29],[46,29],[62,29],[78,29]],"faces":[["bits",0,0,29,0,0,1],["lid",0,0,29.3,0,0,-1]]}],"answers":[{"name":"bit below the roof: distance","unit":"mm","value":0.3,"tolerance":1e-9,"verdict":"refused","how":"29.3 - 29, for at least 0.5","parts":"bits, lid"}]},
+    {"fault":"2-D","title":"A stop on the base behind the lid (a new place)","verdict":"refused","steps":[{"name":"stop foot","block":[5,15,41,56,0,8]},{"name":"stop post","block":[5,15,52,56,0,20.5]},{"name":"base","from":"base block","plus":["left arm","left round","right arm","right round","stop foot","stop post"],"less":["base hole"]}],"answers":[{"name":"hinge: contact","unit":"degrees","value":92.862,"tolerance":0.031,"verdict":"refused","parts":"base, lid","how":"the back face of the lid, 4 before the axis, touches the edge y 56, z 20.5 of the stop. The faces touch at 92.892, and the check stops at a gap of at most 0.01, 92.833"}]},
+    {"fault":"2-E","title":"The knuckle of the lid is 16.96 long in its slot of 17 (a new kind)","verdict":"refused","steps":[{"name":"lid round","rod":[7.4,46,17,38.02,54.98]},{"name":"lid arm","slab":[[42,26.23259],[42,17],[46,17],[48.616295,19.616295]],"x":[38.02,54.98]}],"functions":[{"name":"knuckle in its slot","function":"turn-wide","faces":[["lid",38.02,46,19.7,-1,0,0],["base",38,46,19.7,1,0,0],["lid",54.98,46,19.7,1,0,0],["base",55,46,19.7,-1,0,0]]}],"answers":[{"name":"knuckle in its slot: total gap","unit":"mm","value":0.04,"tolerance":1e-9,"range":[0.095,0.315],"verdict":"refused","how":"17 - 16.96, too tight by 0.055","parts":"base, lid"}]},
+    {"fault":"2-F","title":"The two knuckles of the base are closed outside by 1.8 mm","verdict":"refused","steps":[{"name":"left round","rod":[7.4,46,17,28.2,38]},{"name":"left arm","slab":[[42,7.76741],[48.616295,14.383705],[46,17],[42,17]],"x":[28.2,38]},{"name":"right round","rod":[7.4,46,17,55,64.8]},{"name":"right arm","slab":[[42,7.76741],[48.616295,14.383705],[46,17],[42,17]],"x":[55,64.8]},{"name":"base hole","rod":[2.9885,46,17,30,63]}],"answers":[{"name":"order","verdict":"refused","parts":"base, pin","how":"the base closes the pin at x 30 and at x 63, and its hole is round it. The pin is enclosed"},{"name":"base: thinnest wall","unit":"mm","value":1.8,"tolerance":0.000001,"how":"the closed end of a knuckle: it is above 1.2, so only the order finds this fault"}]}
+  ]
+}
