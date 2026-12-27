@@ -237,7 +237,7 @@ internal static partial class MotionCard
             sentence += " " + BendingCard.With(texts.Get("motion.from"), BendingCard.Number(Math.Floor(Math.Max(0, from) * 100) / 100, "0.##"));
 
         // The sheet of a motor in the window has the inertia in kg.mm2. Three digits, down.
-        if (word == Verdict.NotVerified && worst is not null && lines.FirstOrDefault(line => Who(line, partOf, texts) == Who(worst, partOf, texts) && Value(line, Rotor) is > 0) is { } open)
+        if (word == Verdict.NotVerified && worst is not null && IdOf(worst) is { } motor && lines.FirstOrDefault(line => IdOf(line) == motor && Value(line, Rotor) is > 0) is { } open)
         {
             var inertia = Value(open, Rotor)!.Value * 1e6;
             var scale = Math.Pow(10, 2 - Math.Floor(Math.Log10(inertia)));
@@ -253,7 +253,7 @@ internal static partial class MotionCard
         if (rows.Count > most)
             rows = [.. rows.Take(most - 1), new(BendingCard.With(texts.Get("motion.more"), rows.Count - most + 1), rows.Skip(most - 1).Any(row => row.Fails))];
         // A held machine with no floor has no line of the floor, so the card says it.
-        var hangs = isHeld && answer.Lines.All(line => Known(Names, line.Name) != "motion.of-floor");
+        var hangs = isHeld && answer.Lines.All(line => Known(Names, line.Name) != "motion.of-floor" && !line.Name.StartsWith("no body is held", StringComparison.Ordinal));
         rows.Add(new((hangs ? texts.Get("motion.held") + " " : string.Empty) + NotCounted(answer.NotCounted, texts), false));
         return new(title, sentence, [.. walk, .. rows]);
     }

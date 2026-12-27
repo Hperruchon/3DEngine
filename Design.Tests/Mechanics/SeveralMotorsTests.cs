@@ -112,6 +112,38 @@ public sealed class SeveralMotorsTests(ITestOutputHelper output)
                 "2.4 s: word", "4.5 s: word", "5.7 s: word", "4.5 s, bad values: highest effort", "5.7 s, bad values: highest effort");
     }
 
+    // The review of S4.4: the inertia that the line gives, typed in the sheet, takes all of the weakest motor or all of the limit that acts at once, and no more. A motor that brakes a mass
+    // against its weight gives more with a good efficiency, so the two sides of the efficiency count: that arm swings through its lowest place.
+    [Theory]
+    [InlineData("100", false)]
+    [InlineData("1.2", false)]
+    [InlineData("100", true)]
+    public async Task The_Largest_Rotor_Is_At_A_Limit(string gears, bool hasTransmission)
+    {
+        async Task<ResultLine> With(string? rotor)
+        {
+            var project = new MachineReaderTests.Project();
+            var trunk = await project.Box((-10, -10, -10), (20, 20, 20));
+            var pivot = await project.Join(JointRecord.Pivot, trunk, "+y", await project.Box((0, 10, -10), (100, 20, 20), "2038.7"));
+            string[] sheet = [.. CheckMotionTests.Without(CheckMotionTests.Without(CheckMotionTests.Motor("1.6666667", "100000", "1/min", "1"), "gearLimit"), "rotorInertia"), Gears(gears),
+                .. rotor is null ? Array.Empty<string>() : [Value("rotorInertia", rotor, "kg.m2")]];
+            var motor = await project.Do(new AddMotorCommand { SheetId = await project.Sheet("component", sheet), JointId = pivot }, "motorId");
+            if (hasTransmission)
+                await project.Do(new AddTransmissionCommand
+                {
+                    SheetId = await project.Sheet("transmission", MotorRecordTests.Value("eta", "0.7\",\"low\":\"0.5\",\"high\":\"0.9", "1", sides: false), Value("etaBack", "0.8", "1"), Value("turnPlay", "0.001", "deg")),
+                    DriverJointId = pivot, DrivenJointId = pivot, RatioTop = "1", RatioBottom = "1",
+                });
+            var answer = await Check(project, await Hold(project, trunk, $$"""[{"do":"start","axis":"joint:{{pivot}}","at":"{{(hasTransmission ? 30 : -60)}}","unit":"deg"},{"do":"moveTo","axis":"joint:{{pivot}}","to":"{{(hasTransmission ? 130 : 40)}}","unit":"deg","in":"0.6"}]"""));
+            return answer.Lines.Single(line => line.Name == "motor " + motor);
+        }
+
+        var inertia = Number(await With(null), MotionCheck.LargestInertia);
+        var typed = await With(inertia.ToString("0.##########", System.Globalization.CultureInfo.InvariantCulture));
+        var (part, limit) = gears == "100" ? (Number(typed, MotionCheck.PartOfWeakest), 1) : (Number(typed, "highest effort of the motor with the values that are not exact"), 1.2);
+        Assert.InRange(part, 0.999 * limit, 1.00001 * limit);
+    }
+
     // The review of S4.3: the arm arrives 5.94 degrees late, and the function permits 5.935. The first calculation, which is less exact, puts the lag of the strongest run at 0.103676 rad
     // with a change of 0.0000045, and the exact one at 0.103540, below the limit of 0.103585. So "refused" is false.
     // The second arm is the one of E307: also its exact calculation was false, by 1.6 times its margin.

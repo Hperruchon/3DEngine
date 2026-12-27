@@ -73,6 +73,9 @@ internal sealed class MotionCheck
     // The search for the largest inertia of a rotor takes about 30 looks, each with all the sides of these values.
     private const int MostForRotor = 3;
 
+    // The machines with other masses or springs whose efforts stay in the memory.
+    private const int MostMachines = 4;
+
     // Two sides that differ less than this are one number with its rounding.
     private const double Same = 1e-9;
 
@@ -472,13 +475,15 @@ internal sealed class MotionCheck
             bool Fits(double rotor)
             {
                 var typed = new Drive(machine, joint, volts, rotor);
-                // The sides after the masses and the springs are the friction, which helps a motor that brakes, and the efficiency when the load drives.
-                return Enumerable.Range(0, 1 << (numbers.Count + (IsRange(typed.Values!.Back) ? 2 : 1))).All(run =>
+                // The sides after the masses and the springs are the friction, which helps a motor that brakes, and the two efficiencies: a motor that brakes a mass gives more with a good one.
+                var sheet = typed.Values!;
+                return Enumerable.Range(0, 1 << (numbers.Count + (IsRange(sheet.Forward) || IsRange(sheet.Back) ? 3 : 1))).All(run =>
                 {
                     stop.ThrowIfCancellationRequested();
                     double SideAt(int at) => (run >> at & 1) == 0 ? -1 : 1;
-                    var motor = typed.Motor(OrderOf(joint), true, -1, -1, SideAt(numbers.Count), 0, -1, SideAt(numbers.Count + 1));
-                    return Step([.. numbers.Select((_, at) => SideAt(at))], item => item == drive, motor) is { } step && MotorLoad.Of(step, OutsideTimes.None, orders.End, out _, stop, joint)?[joint]?.Share <= 1;
+                    var motor = typed.Motor(OrderOf(joint), true, -1, -1, SideAt(numbers.Count), 0, SideAt(numbers.Count + 1), SideAt(numbers.Count + 2));
+                    return Step([.. numbers.Select((_, at) => SideAt(at))], item => item == drive, motor) is { } step && MotorLoad.Of(step, OutsideTimes.None, orders.End, out _, stop, joint)?[joint] is { Share: <= 1 } load
+                        && sheet.Permits(load);
                 });
             }
         }
@@ -494,6 +499,9 @@ internal sealed class MotionCheck
             {
                 if (machine.Linked(part => masses[IndexOf(part)] is { } number ? sides[number] < 0 ? part.Low : sides[number] > 0 ? part.High : part.Value ?? Middle(part) : part.Value ?? part.High ?? part.Low) is not { } made)
                     return null;
+                // The efforts of a machine take memory, and the runs of the next motor mostly have the middle masses.
+                if (this.machines.Count == MostMachines)
+                    this.machines.Clear();
                 this.machines[key] = parts = (made, air is { } push ? [new AirOnJoints(made, [.. machine.Parts.Select(part => part.Air)], [.. machine.Joints.Select((_, joint) => OrderOf(joint))], push)] : [], new());
             }
             var held = machine.Springs.Select(item =>
@@ -838,14 +846,20 @@ internal sealed class MotionCheck
         public Verdict TimeWord(MotorLoad load, double stall)
             => TimeWord(load, stall, -1) is var first && first == Verdict.Refused && TimeWord(load, stall, 1) != Verdict.Refused ? Verdict.Depends : first;
 
+        // No limit that acts at once can stop the weakest motor or break its gears, and no other limit refuses it.
+        public bool Permits(MotorLoad load) => TimeWord(load, -1) != Verdict.Refused
+            && Timed(-1, -1).Where(limit => !(limit.Seconds > 0)).All(limit => EffortInTime.Word(load.Efforts, load.Status, limit.Effort, [], true) == Verdict.Good);
+
+        private List<TimedLimit> Timed(double stall, double seconds) => [.. limits.Select(limit => new Transmission(Ratio).AtJoint(new TimedLimit(limit.PartOfStall
+            ? AtLeastSpread(Of(limit.Effort, 0) * Of(Stall, stall), [Of(limit.Effort, -1) * Of(Stall, stall), Of(limit.Effort, 1) * Of(Stall, stall)], Weakest(limit.Effort.State, Stall.State))
+            : limit.Effort, Of(limit.Seconds, seconds))))];
+
         // The protection that cuts at a part of the blocked effort has the blocked effort of the run.
         private Verdict TimeWord(MotorLoad load, double stall, double seconds)
         {
             var gear = new Transmission(Ratio);
             var forShort = shortEffort is { } effort ? effort with { Effort = effort.Effort / Math.Abs(Ratio) } : (ShortEffort?)null;
-            var timed = limits.Select(limit => gear.AtJoint(new TimedLimit(limit.PartOfStall
-                ? AtLeastSpread(Of(limit.Effort, 0) * Of(Stall, stall), [Of(limit.Effort, -1) * Of(Stall, stall), Of(limit.Effort, 1) * Of(Stall, stall)], Weakest(limit.Effort.State, Stall.State))
-                : limit.Effort, Of(limit.Seconds, seconds)))).ToList();
+            var timed = Timed(stall, seconds);
             // A limit with no time is for the highest effort, also when it is there for one instant.
             Verdict[] words = [EffortInTime.Word(load.Efforts, load.Status, Rated is null ? null : gear.AtJoint(Rated), [.. timed.Where(limit => limit.Seconds > 0)], false, forShort),
                 .. timed.Where(limit => !(limit.Seconds > 0)).Select(limit => EffortInTime.Word(load.Efforts, load.Status, limit.Effort, [], true))];
