@@ -156,3 +156,15 @@ Good objects: box 1 as drawn is "refusé", because a drawn catch is a rigid bump
 `eng/scenario-run box-1-set-2 [--commands]` and `hinge-box-set-2` give the lists. The judge changed after the first run: it rounds to 6 decimals and names only the parts that block.
 The kept old projects open with the same design. `CrossPlatformProbe.cs` did not change. The page is `docs/fr/arret-boites-1.md`.
 Android : pas encore vérifié. Local result on Windows. New diagnostic codes: none. Open entries: R-0201.
+
+## v0.853 — The two good boxes of the stop have no wrong answer (P0.536, TASK-1705)
+
+A drawn catch is "pas vérifié" in `CheckTravel` and `CheckAssemblyOrder`, never "bon", and the reason names « Tenu par un cran » (ADR-0859).
+The overlap must be free at rest, at most 1.125 mm deep and 10 mm long, and free again after it. Each other overlap stays "refusé". Fault 1-E gives 82 mm.
+A far round face raises no doubt on the gap of a pocket. The gap of the bits of the hinge box is "bon".
+Four expected lines of the drawn good box 1 changed to "pas vérifié". The two boxes of set 2 have 0 wrong answers. With the lid commands, box 1 keeps its four old differences.
+The review found a false "good" of the order, before the merge: a sweep past its limit opened a way. It is corrected, and a second look found nothing.
+Local result on Windows. New diagnostic codes: none. Open entries: R-0201, which waits for a new second set.
+R-0709 and R-0711 closed: `docs/limits.md` names both cases, as their exits ask.
+The run of GitHub of `1eebb81d` (v0.851) is green on Windows, macOS and Linux. Its job of the write set is red for `5dd9ce4a` only, a commit with no task (`docs/design/order.md`, section 2, step 14).
+`done.json` now holds S6.6, which its own closing left out.

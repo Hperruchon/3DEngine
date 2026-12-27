@@ -8,7 +8,7 @@ supersedes: []
 superseded-by: []
 amends: [0200, 0239]
 amended-by: []
-enforced-by: Design.Tests/Queries/ShallowPassageTests.cs, Design.Tests/Fits/CheckFitsTests.cs
+enforced-by: Design.Tests/Queries/ShallowPassageTests.cs
 notes: TASK-1705, R-0201. The owner can change item 1 later.
 ---
 

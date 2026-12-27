@@ -1,7 +1,7 @@
 ---
 id: 1705
 title: The two good boxes of the boxes stop 1
-status: Active
+status: Done
 phase: P0.536
 opened: 2026-12-26
 depends-on: []
@@ -19,6 +19,7 @@ writes:
     - Client.App/TurnHandle.cs
     - Client.App/Texts/**
     - Client.App.Tests/JointTurnTests.cs
+    - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
 ---
@@ -42,4 +43,4 @@ Correct the two wrong answers on good boxes that R-0201 gives. A drawn catch is 
 - Planted faults: no need of air for a squeezed body, and no depth for the round face. Three cases failed.
 Self-review: the first form of the rule changed catches from the lid tool. `SameCut` keeps them on ADR-0618. The reviewer found a false "good" of the order: a sweep past its limit opened a way. The known stop now stays, and an overlap at rest needs no sweep (`A_Limit_Of_The_Sweeps_Never_Opens_A_Way`).
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.853
