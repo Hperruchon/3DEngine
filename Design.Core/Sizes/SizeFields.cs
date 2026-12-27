@@ -6,6 +6,7 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Features;
 using Design.Core.Persistence;
+using Design.Core.ShapeSteps;
 using Design.Values;
 
 namespace Design.Core.Sizes;
@@ -51,6 +52,8 @@ internal static class SizeFields
     public static IReadOnlyDictionary<string, (SizeKind Kind, double Value)>? Of(Document document, Guid target)
     {
         var list = FeatureList.Of(document);
+        if (list.Creator(target) is RemovedFeature)
+            return null;
         if (list.Extrude(target) is { } extrude)
             return new Dictionary<string, (SizeKind, double)> { ["distance"] = (SizeKind.Length, list.Distance(extrude)) };
         if (list.Creator(target) is { } creator)

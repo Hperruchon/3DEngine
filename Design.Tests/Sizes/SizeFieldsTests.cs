@@ -12,6 +12,7 @@ public sealed class SizeFieldsTests
         ["SetContactShape"] = "The points of a rough shape for a motion are not sizes of a part.",
         ["SetFit"] = "The wanted play between two parts is a wish of a check. It moves no shape.",
         ["SetFloor"] = "The height of the floor is a place for a motion, not a size of a part.",
+        ["SetHardware"] = "The length of a bought piece is one of the lengths of its sheet, and its offset is its place.",
         ["SetJointLimits"] = "The limits of a joint are a length or an angle by the joint, and not a size of a part.",
         ["SetJointValue"] = "The place of a joint is not a size of a part.",
         ["SetMotion"] = "The orders and the conditions of a motion are not sizes of a part.",

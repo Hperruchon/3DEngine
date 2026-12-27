@@ -130,6 +130,26 @@ public sealed class NamedSizeTests : IDisposable
         Assert.Equal(4, (await Sizes(session)).Links.Count(link => link.Follows));
     }
 
+    // ADR-0878 item 8: a step that is taken out, or whose body is removed, takes no new link.
+    [NativeManifoldFact]
+    public async Task A_removed_step_takes_no_new_link()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        await Made(session, New("r", "1"), "namedSizeId");
+        var box = await Made(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }, "bodyId");
+        var round = await Made(session, new RoundEdgesCommand { BodyId = box, Edges = $"face:{box}:+x,face:{box}:+y", Radius = 1 }, "bodyId");
+        var link = new SetSizeFormulaCommand { TargetId = round, Field = "radius", Formula = "r" };
+        Assert.Null(await Code(session, link));
+        Assert.Null(await Code(session, new RemoveFeatureCommand { FeatureId = round }));
+        Assert.Equal(Codes.NamedSizeNotFound, await Code(session, link));
+        var side = new SetSizeFormulaCommand { TargetId = box, Field = "sizeX", Formula = "10*r" };
+        Assert.Null(await Code(session, side));
+        Assert.Null(await Code(session, new RemoveBodyCommand { BodyId = round }));
+        Assert.Equal(Codes.NamedSizeNotFound, await Code(session, side));
+        Assert.Empty((await Sizes(session)).Links);
+    }
+
     // SIZE-14, and the last answer of SIZE-9: a replay applies the number of the log, also when the formula gives another one here.
     [Fact]
     public async Task A_file_keeps_its_numbers_and_the_link_says_that_it_does_not_follow()
@@ -146,6 +166,7 @@ public sealed class NamedSizeTests : IDisposable
         await DocumentFile.Open(opened, path);
         var link = Assert.Single((await Sizes(opened)).Links, link => link.TargetId == second);
         Assert.Equal((3.3, 3.2, false), (link.Present, link.Value, link.Follows));
+        Assert.Equal(3.3, (await opened.Query<MassProperties>(new GetMassPropertiesQuery { BodyId = second })).Result!.Volume, 12);
         Assert.Equal(3, (await Sizes(opened)).Links.Count(other => other.Follows));
         opened.Close();
     }

@@ -11,10 +11,7 @@ writes:
     - tasks/TASK-1739-named-sizes-and-links.md
     - docs/adr/0878-a-named-size-is-a-wish-and-the-step-holds-the-number.md
     - Design.Contracts/Sizes/**
-    - Design.Core/Sizes/**
-    - Design.Core/Commands/*Size*
-    - Design.Core/HistoryKinds/*Size*
-    - Design.Core/Queries/GetNamedSizes*
+    - Design.Core/**
     - Design.Tests/Sizes/*.cs
     - testdata/projects/named-sizes.*
   modify:
@@ -32,7 +29,6 @@ writes:
     - Design.Tests/Sizes/Cases/**
 ---
 
-# TASK-1739 — The named sizes, their records and their links to the sizes of the parts
 ## Goal
 Give a name to a size and a formula to a field of a step. Out of scope: the window and the change in one gesture (B17.15).
 ## Acceptance criteria
@@ -40,10 +36,10 @@ Give a name to a size and a formula to a field of a step. Out of scope: the wind
 - [x] The log holds the numbers. A replay gives the same bits (SIZE-14).
 - [x] Each kept old project opens with the same design. `named-sizes` is a new kept project.
 ## Method
-- The two records are in `Design.Contracts/Sizes/`, like the other records. The row gave the folder above.
 - `Document.cs`, `DocumentFile.cs`, `DocumentFork.cs` and `PreviewDifferences.cs` need no line: a kind of record is enough.
 Self-review: the diff has only the files of the row. Each `Set` command has its fields in `SizeFields.cs` or a reason in the test.
 - Two planted faults failed `NamedSizeTests`: the rule of `E-NAMEDSIZE-LINKED` also in a replay, and "follows" for each formula with a value.
+- The reviewer accepted ADR-0878. Its two inputs, a step that is taken out and a removed body, are in `A_removed_step_takes_no_new_link`.
 - The five codes of TASK-1738 are in `/schema/diagnostics` here, because these commands give them. So the two tasks merge together.
 ## Outcome
 Status: Active

@@ -3,6 +3,7 @@ using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sizes;
+using Design.Core.Features;
 using Design.Core.Persistence;
 using Design.Core.Sizes;
 
@@ -64,6 +65,10 @@ public sealed class SetSizeFormulaCommandHandler : ICommandHandler, ICommandEnco
             return Success(link.Id, Change(link with { Formula = table.Read(link.Formula, kind).Stored ?? link.Formula }));
         }
 
+        // ADR-0878 item 8: a step of a body that is removed takes no link.
+        var steps = FeatureList.Of(document);
+        if (steps.Creator(link.TargetId) is not null && !document.Bodies.Any(body => Dependants.Chain(steps, body.Handle.Id).Contains(link.TargetId)))
+            fields = null;
         if (fields is null)
             return CommandHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.NamedSizeNotFound, $"The Document has no step and no constraint {link.TargetId}."));
         if (!fields.TryGetValue(link.Field, out var field))
