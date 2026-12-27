@@ -6,7 +6,7 @@ phase: P0.554
 opened: 2026-12-27
 depends-on: []
 governed-by: [0289, 0614, 0884, 0885, 0886]
-removed-tests: [Client.App.Tests 826, Design.Tests.Commands 90, Design.Tests.Http 116, Design.Tests.Pipeline 73]
+removed-tests: [Client.App.Tests 800, Design.Tests.Commands 90, Design.Tests.Http 116, Design.Tests.Pipeline 73]
 writes:
   create:
     - tasks/TASK-1748-one-test-for-a-module.md
@@ -43,3 +43,4 @@ Self-review: I read the diff of the product code. It only removes members that n
 ## Outcome
 Status: Active
 - 2026-12-27 · The tests of the lost surface of the phone came back.
+- 2026-12-27 · The tests of the wiring notice, the sketch, the actions on a body and the drawing page came back, because the common test of the screens does not see a wrong result.

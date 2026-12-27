@@ -107,6 +107,56 @@ public sealed class DrawingPageTests : IDisposable
         }
     }
 
+    // The files, the aligned views, the scale of one view, a new view and the arrow that closes the page, on both devices.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Each_Control_Of_The_Page_Is_In_The_Display_And_Acts(bool phone)
+    {
+        using var stage = new Stage(phone);
+        Assert.Equal("Feuille 1", stage.Record.Name);
+        stage.Page.OpenPage();
+        stage.Frames();
+        Assert.True(stage.Ui.Pieces.PageOpen);
+
+        stage.PressPage(DrawingPage.ExportSheetLabel);
+        foreach (var format in SheetExports.Formats)
+        {
+            if (stage.Ui.ItemRectangle(DrawingPage.PageItem(DrawingPage.ExportLabel(format))) is null)
+                stage.PressPage(DrawingPage.ExportSheetLabel);
+            Assert.Equal([new SheetExportAction(stage.Record.Id, format)], stage.PressPage(DrawingPage.ExportLabel(format)));
+        }
+
+        stage.Tap(stage.View(1));
+        Assert.NotNull(stage.Page.PageView);
+        stage.PressPage(DrawingPage.ScaleViewLabel);
+        Assert.NotNull(stage.Page.SheetPadShown);
+        stage.Press(DrawingPage.SheetPadItem("1:1"));
+        Assert.Contains(stage.Press(DrawingPage.SheetPadItem(DrawingPage.SheetPadApply)), action => action is ScaleSheetAction { ScaleNumerator: 1, ScaleDenominator: 1 });
+        stage.PressPage(DrawingPage.SectionLabel);
+        Assert.NotNull(stage.Page.PageSection);
+        stage.PressPage(DrawingPage.SectionCancelLabel);
+        Assert.Null(stage.Page.PageSection);
+
+        stage.PressPage(DrawingPage.PageCloseLabel);
+        Assert.False(stage.Ui.Pieces.PageOpen);
+    }
+
+    // With no sheet, the page is the pad of a new sheet; its button gives the sheet.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_No_Sheet_The_Pad_Of_A_New_Sheet_Opens(bool phone)
+    {
+        using var stage = new Stage(phone, sheet: false);
+        stage.Page.OpenSheetPad(SheetPlacement.Standard, new((-30, -20, 0), (30, 20, 10)));
+        stage.Frames();
+        stage.Press(DrawingPage.SheetPadItem("A4"));
+        stage.Press(DrawingPage.SheetPadItem(DrawingPage.SheetPadPortrait));
+        Assert.Contains(stage.Press(DrawingPage.SheetPadItem(DrawingPage.SheetPadAdd)), action => action is CreateSheetAction { Paper: "A4", Landscape: false });
+        Assert.Null(stage.Page.SheetPadShown);
+    }
+
     [VulkanImageFact]
     public async Task The_Page_The_Section_And_The_Images_On_A_Computer_And_On_A_Phone()
     {
