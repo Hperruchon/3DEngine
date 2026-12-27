@@ -576,3 +576,12 @@ The hand checks of these bounds and the tests that repeated them are removed. Th
 Proofs: planted faults in a declaration, in the catalog, in Encode, in the bus and in the binder each made a test fail. The kept projects open, undo and redo to the same design.
 Limits: undo and redo do not cover the 44 commands that no kept project uses. The bounds of queries stay by hand. Encode and Create stay by hand, about 3,100 lines: no generator now.
 En français : une commande ordinaire n’a plus besoin de son propre test. Un seul test lit ce que chaque commande déclare et le vérifie. Une taille nulle ou négative est refusée à un seul endroit.
+
+## v0.897 — The tests are checked by their names, and no file holds their number (P0.556, TASK-1750)
+
+`eng/test-floor.txt` is deleted. `eng/count-tests.js` compares the test methods of the source with the results of the run, and those of the base with those of the change. It names each method that did not run or that disappeared.
+Reason: each merge changed the number by hand, two branches were in conflict on it, and a new number could hide a lost test (ADR-0886).
+A removal is one field of the task file, `removed-tests: [Design.Tests.Making 12]`, and the tool prints the line. A new test asks for nothing.
+Proofs: two removed methods, a class that is not discovered and a project with no result were injected in the old check and in the new one. The old one gave only numbers for the first two; the new one names each method. The reader agrees with `--list-tests` in three projects.
+Limits: a row of data that leaves a theory is not seen. On GitHub the declared number is a maximum. The names need the standard indentation of the source. The new steps of `ci.yml` did not run on GitHub yet.
+En français : personne ne tient plus le nombre de tests à la main. L'outil nomme chaque test qui n'a pas tourné ou qui a disparu, et retirer un test se dit en une ligne dans la fiche.

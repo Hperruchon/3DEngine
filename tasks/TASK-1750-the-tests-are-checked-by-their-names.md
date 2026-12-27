@@ -1,7 +1,7 @@
 ---
 id: 1750
 title: The tests are checked by their names, and no file holds their number
-status: Active
+status: Done
 phase: P0.556
 opened: 2026-12-27
 depends-on: []
@@ -40,6 +40,6 @@ No person updates a number of tests. A test that did not run, or that disappears
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.897
 ## Method
 Self-review: a later cleaning of an old task file with the field gave a false failure; the check now ignores a deleted task file.
