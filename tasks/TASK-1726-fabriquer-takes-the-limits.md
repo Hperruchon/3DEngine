@@ -1,7 +1,7 @@
 ---
 id: 1726
 title: « Fabriquer » takes the filling, the plate and two limits
-status: Active
+status: Done
 phase: P0.547
 opened: 2026-12-27
 depends-on: []
@@ -66,7 +66,7 @@ Repair the lacks 1, 3, 4, 5 and 6 of TASK-1722, so that a person gives each word
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.891
 
 ## Method
 

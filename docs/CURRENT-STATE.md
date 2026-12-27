@@ -518,3 +518,13 @@ A head or a nut on the inner side, a turned screw and a thread hole closed towar
 Limits: the common axis, the thread length, the free length, the offset, the side of a washer and the strength are not judged. A sheet with no smallest head (ISO 10642, 7380-1, 4017) is refused.
 Proofs: C34, the cases of `FasteningTests` and the kept old projects. A review and a second look found faults. They are corrected; no review read the last correction.
 Open: the window comes with B11.18, and the pocket of a nut with B11.7.
+
+## v0.891 — « Fabriquer » takes the filling, the plate and two limits (P0.547, TASK-1726)
+
+Choice (ADR-0870): the catch is not « Bon » when the filling of the box is unknown, below 25 %, or without a value. The wall of the box carries the force of the catch.
+An old project with no filling of the box changes from « Bon » to « Ça dépend » on the line of the hold. One field gives the word back.
+« Fabriquer » has fields for the filling of each part, the plate, the smallest wall and the smallest gap. An empty field gives no word « Bon », and the app proposes no value.
+A tap on a space closes the card of a tool. Before, each frame of the window took the focus back.
+A review found two false words « Bon » of the smallest gap: a body that is not printed did not count, and an estimated limit was accepted. Each is corrected with its case. A typed limit replaces only a limit that was typed in « Fabriquer ».
+Limits: the text of the smallest gap tells which limit it is. The errors of the printer have no field. Only undo empties a typed value.
+Proofs: the tests of the catch, the page, the walls and box 1, the governance tests, the window tests, and the write-set check.
