@@ -314,7 +314,10 @@ internal static class SchemaEventsEndpoint
             ["surface"] = new FieldSchema("string", Required: false),
             ["geometry"] = new FieldSchema("guid", Required: false),
         }), // ADR-0810 item 2, TASK-1632
-        new("contact-shape.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
+        new("contact-shape.removed", Fields(("bodyId", "guid"))),
+        // ADR-0874 item 1 (row B18.1, TASK-1734): an absent field has the usual look.
+        new("look.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid")), StringComparer.Ordinal) { ["colour"] = new FieldSchema("string", Required: false), ["texture"] = new FieldSchema("string", Required: false) }),
+        new("look.removed", Fields(("bodyId", "guid"))), // ADR-0810 item 2, TASK-1632
         new("component.created", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.changed", ComponentFields), // ADR-0812 item 1, TASK-1634
         new("component.removed", Fields(("componentId", "guid"))), // ADR-0812 item 1, TASK-1634

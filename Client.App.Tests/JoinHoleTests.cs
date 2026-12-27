@@ -1,6 +1,7 @@
 using Client.App.Ui;
 using Client.Vulkan;
 using Design.Contracts;
+using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Geometry.Manifold;
@@ -29,6 +30,16 @@ public sealed class JoinHoleTests
         var (live, last) = await host.Session.Read((document, _) => (document.Bodies.Select(body => body.Handle.Id).ToList(), document.Log[^1].Command));
         Assert.IsType(command, last);
         Assert.Equal(actions.Selection, Assert.Single(live));
+    }
+
+    // ADR-0874 item 3 (case COL-4): the line of the app says that the new part did not keep the colour.
+    [Fact]
+    public async Task A_Join_Of_Two_Colours_Says_It()
+    {
+        using var host = new LocalSessionHost(new ManifoldGeometryBackend());
+        var (first, second) = (await Box(host, 20, 20, 4), await Box(host, 20, 20, 8));
+        await host.Session.Apply(new SetBodyLookCommand { BodyId = first, Colour = "#4f7fe8" });
+        Assert.Equal(ReasonTexts.Of(DiagnosticCodes.LookDropped, null), new BodyActions(host.Session).Join(first, second, JoinMode.Union));
     }
 
     // The tap gives a point of the tessellation, so the window puts it on the plane of the face, also on a part that moved.

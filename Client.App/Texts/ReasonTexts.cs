@@ -220,6 +220,8 @@ internal static class ReasonTexts
         Codes.NamedSizeLinked => "reason.namedsize-linked",
         Codes.NamedSizeNotFound => "reason.namedsize-not-found",
         Codes.NamedSizeNotFollowed => "reason.namedsize-not-followed",
+        Codes.LookInvalid => "reason.look-invalid",
+        Codes.LookDropped => "reason.look-dropped",
         _ => null,
     };
 }

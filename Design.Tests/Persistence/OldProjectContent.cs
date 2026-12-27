@@ -9,6 +9,7 @@ using Design.Contracts.Data;
 using Design.Contracts.Fasteners;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
+using Design.Contracts.Look;
 using Design.Contracts.Making;
 using Design.Contracts.Mechanics;
 using Design.Contracts.Sizes;
@@ -102,6 +103,7 @@ internal static class OldProjectContent
             MotionTrials = document.Records<MotionTrialRecord>().OrderBy(trial => trial.Id).ToList(),
             NamedSizes = document.Records<NamedSizeRecord>().OrderBy(size => size.Id).ToList(),
             SizeLinks = document.Records<SizeLinkRecord>().OrderBy(link => link.Id).ToList(),
+            Looks = document.Records<LookRecord>().OrderBy(look => look.BodyId).ToList(),
             ContactShapes = document.Records<ContactShapeRecord>().OrderBy(shape => shape.BodyId).ToList(),
             Components = document.Records<ComponentRecord>().OrderBy(component => component.Id).ToList(),
             Connections = document.Records<ConnectionRecord>().OrderBy(wire => wire.Id).ToList(),

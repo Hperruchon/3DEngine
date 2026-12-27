@@ -329,6 +329,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `RemoveDataValue` | sheetId, key, condition? | B2.1 |
 | `RemoveDataSheet` | sheetId. Refused while a record uses it | B2.1 |
 | `SetBodyMaterial` | bodyId, materialId?, filling? (`full` or a percent) | B2.1 |
+| `SetBodyLook` | bodyId, colour? (`#rrggbb`), texture?; both absent removes the look | B18.1 |
 | `AddStrengthCheck` | checkName, kind, bodyId, otherBodyId?, contentsMass? | B5.6 |
 | `SetStrengthCheck` | strengthCheckId, and the same fields | B5.6 |
 | `RemoveStrengthCheck` | strengthCheckId | B5.6 |
@@ -454,6 +455,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetMotionResult` | not made: `GET /runs/{id}` and the kept answer give the result (ADR-0815) | S3.9 |
 | `CheckMotion` | one motion. A machine that no body holds uses the ground solver when the project has a floor, and a held one when it touches the floor (ADR-0821, ADR-0829) | S3.6; floor S7.18; 60 runs S7.19; ranges, stops, losses, springs S7.20; "good" for a machine that stands S7.21, on several feet S7.22, for a rigid machine that slides S7.23. The largest slip in one step, the part of each motor on the floor, and the places of the motion for the window only: S7.15 |
 | `GetFloor`, `GetContactShapes` | the records, and for each body its surface, its pair and its friction on the floor | S7.5 |
+| `GetLooks` | for each live body its colour, its texture and where they come from: `own`, `source`, `material` or `usual` | B18.1 |
 | `CheckStance` | the machine of one body, at rest on the floor: the first line has the word, the limit and the reason (ADR-0818) | S7.12 |
 | `GetStanceMarks` | the places of one machine that touch the floor or are near it, their outline and the point below the mass centre, for a drawing. No word (ADR-0846) | S7.13 |
 | `GetComponents` | components with their sheets, their living bodies and their motors. No word before S5.6 | S5.5 |
@@ -566,6 +568,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `MOTION` | `E-MOTION-NOT-FOUND`, `E-MOTION-INVALID`, `E-MOTION-ORDER-INVALID`, `E-MOTION-NO-HOLDER` (S3.3), `W-MOTION-RESULT-NOT-SAVED` (S3.5), `E-MOTION-CONDITIONS-INVALID`, `E-MOTION-TRIAL-NOT-FOUND` (S6.1), `W-MOTION-NOT-SOLVED`, `W-MOTION-STEP`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT` (S3.6 the first use, then S7.12) | see cell |
 | `FLOOR` | `E-FLOOR-INVALID`, `E-FLOOR-NOT-FOUND`, `W-FLOOR-FRICTION-UNKNOWN` | S7.5 |
 | `CONTACT` [REPO] | `E-CONTACT-SHAPE-INVALID` | S7.5 |
+| `LOOK` | `E-LOOK-INVALID`, `I-LOOK-DROPPED` | B18.1 |
 | `COMPONENT` | `E-COMPONENT-NOT-FOUND`, `E-COMPONENT-ID-IN-USE`, `E-COMPONENT-INVALID` | S5.5 |
 | `WIRING` | `E-WIRING-PIN-NOT-FOUND`, `E-WIRING-SAME-PIN`, `E-WIRING-EXISTS`, `E-WIRING-NOT-FOUND`, `E-WIRING-CARRIER`, `E-WIRING-LIMIT`, `E-WIRING-INVALID` (S5.6), `E-WIRING-PATH-INVALID` (S5.13) | see cell |
 | `BOARD` | `E-BOARD-NOT-FOUND`, `E-BOARD-INVALID`, `E-BOARD-OUTLINE`, `E-BOARD-GRID` (S9.4), `E-BOARD-NET`, `E-BOARD-FOOTPRINT`, `E-BOARD-VOLTAGE` (S9.5, S9.6) | see cell |

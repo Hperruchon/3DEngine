@@ -231,6 +231,7 @@ internal sealed class StepTexts
         "SetDataValue" => "step.set-data-value",
         "RemoveDataValue" => "step.remove-data-value",
         "SetBodyMaterial" => "step.set-body-material",
+        "SetBodyLook" => "step.set-body-look",
         "SetBodyMass" => "step.set-body-mass",
         "AddMotor" => "step.add-motor",
         "SetMotor" => "step.set-motor",

@@ -153,6 +153,7 @@ public static class HandlerCatalog
         new RemoveFloorCommandHandler(), // ADR-0810 item 1, TASK-1632
         new SetContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
         new RemoveContactShapeCommandHandler(), // ADR-0810 item 2, TASK-1632
+        new SetBodyLookCommandHandler(), // ADR-0874 item 2, TASK-1734
         new AddComponentCommandHandler(), // ADR-0812 item 1, TASK-1634
         new RenameComponentCommandHandler(), // ADR-0812 item 1, TASK-1634
         new SetComponentSheetCommandHandler(), // ADR-0812 item 3, TASK-1634
@@ -237,6 +238,7 @@ public static class HandlerCatalog
         new GetStanceMarksQueryHandler(), // ADR-0846, TASK-1688
         new GetFloorQueryHandler(), // ADR-0810 item 5, TASK-1632
         new GetContactShapesQueryHandler(), // ADR-0810 item 5, TASK-1632
+        new GetLooksQueryHandler(), // ADR-0874 item 4, TASK-1734
         new GetComponentsQueryHandler(), // ADR-0812 item 6, TASK-1634
         new GetComponentBodyStepsQueryHandler(), // ADR-0409 item 2, TASK-0825
         new CheckPlugAccessQueryHandler(), // ADR-0828, TASK-1661

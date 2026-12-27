@@ -121,6 +121,7 @@ public sealed class DocumentFileTests : IDisposable
         ["SetDataValue"] = new SetDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Value = "1.10", Low = "1.00", High = "1.20", Text = "t", Unit = "g/cm3", Condition = "full", State = "typed", Source = "s", Date = "2026-12-25" },
         ["RemoveDataValue"] = new RemoveDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Condition = "full" },
         ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
+        ["SetBodyLook"] = new SetBodyLookCommand { BodyId = Guid.NewGuid(), Colour = "#4f7fe8", Texture = "dots" },
         ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0805 item 1 (TASK-1622).
         ["AddMotor"] = new AddMotorCommand { JointId = Guid.NewGuid(), SheetId = Guid.NewGuid(), Reverse = true, ComponentId = Guid.NewGuid() },

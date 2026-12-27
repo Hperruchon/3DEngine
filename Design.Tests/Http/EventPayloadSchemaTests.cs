@@ -211,6 +211,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetMotionConditionsCommand { Gravity = 9.81, FrictionLow = 1, FrictionHigh = 1 }, new SetMotionConditionsCommand { Gravity = 1.62, FrictionLow = 0.5, FrictionHigh = 2, AcceptedDelay = 0.2 },
             new SetFloorCommand { Height = 0, NormalX = 0, NormalY = 0, NormalZ = 1, Surface = "steel" }, new RemoveFloorCommand(),
             new SetContactShapeCommand { BodyId = parent, Kind = "wheel", CentreX = 0, CentreY = 0, CentreZ = 0, AxisX = 1, AxisY = 0, AxisZ = 0, Radius = 1, Width = 1, Surface = "pla" }, new RemoveContactShapeCommand { BodyId = parent },
+            new SetBodyLookCommand { BodyId = parent, Colour = "#4f7fe8", Texture = "dots" }, new SetBodyLookCommand { BodyId = parent },
             new SetComponentBodyCommand { ComponentId = component, BodyId = parent }, new SetComponentSettingCommand { ComponentId = component, Key = "address", Value = "1" },
             new SetMotorCommand { MotorId = motor, JointId = joint, SheetId = motorSheet, ComponentId = component }, new RemoveComponentCommand { ComponentId = component },
             new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
@@ -226,7 +227,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "component.changed", "component.created", "component.removed", "connection.changed", "connection.created", "connection.removed", "contact-shape.changed", "contact-shape.removed", "data-sheet.changed", "data-sheet.created", "data-sheet.removed", "datum.changed",
-                "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed",
+                "datum.created", "datum.removed", "electric-conditions.changed", "electric-conditions.created", "fit.changed", "fit.created", "fit.removed", "floor.changed", "floor.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "look.changed", "look.removed", "making.changed",
                 "making.removed", "motion-conditions.changed", "motion-trial.created", "motion-trial.removed", "motion.changed", "motion.created", "motion.removed", "motor.changed", "motor.created", "motor.removed", "named-size.changed", "named-size.created", "named-size.removed", "pin-order.changed", "pin-order.created", "pin-order.removed", "requirement.changed", "requirement.created", "requirement.removed", "saved-view.changed", "saved-view.created", "saved-view.removed", "size-link.changed", "size-link.removed", "sketch.changed", "sketch.created",
                 "sketch.removed", "spring.changed", "spring.created", "spring.removed", "strength-check.changed", "strength-check.created", "strength-check.removed", "transmission.changed", "transmission.created", "transmission.removed", "wire-path.changed", "wire-path.created", "wire-path.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));

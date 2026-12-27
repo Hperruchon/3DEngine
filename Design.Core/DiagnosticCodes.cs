@@ -474,4 +474,8 @@ public static class DiagnosticCodes
     public const string MirrorPlane = "E-MIRROR-PLANE";
     public const string MirrorEmpty = "E-MIRROR-EMPTY";
     public const string MirrorApart = "E-MIRROR-APART";
+
+    // Row B18.1, TASK-1734: a colour or a texture that is none, and a field that a union did not keep.
+    public const string LookInvalid = "E-LOOK-INVALID";
+    public const string LookDropped = "I-LOOK-DROPPED";
 }

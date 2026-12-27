@@ -7,7 +7,7 @@ that the same version read from it. The program of v0.622 made each project on 2
 `wire-and-its-path`, which the program of v0.791 made on 2026-12-26 (commit `69d0d2db`),
 `saved-views`, which the program of commit `93e3368b` made on 2026-12-26 (TASK-0695),
 `program-of-a-motion`, which the program of TASK-1700 made on 2026-12-26, and
-`hardware`, which the program of TASK-1737 made on 2026-12-27, and `named-sizes`, which the program of TASK-1739 made on 2026-12-27. `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
+`hardware`, which the program of TASK-1737 made on 2026-12-27, and `named-sizes`, which the program of TASK-1739 made on 2026-12-27, and `looks`, which the program of TASK-1734 made on 2026-12-27. `Design.Tests/Persistence/OldProjectTests.cs` opens a copy of each project and compares the design.
 
 | Project | Content |
 |---|---|
@@ -26,6 +26,7 @@ that the same version read from it. The program of v0.622 made each project on 2
 | `program-of-a-motion` | A motion that waits for a component and switches it, the conditions of the test with one change, and two kept runs, of which one goes away. |
 | `hardware` | A nut that changed, a screw, a washer with an undo and a redo, an insert that goes away, their sheets, and a bought body. |
 | `named-sizes` | Four named sizes and four formulas on two boxes: one size goes and its formula stays, a removed body with an undo, a new name, and one box that does not follow. |
+| `looks` | Two boxes: one with a colour and a pattern, and one with a colour whose last change is undone. |
 
 The eight files of v0.622 hold each command of v0.622. `OldProjectTests` fails when no file holds one kind of record. The STL file of `shapes` is `testdata/stl/bracket.stl`.
 

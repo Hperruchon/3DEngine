@@ -423,3 +423,4 @@ Removed numbers: 0003, 0011, 0084, 0087, 0088, 0093, 0095, 0097, 0099, 0117, 013
 | [0618](0618-the-catch-of-the-lid-that-slides.md) | A lid that slides can have two arms that catch, and only a hook and its bump may overlap on the way | Amended | Contracts, geometry, assembly | 0200, 0239 | 0869 |
 | [0619](0619-the-turn-of-a-pivot-as-cells.md) | The travel of a pivot is cells of the turn, and a range is free only by a proof | Accepted | Kernel, queries, assembly | 0195, 0206, 0239 | — |
 | [0620](0620-the-hinge-of-a-lid-with-a-bought-pin.md) | A lid can turn on a bought pin, and a pressed pin does not stop a move along its axis | Accepted | Contracts, geometry, assembly | 0200, 0616 | — |
+| [0874](0874-the-look-of-a-part.md) | A part has a look, a colour and a texture, that changes no answer | Accepted | Contracts, events, queries | — | — |

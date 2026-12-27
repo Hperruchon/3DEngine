@@ -246,6 +246,8 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.MirrorPlane,           "Error",   "MIRROR"), // TASK-1227
         new(DiagnosticCodes.MirrorEmpty,           "Error",   "MIRROR"), // TASK-1227
         new(DiagnosticCodes.MirrorApart,           "Error",   "MIRROR"), // TASK-1227
+        new(DiagnosticCodes.LookInvalid,           "Error",   "LOOK"), // ADR-0874 item 2, TASK-1734
+        new(DiagnosticCodes.LookDropped,           "Info",    "LOOK"), // ADR-0874 item 3, TASK-1734
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

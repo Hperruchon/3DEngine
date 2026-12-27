@@ -80,6 +80,7 @@ public sealed class CalculationRunnerTests : IDisposable
         Assert.Equal((Verdict.Good, "v0.1", 1), (run.Result!.Answer.Verdict, run.Result.App, run.Result.Method));
 
         await Applied(session, new RenameBodyCommand { BodyId = body, NewName = "Lid" });
+        await Applied(session, new SetBodyLookCommand { BodyId = body, Colour = "#4f7fe8" });
         Assert.False((await session.Runs.Get(run.Id))!.Stale);
         await Applied(session, new SetBoxSizeCommand { BoxId = body, SizeX = 11, SizeY = 10, SizeZ = 10 });
         Assert.True((await session.Runs.Get(run.Id))!.Stale);

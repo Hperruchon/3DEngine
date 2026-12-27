@@ -68,6 +68,10 @@ internal sealed class StepFollow(Document document, RecordKinds kinds, IGeometry
     public IReadOnlyList<RecordEdit> WithContactShapes(Command command, IReadOnlyList<RecordEdit> edits)
         => ContactShapeFollow.With(document, kinds, command, edits);
 
+    // ADR-0874 item 3 (row B18.1, TASK-1734): what the step does to the look of its bodies.
+    public IReadOnlyList<RecordEdit> WithLooks(Command command, IReadOnlyList<RecordEdit> edits, out Diagnostic? dropped)
+        => LookFollow.With(document, kinds, command, edits, out dropped);
+
     // ADR-0834 item 3 (row S5.13, TASK-1669): what the step does to the points of the wires on its bodies.
     public IReadOnlyList<RecordEdit> WithWirePaths(Command command, IReadOnlyList<RecordEdit> edits)
         => WirePathFollow.With(document, kinds, command, edits);

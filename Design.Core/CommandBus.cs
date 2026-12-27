@@ -294,9 +294,10 @@ public sealed class CommandBus
                 return refused;
 
             edits = Follow.WithSizeLinks(command, Follow.WithMechanics(Follow.WithWirePaths(command, Follow.WithContactShapes(command, Follow.WithMakings(command, StepFollow.WithFaults(StepFollow.WithOrigins(edits)))))));
+            edits = Follow.WithLooks(command, edits, out var dropped);
             Follow.Remember(command, edits);
             kept = true;
-            var (result, events) = Commit(command, [edits], reversal: false, handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
+            var (result, events) = Commit(command, [edits], reversal: false, handlerResult.Outputs, dropped is null ? handlerResult.Diagnostics : [.. handlerResult.Diagnostics, dropped], stopwatch);
 
             // ADR-0227 items 1 to 4: what follows is a part of the step, and its events come after the events of the handler.
             var step = Follow.After(edits, follow => Apply(command, follow, reversal: false, events, TakeSeqs(follow.Count)));
