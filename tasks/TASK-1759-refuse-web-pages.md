@@ -1,7 +1,7 @@
 ---
 id: 1759
 title: The app refuses the requests of web pages
-status: Active
+status: Done
 phase: P0.564
 opened: 2026-12-28
 depends-on: []
@@ -47,7 +47,7 @@ the switch), and B16.2 stays open. It goes before B16.1 and B2.9 because the own
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.907
 
 ## Method
 
