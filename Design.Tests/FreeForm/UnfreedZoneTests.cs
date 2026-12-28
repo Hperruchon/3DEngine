@@ -166,26 +166,50 @@ public sealed class UnfreedZoneTests : IDisposable
         c33.Whole();
     }
 
-    // The review found these pulls. The true depth is the lowest point of the top line less the highest point of the bottom line, measured on the mesh.
-    // In all but the last pull a line goes past the middle of the depth, or both lines move.
+    // The review found these inputs. The true depth is the lowest point of the top line less the highest point of the bottom line, measured on the mesh.
+    // The floor of a pocket is an exact end, 14 above the bottom. A plug in the middle of the cut closes it, so no depth is known.
     [Fact]
-    public async Task A_deep_pull_of_a_mouth_never_gives_a_depth_that_is_too_large()
+    public async Task A_depth_is_never_larger_than_the_true_one()
     {
-        foreach (var (top, bottom, truth) in new[] { (-13.0, 0.0, 4.237), (-16, 0, 2.907), (-20, 0, 1.134), (0, 13, 4.237), (-13, 4, 2.464), (-8, 0, 6.454) })
+        foreach (var (shape, top, bottom, truth) in new (string, double, double, double?)[]
+        {
+            ("hole", -13, 0, 4.237), ("hole", -16, 0, 2.907), ("hole", -20, 0, 1.134), ("hole", 0, 13, 4.237), ("hole", -13, 4, 2.464), ("hole", -8, 0, 6.454),
+            ("plug", 0, 0, null), ("plug", -6, 0, null),
+            ("cut, pocket", 0, 0, 14), ("pocket, cut", 0, 0, 14), ("cut, pocket", 0, 13, double.NaN), ("pocket, cut", 0, 13, double.NaN),
+        })
         {
             using var plate = new UnfreedZoneTests();
-            var root = await plate.Free(new CreateBoxCommand { SizeX = 100, SizeY = 100, SizeZ = 10 });
-            var part = Output(await plate.Applied(new HoleCommand { BodyId = root, FeatureId = root, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 4 }));
-            var (up, down) = (await plate.At(root, new(0, 0, 5)), await plate.At(root, new(0, 0, -5)));
+            var half = shape == "hole" ? 5.0 : 10;
+            var root = await plate.Free(new CreateBoxCommand { SizeX = 100, SizeY = 100, SizeZ = 2 * half });
+            var part = root;
+            if (shape == "hole")
+                part = Output(await plate.Applied(new HoleCommand { BodyId = root, FeatureId = root, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 4 }));
+            foreach (var step in shape == "hole" ? [] : shape.Split(", "))
+                part = step == "pocket" ? await plate.Cut(part, new(-6, -6, 4 + Up), new(6, 6, 12 + Up)) : await plate.Cut(part, new(-3, -3, -12 + Up), new(3, 3, 12 + Up));
+            if (shape == "plug")
+                part = Output(await plate.Applied(new UnionCommand { FirstBodyId = part, SecondBodyId = Output(await plate.Applied(new CreateBoxCommand { SizeX = 8, SizeY = 8, SizeZ = 4 })) }));
             if (top != 0)
-                await plate.Applied(Pull(root, up.ToString(), dz: top));
+                await plate.Applied(Pull(root, (await plate.At(root, new(0, 0, half))).ToString(), dz: top));
             if (bottom != 0)
-                await plate.Applied(Pull(root, down.ToString(), dz: bottom));
-            var zone = (await plate.Ask(part)).Zones.Single();
-            Assert.Equal("depends", zone.Answer);
-            Assert.InRange(zone.UsefulDepth!.Value, truth - 0.001, truth + 0.001);
-            Assert.Equal("refused", Zones(await plate.Ask(part, zone.StepId, depth: truth + 0.01)).Single());
-            Assert.Equal("good", Zones(await plate.Ask(part, zone.StepId, depth: truth - 0.01)).Single());
+                await plate.Applied(Pull(root, (await plate.At(root, new(0, 0, -half))).ToString(), dz: bottom));
+            var zone = (await plate.Ask(part)).Zones[shape == "pocket, cut" ? 1 : 0];
+            // The rim of the cut: the points of its walls that the skin outside it also has.
+            static double Across(Vector3D point) => Math.Max(Math.Abs(point.X), Math.Abs(point.Y));
+            async Task<string> Typed(double depth) => (await plate.Ask(part, zone.StepId, depth)).Zones.Single(other => other.StepId == zone.StepId) is var typed ? typed.Reason ?? typed.Answer : "";
+            if (truth is not { } known)
+            {
+                Assert.Null(zone.UsefulDepth);
+                Assert.Equal("unknown-depth", await Typed(15));
+                continue;
+            }
+
+            if (double.IsNaN(known))
+                known = 4 - plate.Mesh(part).Where(triangle => triangle.Any(point => Across(point) > 3.001)).SelectMany(triangle => triangle)
+                    .Where(point => Across(point) < 3.001 && point.Z < 3.999).Max(point => point.Z);
+            Assert.Equal(known == 14 ? "good" : "depends", zone.Answer);
+            Assert.InRange(zone.UsefulDepth!.Value, known - 0.001, known + 0.001);
+            Assert.Equal("refused", await Typed(known + 0.01));
+            Assert.Equal("good", await Typed(known - 0.01));
         }
     }
 

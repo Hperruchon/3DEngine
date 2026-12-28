@@ -46,6 +46,7 @@ A free form takes cuts, holes and added matter that stay exact. Out of scope: a 
 - Planted faults: a lost face that is not seen, and an end of a cut that is not shortened. The first had no test with the first seeds, thus the seeds changed.
 - Limits: a cut that is not a hole and that loses matter has no useful depth, only "it depends". A boolean step after the free base takes no free tool body.
 - Review: the useful depth was too large when a pull moved a mouth of a through hole past the middle, thus a false "good". Each mouth is now one closed line. The six inputs of the review are a test.
+- Second look: a plug that a later union puts into a cut left "good" and a depth. Such a cut now has no depth. A cut that ends in a pocket now has its depth. The inputs are rows of the same test.
 Self-review: the diff was read again. The four gate failures (step interface, name of the mesh class, scenes of the write gate, size words) are corrected.
 ## Outcome
 Status: Active

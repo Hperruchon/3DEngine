@@ -73,6 +73,7 @@ internal static class ZoneCheck
 
         // 4. Each exact face of the base is still there. What a zone loses decides its word.
         var states = new List<ZoneState>();
+        var bases = onBase.Select(plane => new Flat(plane)).ToList();
         var walls = faces.Where(face => !onBase.Contains(face.Plane.Canonical())).ToList();
         var found = new double[walls.Count];
         foreach (var zone in shape.Zones)
@@ -113,7 +114,10 @@ internal static class ZoneCheck
                 hurt.Add(flat);
             }
 
-            states.Add(State(zone, axis, pieceList, hurt, rim));
+            // Matter that a later step puts back into the cut can close it, so the walls do not say how deep a thing goes in.
+            var filled = zone.Removed is not null && shape.Added is not null && PlanarBoolean.Intersect(zone.Removed, shape.Added) is not null;
+            states.Add(filled ? new ZoneState(zone, hurt.Count == 0 ? Verdict.Good : Verdict.Depends, null, hurt.Count == 0 ? null : "unknown-depth")
+                : State(zone, axis, pieceList, hurt, rim, bases));
         }
 
         // A face that no zone made cannot be there. If the parts and the reference disagree, nothing is good.
@@ -131,7 +135,7 @@ internal static class ZoneCheck
     public static Verdict Enough(ZoneState state, double needed) =>
         state.Depth is { } depth ? needed <= depth ? Verdict.Good : Verdict.Refused : Verdict.Depends;
 
-    private static ZoneState State(UnfreedZone zone, List<Vector3D> axis, List<(Flat Flat, List<Vector3D> Piece)> faces, List<Flat> hurt, IEnumerable<IReadOnlyList<Vector3D>> rim)
+    private static ZoneState State(UnfreedZone zone, List<Vector3D> axis, List<(Flat Flat, List<Vector3D> Piece)> faces, List<Flat> hurt, IEnumerable<IReadOnlyList<Vector3D>> rim, List<Flat> bases)
     {
         if (axis.Count == 0)
             return new ZoneState(zone, Verdict.Good, null, null);
@@ -145,15 +149,19 @@ internal static class ZoneCheck
             return new ZoneState(zone, hurt.Count == 0 ? Verdict.Good : Verdict.Depends, null, hurt.Count == 0 ? null : "unknown-depth");
         var ends = faces.Where(face => !face.Flat.Along(zone.Axes[0])).SelectMany(face => face.Piece).Select(point => point.Dot(way)).ToList();
         var all = sides.SelectMany(face => face.Piece).Select(point => point.Dot(way)).ToList();
-        if (axis.Count == 1 && ends.Count == 0)
-            return new ZoneState(zone, hurt.Count == 0 ? Verdict.Good : Verdict.Depends, null, hurt.Count == 0 ? null : "unknown-depth");
-        var (low, high) = (axis.Count == 1 ? ends.Max() : all.Min(), all.Max());
+        // A cut with one opening and no floor goes into another cut, for example from below into a pocket.
+        var floor = axis.Count == 1 && ends.Count > 0;
+        var (low, high) = (floor ? ends.Max() : all.Min(), all.Max());
         var (start, stop) = (low, high);
         var mouths = rim.Select(loop => sides.SelectMany(face => loop.Where(point => face.Flat.Holds(face.Piece, point, OnPlane)).Select(point => (face.Flat.Plane, Place: point.Dot(way)))).ToList())
             .Where(mouth => mouth.Count > 0).Select(mouth => (Low: mouth.Min(point => point.Place), High: mouth.Max(point => point.Place), Sides: mouth.Select(point => point.Plane).ToHashSet())).ToList();
-        if (axis.Count == 1)
+        if (floor)
         {
             stop = mouths.Select(mouth => mouth.Low).Append(stop).Min();
+        }
+        else if (mouths.Count == 1 && ExactEnd(sides, mouths[0].Sides, way, low, high, bases) is { } upper)
+        {
+            (start, stop) = upper ? (Math.Max(start, mouths[0].High), stop) : (start, Math.Min(stop, mouths[0].Low));
         }
         else
         {
@@ -169,6 +177,29 @@ internal static class ZoneCheck
         return high - low - depth <= ShorterBy && (hurt.Count == 0 || depth > 0)
             ? new ZoneState(zone, Verdict.Good, depth, null)
             : new ZoneState(zone, Verdict.Depends, depth, "useful-depth");
+    }
+
+    /// <summary>
+    /// Whether the exact end of a cut with one mouth on the skin is the upper one, for example the end in the floor of a pocket. Null when that is not
+    /// certain: each wall must be a whole rectangle between the two ends, and only the other end lies on the base.
+    /// </summary>
+    private static bool? ExactEnd(List<(Flat Flat, List<Vector3D> Piece)> sides, HashSet<PlaneR> mouth, Vector3D way, double low, double high, List<Flat> bases)
+    {
+        if (!mouth.SetEquals(sides.Select(face => face.Flat.Plane)))
+            return null;
+        foreach (var wall in sides.GroupBy(face => face.Flat.Plane))
+        {
+            var across = wall.First().Flat.Normal.Cross(way);
+            var places = wall.SelectMany(face => face.Piece).Select(point => point.Dot(across)).ToList();
+            var width = places.Max() - places.Min();
+            if (!(Math.Abs((width * (high - low)) - wall.Sum(face => face.Flat.Area(face.Piece))) <= EdgeWidth * (width + high - low)))
+                return null;
+        }
+
+        List<bool> OnBase(double end) => [.. sides.SelectMany(face => face.Piece).Where(point => Math.Abs(point.Dot(way) - end) <= OnPlane)
+            .Select(point => bases.Any(flat => Math.Abs(flat.Over(point)) <= OnPlane))];
+        var (under, over) = (OnBase(low), OnBase(high));
+        return under.All(on => on) && !over.Contains(true) ? true : over.All(on => on) && !under.Contains(true) ? false : null;
     }
 
     private static string At(Vector3D point) => FormattableString.Invariant($", near ({point.X:0.###}, {point.Y:0.###}, {point.Z:0.###})");

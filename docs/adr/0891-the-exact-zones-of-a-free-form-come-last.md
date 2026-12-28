@@ -29,7 +29,7 @@ A pull can go through such a face or cut the part in two. The part must then nev
    Added matter that touches or leaves the free base is refused.
 4. After the join, each exact face is found again and compared with its expected face. A vertex that is more than 1e-7 mm from its plane, a second piece
    or a lost part of a face gives a refusal with a place. One case is accepted: a cut that is shorter at its open end.
-   It gives `W-FREE-FACE-GONE` and "it depends", with the useful depth.
+   It gives `W-FREE-FACE-GONE` and "it depends", with the useful depth. When later matter fills a part of a cut, no depth is known.
 5. `KeepMatter` records a thickness around one convex cut in the log. `GetUnfreedZones` gives each zone, its word and the ledge of a thickness to try.
    K comes from planes that move out by the thickness, not from a rounded skin. So the matter is never thinner than the thickness.
 6. A pull that gives a refusal is refused. A new size that gives a refusal keeps the last good form with a fault (ADR-0879 item 7).
