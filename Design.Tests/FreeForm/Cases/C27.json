@@ -1,0 +1,23 @@
+{
+  "case": "C27",
+  "title": "A pattern of dots",
+  "source": "docs/design/sheets/forme-libre.md, case C27",
+  "rows": ["B10.3"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "dots", "value": "diameter 2, height 0.6, 64 facets with vertices on the circle, pitch 4" },
+    { "name": "place inside the margins", "value": "38 x 22; the first centre is 2 from two sides, so the lines of centres at 38 and at 22 are on the margin" }
+  ],
+  "answers": [
+    { "name": "dots", "unit": "count", "value": 45, "tolerance": 0, "sheet": "9 x 5", "how": "9 centres from 2 to 34, 5 centres from 2 to 18" },
+    { "name": "matter added", "unit": "mm3", "value": 84.686809, "tolerance": 0.001, "sheet": "84.6868", "how": "45 x 0.6 x 32 sin(2 pi / 64)" },
+    { "name": "matter added, true circles", "unit": "mm3", "value": 84.823002, "tolerance": 0.001, "sheet": "84.8230", "how": "45 x 0.6 x pi" }
+  ],
+  "plantedErrors": [
+    { "error": "half dots are kept at the margin", "name": "matter added", "value": 98.330795, "unit": "mm3" },
+    { "error": "half dots are counted", "name": "dots", "value": 60, "unit": "count" }
+  ],
+  "readings": [
+    "The sheet does not say where the first dot is. This file selects a place that cuts dots at the margin. For another place, only the volume of 45 whole dots stays."
+  ]
+}

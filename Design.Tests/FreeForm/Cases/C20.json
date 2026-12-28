@@ -1,0 +1,33 @@
+{
+  "case": "C20",
+  "title": "A cube with wrong triangles is repaired",
+  "source": "docs/design/sheets/forme-libre.md, case C20",
+  "rows": ["B10.1"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "cube", "value": "20 x 20 x 20, 12 triangles, one corner at the origin, the others at positive x, y and z" },
+    { "name": "top triangle", "value": "(0,0,20) (20,0,20) (20,20,20), its normal is up" },
+    { "name": "forms of the file", "value": "whole; without the top triangle; with the top triangle turned; with all triangles turned; whole plus the top triangle again and the flat triangle (0,0,0) (10,0,0) (20,0,0)" }
+  ],
+  "answers": [
+    { "name": "volume of the whole cube", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "sheet": "8,000", "how": "sum of a . (b x c) / 6 over the triangles" },
+    { "name": "sum without the top triangle", "unit": "mm3", "value": 6666.666667, "tolerance": 0.00001, "sheet": "6,666.667", "how": "8,000 - 200 x 20 / 3; it depends on the origin, so it is not a volume" },
+    { "name": "sum with the top triangle turned", "unit": "mm3", "value": 5333.333333, "tolerance": 0.00001, "sheet": "5,333.333", "how": "8,000 - 2 x 200 x 20 / 3" },
+    { "name": "sum with all triangles turned", "unit": "mm3", "value": -8000, "tolerance": 0.000001, "sheet": "-8,000", "how": "each term changes its sign" },
+    { "name": "repaired volume, triangle missing", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "sheet": "8,000", "how": "the hole has a rim of 3 edges, closed by 1 triangle" },
+    { "name": "repaired volume, triangle turned", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "sheet": "8,000", "how": "the walk over the edges turns 1 triangle" },
+    { "name": "repaired volume, all turned", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "sheet": "8,000", "how": "the sign of the volume of the shell turns 12 triangles" },
+    { "name": "repaired volume, double and flat", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "how": "the sum before the repair is 9,333.333" },
+    { "name": "report: holes closed", "unit": "count", "value": 1, "tolerance": 0, "how": "form without the top triangle" },
+    { "name": "report: triangles turned, one wrong", "unit": "count", "value": 1, "tolerance": 0, "how": "form with the top triangle turned" },
+    { "name": "report: triangles turned, all wrong", "unit": "count", "value": 12, "tolerance": 0, "how": "form with all triangles turned" },
+    { "name": "report: doubles removed", "unit": "count", "value": 1, "tolerance": 0, "how": "last form" },
+    { "name": "report: flat triangles removed", "unit": "count", "value": 1, "tolerance": 0, "how": "last form" },
+    { "name": "each repair is in the report", "property": "yes", "how": "the command is never silent" }
+  ],
+  "plantedErrors": [
+    { "error": "a repair with no report", "name": "each repair is in the report", "value": "no" },
+    { "error": "the double triangle stays", "name": "repaired volume, double and flat", "value": 9333.333333, "unit": "mm3" },
+    { "error": "the walk over the edges is not followed by the sign of the volume", "name": "repaired volume, all turned", "value": -8000, "unit": "mm3" }
+  ]
+}

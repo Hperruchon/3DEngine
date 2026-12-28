@@ -1,0 +1,24 @@
+{
+  "case": "C34",
+  "title": "Two shells that overlap, and a shell that crosses itself",
+  "source": "docs/design/sheets/forme-libre.md, case C34",
+  "rows": ["B10.1"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "first file", "value": "two closed cubes of 20, corners at (0,0,0) and (10,0,0)" },
+    { "name": "second file", "value": "one closed shell of 14 triangles: the cube of 20 from the origin without its top, and four triangles from the top edges to the point (10,10,-5), below the bottom" }
+  ],
+  "answers": [
+    { "name": "sum of the two cubes", "unit": "mm3", "value": 16000, "tolerance": 0.000001, "sheet": "16,000", "how": "2 x 8,000; the overlap counts two times" },
+    { "name": "repaired volume", "unit": "mm3", "value": 12000, "tolerance": 0.000001, "sheet": "12,000", "how": "30 x 20 x 20" },
+    { "name": "shapes joined in the report", "unit": "count", "value": 1, "tolerance": 0, "sheet": "1 forme reunie", "how": "the second cube joins the first" },
+    { "name": "second file: sum over the triangles", "unit": "mm3", "value": 4666.666667, "tolerance": 0.00001, "how": "8,000 - 400 x 25 / 3; positive, and no edge is open" },
+    { "name": "second file: open edges", "unit": "count", "value": 0, "tolerance": 0, "how": "each edge has two triangles in opposite directions" },
+    { "name": "second file: word", "verdict": "refused", "how": "the four triangles go through the bottom, and the report gives the place" },
+    { "name": "second file: place", "property": "on z = 0, on the rim of the square x and y from 8 to 12", "how": "half side 10 x 5 / 25 = 2 at the height of the bottom" }
+  ],
+  "plantedErrors": [
+    { "error": "the two cubes stay apart in one body, and the word is good", "name": "repaired volume", "value": 16000, "unit": "mm3" },
+    { "error": "only the open edges and the sign of the volume are examined", "name": "second file: word", "verdict": "good" }
+  ]
+}

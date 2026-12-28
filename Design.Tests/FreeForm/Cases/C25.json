@@ -1,0 +1,21 @@
+{
+  "case": "C25",
+  "title": "A relief in a hollow",
+  "source": "docs/design/sheets/forme-libre.md, case C25",
+  "rows": ["B10.4"],
+  "checked": "one agent: a property, with no number to calculate",
+  "given": [
+    { "name": "hollow", "value": "half cylinder of radius 2, axis y, length 20, in the top of a block" },
+    { "name": "mark", "value": "0.4 x 4, its middle on the lowest line of the hollow, its long side along y" },
+    { "name": "relief", "value": "2.5, 2 and 1.5", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "relief 2.5", "property": "refused", "how": "the moved surface has radius 2 - 2.5 = -0.5: it passes the axis and each triangle turns over" },
+    { "name": "relief 2", "property": "refused", "how": "radius 0: each moved triangle has no area, so it does not keep its side" },
+    { "name": "relief 1.5", "property": "accepted", "how": "radius 0.5: each triangle keeps its side and is 1.5 from the hollow; the mark goes to 0.2, less than 0.5" }
+  ],
+  "plantedErrors": [
+    { "error": "a moved triangle that turns over is accepted", "name": "relief 2.5", "value": "accepted" },
+    { "error": "a triangle with no area is accepted", "name": "relief 2", "value": "accepted" }
+  ]
+}
