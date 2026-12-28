@@ -1,0 +1,23 @@
+{
+  "case": "C19",
+  "title": "A published nut placed after the print",
+  "source": "docs/design/sheets/vis-montage.md, case C19",
+  "rows": ["B11.5", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "nut M4", "value": "face 5.9, 8 of print above it", "unit": "mm" },
+    { "name": "published forces", "value": "435, 594 and 885 at 10, 20 and 40 % filling", "unit": "N" },
+    { "name": "strength of solid PLA", "value": "18.48 to 39", "unit": "MPa" },
+    { "name": "shear factor", "value": "0.45 with the low strength, 1/sqrt(3) with the high strength" }
+  ],
+  "answers": [
+    { "name": "low, skin 0.8", "unit": "N", "value": 123.3122869, "tolerance": 0.1, "sheet": "123", "how": "pi x 5.9 x 0.8 x 8.316" },
+    { "name": "high, 8 solid", "unit": "N", "value": 3338.84187, "tolerance": 0.1, "how": "pi x 5.9 x 8 x 22.517" },
+    { "name": "435 N is between low and high", "verdict": "good", "how": "123.3 < 435 < 3338.8" },
+    { "name": "594 N is between low and high", "verdict": "good", "how": "123.3 < 594 < 3338.8" },
+    { "name": "885 N is between low and high", "verdict": "good", "how": "123.3 < 885 < 3338.8" }
+  ],
+  "plantedErrors": [
+    { "error": "solid plastic in the low value of the punch", "name": "low, skin 0.8", "value": 1233.122869, "unit": "N" }
+  ]
+}

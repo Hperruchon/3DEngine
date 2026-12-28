@@ -1,0 +1,27 @@
+{
+  "case": "C27",
+  "title": "A plate on a support",
+  "source": "docs/design/sheets/vis-montage.md, case C27",
+  "rows": ["B11.15", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "plate", "value": "100 x 40 x 5, 1.24 g/cm3", "unit": "mm" },
+    { "name": "support ends at", "value": 45, "unit": "mm" },
+    { "name": "centre", "value": 50, "unit": "mm" },
+    { "name": "friction", "value": "0.12 to 0.38" }
+  ],
+  "answers": [
+    { "name": "mass", "unit": "g", "value": 24.8, "tolerance": 0.001, "how": "100 x 40 x 5 x 0.00124" },
+    { "name": "moment", "unit": "N mm", "value": 1.21644, "tolerance": 0.001, "sheet": "1.216", "how": "0.0248 x 9.81 x 5" },
+    { "name": "result", "value": "it tips", "how": "the centre is outside the support" },
+    { "name": "mass 20 g: moment", "unit": "N mm", "value": 0.981, "tolerance": 0.001, "how": "0.020 x 9.81 x 5" },
+    { "name": "slides from, low", "unit": "degree", "value": 6.842773413, "tolerance": 0.005, "sheet": "6.84", "how": "atan(0.12)" },
+    { "name": "slides from, high", "unit": "degree", "value": 20.80679101, "tolerance": 0.005, "sheet": "20.81", "how": "atan(0.38)" },
+    { "name": "5 degrees", "value": "tient", "how": "less than 6.84" },
+    { "name": "15 degrees", "value": "ça dépend", "how": "between the two" },
+    { "name": "25 degrees", "value": "glisse", "how": "more than 20.81" }
+  ],
+  "plantedErrors": [
+    { "error": "friction is read as degrees", "name": "5 degrees", "value": "glisse" }
+  ]
+}

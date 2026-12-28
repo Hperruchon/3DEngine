@@ -1,0 +1,25 @@
+{
+  "case": "C25",
+  "title": "The clearance of the clamp screw",
+  "source": "docs/design/sheets/vis-montage.md, case C25",
+  "rows": ["B11.3", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "screw", "value": "M6" },
+    { "name": "smallest free hole", "value": 6.4, "unit": "mm" },
+    { "name": "head", "value": "ISO 4762: 9.78 to 10.22", "unit": "mm" },
+    { "name": "wall beside the axis", "value": 4, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "hole 5.0: word", "verdict": "refused", "how": "5.0 is less than 6" },
+    { "name": "hole 5.0: text", "value": "La vis mord", "how": "same" },
+    { "name": "hole 6.4: word", "verdict": "good", "how": "the smallest permitted hole" },
+    { "name": "head that cuts a wall beside its axis: word", "verdict": "refused", "how": "the smallest head has a radius of 4.89, more than 4" },
+    { "name": "head that cuts a wall beside its axis: smallest overlap", "unit": "mm", "value": 0.89, "tolerance": 0.000001, "how": "9.78 / 2 - 4" },
+    { "name": "head that cuts a wall beside its axis: largest overlap", "unit": "mm", "value": 1.11, "tolerance": 0.000001, "how": "10.22 / 2 - 4" }
+  ],
+  "plantedErrors": [
+    { "error": "only the shank is compared: 3 is less than 4", "name": "head that cuts a wall beside its axis: word", "verdict": "good" },
+    { "error": "only the axis line of the screw is compared", "name": "hole 5.0: word", "verdict": "good" }
+  ]
+}

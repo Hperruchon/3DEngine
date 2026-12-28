@@ -1,0 +1,20 @@
+{
+  "case": "C9",
+  "title": "The good lid",
+  "source": "docs/design/sheets/vis-montage.md, case C9",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "lid", "value": "62.87 x 2.4", "unit": "mm" },
+    { "name": "groove", "value": "63.20 x 2.52", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "gap across", "unit": "mm", "value": 0.33, "tolerance": 0.0001, "how": "63.20 - 62.87" },
+    { "name": "gap above", "unit": "mm", "value": 0.12, "tolerance": 0.0001, "how": "2.52 - 2.4" },
+    { "name": "word", "verdict": "good", "how": "both gaps are more than 0" },
+    { "name": "lid of 63.20, no function: word", "verdict": "not-verified", "how": "the gap across is 0, as in C8" }
+  ],
+  "plantedErrors": [
+    { "error": "a lid of 63.20 is accepted", "name": "lid of 63.20, no function: word", "verdict": "good" }
+  ]
+}

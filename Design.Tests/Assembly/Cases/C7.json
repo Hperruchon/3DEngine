@@ -1,0 +1,20 @@
+{
+  "case": "C7",
+  "title": "A block with too much play for the proof",
+  "source": "docs/design/sheets/vis-montage.md, case C7",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "block", "value": 18, "unit": "mm" },
+    { "name": "cube hole", "value": 20, "unit": "mm" },
+    { "name": "play at each face", "value": 1, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "small movements alone: word", "verdict": "not-verified", "how": "the tilt can be enclosed only if 1 + 23.38 a^2 < 9 a; the discriminant is negative, so no angle a of a test box is sufficient" },
+    { "name": "discriminant", "unit": "-", "value": -12.53074361, "tolerance": 0.001, "how": "9^2 - 4 x 1.5 x 9 sqrt(3)" },
+    { "name": "word", "verdict": "refused", "how": "the closed cavity decides" }
+  ],
+  "plantedErrors": [
+    { "error": "refused with no proof", "name": "small movements alone: word", "verdict": "refused" }
+  ]
+}

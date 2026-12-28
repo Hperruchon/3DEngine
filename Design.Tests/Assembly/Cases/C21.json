@@ -1,0 +1,29 @@
+{
+  "case": "C21",
+  "title": "A pin pressed in a ring",
+  "source": "docs/design/sheets/vis-montage.md, case C21",
+  "rows": ["B11.16", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
+  "given": [
+    { "name": "pin", "value": 3, "unit": "mm" },
+    { "name": "ring", "value": "8 outside, 8 long", "unit": "mm" },
+    { "name": "tightness on the diameter", "value": "0 to 0.012", "unit": "mm" },
+    { "name": "material of the ring", "value": "PLA" },
+    { "name": "stiffness", "value": 2910, "unit": "MPa" },
+    { "name": "Poisson factor of PLA", "value": "0.37 to 0.43" },
+    { "name": "friction", "value": "0.12 to 0.38" }
+  ],
+  "answers": [
+    { "name": "largest pressure", "unit": "MPa", "value": 6.858061061, "tolerance": 0.01, "how": "0.012 x 2910 / (3 x (73 / 55 + 0.37)): the smallest Poisson factor gives the largest pressure" },
+    { "name": "pressure at the largest tightness, Poisson factor 0.43", "unit": "MPa", "value": 6.623900673, "tolerance": 0.01, "how": "same with 0.43" },
+    { "name": "force, low", "unit": "N", "value": 0, "tolerance": 1e-9, "how": "the tightness can be 0" },
+    { "name": "force, high", "unit": "N", "value": 196.4925363, "tolerance": 0.2, "how": "0.38 x largest pressure x pi x 3 x 8" },
+    { "name": "word", "verdict": "depends", "how": "the tightness that you get decides" }
+  ],
+  "plantedErrors": [
+    { "error": "the tightness on the radius is taken as on the diameter", "name": "largest pressure", "value": 13.71612212, "unit": "MPa" }
+  ],
+  "readings": [
+    "The sheet had 6.678 MPa and 191.3 N, which need a Poisson factor of about 0.416. It now has the numbers of this file. The word is the same."
+  ]
+}

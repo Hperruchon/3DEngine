@@ -1,0 +1,40 @@
+{
+  "case": "C5",
+  "title": "The proof that the lid is enclosed, with the real groove of box 1",
+  "source": "docs/design/sheets/vis-montage.md, case C5",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
+  "given": [
+    { "name": "lid", "value": "104.8 x 62.87 x 2.4", "unit": "mm" },
+    { "name": "gap at each side", "value": 0.165, "unit": "mm" },
+    { "name": "gap above", "value": 0.12, "unit": "mm" },
+    { "name": "gap at the back and below", "value": 0, "unit": "mm" },
+    { "name": "lip", "value": "from y 30 to 33.2, 2.4 thick; the proof needs more than 0.496 of solid above the groove", "unit": "mm" },
+    { "name": "side wall", "value": "from y 31.6 to 33.2", "unit": "mm" },
+    { "name": "end walls", "value": 1.6, "unit": "mm" },
+    { "name": "test box", "value": "T = 1.1 x the largest gap; angle = 2 x the smallest T / 61.12", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "front play 0.2: word", "verdict": "refused", "how": "enclosed at the first test box; the largest movement along the slide is 0.20171, less than 0.22" },
+    { "name": "front play 0.3: word", "verdict": "refused", "how": "enclosed at the first test box; the largest movement along the slide is 0.30171, less than 0.33" },
+    { "name": "front play 0.5: word", "verdict": "refused", "how": "enclosed at the first test box; the largest movement along the slide is 0.50171, less than 0.55" },
+    { "name": "front play 1: word", "verdict": "refused", "how": "enclosed at the first test box; the largest movement along the slide is 1.00171, less than 1.1" },
+    { "name": "front 0.2: test box along", "unit": "mm", "value": 0.22, "tolerance": 0.0001, "how": "1.1 x 0.2" },
+    { "name": "front 0.2: test box across", "unit": "mm", "value": 0.1815, "tolerance": 0.0001, "sheet": "0.182", "how": "1.1 x 0.165" },
+    { "name": "front 0.2: test box up", "unit": "mm", "value": 0.132, "tolerance": 0.0001, "how": "1.1 x 0.12" },
+    { "name": "front 0.2: angle of the first test box", "unit": "rad", "value": 0.004319542387, "tolerance": 0.00001, "how": "2 x 0.132 / 61.117; the largest tilt found is 0.0032, so this box proves" },
+    { "name": "front 0.2: highest point that the first test box reaches", "unit": "mm", "value": 0.4958393748, "tolerance": 0.001, "how": "0.132 + angle x (52.4 + 31.435) + 1.5 x angle^2 x 61.117: less than the lip of 2.4" },
+    { "name": "front play 1.5: word", "verdict": "not-verified", "how": "the test box reaches 1.65, more than the end wall of 1.6" },
+    { "name": "front open: word", "verdict": "not-verified", "how": "the movement along the slide has no limit; the proof must not say enclosed" },
+    { "name": "lip that covers only 0.1: word", "verdict": "not-verified", "how": "the sideways movement of 0.1815 is larger than the cover; the proof must not say enclosed" }
+  ],
+  "plantedErrors": [
+    { "error": "the open front is proved", "name": "front open: word", "verdict": "refused" },
+    { "error": "the lip of 0.1 is proved", "name": "lip that covers only 0.1: word", "verdict": "refused" }
+  ],
+  "readings": [
+    "The sheet had an angle of 0.0086. The rule of section 6 gives 0.0043 for the first test box and 0.0086 for its double. Both boxes prove, so the word is the same.",
+    "For the open front and the lip of 0.1, not-verified is the answer of this proof alone. The search for a way can then find a way.",
+    "The largest movements come from a linear program with six variables, written again for this case."
+  ]
+}

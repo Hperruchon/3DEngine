@@ -1,0 +1,27 @@
+{
+  "case": "C17",
+  "title": "The published withdrawal of a screw",
+  "source": "docs/design/sheets/vis-montage.md, case C17",
+  "rows": ["B11.5", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
+  "given": [
+    { "name": "screw", "value": "3.5, 10 deep", "unit": "mm" },
+    { "name": "published values", "value": "96.82, 99.12 and 108.41", "unit": "MPa" },
+    { "name": "strength of the maker", "value": 63, "unit": "MPa" },
+    { "name": "factors of the app", "value": "0.45 to 0.577" }
+  ],
+  "answers": [
+    { "name": "96.82: factor", "unit": "-", "value": 0.4891867171, "tolerance": 0.0005, "sheet": "0.489", "how": "96.82 / pi / 63" },
+    { "name": "96.82: word", "verdict": "good", "how": "between 0.45 and 0.577" },
+    { "name": "99.12: factor", "unit": "-", "value": 0.5008075543, "tolerance": 0.0005, "sheet": "0.501", "how": "99.12 / pi / 63" },
+    { "name": "99.12: word", "verdict": "good", "how": "between 0.45 and 0.577" },
+    { "name": "108.41: factor", "unit": "-", "value": 0.5477456311, "tolerance": 0.0005, "sheet": "0.548", "how": "108.41 / pi / 63" },
+    { "name": "108.41: word", "verdict": "good", "how": "between 0.45 and 0.577" }
+  ],
+  "plantedErrors": [
+    { "error": "factor 0.6 for the low value", "name": "96.82: word", "verdict": "refused" }
+  ],
+  "readings": [
+    "The published value is the force / (diameter x length). The shear acts on pi x diameter x length, so the case divides by pi. A direct division by 63 gives 1.54 to 1.72 and is wrong."
+  ]
+}

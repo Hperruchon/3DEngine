@@ -1,0 +1,19 @@
+{
+  "case": "DAT-117",
+  "title": "The key depth of a countersunk screw M5",
+  "source": "docs/design/sheets/faits-a-confirmer.md, case DAT-117",
+  "rows": ["B11.2"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "key depth, edition 2020", "value": "1.75, one table, unconfirmed", "unit": "mm" },
+    { "name": "key depth, edition 2013", "value": 1.9, "unit": "mm" },
+    { "name": "a tool needs", "value": 1.8, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "key depth", "unit": "mm", "value": 1.75, "tolerance": 1e-9, "how": "edition 2020" },
+    { "name": "a tool that needs 1.8: word", "verdict": "not-verified", "how": "1.75 is less than 1.8, and the value has one table: the word is never good" }
+  ],
+  "plantedErrors": [
+    { "error": "1.9 of the edition of 2013", "name": "a tool that needs 1.8: word", "verdict": "good" }
+  ]
+}

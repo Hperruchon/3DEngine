@@ -10,6 +10,7 @@ using Design.Core.Geometry;
 using Design.Core.Proposing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Design.Tests.Http;
@@ -36,6 +37,12 @@ public sealed class AgentRouteTests
         public DesignHost Host { get; }
 
         public HttpClient Http { get; }
+
+        // Each route of the surface with its methods, from the surface itself.
+        public IEnumerable<(string Method, string Route)> Routes()
+            => from endpoint in _app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+               from method in endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods
+               select (method, System.Text.RegularExpressions.Regex.Replace(endpoint.RoutePattern.RawText!, @"\{[^}]*\}", "1"));
 
         public List<EventRecord> Events { get; } = [];
 
@@ -202,6 +209,91 @@ public sealed class AgentRouteTests
             var (status, body) = await Send(served, HttpMethod.Post, route, "{\"name\":\"agent\"}");
             Assert.Equal(HttpStatusCode.Conflict, status);
             Assert.Equal(DiagnosticCodes.ApiPersonOnly, Code(body));
+        }
+    }
+
+    private static async Task<HttpStatusCode> SendFrom(Served served, string method, string route, string? origin, string? text = null, string? site = null)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(method), route);
+        if (origin is not null)
+            Assert.True(request.Headers.TryAddWithoutValidation("Origin", origin));
+        if (site is not null)
+            Assert.True(request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", site));
+        if (text is not null)
+            request.Content = new StringContent(text, Encoding.UTF8, "text/plain");
+        using var response = await served.Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        return response.StatusCode;
+    }
+
+    // ACC-D4 without the switch (TASK-1759): a web page reaches no route, and a body that a page can send with no question of the
+    // browser (text/plain) is refused also with no Origin. The routes come from the surface, so a later route is in the test.
+    // A new POST route that takes no body gets its name in withoutBody.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task No_Route_Takes_A_Request_Of_A_Web_Page(bool toFork)
+    {
+        string[] withoutBody = ["/fork"];
+        await using var served = await Served.Start(toFork);
+        var routes = served.Routes().ToList();
+        Assert.Contains(("POST", "/document/open"), routes);
+        var faults = new List<string>();
+
+        foreach (var (method, route) in routes)
+        {
+            foreach (var origin in new[] { "https://evil.example", "null" })
+            {
+                if (await SendFrom(served, method, route, origin, method == "GET" ? null : "{\"name\":\"agent\"}") is var status and not HttpStatusCode.Forbidden)
+                    faults.Add($"{method} {route} from {origin}: {status}");
+            }
+
+            if (await SendFrom(served, method, route, null, method == "GET" ? null : "{\"name\":\"agent\"}", "cross-site") is var other and not HttpStatusCode.Forbidden)
+                faults.Add($"{method} {route} from another site with no Origin: {other}");
+        }
+
+        Assert.Null(served.Host.Fork!.Count());
+
+        foreach (var (_, route) in routes.Where(route => route.Method == "POST" && !withoutBody.Contains(route.Route)))
+        {
+            if (await SendFrom(served, "POST", route, null, "{\"name\":\"agent\"}") is var status and not HttpStatusCode.UnsupportedMediaType)
+                faults.Add($"POST {route} with text/plain: {status}");
+        }
+
+        Assert.True(faults.Count == 0, string.Join('\n', faults));
+        Assert.Equal(0, served.EventCount());
+        Assert.Equal(HttpStatusCode.Created, await SendFrom(served, "POST", "/fork", null));
+    }
+
+    // The values are those of the W3C text "Fetch Metadata Request Headers". An Origin that is present decides alone.
+    [Theory]
+    [InlineData(null, null, HttpStatusCode.OK)]
+    [InlineData(null, "none", HttpStatusCode.OK)]
+    [InlineData(null, "same-origin", HttpStatusCode.OK)]
+    [InlineData(null, "same-site", HttpStatusCode.OK)]
+    [InlineData(null, "cross-site", HttpStatusCode.Forbidden)]
+    [InlineData("http://localhost:3000", "cross-site", HttpStatusCode.OK)]
+    [InlineData("https://evil.example", "same-origin", HttpStatusCode.Forbidden)]
+    public async Task The_Site_Of_A_Page_Decides_When_There_Is_No_Origin(string? origin, string? site, HttpStatusCode expected)
+    {
+        await using var served = await Served.Start(toFork: true);
+        Assert.Equal(expected, await SendFrom(served, "GET", "/document", origin, site: site));
+    }
+
+    [Fact]
+    public async Task Only_One_Origin_With_A_Loopback_Name_Passes()
+    {
+        await using var served = await Served.Start(toFork: true);
+        foreach (var origin in new[] { "http://localhost:5180", "HTTP://LOCALHOST", "https://127.0.0.1:3000", "http://[::1]:5180" })
+            Assert.True(await SendFrom(served, "GET", "/document", origin) == HttpStatusCode.OK, origin);
+
+        foreach (var origin in new[]
+        {
+            "", "localhost", "http://localhost.evil.example", "http://localhostevil.example:5180", "http://evil.example:5180", "http://127.0.0.1.evil.example",
+            "http://localhost@evil.example", "http://[::2]", "http://localhost, https://evil.example", "http://localhost/, https://evil.example",
+            "https://evil.example, http://localhost", "http://localhost#, https://evil.example", "http://evil@localhost", "file://localhost", "chrome-extension://localhost",
+        })
+        {
+            Assert.True(await SendFrom(served, "GET", "/document", origin) == HttpStatusCode.Forbidden, origin);
         }
     }
 }

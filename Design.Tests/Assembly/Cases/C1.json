@@ -1,0 +1,29 @@
+{
+  "case": "C1",
+  "title": "Two moves of the clamp nut",
+  "source": "docs/design/sheets/vis-montage.md, case C1",
+  "rows": ["B11.10", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "lower arm", "value": "z 0 to 20", "unit": "mm" },
+    { "name": "pocket", "value": "flats 10.17, floor at 14", "unit": "mm" },
+    { "name": "upper arm", "value": "from z 55", "unit": "mm" },
+    { "name": "nut", "value": "10.00 x 5.2", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "one move, sideways", "unit": "mm", "value": 0.085, "tolerance": 0.0001, "how": "(10.17 - 10.00) / 2" },
+    { "name": "one move, down", "unit": "mm", "value": 0, "tolerance": 0.0001, "how": "the nut lies on the floor" },
+    { "name": "one move, up", "unit": "mm", "value": 35.8, "tolerance": 0.0001, "how": "55 - 14 - 5.2" },
+    { "name": "free sideways from", "unit": "mm", "value": 6, "tolerance": 0.0001, "how": "20 - 14" },
+    { "name": "free sideways to", "unit": "mm", "value": 35.8, "tolerance": 0.0001, "how": "the top of the nut touches the upper arm" },
+    { "name": "nut 4.9 high, free to", "unit": "mm", "value": 36.1, "tolerance": 0.0001, "how": "55 - 14 - 4.9" },
+    { "name": "word", "verdict": "good", "how": "up, then sideways" },
+    { "name": "a gap that has exactly the height of the nut: word", "verdict": "not-verified", "how": "upper arm at 25.2: free from 25.2 to 25.2, contact only, so there is no way with these moves and no proof that there is none" }
+  ],
+  "plantedErrors": [
+    { "error": "an interval of width zero is accepted", "name": "a gap that has exactly the height of the nut: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The planted error: an interval with an equal start and end is contact only. It must not give a way."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "case": "C26",
+  "title": "The whole good clamp",
+  "source": "docs/design/sheets/vis-montage.md, case C26",
+  "rows": ["B11.17", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "jaw", "value": "0 to 30", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "alarms", "value": "none", "how": "the clamp is good" },
+    { "name": "opens to", "unit": "mm", "value": 30, "tolerance": 0.0001, "how": "53 - 23" },
+    { "name": "order", "value": "nut sideways then down 6; screw 9 turns with the jaw open; pad sideways then down 3", "how": "C1, C2 and C12" },
+    { "name": "nut, down", "unit": "mm", "value": 6, "tolerance": 0.0001, "how": "20 - 14" },
+    { "name": "screw", "unit": "turn", "value": 9, "tolerance": 0.000001, "how": "C12" },
+    { "name": "pad, down", "unit": "mm", "value": 3, "tolerance": 0.0001, "how": "C2" },
+    { "name": "effort", "value": "facile", "how": "C31" },
+    { "name": "line", "value": "le patin tombe si tu le retournes ouvert", "how": "C32" },
+    { "name": "jaw closed: the pad", "value": "has no way in", "how": "C2: 0 up" }
+  ],
+  "plantedErrors": [
+    { "error": "the order starts with the jaw closed", "name": "jaw closed: the pad", "value": "goes in" }
+  ]
+}

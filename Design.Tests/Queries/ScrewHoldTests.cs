@@ -10,7 +10,7 @@ using static Design.Core.Fasteners.ScrewHold;
 
 namespace Design.Tests.Queries;
 
-// ADR-0882 (row B11.5): the hold of a screw. The cases C16 to C19 and C33 of docs/design/cases/B11.0.
+// ADR-0882 (row B11.5): the hold of a screw. The cases C16 to C19 and C33 of Design.Tests/Assembly/Cases.
 public sealed class ScrewHoldTests
 {
     private static readonly LowHigh Pla = PullOf(new(31, 35, 39, ValueState.Published), new(28, 31, 34, ValueState.Published));

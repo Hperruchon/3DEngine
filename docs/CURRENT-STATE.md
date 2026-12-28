@@ -661,3 +661,16 @@ En français : deux tests trop lents sur les Mac de GitHub sont réparés, et un
 The macOS job of v0.905 stopped a test after 2 minutes, and no file names it. The probable one is `MachineStopTests`: one case takes 48 seconds on the PC of the owner. The limit of one test on GitHub is now 5 minutes (ADR-0173). No test is removed.
 Limit: the cause is probable and not proved. The macOS run after the merge decides.
 En français : un test long mais bon n'est plus arrêté trop tôt sur les Mac de GitHub.
+
+## v0.907 — The app refuses the requests of web pages (P0.564, TASK-1759)
+
+First act of the row B16.2 only (ACC-D4 without the switch); B16.2 stays open. Each request with an `Origin` that is not one loopback name gets 403 on each route, also a request with no `Origin` that says `Sec-Fetch-Site: cross-site`, and the save and the open refuse a body that is not JSON with 415 before `E-API-PERSON-ONLY`. The test takes the routes from the surface itself; two planted faults made it fail.
+Limit: an old browser that does not send `Sec-Fetch-Site` keeps the gap for a plain GET, as an image of a page. The page cannot read the answer. A page that this PC serves on a loopback name passes.
+En français : l'app refuse les demandes qui viennent d'une page web ; l'assistant et les programmes du PC continuent comme avant.
+
+## v0.908 — The expected answers of the assembly, the screws and the clamp (B11.0, TASK-1761)
+
+`Design.Tests/Assembly/Cases/` holds the answers C1 to C35, DAT-117, DAT-118 and the eleven false "good" of section 9, written before the code of B11.
+Three cases of the sheet had wrong numbers and are corrected; no word changes: C5 (first angle 0.0043, not 0.0086), C6 (0.1012 and 0.0512 mm), C21 (6.858 MPa and 196.5 N, with the Poisson factor 0.37 of PLA, the worst side).
+Another agent calculated C5, C6, C16, C17 and C21 again. Its six findings are corrected. Each planted error has a right answer with the same name.
+Limits: one agent only calculated the other cases, and no test reads the files yet. C29, C34 and C35 give rules, not calculated numbers.

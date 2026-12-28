@@ -1,0 +1,21 @@
+{
+  "case": "C8",
+  "title": "Faces with no gap",
+  "source": "docs/design/sheets/vis-montage.md, case C8",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "directions", "value": "a unit vector for each touching face; each weight is from 0 to 1 and the weighted vectors add to zero" }
+  ],
+  "answers": [
+    { "name": "floor only", "unit": "-", "value": 0, "tolerance": 1e-9, "how": "one vector cannot add to zero" },
+    { "name": "floor and one wall", "unit": "-", "value": 0, "tolerance": 1e-9, "how": "two vectors at 90 degrees cannot add to zero" },
+    { "name": "lid 63.20 in 63.20", "unit": "-", "value": 2, "tolerance": 1e-9, "how": "the two walls oppose each other" },
+    { "name": "three faces at 120 degrees", "unit": "-", "value": 3, "tolerance": 1e-9, "how": "the three vectors add to zero" },
+    { "name": "lid 63.20 in 63.20, no function: word", "verdict": "not-verified", "how": "the faces hold the lid with no gap" },
+    { "name": "lid 63.20 in 63.20, a gap is asked: word", "verdict": "refused", "how": "the gap is 0" }
+  ],
+  "plantedErrors": [
+    { "error": "the touch rule of today lets the lid slide", "name": "lid 63.20 in 63.20, no function: word", "verdict": "good" }
+  ]
+}

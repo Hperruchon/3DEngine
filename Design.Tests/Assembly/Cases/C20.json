@@ -1,0 +1,43 @@
+{
+  "case": "C20",
+  "title": "The catch of box 1",
+  "source": "docs/design/sheets/vis-montage.md, case C20",
+  "rows": ["B11.16", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4, errors 0.37, 0.15 and 0.125", "unit": "mm" },
+    { "name": "bump", "value": "1, error 0.125, two printed corners 0.12", "unit": "mm" },
+    { "name": "side play", "value": "0.14 to 0.52", "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 to 2910; 2360 to 2910 with the filling full", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "Poisson factor", "value": 0.43 },
+    { "name": "lid", "value": "15089.51 mm3, 1.24 g/cm3" },
+    { "name": "law", "value": "docs/design/objects.md 3.3" }
+  ],
+  "answers": [
+    { "name": "lid weight", "unit": "N", "value": 0.1835548354, "tolerance": 0.0001, "sheet": "0.1836", "how": "15089.51 x 1.24e-6 x 9.81" },
+    { "name": "full: hold", "unit": "N", "value": 0.498117203, "tolerance": 0.0025, "sheet": "0.4981", "how": "low stiffness x 0.495 x 1.12 / 0.88" },
+    { "name": "opening", "unit": "N", "value": 12.41111796, "tolerance": 0.062, "sheet": "12.41", "how": "two arms with the high stiffness x 1.055 x 1.38 / 0.62, plus 0.38 x the weight" },
+    { "name": "closing", "unit": "N", "value": 15.0417867, "tolerance": 0.075, "sheet": "15.04", "how": "opening with no weight / (1 - 1.5 a), plus 0.38 x the weight" },
+    { "name": "stretch", "unit": "%", "value": 0.4526926961, "tolerance": 0.0023, "sheet": "0.453", "how": "1.3 x 1.5 x 5.75 x 1.125 / 54.63^2 x 1.071" },
+    { "name": "stretch limit", "unit": "%", "value": 0.465, "tolerance": 0, "how": "given by the sheet" },
+    { "name": "full: word", "verdict": "good", "how": "2.71 times the weight; the limit is 1.2" },
+    { "name": "filling not named: hold", "unit": "N", "value": 0.18853314, "tolerance": 0.00094, "sheet": "0.1885", "how": "same law with 893.24" },
+    { "name": "filling not named: word", "verdict": "depends", "how": "1.03 times the weight is less than 1.2" },
+    { "name": "published clip", "unit": "N", "value": 58.54418398, "tolerance": 0.1, "sheet": "58.5", "how": "32.5 x (0.6 + tan 30) / (1 - 0.6 tan 30)" },
+    { "name": "a ramp locks above, friction 0.12", "unit": "degree", "value": 83.15722659, "tolerance": 0.005, "sheet": "83.16", "how": "atan(1 / 0.12)" },
+    { "name": "a ramp locks above, friction 0.38", "unit": "degree", "value": 69.19320899, "tolerance": 0.005, "sheet": "69.19", "how": "atan(1 / 0.38)" },
+    { "name": "ramp of 85 degrees: word", "verdict": "refused", "how": "85 is more than 83.16: it locks" }
+  ],
+  "plantedErrors": [
+    { "error": "perfect clamp", "name": "full: hold", "value": 0.8063802796, "unit": "N" },
+    { "error": "play forgotten", "name": "full: hold", "value": 0.7597545218, "unit": "N" },
+    { "error": "printed corners forgotten", "name": "full: hold", "value": 0.6188728886, "unit": "N" },
+    { "error": "length doubled", "name": "full: hold", "value": 0.07949453407, "unit": "N" },
+    { "error": "width and height exchanged", "name": "full: hold", "value": 0.1104489136, "unit": "N" },
+    { "error": "mean of the study as the low side", "name": "filling not named: hold", "value": 0.2627779313, "unit": "N" },
+    { "error": "mean minus one deviation", "name": "filling not named: hold", "value": 0.2452594025, "unit": "N" },
+    { "error": "double bump of 2, in place of 1", "name": "full: hold", "value": 1.504414583, "unit": "N" },
+    { "error": "ramp of 85 degrees", "name": "ramp of 85 degrees: word", "verdict": "good" }
+  ]
+}

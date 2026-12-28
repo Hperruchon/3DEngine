@@ -1,0 +1,20 @@
+{
+  "case": "C34",
+  "title": "A fixing for two parts",
+  "source": "docs/design/sheets/vis-montage.md, case C34",
+  "rows": ["B11.6", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "parts", "value": "two parts, each with its own joint to a third part" }
+  ],
+  "answers": [
+    { "name": "after Undo, then Redo: both parts", "value": "equal to the state after the creation", "how": "comparison of the document" },
+    { "name": "after Undo, then Redo: both joints", "value": "equal to the state after the creation", "how": "comparison of the document" },
+    { "name": "after Undo, then Redo: the hardware", "value": "equal to the state after the creation", "how": "comparison of the document" },
+    { "name": "after one Undo", "value": "equal to the document before the fixing", "how": "one command group" },
+    { "name": "the joint of the second part names", "value": "the second part", "how": "the fixing does not consume a part" }
+  ],
+  "plantedErrors": [
+    { "error": "one command consumes both bodies", "name": "the joint of the second part names", "value": "the first part" }
+  ]
+}

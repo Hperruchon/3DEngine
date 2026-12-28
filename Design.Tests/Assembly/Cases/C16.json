@@ -1,0 +1,49 @@
+{
+  "case": "C16",
+  "title": "The hold of a screw in printed plastic",
+  "source": "docs/design/sheets/vis-montage.md, case C16",
+  "rows": ["B11.5", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
+  "given": [
+    { "name": "screw 3", "value": "6 in the plastic, hole 2.4, boss 6, solid PLA", "unit": "mm" },
+    { "name": "lid", "value": "3 thick, hole 3.4", "unit": "mm" },
+    { "name": "washer", "value": "7, at least 6.64 (unconfirmed)", "unit": "mm" },
+    { "name": "smallest head", "value": 5.3, "unit": "mm" },
+    { "name": "screw 4", "value": "8 in, hole 3.2, boss 8, washer 9, at least 8.64, lid hole 4.5, smallest head 7.14", "unit": "mm" },
+    { "name": "strength of solid PLA", "value": "18.48 to 39", "unit": "MPa" },
+    { "name": "shear factor", "value": "0.45 with the low strength, 1/sqrt(3) with the high strength" }
+  ],
+  "answers": [
+    { "name": "thread, low", "unit": "N", "value": 470.2587211, "tolerance": 0.1, "how": "pi x 3 x 6 x 8.316" },
+    { "name": "thread, high", "unit": "N", "value": 1273.287154, "tolerance": 0.1, "how": "pi x 3 x 6 x 22.517" },
+    { "name": "boss, low", "unit": "N", "value": 438.9081397, "tolerance": 0.1, "how": "pi / 4 x (6^2 - 2.4^2) x 18.48" },
+    { "name": "boss, high", "unit": "N", "value": 926.267178, "tolerance": 0.1, "how": "same area x 39" },
+    { "name": "lid, low", "unit": "N", "value": 520.4196514, "tolerance": 0.1, "how": "pi x 6.64 x 3 x 8.316" },
+    { "name": "lid, high", "unit": "N", "value": 1485.501679, "tolerance": 0.1, "how": "pi x 7 x 3 x 22.517" },
+    { "name": "washer sinks from", "unit": "N", "value": 472.139756, "tolerance": 0.1, "how": "pi / 4 x (6.64^2 - 3.4^2) x 18.48" },
+    { "name": "hold, low", "unit": "N", "value": 438.9081397, "tolerance": 0.1, "how": "the smallest low value: the boss" },
+    { "name": "hold, high", "unit": "N", "value": 926.267178, "tolerance": 0.1, "how": "the smallest high value: the boss" },
+    { "name": "asked 400: word", "verdict": "not-verified", "how": "only the washer makes it good, and 6.64 is unconfirmed" },
+    { "name": "asked 400, 6.64 confirmed or typed: word", "verdict": "good", "how": "438.9 is more than 400" },
+    { "name": "asked 700: word", "verdict": "depends", "how": "700 is between 438.9 and 926.3" },
+    { "name": "asked 1000: word", "verdict": "refused", "how": "1000 is more than 926.3" },
+    { "name": "no washer: hold, low", "unit": "N", "value": 239.9190327, "tolerance": 0.1, "how": "pi / 4 x (5.3^2 - 3.4^2) x 18.48" },
+    { "name": "no washer, asked 400: word", "verdict": "depends", "how": "400 is between 239.9 and 926.3" },
+    { "name": "no washer, asked 400: text", "value": "mets une rondelle", "how": "the washer raises the low value" },
+    { "name": "a boss of filling only: hold, low", "unit": "N", "value": 0, "tolerance": 1e-9, "how": "the filling counts 0 in the low value" },
+    { "name": "a boss of filling only, asked 400: word", "verdict": "depends", "how": "400 is between 0 and 926.3" },
+    { "name": "screw 4: hold, low", "unit": "N", "value": 677.1725584, "tolerance": 0.1, "how": "the lid: pi x 8.64 x 3 x 8.316" },
+    { "name": "screw 4: hold, high", "unit": "N", "value": 1646.697205, "tolerance": 0.1, "how": "the boss: pi / 4 x (8^2 - 3.2^2) x 39" },
+    { "name": "screw 4, no washer: hold, low", "unit": "N", "value": 446.0142715, "tolerance": 0.1, "how": "the head sinks: pi / 4 x (7.14^2 - 4.5^2) x 18.48" }
+  ],
+  "plantedErrors": [
+    { "error": "the boss is forgotten", "name": "hold, low", "value": 470.2587211, "unit": "N" },
+    { "error": "mean strength", "name": "hold, low", "value": 682.5876589, "unit": "N" },
+    { "error": "radius for diameter", "name": "thread, low", "value": 235.1293606, "unit": "N" },
+    { "error": "the filling is counted as solid", "name": "a boss of filling only, asked 400: word", "verdict": "good" },
+    { "error": "the state of the washer is not read", "name": "asked 400: word", "verdict": "good" }
+  ],
+  "readings": [
+    "Screw 4 is not in the text of case C16. It uses the same law with the sizes of the data tables of the sheet."
+  ]
+}

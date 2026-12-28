@@ -1,0 +1,46 @@
+{
+  "case": "C15",
+  "title": "The length of the screw",
+  "source": "docs/design/sheets/vis-montage.md, case C15",
+  "rows": ["B11.3", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "screw", "value": 3, "unit": "mm" },
+    { "name": "lid", "value": 3, "unit": "mm" },
+    { "name": "counterbore of the hole", "value": 1.2, "unit": "mm" },
+    { "name": "hole, from the face", "value": 12.4, "unit": "mm" },
+    { "name": "asked thread in use", "value": 6, "unit": "mm" },
+    { "name": "wide limits of the length", "value": "0.75 for 8 and 10, 0.9 for 12 and 16", "unit": "mm" },
+    { "name": "limits of ISO 4762", "value": "0.29 for 8 and 10, 0.35 for 12 and 16", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "wide, 8: thread in use, low", "unit": "mm", "value": 3.05, "tolerance": 0.0001, "how": "8 - 0.75 - 3 - 1.2" },
+    { "name": "wide, 8: thread in use, high", "unit": "mm", "value": 4.55, "tolerance": 0.0001, "how": "8 + 0.75 - 3 - 1.2" },
+    { "name": "wide, 8: word", "verdict": "refused", "how": "the high value is less than 6" },
+    { "name": "wide, 10: thread in use, low", "unit": "mm", "value": 5.05, "tolerance": 0.0001, "how": "10 - 0.75 - 3 - 1.2" },
+    { "name": "wide, 10: thread in use, high", "unit": "mm", "value": 6.55, "tolerance": 0.0001, "how": "10 + 0.75 - 3 - 1.2" },
+    { "name": "wide, 10: word", "verdict": "depends", "how": "6 is between the two values" },
+    { "name": "wide, 12: thread in use, low", "unit": "mm", "value": 6.9, "tolerance": 0.0001, "how": "12 - 0.9 - 3 - 1.2" },
+    { "name": "wide, 12: thread in use, high", "unit": "mm", "value": 8.7, "tolerance": 0.0001, "how": "12 + 0.9 - 3 - 1.2" },
+    { "name": "wide, 12: free below the tip", "unit": "mm", "value": 2.5, "tolerance": 0.0001, "how": "12.4 - (12 + 0.9 - 3)" },
+    { "name": "wide, 12: word", "verdict": "good", "how": "the low value is at least 6" },
+    { "name": "wide, 16: the tip can reach", "unit": "mm", "value": 13.9, "tolerance": 0.0001, "how": "16 + 0.9 - 3, more than 12.4" },
+    { "name": "wide, 16: word", "verdict": "refused", "how": "the tip touches the bottom" },
+    { "name": "ISO 4762, 8: thread in use, low", "unit": "mm", "value": 3.51, "tolerance": 0.0001, "how": "8 - 0.29 - 3 - 1.2" },
+    { "name": "ISO 4762, 8: thread in use, high", "unit": "mm", "value": 4.09, "tolerance": 0.0001, "how": "8 + 0.29 - 3 - 1.2" },
+    { "name": "ISO 4762, 8: word", "verdict": "refused", "how": "the high value is less than 6" },
+    { "name": "ISO 4762, 10: thread in use, low", "unit": "mm", "value": 5.51, "tolerance": 0.0001, "how": "10 - 0.29 - 3 - 1.2" },
+    { "name": "ISO 4762, 10: thread in use, high", "unit": "mm", "value": 6.09, "tolerance": 0.0001, "how": "10 + 0.29 - 3 - 1.2" },
+    { "name": "ISO 4762, 10: word", "verdict": "depends", "how": "6 is between the two values" },
+    { "name": "ISO 4762, 12: thread in use, low", "unit": "mm", "value": 7.45, "tolerance": 0.0001, "how": "12 - 0.35 - 3 - 1.2" },
+    { "name": "ISO 4762, 12: thread in use, high", "unit": "mm", "value": 8.15, "tolerance": 0.0001, "how": "12 + 0.35 - 3 - 1.2" },
+    { "name": "ISO 4762, 12: free below the tip", "unit": "mm", "value": 3.05, "tolerance": 0.0001, "how": "12.4 - (12 + 0.35 - 3)" },
+    { "name": "ISO 4762, 12: word", "verdict": "good", "how": "the low value is at least 6" },
+    { "name": "ISO 4762, 16: the tip can reach", "unit": "mm", "value": 13.35, "tolerance": 0.0001, "how": "16 + 0.35 - 3, more than 12.4" },
+    { "name": "ISO 4762, 16: word", "verdict": "refused", "how": "the tip touches the bottom" }
+  ],
+  "plantedErrors": [
+    { "error": "the name of the length only: 10 - 4.2 = 5.8 has no spread", "name": "wide, 10: word", "verdict": "refused" },
+    { "error": "the counterbore is counted as hold: 6.25 to 7.75", "name": "wide, 10: word", "verdict": "good" }
+  ]
+}
