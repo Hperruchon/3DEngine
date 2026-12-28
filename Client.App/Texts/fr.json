@@ -312,6 +312,7 @@
   "file.saved": "{0} est enregistré",
   "file.saved-as": "Enregistré sous {0}",
   "file.saved-warnings": "{0}. {1}",
+  "file.step-no-texture": "{0}. Les textures ne sont pas dans le fichier STEP.",
   "file.step-filter": "Fichier STEP (.step)",
   "file.stl-filter": "Fichier STL (.stl)",
   "file.stl-not-project": "{0} est un fichier STL, pas un projet. Pour en faire une pièce, importe-le.",

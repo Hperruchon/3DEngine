@@ -18,19 +18,21 @@ namespace Design.Tests.Export;
 // the workflow then reads each file with eng/step-reader/check.js.
 public sealed class StepSampleFilesTests
 {
-    private sealed record Sample(string Name, int Solids, int Faces, int Cylinders, double Volume, byte[] Content);
+    private sealed record Sample(string Name, int Solids, int Faces, int Cylinders, int Coloured, double Volume, byte[] Content, string? Colour = null);
 
     [NativeManifoldFact]
     public async Task Each_Sample_Has_The_Counts_Of_Its_List()
     {
         // Each shape has a backend and a session of its own, so the test makes the shapes at the same time. The result keeps their order.
         var samples = await Task.WhenAll(Shapes().Select(shape => Task.Run(() => Make(shape.Name, shape.Volume, shape.Build))));
+        // COL-9 (ADR-0898): a part with a colour and its instance. The reader of continuous integration reads this colour from each solid.
+        samples = [.. samples, await Make("coloured-parts", 2000, ColouredParts) with { Colour = "#4f7fe8" }];
 
         Assert.Equal(
-            [("box", 1, 6, 0), ("hollow-box", 1, 12, 0), ("named-box", 1, 6, 0), ("cylinder", 1, 3, 1), ("plate-with-hole", 1, 7, 1), ("turned-round", 1, 7, 1),
-             ("bulge", 1, 6, 1), ("bite", 1, 6, 1), ("rounded-corner", 1, 7, 1), ("slot-with-hole", 1, 7, 3), ("flat-shaft", 1, 4, 1),
-             ("hole-opened-by-slot", 1, 10, 1)],
-            samples.Select(sample => (sample.Name, sample.Solids, sample.Faces, sample.Cylinders)));
+            [("box", 1, 6, 0, 0), ("hollow-box", 1, 12, 0, 0), ("named-box", 1, 6, 0, 0), ("cylinder", 1, 3, 1, 0), ("plate-with-hole", 1, 7, 1, 0), ("turned-round", 1, 7, 1, 0),
+             ("bulge", 1, 6, 1, 0), ("bite", 1, 6, 1, 0), ("rounded-corner", 1, 7, 1, 0), ("slot-with-hole", 1, 7, 3, 0), ("flat-shaft", 1, 4, 1, 0),
+             ("hole-opened-by-slot", 1, 10, 1, 0), ("coloured-parts", 2, 12, 0, 2)],
+            samples.Select(sample => (sample.Name, sample.Solids, sample.Faces, sample.Cylinders, sample.Coloured)));
 
         if (Environment.GetEnvironmentVariable("STEP_SAMPLES_DIR") is { Length: > 0 } folder)
         {
@@ -40,7 +42,7 @@ public sealed class StepSampleFilesTests
             {
                 var sample = samples[i];
                 File.WriteAllBytes(Path.Combine(folder, sample.Name + ".step"), sample.Content);
-                list.Append($"  {{\"file\": \"{sample.Name}.step\", \"solids\": {sample.Solids}, \"faces\": {sample.Faces}, \"volume\": {sample.Volume.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}}}")
+                list.Append($"  {{\"file\": \"{sample.Name}.step\", \"solids\": {sample.Solids}, \"faces\": {sample.Faces}, \"volume\": {sample.Volume.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}{(sample.Colour is null ? "" : $", \"colour\": \"{sample.Colour}\"")}}}")
                     .Append(i + 1 < samples.Length ? ",\n" : "\n");
             }
 
@@ -57,7 +59,14 @@ public sealed class StepSampleFilesTests
         var (content, error) = await session.ReadGeometry((document, _) => StepExport.Write(document));
         Assert.True(error is null, $"{name}: {error?.Code} {error?.Message}");
         var file = StepReader.Parse(content!);
-        return new Sample(name, file.Solids().Count, file.Count("ADVANCED_FACE"), file.Count("CYLINDRICAL_SURFACE"), volume, content!);
+        return new Sample(name, file.Solids().Count, file.Count("ADVANCED_FACE"), file.Count("CYLINDRICAL_SURFACE"), file.Count("STYLED_ITEM"), volume, content!);
+    }
+
+    private static async Task ColouredParts(DocumentSession session)
+    {
+        var box = await Body(session, new CreateBoxCommand { SizeX = 20, SizeY = 10, SizeZ = 5 });
+        await Apply(session, new SetBodyLookCommand { BodyId = box, Colour = "#4F7FE8" });
+        await Body(session, new AddInstanceCommand { SourceId = box, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 30, Dy = 0, Dz = 0 });
     }
 
     // The exact volume of each shape. A half disc of radius 5 is 12.5 pi; the flat at x = 7 of a disc of radius 10 cuts a segment

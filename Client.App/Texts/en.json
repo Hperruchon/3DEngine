@@ -312,6 +312,7 @@
   "file.saved": "Saved {0}",
   "file.saved-as": "Saved as {0}",
   "file.saved-warnings": "{0}. {1}",
+  "file.step-no-texture": "{0}. The textures are not in the STEP file.",
   "file.step-filter": "STEP file (.step)",
   "file.stl-filter": "STL file (.stl)",
   "file.stl-not-project": "{0} is an STL file, not a project. To make a new part from it, use \"Import STL...\".",

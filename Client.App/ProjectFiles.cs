@@ -468,14 +468,16 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         var path = WithExtension(chosen, ".step");
         if (!agreed && path != chosen && File.Exists(path))
             return AskReplace([path], () => WriteStep(chosen, true), ExportStep);
-        var (content, error) = host.Session.ReadGeometry((document, _) => Design.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
+        var ((content, error), textured) = host.Session.ReadGeometry((document, _) => (Design.Core.Export.StepExport.Write(document), Design.Core.Export.StepExport.LeavesTexture(document))).GetAwaiter().GetResult();
         if (error is not null)
             return Refused(error);
         if (WriteBytes(path, content!) is { } failed)
             return failed;
 
         var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
-        return new FileOutcome(bodies == 1 ? WindowTexts.Say("file.exported-body", NameOf(path)) : WindowTexts.Say("file.exported-bodies", bodies, NameOf(path)));
+        var exported = bodies == 1 ? WindowTexts.Say("file.exported-body", NameOf(path)) : WindowTexts.Say("file.exported-bodies", bodies, NameOf(path));
+        // ADR-0898 item 3: the file holds the colours and no texture, and the line says it.
+        return new FileOutcome(textured ? WindowTexts.Say("file.step-no-texture", exported) : exported);
     }
 
     // ADR-0826: the document of now and each asset that it names, in one ZIP file. The session and its file do not change.
