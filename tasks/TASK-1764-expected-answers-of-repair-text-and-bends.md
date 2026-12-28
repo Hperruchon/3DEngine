@@ -32,6 +32,7 @@ Write the answers C20 to C27, C34 and C36 of the sheet `forme-libre` before the 
 
 The volumes of C20, C21, C22, C26 and C34 are also sums over triangles. C25 and C36 are rules.
 Self-review: I compared each case with its line in the sheet. All its numbers agree. Two lines of the sheet were not complete: C20 needs a corner at the origin, and the twist of C26 is 10,000 only for the true form. No test reads the files now.
+A second agent calculated the eight files with numbers again, and all numbers agree. Its remarks on C20, C24, C25 and C26 are corrected.
 
 ## Outcome
 

@@ -3,7 +3,7 @@
   "title": "A pattern of dots",
   "source": "docs/design/sheets/forme-libre.md, case C27",
   "rows": ["B10.3"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "dots", "value": "diameter 2, height 0.6, 64 facets with vertices on the circle, pitch 4" },
     { "name": "place inside the margins", "value": "38 x 22; the first centre is 2 from two sides, so the lines of centres at 38 and at 22 are on the margin" }

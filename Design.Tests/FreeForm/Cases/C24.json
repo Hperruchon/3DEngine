@@ -3,7 +3,7 @@
   "title": "A strip on a cylinder",
   "source": "docs/design/sheets/forme-libre.md, case C24",
   "rows": ["B10.4"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "cylinder", "value": "radius 20, axis y" },
     { "name": "strip", "value": "10 x 10, x and y from -5 to 5, seen along z, on the top of the cylinder" },
@@ -19,6 +19,6 @@
     { "error": "flat top: one plane at 20.8", "name": "raised: matter added", "value": 101.033143, "unit": "mm3" }
   ],
   "readings": [
-    "The numbers are for a true cylinder. With 64 facets that have a vertex on the top line and moved vertices at radius 20.8, the raised matter is 80.792. The test must use sufficient facets or its own number."
+    "The numbers are for a true cylinder. With 64 facets that have a vertex on the top line and moved vertices at radius 20.8, the raised matter is 80.792118 and the engraved matter is 60.634753. The test must use sufficient facets or its own number."
   ]
 }

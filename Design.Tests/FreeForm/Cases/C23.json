@@ -3,7 +3,7 @@
   "title": "Letters on a plane face",
   "source": "docs/design/sheets/forme-libre.md, case C23",
   "rows": ["B10.3"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "curve", "value": "second degree, points (0,0) (5,8) (10,0)" },
     { "name": "I", "value": "2 x 10" },

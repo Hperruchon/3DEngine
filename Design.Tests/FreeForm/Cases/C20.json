@@ -3,7 +3,7 @@
   "title": "A cube with wrong triangles is repaired",
   "source": "docs/design/sheets/forme-libre.md, case C20",
   "rows": ["B10.1"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "cube", "value": "20 x 20 x 20, 12 triangles, one corner at the origin, the others at positive x, y and z" },
     { "name": "top triangle", "value": "(0,0,20) (20,0,20) (20,20,20), its normal is up" },
@@ -19,7 +19,7 @@
     { "name": "repaired volume, all turned", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "sheet": "8,000", "how": "the sign of the volume of the shell turns 12 triangles" },
     { "name": "repaired volume, double and flat", "unit": "mm3", "value": 8000, "tolerance": 0.000001, "how": "the sum before the repair is 9,333.333" },
     { "name": "report: holes closed", "unit": "count", "value": 1, "tolerance": 0, "how": "form without the top triangle" },
-    { "name": "report: triangles turned, one wrong", "unit": "count", "value": 1, "tolerance": 0, "how": "form with the top triangle turned" },
+    { "name": "report: triangles turned, one wrong", "unit": "count", "value": 1, "tolerance": 0, "how": "form with the top triangle turned; the net count against the file, also when the walk starts on the wrong triangle and turns the others first" },
     { "name": "report: triangles turned, all wrong", "unit": "count", "value": 12, "tolerance": 0, "how": "form with all triangles turned" },
     { "name": "report: doubles removed", "unit": "count", "value": 1, "tolerance": 0, "how": "last form" },
     { "name": "report: flat triangles removed", "unit": "count", "value": 1, "tolerance": 0, "how": "last form" },

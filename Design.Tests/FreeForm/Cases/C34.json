@@ -3,7 +3,7 @@
   "title": "Two shells that overlap, and a shell that crosses itself",
   "source": "docs/design/sheets/forme-libre.md, case C34",
   "rows": ["B10.1"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "first file", "value": "two closed cubes of 20, corners at (0,0,0) and (10,0,0)" },
     { "name": "second file", "value": "one closed shell of 14 triangles: the cube of 20 from the origin without its top, and four triangles from the top edges to the point (10,10,-5), below the bottom" }

@@ -3,7 +3,7 @@
   "title": "A hole through an imported ball",
   "source": "docs/design/sheets/forme-libre.md, case C21",
   "rows": ["B10.1"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "ball", "value": "radius 20, centre at the origin" },
     { "name": "hole", "value": "diameter 8, axis z through the centre, through all" },

@@ -12,10 +12,12 @@
   "answers": [
     { "name": "relief 2.5", "property": "refused", "how": "the moved surface has radius 2 - 2.5 = -0.5: it passes the axis and each triangle turns over" },
     { "name": "relief 2", "property": "refused", "how": "radius 0: each moved triangle has no area, so it does not keep its side" },
-    { "name": "relief 1.5", "property": "accepted", "how": "radius 0.5: each triangle keeps its side and is 1.5 from the hollow; the mark goes to 0.2, less than 0.5" }
+    { "name": "relief 1.5: moved surface", "property": "accepted", "how": "radius 0.5: each triangle keeps its side and is 1.5 from the hollow; the mark goes to 0.2, less than 0.5" },
+    { "name": "relief 1.5: wall word, no limit given", "verdict": "not-verified", "how": "the mark is 0.4 wide; the wall check is separate, and without a limit it gives no other word" }
   ],
   "plantedErrors": [
     { "error": "a moved triangle that turns over is accepted", "name": "relief 2.5", "value": "accepted" },
-    { "error": "a triangle with no area is accepted", "name": "relief 2", "value": "accepted" }
+    { "error": "a triangle with no area is accepted", "name": "relief 2", "value": "accepted" },
+    { "error": "the accepted surface gives the wall word", "name": "relief 1.5: wall word, no limit given", "verdict": "good" }
   ]
 }

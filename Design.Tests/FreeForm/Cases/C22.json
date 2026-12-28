@@ -3,7 +3,7 @@
   "title": "A lighter mesh and its distance in both directions",
   "source": "docs/design/sheets/forme-libre.md, case C22",
   "rows": ["B10.2"],
-  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "checked": "two agents calculated it apart, and their numbers agree",
   "given": [
     { "name": "cube", "value": "20 x 20 x 20, each face 10 x 10 squares of 2 triangles: 1,200 triangles, lightened to 12" },
     { "name": "plate", "value": "x and y from -10 to 10, z from 0 to 2, 12 triangles: the result" },
