@@ -115,27 +115,20 @@ public static class DesignSurface
         app.UseHostFiltering();
         app.UseWebSockets();
 
-        // A WebSocket upgrade with an Origin header that names a foreign host gets
-        // 403. A browser sends the header; a script or an agent with no header
-        // passes. The list of permitted hosts lives in SubscriberOptions, so a test
-        // and the desktop host can change it (TASK-0044).
-        //
-        // This middleware runs after UseWebSockets on purpose. Before it, Kestrel
-        // does not yet report the request as a WebSocket request, and the check is
-        // skipped; the test server reports it either way, so an in-process test
-        // cannot see the difference. A run on the real host did.
+        // Each request with an Origin header that does not name a permitted host gets
+        // 403, on each route and each method (TASK-1759; until then only a WebSocket
+        // upgrade, TASK-0044). A browser sends the header with each POST, PUT and
+        // DELETE; a script or an agent with no header passes. The list of permitted
+        // hosts lives in SubscriberOptions, so a test and the desktop host can change it.
         app.Use(async (context, next) =>
         {
-            if (context.WebSockets.IsWebSocketRequest)
+            // Several headers become one text with commas, which OriginIsPermitted refuses.
+            var origin = context.Request.Headers.Origin;
+            var permitted = context.RequestServices.GetRequiredService<SubscriberOptions>().PermittedOriginHosts;
+            if (origin.Count > 0 && !OriginIsPermitted(origin.ToString(), permitted))
             {
-                var origin = context.Request.Headers.Origin.ToString();
-                var permitted = context.RequestServices.GetRequiredService<SubscriberOptions>().PermittedOriginHosts;
-
-                if (origin.Length > 0 && !OriginIsPermitted(origin, permitted))
-                {
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return;
-                }
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
             }
 
             await next(context);
@@ -270,9 +263,11 @@ public static class DesignSurface
     }
 
     // An Origin header names a permitted host, compared without case. The value
-    // "null", which a sandboxed page sends, is not an address and is refused.
+    // "null", which a sandboxed page sends, is not an address and is refused. An
+    // origin has no path, so a second origin after a "/" is refused also.
     internal static bool OriginIsPermitted(string origin, IReadOnlyList<string> permittedHosts)
         => Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+        && uri.PathAndQuery.Length <= 1
         && permittedHosts.Any(host => string.Equals(host, uri.Host, StringComparison.OrdinalIgnoreCase));
 
     private static bool TryParseBindingAddress(string url, out BindingAddress address)

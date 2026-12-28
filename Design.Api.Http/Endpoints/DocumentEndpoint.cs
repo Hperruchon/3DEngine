@@ -24,6 +24,9 @@ internal static class DocumentEndpoint
 
     public static async Task<IResult> Save(HttpRequest request, DesignHost host, DocumentFolder folder, CancellationToken ct)
     {
+        // Before each other answer: a web page can send text/plain with no question of the browser (TASK-1759).
+        if (JsonRequest.Refusal(request) is { } notJson)
+            return notJson;
         if (host.CommandsToFork)
             return PersonOnly("saves");
         // ADR-0030 item 4: a host with no document file refuses a save, as it refuses an open.
@@ -56,6 +59,8 @@ internal static class DocumentEndpoint
 
     public static async Task<IResult> Open(HttpRequest request, DesignHost host, DocumentFolder folder, CancellationToken ct)
     {
+        if (JsonRequest.Refusal(request) is { } notJson)
+            return notJson;
         if (host.CommandsToFork)
             return PersonOnly("opens");
         if (folder.Reopen is null)

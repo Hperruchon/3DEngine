@@ -8,9 +8,9 @@ namespace Design.Api.Http.WebSockets;
 // runner, whose posts came slower than the delay (register entry R-0047).
 //
 // PermittedOriginHosts lists the hosts that a browser Origin header may name on
-// a WebSocket upgrade. The host serves a loopback address only (ADR-0019 §5),
+// each request (TASK-1759). The host serves a loopback address only (ADR-0019 §5),
 // therefore the list holds the loopback names. A page from any other origin gets
-// 403, so that a web page on the same computer cannot read the event stream
+// 403, so that a web page cannot send a request or read the event stream
 // (TASK-0044). The desktop host of ADR-0019 adds its own origin here and not in
 // a literal.
 internal sealed record SubscriberOptions(
