@@ -687,3 +687,11 @@ The row goes before its dependency B16.2, which is only partly done: the owner s
 Limits: the selection and a movement in progress are not in the picture. Meshes are made again for each picture, so a large project costs a long frame. `design-api-http` answers 501.
 Proofs: 1184 of 1184 selected tests of Design.Tests. On the real program: current, front and iso in 25 to 47 ms, 82 ms with a proposal, the same bytes when the window is minimised, and an unchanged document hash.
 Not checked on the real program: the late answer after 5 s (tested in a test host with 50 ms), and a section, colours, focus or images in the picture. No reviewer: no calculation that says "good" changes.
+
+## v0.911 — The expected answers of the repair, the text and the bends (B10.0, TASK-1764)
+
+`Design.Tests/FreeForm/Cases/` holds the answers C20 to C27, C34 and C36, written before the code of B10.1 to B10.5.
+Two agents calculated the eight files with numbers apart from the product, and all numbers agree. Each planted error has one right answer with the same name.
+Two lines of the sheet are completed: C20 has a corner at the origin; the twist of C26 gives 10,000 mm3 only for the true form, and with 8 x 8 x 64 cells 9,988.771, 10,009.222 or 9,998.996, by the rule of the diagonals.
+Added: the mesh numbers of C21, a pair of meshes with the same vertices and a distance of 1.980 (C22), a shell that crosses itself with no open edge (C34), and a relief equal to the radius, which is refused (C25).
+Limits: no test reads the files yet. C25 and C36 are rules, not calculated numbers; the wall word of C25 is not verified without a limit. C24 is for a true cylinder. C27 selects the place of the first dot, because the sheet does not give it.

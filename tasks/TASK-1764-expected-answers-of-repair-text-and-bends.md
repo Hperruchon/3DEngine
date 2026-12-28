@@ -1,7 +1,7 @@
 ---
 id: 1764
 title: Expected answers of the repair, the text and the bends
-status: Active
+status: Done
 phase: B10.0
 opened: 2026-12-28
 depends-on: []
@@ -36,4 +36,4 @@ A second agent calculated the eight files with numbers again, and all numbers ag
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.911
