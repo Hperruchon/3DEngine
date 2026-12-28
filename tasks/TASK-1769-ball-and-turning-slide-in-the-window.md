@@ -1,7 +1,7 @@
 ---
 id: 1769
 title: The ball and the turning slide are in the window
-status: Active
+status: Done
 phase: S11.3
 opened: 2026-12-28
 depends-on: [1762]
@@ -12,6 +12,9 @@ writes:
     - Client.App.Tests/BallTurnTests.cs
     - tasks/TASK-1769-ball-and-turning-slide-in-the-window.md
   modify:
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/ou-on-en-est.md
     - Client.App.Tests/JointGizmoTests.cs
     - Client.App.Tests/SpaceToolsTests.cs
     - Client.App/BodyActions.cs
@@ -51,7 +54,7 @@ Place, move, limit and undo a ball and a turning slide, by hand and by the assis
 - [x] Each kind has its own mark and its own text, in French and in English.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.917
 
 ## Method
 Self-review: the diff was read; the ring took the press of the rod, the card broke with no last choice, the note left a narrow screen: corrected.

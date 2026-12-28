@@ -735,3 +735,12 @@ The colour of a material and of a view is not in the file. No texture goes in: t
 The second reader (Open CASCADE) gives linear values, and `check.js` converts them. The note of COL-9 names another triple, but its answers agree.
 Proofs: `check.js` read 13 local samples, one with a colour and an instance; a wrong colour in the list fails. The 12 samples with no colour have the same text, random identifiers apart.
 COL-9 runs as a case file. A file with a colour has no kept reference, and no other program than Open CASCADE opened it.
+
+## v0.917 — A ball and a turning slide in the window (S11.3, TASK-1769)
+
+Choice: the ring, the arrow and the number pads of the pivot and the slider serve the two kinds; a turning slide has one pad for its turn and one for its travel, because a pad has one unit.
+Proofs: 882 window tests and 929 governance tests pass on this PC. Seen in the desktop with the mouse: the ball placed, stopped at 30° (four sizes) and undone; the turning slide placed, stopped at 20 mm and undone (1440x900 and 412x915).
+By the assistant over HTTP: both kinds placed and moved, a value past a limit refused with E-JOINT-LIMIT. The undo by the assistant was not tried.
+Limits: not tried on the phone. The turn limit of the turning slide was not tried by drag. SetJointState has no place in the window. The travel checks of the two kinds wait for S11.4 and S11.5.
+Open fault: R-0302, in some starts of the desktop each sphere gave the kind Curved, so the window refused the ball. The cause is not known. It never gives a false "good".
+En français : une rotule et un pivot glissant se posent, se bougent et se limitent à la main dans la fenêtre ; pas encore essayé sur le téléphone.

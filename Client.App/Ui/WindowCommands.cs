@@ -161,9 +161,9 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 else if (!pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 // Row S11.3: the pads of OpenJointPad, besides « Tourner ».
-                if (pieces.JointControls.Held(body.Id) && pieces.JointControls.Joint!.Kind is JointRecord.Ball or JointRecord.TurningSlide)
+                if (pieces.JointControls.Held(body.Id) && JointKinds.Of(pieces.JointControls.Joint!.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: true))
                     commands.Add((_texts.Get(JointControls.LimitsLabel), () => Use(JointControls.LimitsLabel, body)));
-                if (pieces.JointControls.Held(body.Id) && pieces.JointControls.Joint!.Kind == JointRecord.TurningSlide)
+                if (pieces.JointControls.Held(body.Id) && JointKinds.Of(pieces.JointControls.Joint!.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: false, turningSlide: true))
                     foreach (var own in new[] { JointControls.SlideLabel, JointControls.SlideLimitsLabel })
                         commands.Add((_texts.Get(own), () => Use(own, body)));
                 // Row S3.7: the drives of a joint that moves one way.

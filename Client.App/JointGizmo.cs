@@ -223,7 +223,8 @@ internal sealed class SlideOrTurn
         ArgumentNullException.ThrowIfNull(intents);
         foreach (var intent in intents)
         {
-            if (intent is GizmoStartIntent { Handle: GizmoHandle.Body } start && shown is { Joint.Kind: JointRecord.TurningSlide })
+            if (intent is GizmoStartIntent { Handle: GizmoHandle.Body } start && shown is { Joint.Kind: var kind }
+                && JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: false, ball: false, turningSlide: true))
             {
                 _waits = start;
                 continue;
