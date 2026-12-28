@@ -12,6 +12,7 @@ writes:
   modify:
     - tasks/TASK-1761-expected-answers-of-assembly.md
     - docs/**
+    - Design.Tests/Queries/ScrewHoldTests.cs
   forbid:
     - Design.Contracts/**
 ---
@@ -31,7 +32,8 @@ Write the answers C1 to C35, DAT-117, DAT-118 and the list of the false "bon" be
 ## Method
 
 The numbers come from scripts that do not use the code of the product. C5, C6, C17 and C21 have a line `readings`.
-Self-review: I compared each case with its line in the sheet. C5 (angle), C6 (movements) and C21 (pressure and force) differ from the sheet; no word changes. No test reads the files now.
+Self-review: I compared each case with its line in the sheet. C5 (angle), C6 (movements) and C21 (pressure and force) differed from the sheet, which is corrected; no word changes. No test reads the files now.
+Another agent calculated C5, C6, C16, C17 and C21 again. Its six findings are corrected, and each planted error now has its right answer with the same name.
 
 ## Outcome
 

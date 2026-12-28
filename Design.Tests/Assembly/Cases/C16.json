@@ -3,7 +3,7 @@
   "title": "The hold of a screw in printed plastic",
   "source": "docs/design/sheets/vis-montage.md, case C16",
   "rows": ["B11.5", "B11.22"],
-  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
   "given": [
     { "name": "screw 3", "value": "6 in the plastic, hole 2.4, boss 6, solid PLA", "unit": "mm" },
     { "name": "lid", "value": "3 thick, hole 3.4", "unit": "mm" },
@@ -30,6 +30,8 @@
     { "name": "no washer: hold, low", "unit": "N", "value": 239.9190327, "tolerance": 0.1, "how": "pi / 4 x (5.3^2 - 3.4^2) x 18.48" },
     { "name": "no washer, asked 400: word", "verdict": "depends", "how": "400 is between 239.9 and 926.3" },
     { "name": "no washer, asked 400: text", "value": "mets une rondelle", "how": "the washer raises the low value" },
+    { "name": "a boss of filling only: hold, low", "unit": "N", "value": 0, "tolerance": 1e-9, "how": "the filling counts 0 in the low value" },
+    { "name": "a boss of filling only, asked 400: word", "verdict": "depends", "how": "400 is between 0 and 926.3" },
     { "name": "screw 4: hold, low", "unit": "N", "value": 677.1725584, "tolerance": 0.1, "how": "the lid: pi x 8.64 x 3 x 8.316" },
     { "name": "screw 4: hold, high", "unit": "N", "value": 1646.697205, "tolerance": 0.1, "how": "the boss: pi / 4 x (8^2 - 3.2^2) x 39" },
     { "name": "screw 4, no washer: hold, low", "unit": "N", "value": 446.0142715, "tolerance": 0.1, "how": "the head sinks: pi / 4 x (7.14^2 - 4.5^2) x 18.48" }
@@ -38,7 +40,7 @@
     { "error": "the boss is forgotten", "name": "hold, low", "value": 470.2587211, "unit": "N" },
     { "error": "mean strength", "name": "hold, low", "value": 682.5876589, "unit": "N" },
     { "error": "radius for diameter", "name": "thread, low", "value": 235.1293606, "unit": "N" },
-    { "error": "the filling is counted as solid", "name": "a boss that is not solid, asked 400: word", "verdict": "good" },
+    { "error": "the filling is counted as solid", "name": "a boss of filling only, asked 400: word", "verdict": "good" },
     { "error": "the state of the washer is not read", "name": "asked 400: word", "verdict": "good" }
   ],
   "readings": [

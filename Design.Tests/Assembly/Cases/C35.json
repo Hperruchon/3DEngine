@@ -18,10 +18,11 @@
     { "name": "a total of 257 MB: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
     { "name": "a wrong hash: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
     { "name": "two documents: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "a wrong hash: files written", "unit": "file", "value": 0, "tolerance": 0, "how": "each check comes before the first write" },
     { "name": "memory during each refusal, at most", "unit": "MB more", "value": 100, "tolerance": 0, "how": "a limit of the sheet" }
   ],
   "plantedErrors": [
     { "error": "the size in the header is believed", "name": "an entry that says 1 MB and holds 17 MB: word", "verdict": "good" },
-    { "error": "each asset is written before the last check", "name": "files written for a wrong hash", "value": 1, "unit": "file" }
+    { "error": "each asset is written before the last check", "name": "a wrong hash: files written", "value": 1, "unit": "file" }
   ]
 }

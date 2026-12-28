@@ -17,10 +17,11 @@
     { "name": "free sideways from", "unit": "mm", "value": 6, "tolerance": 0.0001, "how": "20 - 14" },
     { "name": "free sideways to", "unit": "mm", "value": 35.8, "tolerance": 0.0001, "how": "the top of the nut touches the upper arm" },
     { "name": "nut 4.9 high, free to", "unit": "mm", "value": 36.1, "tolerance": 0.0001, "how": "55 - 14 - 4.9" },
-    { "name": "word", "verdict": "good", "how": "up, then sideways" }
+    { "name": "word", "verdict": "good", "how": "up, then sideways" },
+    { "name": "a gap that has exactly the height of the nut: word", "verdict": "not-verified", "how": "upper arm at 25.2: free from 25.2 to 25.2, contact only, so there is no way with these moves and no proof that there is none" }
   ],
   "plantedErrors": [
-    { "error": "an interval of width zero is accepted", "name": "a gap that has exactly the height of the nut", "verdict": "good" }
+    { "error": "an interval of width zero is accepted", "name": "a gap that has exactly the height of the nut: word", "verdict": "good" }
   ],
   "readings": [
     "The planted error: an interval with an equal start and end is contact only. It must not give a way."

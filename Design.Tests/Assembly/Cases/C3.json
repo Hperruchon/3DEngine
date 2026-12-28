@@ -15,10 +15,11 @@
     { "name": "A and B together, free directions", "value": "+z", "how": "same, against the tray only" },
     { "name": "A leaves B along", "value": "-x", "how": "same, outside the tray; -y is free also" },
     { "name": "word", "verdict": "good", "how": "the group goes in as one" },
-    { "name": "text", "value": "Assemble A et B d'abord", "how": "the group is the first step" }
+    { "name": "text", "value": "Assemble A et B d'abord", "how": "the group is the first step" },
+    { "name": "no base declared: the tray alone, free directions", "value": "-z", "how": "the tray down is the same movement as A and B up" }
   ],
   "plantedErrors": [
-    { "error": "no base is declared", "name": "word", "verdict": "good" }
+    { "error": "the tray is always taken as the base", "name": "no base declared: the tray alone, free directions", "value": "none" }
   ],
   "readings": [
     "With no base the tray itself can leave along -z, so the answer does not say that A and B are a group in the tray."

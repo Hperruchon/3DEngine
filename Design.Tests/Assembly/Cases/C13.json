@@ -6,7 +6,7 @@
   "checked": "one agent calculated it apart from the sheet; no second agent",
   "given": [
     { "name": "nut M6", "value": "10.00 across flats; corners 11.05 to 11.547", "unit": "mm" },
-    { "name": "pockets", "value": "10.17 and 11.20 across flats", "unit": "mm" }
+    { "name": "pockets", "value": "10.17 and 11.20 across flats, sizes after the making", "unit": "mm" }
   ],
   "answers": [
     { "name": "10.17: word", "verdict": "good", "how": "the nut enters and the flats stop it" },

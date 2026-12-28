@@ -10,9 +10,11 @@
   "answers": [
     { "name": "order", "value": "the 4 screws, then the part that hides them", "how": "a hidden screw has no way for the key" },
     { "name": "text", "value": "Mets la vis d'abord", "how": "same" },
-    { "name": "word", "verdict": "good", "how": "each screw has its step" }
+    { "name": "word", "verdict": "good", "how": "each screw has its step" },
+    { "name": "screws not in the order: word", "verdict": "not-verified", "how": "four parts have no step" },
+    { "name": "screws not in the order: text", "value": "4 vis ne sont pas dans l'ordre", "how": "same" }
   ],
   "plantedErrors": [
-    { "error": "the screws are forgotten: the right word is not-verified, \"4 vis ne sont pas dans l'ordre\"", "name": "word, screws not in the order", "verdict": "good" }
+    { "error": "the screws are forgotten", "name": "screws not in the order: word", "verdict": "good" }
   ]
 }

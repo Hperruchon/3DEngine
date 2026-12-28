@@ -11,12 +11,10 @@
   "answers": [
     { "name": "gap across", "unit": "mm", "value": 0.33, "tolerance": 0.0001, "how": "63.20 - 62.87" },
     { "name": "gap above", "unit": "mm", "value": 0.12, "tolerance": 0.0001, "how": "2.52 - 2.4" },
-    { "name": "word", "verdict": "good", "how": "both gaps are more than 0" }
+    { "name": "word", "verdict": "good", "how": "both gaps are more than 0" },
+    { "name": "lid of 63.20, no function: word", "verdict": "not-verified", "how": "the gap across is 0, as in C8" }
   ],
   "plantedErrors": [
-    { "error": "a lid of 63.20 is accepted", "name": "word", "verdict": "good" }
-  ],
-  "readings": [
-    "The planted error: with a lid of 63.20 the word good is wrong. C8 gives its words."
+    { "error": "a lid of 63.20 is accepted", "name": "lid of 63.20, no function: word", "verdict": "good" }
   ]
 }

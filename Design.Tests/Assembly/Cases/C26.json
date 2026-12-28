@@ -15,9 +15,10 @@
     { "name": "screw", "unit": "turn", "value": 9, "tolerance": 0.000001, "how": "C12" },
     { "name": "pad, down", "unit": "mm", "value": 3, "tolerance": 0.0001, "how": "C2" },
     { "name": "effort", "value": "facile", "how": "C31" },
-    { "name": "line", "value": "le patin tombe si tu le retournes ouvert", "how": "C32" }
+    { "name": "line", "value": "le patin tombe si tu le retournes ouvert", "how": "C32" },
+    { "name": "jaw closed: the pad", "value": "has no way in", "how": "C2: 0 up" }
   ],
   "plantedErrors": [
-    { "error": "the order starts with the jaw closed: the pad has no way in", "name": "a way for the pad with the jaw closed", "verdict": "good" }
+    { "error": "the order starts with the jaw closed", "name": "jaw closed: the pad", "value": "goes in" }
   ]
 }

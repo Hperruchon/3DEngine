@@ -19,10 +19,12 @@
     { "name": "shelf 10 above an M4 head: word", "verdict": "refused", "how": "10 is less than 21" },
     { "name": "one wall: free sector", "unit": "degree", "value": 197.429484, "tolerance": 0.005, "sheet": "197.43", "how": "360 - 2 acos(10 / 66)" },
     { "name": "three walls: free sector", "unit": "degree", "value": 17.42948404, "tolerance": 0.005, "sheet": "17.43", "how": "197.43 - 2 x 90" },
-    { "name": "three walls: word", "verdict": "refused", "how": "less than one step of 60 degrees of the key" }
+    { "name": "three walls: word", "verdict": "refused", "how": "less than one step of 60 degrees of the key" },
+    { "name": "shelf that comes after the screw: word", "verdict": "good", "how": "the shelf is not there at the step of the screw" },
+    { "name": "key of 2.5 on a socket of 3: word", "verdict": "refused", "how": "the tool must first fit the head" }
   ],
   "plantedErrors": [
-    { "error": "the test counts parts that come later: a shelf that comes after the screw", "name": "shelf after the screw: word", "verdict": "refused" },
+    { "error": "the test counts parts that come later: a shelf that comes after the screw", "name": "shelf that comes after the screw: word", "verdict": "refused" },
     { "error": "a key of 2.5 on a socket of 3", "name": "key of 2.5 on a socket of 3: word", "verdict": "good" }
   ]
 }

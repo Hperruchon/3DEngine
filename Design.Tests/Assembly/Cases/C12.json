@@ -2,7 +2,7 @@
   "case": "C12",
   "title": "The movement of the clamp screw",
   "source": "docs/design/sheets/vis-montage.md, case C12",
-  "rows": ["B11.12", "B11.22"],
+  "rows": ["B11.11", "B11.22"],
   "checked": "one agent calculated it apart from the sheet; no second agent",
   "given": [
     { "name": "pitch", "value": 1, "unit": "mm" },

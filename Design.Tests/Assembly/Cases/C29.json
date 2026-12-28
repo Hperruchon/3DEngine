@@ -11,9 +11,10 @@
     { "name": "the plan", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
     { "name": "the answers", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
     { "name": "the PDF", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
-    { "name": "the complete project", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" }
+    { "name": "the complete project", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
+    { "name": "a call of Math.Acos in the block: the determinism gate", "value": "fails", "how": "rule 1 of the determinism rules" }
   ],
   "plantedErrors": [
-    { "error": "one call of Math.Acos in the block: the determinism gate must fail", "name": "result of the gate", "value": "passes" }
+    { "error": "the gate does not read the block", "name": "a call of Math.Acos in the block: the determinism gate", "value": "passes" }
   ]
 }

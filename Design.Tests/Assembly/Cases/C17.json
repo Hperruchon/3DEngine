@@ -3,7 +3,7 @@
   "title": "The published withdrawal of a screw",
   "source": "docs/design/sheets/vis-montage.md, case C17",
   "rows": ["B11.5", "B11.22"],
-  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "checked": "one agent calculated it apart from the sheet; a second agent calculated the main numbers again",
   "given": [
     { "name": "screw", "value": "3.5, 10 deep", "unit": "mm" },
     { "name": "published values", "value": "96.82, 99.12 and 108.41", "unit": "MPa" },
