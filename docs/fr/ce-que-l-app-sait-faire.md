@@ -72,8 +72,8 @@ La feuille propose trois exemples qui bougent, un axe linéaire, un bras et une 
 | Fonction | Où |
 |---|---|
 | Déplacer, tourner, poser une face contre une autre | Fenêtre |
-| Liaison fixe, pivot, glissière, et leur mouvement | Fenêtre |
-| Groupe de pièces, limites d'une liaison | Agent |
+| Liaison fixe, pivot, glissière, pivot glissant, rotule, leur mouvement et leurs limites | Fenêtre |
+| Groupe de pièces | Agent |
 | Vis : taille, tête, longueur et place | Agent |
 | Pièce à ne pas imprimer | Agent |
 | Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |

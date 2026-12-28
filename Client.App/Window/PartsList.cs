@@ -159,10 +159,16 @@ internal sealed class PartsList(WindowTexts texts)
     [
         .. Rows(state.Bodies).Select(row => row.Body is { } body
             ? new PartLine(body.Id, body.Id, body.Label, row.Depth,
-                body.Fault is not null ? texts.Get("parts.failed") : row.Tag?.Contains("fails", StringComparison.Ordinal) == true ? texts.Get("parts.loose") : !body.Visible ? texts.Get("body.hidden") : null,
+                body.Fault is not null ? texts.Get("parts.failed") : row.Tag?.Contains("fails", StringComparison.Ordinal) == true ? texts.Get("parts.loose") : !body.Visible ? texts.Get("body.hidden") : MotionOf(row.Tag),
                 body.Fault is not null || row.Tag?.Contains("fails", StringComparison.Ordinal) == true, !body.Visible, body.Id == state.Selection)
             : new PartLine(row.Id, null, row.Group ?? string.Empty, row.Depth, null, false, false, false)),
     ];
+
+    // Row S11.3: a part that a ball or a turning slide holds says how it moves.
+    private string? MotionOf(string? tag)
+        => tag?.StartsWith(Design.Contracts.Joints.JointRecord.Ball, StringComparison.Ordinal) == true ? texts.Get("parts.turns-all-ways")
+            : tag?.StartsWith(Design.Contracts.Joints.JointRecord.TurningSlide, StringComparison.Ordinal) == true ? texts.Get("parts.turns-and-slides")
+            : null;
 
     private IEnumerable<(LiveBody? Body, Guid Id, string? Group, int Depth, string? Tag)> Rows(IReadOnlyList<LiveBody> bodies)
     {

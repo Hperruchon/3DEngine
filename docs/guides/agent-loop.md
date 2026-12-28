@@ -112,13 +112,16 @@ refused, or an answer does not have its shape, the test fails.
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
   `CheckPoses`.
-- **Connect two parts with a joint.** `AddJoint` takes a `kind` (`fixed`, `pivot` or `slider`), a `parentBodyId` and a
+- **Connect two parts with a joint.** `AddJoint` takes a `kind` (`fixed`, `pivot`, `slider`, `turning-slide` or `ball`), a `parentBodyId` and a
   `childBodyId`, and a connector on each: a face (`parentFeatureId` and `parentElement`, as `GetConnectors` names it) or a
   datum (`parentDatumId`), and the same for the child. The child face meets the parent face with the normals opposite. A pivot
   takes `cos` and `sin`, a slider takes `distance`, and the limits are optional. `SetJointValue` moves the joint, and the
   child and each body under it follow; a `PlaceBody` of a child is refused, and a `PlaceBody` of a root moves its tree.
   `GetJoints` gives the joints (ADR-0193). Its field `unresolved` names each joint whose parent or child is not a live body,
   for example after `RemoveBody`; such a joint keeps its state and places nothing (ADR-0259).
+- **Turn a ball or a turning slide.** A `turning-slide` takes `cos`, `sin` and `distance`. A `ball` takes the two faces of a sphere
+  and a turn `qw`, `qx`, `qy`, `qz`. For an angle A about a unit axis: `qw` is cos(A/2), and the three others are the axis times sin(A/2).
+  Example, 20 degrees about x: `{"qw":0.984807753012208,"qx":0.17364817766693,"qy":0,"qz":0}`. `tiltCos` limits the lean (ADR-0893).
 - **Change the limits of a joint.** `SetJointLimits` takes the `jointId` of a pivot or a slider and its new limits, as `AddJoint`
   takes them: `lowerCos`, `lowerSin`, `upperCos` and `upperSin`, or `lowerDistance` and `upperDistance`. `none: true` removes
   the limits. The joint keeps its identifier and its value, and no body moves. A value outside the new limits is refused with

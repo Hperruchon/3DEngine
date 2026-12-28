@@ -112,11 +112,23 @@ internal sealed class AssemblyMarks
                 else
                     list.AddCircleFilled(c, h, Theme.Accent);
                 break;
-            case ConstraintMarks.Symbol.DoubleArrow:
+            // Row S11.3: the outline of a ball with a point at its centre; as placed, the outline and the point are thin.
+            case ConstraintMarks.Symbol.Ball:
+                list.AddCircleFilled(c, h + 2f, Theme.Casing);
+                list.AddCircle(c, h, Theme.Accent, 0, mark.Hollow ? MarkWidth / 2f : MarkWidth);
+                list.AddCircleFilled(c, mark.Hollow ? 1.5f : 3f, Theme.Accent);
+                break;
+            case ConstraintMarks.Symbol.DoubleArrow or ConstraintMarks.Symbol.TurningSlide:
                 var (a, b) = (c - (mark.Along * (h + 4f)), c + (mark.Along * (h + 4f)));
                 Theme.Cased(list, a, b, Theme.Accent, MarkWidth);
                 Head(list, c, b);
                 Head(list, c, a);
+                if (mark.Symbol == ConstraintMarks.Symbol.TurningSlide)
+                {
+                    list.AddCircle(c, h - 1f, Theme.Casing, 0, MarkWidth + 2f);
+                    list.AddCircle(c, h - 1f, Theme.Accent, 0, MarkWidth);
+                }
+
                 if (!mark.Hollow)
                     list.AddCircleFilled(c, 3f, Theme.Accent);
                 break;

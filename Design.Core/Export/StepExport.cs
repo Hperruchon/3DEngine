@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Design.Contracts;
+using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
 using Design.Kernel;
@@ -39,6 +40,7 @@ public static class StepExport
     {
         var solids = new List<(Guid Body, string? Name, Brep Brep)>();
         var curves = new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>();
+        var colours = new Dictionary<Guid, string>();
         foreach (var record in bodies)
         {
             // ADR-0083 item 4 (TASK-0258): a mesh body is exported as STL only.
@@ -62,9 +64,19 @@ public static class StepExport
             // the curves of its design give its rings.
             solids.Add((record.Handle.Id, record.Name, brep));
             curves[record.Handle.Id] = KernelProjection.Curves(document, record.Handle.Id);
+            // ADR-0898 (row B18.5): the saved colour, own or of the source. The colour of a material and of a view is not in the file.
+            if (LookResults.Of(document, record).Look?.Colour is { } colour)
+                colours[record.Handle.Id] = colour;
         }
 
-        return Write(solids, curves);
+        return Write(solids, curves, colours);
+    }
+
+    // ADR-0898: true when a body has a texture, which the file does not hold.
+    public static bool LeavesTexture(IDocumentView view)
+    {
+        var document = SectionView.Live(view);
+        return document.Bodies.Any(body => LookResults.Of(document, body).Look?.Texture is not null);
     }
 
     // Items 1 to 3: the file of B-Reps of the kernel, each one under the identifier of its body.
@@ -80,7 +92,7 @@ public static class StepExport
         => Write(solids, new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>());
 
     // ADR-0270 item 1: the file with the curves of the design of each body, so a ring of a cylinder is one cylindrical face.
-    internal static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, string? Name, Brep Brep)> solids, IReadOnlyDictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>> curves)
+    internal static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, string? Name, Brep Brep)> solids, IReadOnlyDictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>> curves, IReadOnlyDictionary<Guid, string>? colours = null)
     {
         ArgumentNullException.ThrowIfNull(solids);
         ArgumentNullException.ThrowIfNull(curves);
@@ -117,11 +129,18 @@ public static class StepExport
         var placement = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(origin)},{Ref(z)},{Ref(x)})");
 
         var items = new List<int> { placement };
+        var coloured = new List<(int Solid, string Colour)>();
         foreach (var (body, name, brep, plan) in planned)
-            items.AddRange(Body(file, body, name, brep, plan, curves.TryGetValue(body, out var bodyCurves) ? bodyCurves : new Dictionary<FaceTag, SideCurve>()));
+        {
+            var solidsOfBody = Body(file, body, name, brep, plan, curves.TryGetValue(body, out var bodyCurves) ? bodyCurves : new Dictionary<FaceTag, SideCurve>());
+            items.AddRange(solidsOfBody);
+            if (colours is not null && colours.TryGetValue(body, out var colour))
+                coloured.AddRange(solidsOfBody.Select(solid => (solid, colour)));
+        }
 
         var representation = file.Add($"ADVANCED_BREP_SHAPE_REPRESENTATION('',({string.Join(',', items.Select(Ref))}),{Ref(context)})");
         file.Add($"SHAPE_DEFINITION_REPRESENTATION({Ref(shape)},{Ref(representation)})");
+        Colour(file, coloured, context);
 
         var text = new StringBuilder()
             .Append("ISO-10303-21;\n")
@@ -136,6 +155,28 @@ public static class StepExport
             .Append("END-ISO-10303-21;\n")
             .ToString();
         return (Encoding.ASCII.GetBytes(text), null);
+    }
+
+    // ADR-0898 item 1: one styled item for each coloured solid, all in one representation. With no colour, nothing is added.
+    private static void Colour(Writer file, IReadOnlyList<(int Solid, string Colour)> coloured, int context)
+    {
+        if (coloured.Count == 0)
+            return;
+        var styled = new List<int>();
+        foreach (var (solid, colour) in coloured)
+        {
+            var parts = Enumerable.Range(0, 3).Select(i => (int.Parse(colour.AsSpan(1 + (2 * i), 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0).ToString("F9", CultureInfo.InvariantCulture));
+            var rgb = file.Add($"COLOUR_RGB('',{string.Join(',', parts)})");
+            var fillColour = file.Add($"FILL_AREA_STYLE_COLOUR('',{Ref(rgb)})");
+            var fill = file.Add($"FILL_AREA_STYLE('',({Ref(fillColour)}))");
+            var area = file.Add($"SURFACE_STYLE_FILL_AREA({Ref(fill)})");
+            var side = file.Add($"SURFACE_SIDE_STYLE('',({Ref(area)}))");
+            var usage = file.Add($"SURFACE_STYLE_USAGE(.BOTH.,{Ref(side)})");
+            var style = file.Add($"PRESENTATION_STYLE_ASSIGNMENT(({Ref(usage)}))");
+            styled.Add(file.Add($"STYLED_ITEM('',({Ref(style)}),{Ref(solid)})"));
+        }
+
+        file.Add($"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({string.Join(',', styled.Select(Ref))}),{Ref(context)})");
     }
 
     // Item 1: a real of ISO 10303-21: the shortest text that reads back to the same double, with a point in the mantissa

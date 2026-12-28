@@ -1,6 +1,7 @@
 using Client.Core.Models;
 using Client.Core.Numeric;
 using Client.Core.Sketching;
+using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;
@@ -159,6 +160,12 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                     commands.Add((_texts.Get(JointControls.TurnLabel), () => Use(JointControls.TurnLabel, body)));
                 else if (!pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
+                // Row S11.3: the pads of OpenJointPad, besides « Tourner ».
+                if (pieces.JointControls.Held(body.Id) && JointKinds.Of(pieces.JointControls.Joint!.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: true))
+                    commands.Add((_texts.Get(JointControls.LimitsLabel), () => Use(JointControls.LimitsLabel, body)));
+                if (pieces.JointControls.Held(body.Id) && JointKinds.Of(pieces.JointControls.Joint!.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: false, turningSlide: true))
+                    foreach (var own in new[] { JointControls.SlideLabel, JointControls.SlideLimitsLabel })
+                        commands.Add((_texts.Get(own), () => Use(own, body)));
                 // Row S3.7: the drives of a joint that moves one way.
                 if (pieces.JointControls.Joint is { } held && JointKinds.Of(held.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: false, turningSlide: false))
                 {
@@ -298,9 +305,11 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
     // A tool of the selected body, by its label.
     private void Use(string label, LiveBody body)
     {
+        if (pieces.JointControls.Held(body.Id) && OpenJointPad(label))
+            return;
         if (label == JointControls.TurnLabel && pieces.JointControls.Turns(body.Id) && pieces.JointControls.Joint is { } joint)
             pieces.NumberPad.Open(new NumericPad(_texts.Get("joint.turn"), JointControls.DegreeUnit, new PadField(_texts.Get("joint.angle"), SketchText.Number(Math.Round(TurnHandle.Degrees(joint.Value), 2, MidpointRounding.AwayFromZero) + 0.0))),
-                values => { var value = TurnHandle.FromDegrees(values[0])!; return new SetJointValueAction(joint.JointId, value.Cos, value.Sin); }, NumberPad.Scope.Body);
+                values => { var value = TurnHandle.FromDegrees(values[0])!; return new SetJointValueAction(joint.JointId, value); }, NumberPad.Scope.Body);
         else if (label == JointControls.TurnLabel && !pieces.JointControls.Held(body.Id))
         {
             var axis = pieces.PlaceControls.ViewAxis;
@@ -330,5 +339,53 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
             actions.Add(new RemoveBodyAction(body.Id));
         else if (label == FocusLabel)
             actions.Add(new FocusAction());
+    }
+
+    // Row S11.3: the pads of a ball and of a turning slide. A ball has its three angles in one pad. A turning slide has one pad for its turn
+    // and one for its travel, because a pad has one unit. False for another kind or another command.
+    private bool OpenJointPad(string label)
+    {
+        if (pieces.JointControls.Joint is not { } joint)
+            return false;
+        var (ball, slides) = (BallTurn.Is(joint.Kind), JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: false, turningSlide: true));
+        string Shown(double value) => SketchText.Number(Math.Round(value, 2, MidpointRounding.AwayFromZero) + 0.0);
+        PadField Field(string name, double? value) => new(name, value is { } number ? Shown(number) : string.Empty, true);
+        void Limits(string title, string padUnit, PadField[] fields, bool travel)
+        {
+            var pad = new NumericPad(title, padUnit, fields);
+            pieces.NumberPad.Open(pad, values =>
+            {
+                double? Given(int index) => string.IsNullOrWhiteSpace(pad.Fields[index].Text) ? null : values[index];
+                return ball ? new SetJointLimitsAction(joint, Given(0), Given(1), Given(2), false) : new SetJointLimitsAction(joint, null, Given(0), Given(1), travel);
+            }, NumberPad.Scope.Body);
+        }
+
+        var turns = BallTurn.OwnLimits(joint.Limits);
+        var (from, to) = (turns is null ? (double?)null : TurnHandle.Degrees(turns.Lower), turns is null ? (double?)null : TurnHandle.Degrees(turns.Upper));
+        if (to < from)
+            to += 360;
+        switch (label)
+        {
+            case JointControls.TurnLabel when ball:
+                var now = BallTurn.Of(joint.Value);
+                pieces.NumberPad.Open(new NumericPad(_texts.Get("joint.turn"), JointControls.DegreeUnit, new(_texts.Get("joint.lean-field"), Shown(now.Lean)), new(_texts.Get("joint.toward-field"), Shown(now.Toward)), new(_texts.Get("joint.own-field"), Shown(now.Own))),
+                    values => new SetJointValueAction(joint.JointId, BallTurn.From(new BallTurn.Parts(values[0], values[1], values[2]))!), NumberPad.Scope.Body);
+                return true;
+            case JointControls.SlideLabel when slides:
+                pieces.NumberPad.Open(new NumericPad(_texts.Get(JointControls.SlideLabel), unit, new PadField(_texts.Get("joint.distance-field"), Shown(joint.Value.Distance))), values => new SetJointDistanceAction(joint.JointId, values[0]), NumberPad.Scope.Body);
+                return true;
+            case JointControls.LimitsLabel when ball:
+                Limits(_texts.Get(JointControls.LimitsLabel), JointControls.DegreeUnit, [Field(_texts.Get("joint.lean-to"), joint.Limits?.TiltCos is { } cos ? Math.Acos(cos) * 180 / Math.PI : null), Field(_texts.Get("joint.own-from"), from), Field(_texts.Get("joint.to"), to)], false);
+                return true;
+            case JointControls.LimitsLabel when slides:
+                Limits(_texts.Get(JointControls.LimitsLabel), JointControls.DegreeUnit, [Field(_texts.Get("joint.from"), from), Field(_texts.Get("joint.to"), to)], false);
+                return true;
+            case JointControls.SlideLimitsLabel when slides:
+                var travel = joint.Limits is { Free: not JointLimits.FreeTravel } held ? held : null;
+                Limits(_texts.Get(JointControls.SlideLimitsLabel), unit, [Field(_texts.Get("joint.from"), travel?.Lower.Distance), Field(_texts.Get("joint.to"), travel?.Upper.Distance)], true);
+                return true;
+            default:
+                return false;
+        }
     }
 }

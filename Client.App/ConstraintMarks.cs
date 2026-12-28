@@ -30,8 +30,11 @@ internal static class ConstraintMarks
         Circle,
         DoubleArrow,
         Flat,
+        Ball,
+        TurningSlide,
     }
 
+    // Row S11.3: a ball has a circle with a point, and a turning slide a double arrow with a circle.
     // A symbol at a pixel. Along and Across are unit directions on the screen: the normal for a slider, U and V for a planar
     // joint, and x and y of the screen for the other kinds.
     public sealed record Mark(Guid Joint, Symbol Symbol, bool Hollow, Vector2 At, Vector2 Along, Vector2 Across);
@@ -50,7 +53,7 @@ internal static class ConstraintMarks
     public const float MoveHalf = 28f;
     public const float TurnRadius = 16f;
 
-    public static Symbol SymbolOf(string kind) => JointKinds.Of(kind, @fixed: Symbol.Square, pivot: Symbol.Circle, slider: Symbol.DoubleArrow, planar: Symbol.Flat, ball: Symbol.Circle, turningSlide: Symbol.DoubleArrow);
+    public static Symbol SymbolOf(string kind) => JointKinds.Of(kind, @fixed: Symbol.Square, pivot: Symbol.Circle, slider: Symbol.DoubleArrow, planar: Symbol.Flat, ball: Symbol.Ball, turningSlide: Symbol.TurningSlide);
 
     public static Picture Layout(Camera camera, double width, double height, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies,
         Func<Guid, BodyPlacement> placementOf, ConstraintScene? scene, Guid? selection,
@@ -98,7 +101,7 @@ internal static class ConstraintMarks
                 var symbol = SymbolOf(joint.Kind);
                 var (along, across) = symbol switch
                 {
-                    Symbol.DoubleArrow => (Screen(origin, Direction(child, c.Normal)) ?? Vector2.UnitY, Vector2.UnitX),
+                    Symbol.DoubleArrow or Symbol.TurningSlide => (Screen(origin, Direction(child, c.Normal)) ?? Vector2.UnitY, Vector2.UnitX),
                     Symbol.Flat => (Screen(origin, Direction(child, c.U)) ?? Vector2.UnitX, Screen(origin, Direction(child, c.V)) ?? Vector2.UnitY),
                     _ => (Vector2.UnitX, Vector2.UnitY),
                 };

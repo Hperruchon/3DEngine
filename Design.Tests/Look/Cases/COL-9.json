@@ -19,5 +19,21 @@
   ],
   "plantedErrors": [
     { "error": "cut to an integer in place of rounding, with 6 decimals", "name": "values of 0 to 255 that do not come back with 6 decimals", "value": 125 }
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "COLOUR_RGB": "the form compares no text inside the file with a list; the line below holds the three numbers in the file",
+      "values of 0 to 255 that do not come back with 9 decimals": "arithmetic of the case, F9 keeps them",
+      "values of 0 to 255 that do not come back with 6 decimals": "arithmetic of the case, the file has 9 decimals",
+      "colour from the second reader": "eng/step-reader/check.js reads it in continuous integration, sample coloured-parts",
+      "file of a part with a reserved colour": "a reserved colour is only a matter of the picture; the line below holds the saved colour",
+      "file of a project with no look": "StepSampleFilesTests: a sample with no look has no styled item",
+      "export of a part with a texture": "a line of the window, ProjectPathTests"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 10, "sizeZ": 5 }, "as": "box" },
+      { "do": "SetBodyLook", "with": { "bodyId": "${box.bodyId}", "colour": "#4f7fe8", "texture": "dots" } },
+      { "send": "GET /export/step", "expect": { "status": 200, "body": { "contains": "0.309803922,0.498039216,0.909803922" } } }
+    ]
+  }
 }

@@ -48,14 +48,13 @@ These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
 - B9.6: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`, `KeepMatter`;
-- S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - B11.18: the screws, the hardware, the fixings and `SetHole`.
 
 A fixing compares only the diameters of its holes, and says if a hole must go through (ADR-0881). It does not judge if the holes are in line, the length of thread,
 the free length, the offset, the side of a washer or the strength: `GetFastenings` names these six as not judged. It holds a screw in the plastic or a screw with one nut, and no insert.
 
 The others have no row. Only the agent and the old projects use them: `Rotate`, `SetBodyRole`, `AddInstance`, `AddPattern`, `MakeIndependent`,
-`AddPartReference`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
+`AddPartReference`, `SetJointState`, `AddGroup`, `AddRequirement`, `SetRequirementStatus`, `RemoveFit`, `SetBodyMass`, `RemoveDataSheet`, `RemoveDataValue`,
 `RemoveContactShape`, the three commands of the electric parts, `SetStrengthCheck`, `RemoveStrengthCheck`, the four commands of a sheet, and `NoOp`. The window draws no empty tool for a command with no place (ADR-0308).
 
 The space « Animer » (S3.8) writes and plays the orders. It draws each joint at the place that its order asks, with no force and no contact, and the label « demandé » says so.

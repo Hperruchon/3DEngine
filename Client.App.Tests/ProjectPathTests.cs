@@ -268,7 +268,7 @@ public sealed class ProjectPathTests : IDisposable
         var file = Path.Combine(Projects, "EntryHallShelf.3de");
         using var session = Started(Settings(file));
         await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
-        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        var small = (await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 })).Outputs.TryGet<Guid>("bodyId", out var id) ? id : Guid.Empty;
         var before = Bytes(file);
         var dialogs = new Dialogs();
         var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
@@ -282,6 +282,10 @@ public sealed class ProjectPathTests : IDisposable
         var expected = await session.Host.Session.Read((document, _) => Design.Core.Export.StepExport.Write(document).Content);
         Assert.Equal(expected, File.ReadAllBytes(exported + ".step"));
         Assert.Equal(before, Bytes(file));
+
+        // ADR-0898 item 3: a texture does not go into the file, and the line says it.
+        Assert.Equal(CommandStatus.Applied, (await session.Host.Session.Apply(new SetBodyLookCommand { BodyId = small, Texture = "dots" })).Status);
+        Assert.Equal("Exported 2 parts to dots.step. The textures are not in the STEP file.", projects.Take(Path.Combine(_folder, "dots"), null, DialogPurpose.ExportStep).Line);
 
         // An instance whose source is gone has a fault, so the export refuses it and writes no file.
         var source = (await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 5 })).Outputs.TryGet<Guid>("bodyId", out var made) ? made : Guid.Empty;

@@ -2,6 +2,7 @@
 // Reads each STEP file of <folder>/samples.json with Open CASCADE Technology (occt-import-js, a WebAssembly build of
 // OCCT) and fails when a file does not read, when its count of solids or of faces differs from the list, when a face has no
 // triangle, or when the signed volume of the triangles of Open CASCADE is more than 0.5 % from the exact volume of the list.
+// A sample with a colour fails when a solid does not have it, to 1 step of 255 (ADR-0898).
 // A face on the wrong side of its loops, or a curved face that turns the wrong way, changes the volume. StepSampleFilesTests writes the folder when STEP_SAMPLES_DIR names it.
 "use strict";
 const fs = require("fs");
@@ -19,6 +20,11 @@ function Volume(mesh) {
       + (p[a + 2] * ((p[b] * p[c + 1]) - (p[b + 1] * p[c])));
   }
   return sum / 6;
+}
+
+// Open CASCADE reads the numbers of COLOUR_RGB as sRGB and gives linear values. This gives the sRGB values from 0 to 255.
+function Srgb(linear) {
+  return linear.map(v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : (1.055 * (v ** (1 / 2.4))) - 0.055)));
 }
 
 async function main() {
@@ -43,8 +49,10 @@ async function main() {
     const line = `${sample.file}: ${solids} solids, ${faces} faces, volume ${volume.toFixed(3)}`;
     if (solids !== sample.solids || faces !== sample.faces || empty !== 0 || !(Math.abs(volume - sample.volume) <= 0.005 * sample.volume))
       faults.push(`${line}, ${empty} faces with no triangle; the list gives ${sample.solids} solids, ${sample.faces} faces, volume ${sample.volume.toFixed(3)}.`);
+    else if (sample.colour && !result.meshes.every(mesh => mesh.color && Srgb(mesh.color).every((v, i) => Math.abs(v - parseInt(sample.colour.substr(1 + (2 * i), 2), 16)) <= 1)))
+      faults.push(`${line}; the list gives the colour ${sample.colour}, and the reader gives ${JSON.stringify(result.meshes.map(mesh => mesh.color && Srgb(mesh.color)))}.`);
     else
-      console.log(`pass  ${line}`);
+      console.log(`pass  ${line}${sample.colour ? `, colour ${sample.colour}` : ""}`);
   }
 
   for (const fault of faults) console.log(`FAIL  ${fault}`);

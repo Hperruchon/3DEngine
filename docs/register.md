@@ -53,7 +53,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0201 |
-| R-0300 to R-0499 | S | R-0301 |
+| R-0300 to R-0499 | S | R-0302 |
 | R-0500 to R-0699 | B2 | R-0504 |
 | R-0700 to R-0899 | S2 | R-0715 |
 
@@ -238,6 +238,17 @@ Exit: three complete runs of `main` need less than 15 minutes on each system, an
    is 1.8, but `CheckWallsAndGaps` gives an incomplete search at 1.79805, so « pas vérifié ». With x 28.25 the answer is good, 1.75.
    Probable cause: the rod starts at 28.200000000000003, which leaves a very small step. It is a doubt too many, not a false « bon ».
 Exit: a row corrects or accepts item 3.
+
+### R-0302 · GetConnectors sometimes names a sphere "Curved" for the whole life of a process
+- class: risk
+- opened: 2026-12-28
+- due: 2027-01-27
+- extended: no
+- refs: `Design.Core/Queries/GetConnectorsQueryHandler.cs`, TASK-1769
+On 2026-12-28 about ten starts of the desktop gave "Curved" for each sphere of the design, and the other starts gave "Sphere", with
+the same binary and the same commands. After a new build with the same bytes, no start failed. The cause is not known.
+The effect is a refusal: a ball cannot be placed. It gives no false "good".
+Exit: a repeatable case and its correction. Or: no new case before the due date.
 
 ## Accepted compromises
 

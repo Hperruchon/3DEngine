@@ -75,7 +75,7 @@ names. Do not read all of them.
 | [0059](0059-references-by-the-identity-of-a-face.md) | The references by the identity of a face, and a datum on a face that a cut removed | Amended | Kernel, feature graph, sketch | 0051, 0053, 0055, 0058 | 0112 |
 | [0060](0060-unit-kind-in-the-command-schema.md) | The unit kind of each number parameter in the command schema | Amended | Contracts, clients | 0013 | 0071, 0112, 0226, 0287, 0604 |
 | [0061](0061-android-platform.md) | Android is a platform of the program, with the person on the phone and no surface | Amended | Platform, clients, rendering | 0017, 0027, 0030 | 0208 |
-| [0070](0070-step-export-of-the-owned-kernel.md) | The STEP export of the planar faces of the owned kernel | Accepted | Kernel, persistence, clients | — | — |
+| [0070](0070-step-export-of-the-owned-kernel.md) | The STEP export of the planar faces of the owned kernel | Amended | Kernel, persistence, clients | — | 0898 |
 | [0071](0071-container-model.md) | The container model, a part or an assembly of references at a fixed version | Amended | Contracts, persistence | 0012, 0015, 0030, 0031, 0060 | 0297 |
 | [0072](0072-the-drawing-code-is-a-library.md) | The drawing code of a host is a library with no surface | Accepted | Rendering, clients, platform | 0027 | — |
 | [0073](0073-the-phone-cuts-and-keeps-its-document.md) | The person cuts a body in the panel, and the phone keeps its document through the background | Amended | Clients, platform | — | 0079, 0219 |
@@ -399,6 +399,7 @@ names. Do not read all of them.
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 | [0889](0889-the-list-to-buy-counts-each-copy.md) | The list to buy counts the hardware of each copy, and one writer makes each table | Accepted | Assembly, clients | 0262, 0263, 0267 | — |
 | [0891](0891-the-exact-zones-of-a-free-form-come-last.md) | The exact zones of a free form come last, and a check finds each lost face | Accepted | Contracts, geometry, free form | 0879 | — |
+| [0898](0898-colours-in-the-step-export.md) | The STEP export holds the colour of each part | Accepted | Kernel, persistence, clients | 0070 | — |
 | [0884](0884-a-common-behaviour-is-tested-at-its-mechanism.md) | A common behaviour is tested at its common mechanism | Accepted | Process, run | 0802, 0824 | — |
 | [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Accepted | Contracts, workflow | 0013 | — |
 

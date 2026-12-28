@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.915.
+Mis à jour le 26 décembre 2026, à la version v0.917.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -84,6 +84,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Donner un nom à une cote, comme « paroi », et la lier à d’autres par une formule. L’app montre chaque pièce qui va changer, et chaque défaut nouveau, avant « Appliquer » | Fenêtre |
 | La liste à acheter | elle marche : dans « Fabriquer », la liste compte les vis, les écrous, les pièces achetées et chaque copie, dit quels écrous manquent, et s'enregistre en tableau |
 | Forme libre : une boîte ou un cylindre devient une peau lisse, tenue par une cage de points. On tire un point, un bord ou une face, et un bord peut rester vif. Les trous, les découpes et la matière ajoutée restent exacts, et une forme qui les abîme est refusée ou donne « ça dépend ». Les parois, les jeux et la masse de cette forme restent « pas vérifié » | Agent |
+| Liaison fixe, pivot, glissière, pivot glissant, rotule, leur mouvement et leurs limites | Fenêtre |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 

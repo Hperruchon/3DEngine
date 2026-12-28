@@ -1,13 +1,13 @@
 ---
 id: 0070
 title: The STEP export of the planar faces of the owned kernel
-status: Accepted
+status: Amended
 topic: Kernel, persistence, clients
 date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0898]
 enforced-by: Design.Tests/Export/StepExportTests.cs
 ---
 
@@ -77,8 +77,8 @@ Three constraints remove the obvious alternatives:
 5. **The command line.** `design export step <document.3de> <file.step>` reads the document file as
    `design export stl` does (ADR-0048 item 5), writes the STEP file, and prints `{ file, bodies, warnings }` or
    `{ error }`, with the exit code 0, 1 or 2. A write that fails gives `E-EXPORT-WRITE-FAILED`.
-6. **Not in K6a and K6b.** The desktop button, the name and the colour of a body in the file, the surfaces of K5, and an
-   import of any kind.
+6. **Not in K6a and K6b.** The desktop button, the name of a body in the file, the surfaces of K5, and an
+   import of any kind. ADR-0898 adds the colour of a body to the file.
 
 ## Consequences
 

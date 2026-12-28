@@ -109,7 +109,7 @@ A tap by adb is exact. A thumb is not. So the owner still tries it at each stop.
 | Placer (déplacer, tourner, face contre face) | bar 1 | part N | cross of arrows | P | drag the part |
 | Fonction (the ten functions) | bar 2 | face NE | two lines, a gap, two arrows | N | touch face, tool, other face |
 | Liaison | bar 3 | part E | two rings | L | touch two parts |
-| Kinds on the card of « Liaison » | card | | | | Fixe, Pivot, Glissière; from S11.3 also « Pivot glissant » and « Rotule » |
+| Kinds on the card of « Liaison » | card | | | | Fixe, Pivot, Glissière, « Pivot glissant » and « Rotule » (S11.3) |
 | Couvercle (glissière, clip, charnière). The answer of the catch opens here, and it is the line « Cran du couvercle » in Vérifier | bar 4 | open rim E | box with a lid that slides | | |
 | Fixer (vis, écrou, insert) | bar 5 | part SE | screw | | « Catalogue » is inside |
 | Moteur | bar 6 | part or joint O | motor with its shaft | | |

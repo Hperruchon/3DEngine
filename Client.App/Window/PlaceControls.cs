@@ -8,14 +8,14 @@ namespace Client.App.Ui;
 internal sealed class PlaceControls(WindowTexts texts)
 {
     // The names of the commands. The bar, the ring and the command field find a command by its name.
-    public const string SnapLabel = "tool.snap", JointLabel = "tool.joint", FixedLabel = "tool.fixed", PivotLabel = "tool.pivot", SliderLabel = "tool.slider";
+    public const string SnapLabel = "tool.snap", JointLabel = "tool.joint", FixedLabel = "tool.fixed", PivotLabel = "tool.pivot", SliderLabel = "tool.slider", TurningSlideLabel = "tool.turning-slide", BallLabel = "tool.ball";
 
     // ADR-0233 item 1: the two short ways to a joint.
     public const string FixHereLabel = "tool.fix-here", FaceOnFaceLabel = "tool.face-on-face";
 
     // ADR-0212 item 5: the name of each kind of the choice, and the kind of the joint that it sends.
     public static readonly IReadOnlyList<(string Label, string Kind)> JointKinds =
-        [(FixedLabel, JointRecord.Fixed), (PivotLabel, JointRecord.Pivot), (SliderLabel, JointRecord.Slider)];
+        [(FixedLabel, JointRecord.Fixed), (PivotLabel, JointRecord.Pivot), (SliderLabel, JointRecord.Slider), (TurningSlideLabel, JointRecord.TurningSlide), (BallLabel, JointRecord.Ball)];
 
     private Guid? _chooses;
 

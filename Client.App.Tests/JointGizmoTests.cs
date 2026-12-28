@@ -48,9 +48,11 @@ public sealed class JointGizmoTests
     {
         Kind = kind, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+x",
         ChildBodyId = child, ChildFeatureId = child, ChildElement = "-z",
-        Distance = kind == JointRecord.Slider ? 0 : null, LowerDistance = kind == JointRecord.Slider ? 0 : null, UpperDistance = kind == JointRecord.Slider ? 10 : null,
+        Distance = Slides(kind) ? 0 : null, LowerDistance = Slides(kind) ? 0 : null, UpperDistance = Slides(kind) ? 10 : null,
         Cos = kind == JointRecord.Pivot ? 1 : null, Sin = kind == JointRecord.Pivot ? 0 : null,
     };
+
+    private static bool Slides(string kind) => kind is JointRecord.Slider or JointRecord.TurningSlide;
 
     private sealed record Scene(LocalSessionHost Host, Guid Parent, Guid Child, JointRecord Joint, JointGizmo.Shown Shown);
 
@@ -81,6 +83,49 @@ public sealed class JointGizmoTests
 
     private static Vector2 Pixel(Camera camera, (double X, double Y, double Z) point)
         => SketchOverlay.Segment(camera, 1280, 720, point, point)?.A ?? throw new InvalidOperationException($"No pixel for {point}.");
+
+    // Row S11.3: a drag of the part of a turning slide along its axis slides it to its limit, a drag across it turns it and keeps the
+    // distance, and less than eight points of the screen do nothing.
+    [Fact]
+    public async Task A_Drag_Of_The_Part_Of_A_Turning_Slide_Slides_Or_Turns()
+    {
+        var scene = await Joined(JointRecord.TurningSlide);
+        using var hosted = scene.Host;
+        var session = scene.Host.Session;
+        var camera = Seen();
+        var (move, turn, choice) = (new JointMoveActions(session), new TurnActions(session), new SlideOrTurn());
+        var count = await session.Read((document, _) => document.Log.Count);
+
+        async Task<JointValue> Drag(Vector2 from, Vector2 to)
+        {
+            var (joint, placement, motions) = await session.Read((document, _) => (document.Joints.Single(item => item.Id == scene.Joint.Id),
+                Placements.Of(document.Bodies.Single(body => body.Handle.Id == scene.Parent)),
+                GetFreeMotionsQueryHandler.Of(document).Bodies.Single(body => body.BodyId == scene.Child).Motions));
+            var shown = JointGizmo.Of(joint, TurnHandle.Of(joint, placement), motions);
+            var ring = JointGizmo.Ring(joint, shown.Connector, motions)!;
+            Assert.Equal((shown.Origin, TurnHandle.RadiusPoints), (ring.Pivot, ring.Points));
+            Intent[] intents = [new GizmoStartIntent(GizmoHandle.Body, from.X, from.Y), new GizmoMoveIntent(to.X, to.Y), new GizmoEndIntent(to.X, to.Y)];
+            foreach (var intent in choice.Of(intents, camera, 1280, 720, shown))
+            {
+                if (!turn.Apply(intent, camera, 1280, 720, (joint, ring), (_, _, _) => { }, turn.Send, out var refused, (_, _) => (22, 0, 3)))
+                    Assert.True(move.Apply(intent, camera, 1280, 720, shown, (_, _) => { }, move.Send, out refused, (_, _) => (22, 0, 3)));
+                Assert.Null(refused);
+            }
+
+            return await session.Read((document, _) => document.Joints.Single(item => item.Id == scene.Joint.Id).Value);
+        }
+
+        var press = Pixel(camera, (22, 0, 3));
+        await Drag(press, press + new Vector2(5, 0));
+        Assert.Equal(count, await session.Read((document, _) => document.Log.Count));
+        Assert.Equal((1.0, 10.0), await Drag(press, Pixel(camera, (62, 0, 3))) is var slid ? (slid.Cos, slid.Distance) : default);
+        var turned = await Drag(Pixel(camera, (30, 0, 8)), Pixel(camera, (30, 8, 0)));
+        // The plane of the ring is at x = 30 now, so the pointer goes from +z to +y: a quarter turn, and the slide stays.
+        Assert.Equal((0.0, 1.0, 10.0), (turned.Cos, Math.Abs(turned.Sin), turned.Distance));
+        Assert.Equal(count + 2, await session.Read((document, _) => document.Log.Count));
+        Assert.Equal(CommandStatus.Applied, (await session.Apply(new UndoCommand())).Status);
+        Assert.Equal((1.0, 10.0), await session.Read((document, _) => document.Joints.Single(item => item.Id == scene.Joint.Id).Value is var back ? (back.Cos, back.Distance) : default));
+    }
 
     // Item 4: the end of a drag of the free arrow sends one SetJointValue with the distance, and the drawing of the child follows the
     // drag; a cancel and a press on a locked arrow send nothing.
