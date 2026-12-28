@@ -457,7 +457,7 @@ internal sealed class BodyActions(DocumentSession session)
     {
         ArgumentNullException.ThrowIfNull(childRim);
         ArgumentNullException.ThrowIfNull(parentRim);
-        var pivot = JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false);
+        var pivot = JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false);
         return Rejection(session.Apply(new AddJointCommand
         {
             Kind = kind,
@@ -473,7 +473,7 @@ internal sealed class BodyActions(DocumentSession session)
             ChildX3 = childRim.P3.X, ChildY3 = childRim.P3.Y, ChildZ3 = childRim.P3.Z,
             Cos = pivot ? 1 : null,
             Sin = pivot ? 0 : null,
-            Distance = JointKinds.Of(kind, @fixed: (double?)null, pivot: null, slider: 0, planar: null),
+            Distance = JointKinds.Of(kind, @fixed: (double?)null, pivot: null, slider: 0, planar: null, ball: null, turningSlide: null),
         }).GetAwaiter().GetResult());
     }
 

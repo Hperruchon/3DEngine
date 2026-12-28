@@ -25,6 +25,8 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
             ["upperSin"] = new("number", Unit: UnitKinds.Sine),
             ["lowerDistance"] = new("number", Unit: UnitKinds.Length),
             ["upperDistance"] = new("number", Unit: UnitKinds.Length),
+            // ADR-0893 (row S11.2, TASK-1762): the cosine of the largest lean of a ball.
+            ["tiltCos"] = new("number", Unit: UnitKinds.Cosine),
             ["none"] = new("boolean", Required: false),
         };
 
@@ -46,6 +48,7 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
             ["upperSin"] = set.UpperSin,
             ["lowerDistance"] = set.LowerDistance,
             ["upperDistance"] = set.UpperDistance,
+            ["tiltCos"] = set.TiltCos,
             // As asPlaced of AddJoint: false is not written.
             ["none"] = set.None ? true : null,
         };
@@ -62,6 +65,7 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
         UpperSin = input.Parameters.GetValueOrDefault("upperSin") as double?,
         LowerDistance = input.Parameters.GetValueOrDefault("lowerDistance") as double?,
         UpperDistance = input.Parameters.GetValueOrDefault("upperDistance") as double?,
+        TiltCos = input.Parameters.GetValueOrDefault("tiltCos") as double?,
         None = input.Parameters.GetValueOrDefault("none") is true,
     };
 
@@ -73,12 +77,12 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
 
         // Item 2 (Q3 A): a pivot or a slider only. A fixed joint and a planar joint have no limits, so the command has nothing to
         // set.
-        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false))
-            return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is a {joint.Kind} joint, and only a pivot or a slider has limits (ADR-0249 item 2)."));
+        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: true, turningSlide: true))
+            return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is a {joint.Kind} joint, and only a pivot, a slider, a turning slide or a ball has limits (ADR-0249 item 2, ADR-0893)."));
 
         // Item 1 (Q1 A): none removes the limits, and a command with no limits and no none is refused, so a field that a client
         // forgot does not remove the limits.
-        var given = new[] { set.LowerCos, set.LowerSin, set.UpperCos, set.UpperSin, set.LowerDistance, set.UpperDistance }.Any(part => part is not null);
+        var given = new[] { set.LowerCos, set.LowerSin, set.UpperCos, set.UpperSin, set.LowerDistance, set.UpperDistance, set.TiltCos }.Any(part => part is not null);
         if (set.None && given)
             return Task.FromResult(JointResults.Invalid("The command gives none and limits. Give none to remove the limits, or the limits, and not both (ADR-0249 item 1)."));
         if (!set.None && !given)
@@ -87,7 +91,7 @@ public sealed class SetJointLimitsCommandHandler : ICommandHandler, ICommandEnco
         JointLimits? limits = null;
         if (!set.None)
         {
-            var (read, refusal) = JointResults.Limits(joint.Kind, set.LowerCos, set.LowerSin, set.UpperCos, set.UpperSin, set.LowerDistance, set.UpperDistance);
+            var (read, refusal) = JointResults.Limits(joint.Kind, set.LowerCos, set.LowerSin, set.UpperCos, set.UpperSin, set.LowerDistance, set.UpperDistance, set.TiltCos);
             if (refusal is not null)
                 return Task.FromResult(refusal);
             limits = read;

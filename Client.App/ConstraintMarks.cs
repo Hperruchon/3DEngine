@@ -50,7 +50,7 @@ internal static class ConstraintMarks
     public const float MoveHalf = 28f;
     public const float TurnRadius = 16f;
 
-    public static Symbol SymbolOf(string kind) => JointKinds.Of(kind, @fixed: Symbol.Square, pivot: Symbol.Circle, slider: Symbol.DoubleArrow, planar: Symbol.Flat);
+    public static Symbol SymbolOf(string kind) => JointKinds.Of(kind, @fixed: Symbol.Square, pivot: Symbol.Circle, slider: Symbol.DoubleArrow, planar: Symbol.Flat, ball: Symbol.Circle, turningSlide: Symbol.DoubleArrow);
 
     public static Picture Layout(Camera camera, double width, double height, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies,
         Func<Guid, BodyPlacement> placementOf, ConstraintScene? scene, Guid? selection,

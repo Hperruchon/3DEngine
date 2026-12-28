@@ -210,17 +210,18 @@ public sealed class GetConnectorsQueryTests
         Assert.Equal(new DatumPoint(24.5, 3.5, 0.5), Face(info, body, "side", line).Point);
     }
 
-    // Item 5: the surface of a sphere has no frame, although the design has its curve, so no joint takes it. The solid of a sphere has
-    // 3,968 triangles, so the six faces of a small box stand for them, each with the name of the surface.
+    // ADR-0893 item 5: the surface of a whole sphere has its centre and the z of its part. The solid of a sphere has 3,968 triangles,
+    // so the six faces of a small box stand for them, each with the name of the surface.
     [NativeManifoldFact]
-    public async Task The_Surface_Of_A_Sphere_Has_No_Frame()
+    public async Task The_Surface_Of_A_Whole_Sphere_Has_The_Direction_Of_Its_Part()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
         var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 2 }));
         var small = new KernelSolid([.. KernelSolid.Box(sphere, 2, 2, 2).Polygons.Select(polygon => polygon with { Tag = new FaceTag(sphere, "surface") })]);
 
-        AssertCurved(Assert.Single(await session.Read((document, _) => GetConnectorsQueryHandler.Faces(SectionView.Live(document), sphere, small))));
+        var face = Assert.Single(await session.Read((document, _) => GetConnectorsQueryHandler.Faces(SectionView.Live(document), sphere, small)));
+        Assert.Equal((ConnectorKind.Sphere, new DatumPoint(0, 0, 0), new DatumAxis(0, 0, 1)), (face.Kind, face.Point, face.Direction));
     }
 
     // Item 3: the datums of a body are the named datums whose reference is on a feature with the body at the end of its

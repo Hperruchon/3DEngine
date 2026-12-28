@@ -63,4 +63,13 @@ public sealed record AddJointCommand : Command
 
     // ADR-0807 item 5 (row S3.2, TASK-1626): the state of the new joint, "tight" when the command gives none.
     public string? State { get; init; }
+
+    // ADR-0893 (row S11.2, TASK-1762): the whole turn of a ball, the four numbers of a quaternion, all or none.
+    public double? Qw { get; init; }
+    public double? Qx { get; init; }
+    public double? Qy { get; init; }
+    public double? Qz { get; init; }
+
+    // ADR-0893 (row S11.2, TASK-1762): the cosine of the largest lean of a ball.
+    public double? TiltCos { get; init; }
 }

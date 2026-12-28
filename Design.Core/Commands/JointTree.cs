@@ -161,6 +161,9 @@ internal static class JointTree
             JointRecord.Pivot => Turn(value.Cos, value.Sin),
             JointRecord.Slider => new BodyPlacement(1, 0, 0, 0, 0, 0, value.Distance),
             JointRecord.Planar => Turn(value.Cos, value.Sin) with { Dx = value.U, Dy = value.V, Dz = value.Distance },
+            // ADR-0893: the turn and the move of a turning slide are on one axis, so their order does not matter. A ball has no move.
+            JointRecord.TurningSlide => Turn(value.Cos, value.Sin) with { Dz = value.Distance },
+            JointRecord.Ball => value.Turn is { } q ? new BodyPlacement(q.W, q.X, q.Y, q.Z, 0, 0, 0) : BodyPlacement.Identity,
             _ => throw JointKinds.Unknown(kind),
         };
     }
@@ -349,22 +352,56 @@ internal static class JointTree
     {
         ArgumentNullException.ThrowIfNull(value);
         // ADR-0231 item 4: a planar joint takes no limits, so its record has none. A fixed joint has none too.
-        var turns = JointKinds.Of(kind, @fixed: (bool?)null, pivot: true, slider: false, planar: null);
-        if (limits is null || turns is null)
+        // ADR-0893: a turning slide has the turn of a pivot and the distance of a slider, and Free names the one with no limit.
+        var (turns, travels, isBall) = JointKinds.Of(kind, @fixed: (false, false, false), pivot: (true, false, false), slider: (false, true, false),
+            planar: (false, false, false), ball: (false, false, true), turningSlide: (true, true, false));
+        if (limits is null)
             return true;
-        if (turns is false)
-            return value.Distance >= limits.Lower.Distance && value.Distance <= limits.Upper.Distance;
+        if (isBall)
+            return BallInLimits(value.Turn ?? new JointTurn(1, 0, 0, 0), limits);
+        return (!turns || limits.Free == JointLimits.FreeTurn || TurnIn((Rational.FromDouble(value.Cos), Rational.FromDouble(value.Sin)), limits))
+            && (!travels || limits.Free == JointLimits.FreeTravel || (value.Distance >= limits.Lower.Distance && value.Distance <= limits.Upper.Distance));
+    }
+
+    // ADR-0893: the margins of the limits of a ball. The four numbers of a turn are rounded, so a lean or an own turn that is exactly on
+    // its limit is a little outside in exact fractions.
+    private static readonly Rational LeanMargin = new(1, 1_000_000_000);
+    private static readonly Rational OnLimit = LeanMargin * LeanMargin;
+
+    // ADR-0893: the lean of the axis z of a ball, with cos = 1 − 2(x² + y²) / n, and its own turn about z, the pair (w² − z², 2wz). The own
+    // turn has no value at a lean of 180°, so it is then not in its limits. Limits with no lean limit accept nothing.
+    private static bool BallInLimits(JointTurn turn, JointLimits limits)
+    {
+        if (limits.TiltCos is not { } tilt)
+            return false;
+        var (w, x, y, z) = (Rational.FromDouble(turn.W), Rational.FromDouble(turn.X), Rational.FromDouble(turn.Y), Rational.FromDouble(turn.Z));
+        var (lean, own) = ((x * x) + (y * y), (w * w) + (z * z));
+        var n = lean + own;
+        if (((n * (Rational.One - Rational.FromDouble(tilt) + LeanMargin)) - (lean + lean)).Sign < 0)
+            return false;
+        if (limits.Free == JointLimits.FreeTurn)
+            return true;
+        if (own.Sign == 0)
+            return false;
+        (Rational C, Rational S) v = ((w * w) - (z * z), (w * z) + (w * z));
+        bool On(JointValue limit)
+        {
+            var (c, s) = (Rational.FromDouble(limit.Cos), Rational.FromDouble(limit.Sin));
+            var cross = (v.C * s) - (v.S * c);
+            return ((v.C * c) + (v.S * s)).Sign > 0 && ((cross * cross) - (OnLimit * own * own * ((c * c) + (s * s)))).Sign <= 0;
+        }
+
+        return On(limits.Lower) || On(limits.Upper) || TurnIn(v, limits);
+    }
+
+    private static bool TurnIn((Rational C, Rational S) turn, JointLimits limits)
+    {
         // Finding E253 of the second codebase review of 2026-11-28 (TASK-0488): the turn back by the lower limit and the order of
         // the two turns are exact. Until TASK-0488 they were doubles, so a value on a limit with another length, as (3, 4) for the
         // limit (0.6, 0.8), rounded to a small negative sine and to a whole turn, and a large pair could reach infinity.
         var (lc, ls) = (Rational.FromDouble(limits.Lower.Cos), Rational.FromDouble(limits.Lower.Sin));
-        (Rational C, Rational S) Back(JointValue turn)
-        {
-            var (c, s) = (Rational.FromDouble(turn.Cos), Rational.FromDouble(turn.Sin));
-            return ((c * lc) + (s * ls), (s * lc) - (c * ls));
-        }
-
-        return NotAfter(Back(value), Back(limits.Upper));
+        (Rational C, Rational S) Back((Rational C, Rational S) p) => ((p.C * lc) + (p.S * ls), (p.S * lc) - (p.C * ls));
+        return NotAfter(Back(turn), Back((Rational.FromDouble(limits.Upper.Cos), Rational.FromDouble(limits.Upper.Sin))));
     }
 
     // Item 5: true when the angle of a counterclockwise from the axis x, in [0°, 360°), is not above the angle of b. Each direction

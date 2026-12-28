@@ -85,12 +85,12 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             if (found.State == JointRecord.Waiting)
                 return Failure(DiagnosticCodes.CheckEnvelopeInvalid, $"The joint '{jointId}' waits, so it moves nothing (ADR-0807 item 6).");
             // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
-            if (JointKinds.Of(found.Kind, @fixed: false, pivot: false, slider: false, planar: true))
-                return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{jointId}' is planar, and CheckEnvelope moves a pivot or a slider only (ADR-0231 item 5).");
+            if (JointKinds.Of(found.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: true, turningSlide: true))
+                return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{jointId}' is {found.Kind}, and CheckEnvelope moves a pivot or a slider only (ADR-0231 item 5).");
             // ADR-0237 item 6 (phase P11d2, TASK-0550): the envelope moves the tree under the joint, so a body with several parents is refused.
             if (JointTree.SeveralParentsBelow(document, found.ChildBodyId) is { } several)
                 return Failure(DiagnosticCodes.JointParentsUnsupported, $"The joint '{jointId}' moves the body '{several}' has several parent joints, and CheckEnvelope moves a body with one parent joint only (ADR-0237 item 6).");
-            if (!JointKinds.Of(found.Kind, @fixed: false, pivot: true, slider: true, planar: false) || found.Limits is null)
+            if (!JointKinds.Of(found.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: false, turningSlide: false) || found.Limits is null)
                 return Failure(DiagnosticCodes.CheckEnvelopeInvalid, $"The joint '{jointId}' is not a pivot or a slider with limits, and an envelope over a travel moves a joint from its lower to its upper limit (ADR-0201 item 2).");
             var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == found.ParentBodyId);
             var child = document.Bodies.FirstOrDefault(body => body.Handle.Id == found.ChildBodyId);
@@ -158,7 +158,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
         if (joint is { Limits: { } limits } && at is not null && turning.Count > 0)
         {
             ct.ThrowIfCancellationRequested();
-            if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false))
+            if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false, ball: false, turningSlide: false))
             {
                 // Item 2: a slider moves each vertex along a line, so the ends of the travel give its largest distance.
                 foreach (var end in new[] { limits.Lower, limits.Upper })

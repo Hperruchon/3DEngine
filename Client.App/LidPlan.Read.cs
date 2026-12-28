@@ -27,7 +27,7 @@ internal sealed partial record LidPlan
                 document.Bodies.ToDictionary(record => record.Handle.Id, record => record.Placement ?? BodyPlacement.Identity));
         }).GetAwaiter().GetResult();
         var joints = session.Query<JointsInfo>(new GetJointsQuery()).GetAwaiter().GetResult().Result?.Joints ?? [];
-        if (joints.FirstOrDefault(joint => JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) && joint.ParentBodyId == body && Chain(rows, joint.ChildBodyId).Any(step => step.Kind == LidKind)) is { } holds)
+        if (joints.FirstOrDefault(joint => JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false) && joint.ParentBodyId == body && Chain(rows, joint.ChildBodyId).Any(step => step.Kind == LidKind)) is { } holds)
             body = holds.ChildBodyId;
         body = End(rows, body);
         var chain = Chain(rows, body);
@@ -92,7 +92,7 @@ internal sealed partial record LidPlan
         if (lid is null)
             return plan;
         var live = End(rows, lid.FeatureId);
-        var joint = joints.FirstOrDefault(row => JointKinds.Of(row.Kind, @fixed: false, pivot: hinge, slider: !hinge, planar: false) && row.ChildBodyId == live);
+        var joint = joints.FirstOrDefault(row => JointKinds.Of(row.Kind, @fixed: false, pivot: hinge, slider: !hinge, planar: false, ball: false, turningSlide: false) && row.ChildBodyId == live);
         var pin = hinge && joint is not null && Chain(rows, joint.ParentBodyId) is [{ Kind: PartSizes.Cylinder }] ? joint.ParentBodyId : (Guid?)null;
         HashSet<Guid> closing = [lid.FeatureId, live, cut.FeatureId, hollow.FeatureId, box.FeatureId, body];
         var fits = session.Query<FitsInfo>(new GetFitsQuery()).GetAwaiter().GetResult().Result?.Fits ?? [];

@@ -8,12 +8,14 @@ namespace Design.Core.Commands;
 // kind was inside each limit, had no free motion or counted as a slider, and each of these can give a false "good".
 public static class JointKinds
 {
-    public static T Of<T>(string kind, T @fixed, T pivot, T slider, T planar) => kind switch
+    public static T Of<T>(string kind, T @fixed, T pivot, T slider, T planar, T ball, T turningSlide) => kind switch
     {
         JointRecord.Fixed => @fixed,
         JointRecord.Pivot => pivot,
         JointRecord.Slider => slider,
         JointRecord.Planar => planar,
+        JointRecord.Ball => ball,
+        JointRecord.TurningSlide => turningSlide,
         _ => throw Unknown(kind),
     };
 

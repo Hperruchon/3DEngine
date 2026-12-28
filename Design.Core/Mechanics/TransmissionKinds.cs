@@ -18,7 +18,7 @@ public static class TransmissionKinds
     public sealed record Numbers(string? Top, string? Bottom, string? Lead);
 
     // The kinds for a joint: a slider needs a kind that pushes, and a pivot one that turns.
-    public static IReadOnlyList<string> For(string joint) => JointKinds.Of<IReadOnlyList<string>>(joint, @fixed: [], pivot: [Gear, Worm, Belt], slider: [Screw, Rack], planar: []);
+    public static IReadOnlyList<string> For(string joint) => JointKinds.Of<IReadOnlyList<string>>(joint, @fixed: [], pivot: [Gear, Worm, Belt], slider: [Screw, Rack], planar: [], ball: [], turningSlide: []);
 
     private static bool HasTwoSizes(string kind) => kind is Worm or Gear or Belt;
 

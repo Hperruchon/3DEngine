@@ -160,7 +160,7 @@ internal sealed class WindowCommands(WindowFrame pieces, List<WindowAction> acti
                 else if (!pieces.JointControls.Held(body.Id) && !PlaceControls.Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 // Row S3.7: the drives of a joint that moves one way.
-                if (pieces.JointControls.Joint is { } held && JointKinds.Of(held.Kind, @fixed: false, pivot: true, slider: true, planar: false))
+                if (pieces.JointControls.Joint is { } held && JointKinds.Of(held.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: false, turningSlide: false))
                 {
                     commands.Add((_texts.Get("tool.motor"), () => Drive("motor")));
                     commands.Add((_texts.Get("tool.spring"), () => Drive("spring")));

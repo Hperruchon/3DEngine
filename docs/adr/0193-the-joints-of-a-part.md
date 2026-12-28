@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259', '0807']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259', '0807', '0893']
 enforced-by: Design.Tests/Commands/JointTests.cs
 notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md).
 ---

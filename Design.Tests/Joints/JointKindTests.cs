@@ -69,8 +69,8 @@ public sealed partial class JointKindTests
         ["JointTree.InLimits, no limits"] = Direct(kind => JointTree.InLimits(kind, Rest, null)),
         ["JointTree.Motion"] = Direct(kind => JointTree.Motion(kind, Rest)),
         ["JointResults.Value"] = Direct(kind => JointResults.Value(kind, "value", null, null, 1)),
-        ["JointResults.Limits"] = Direct(kind => JointResults.Limits(kind, null, null, null, null, 0, 1)),
-        ["JointResults.Limits, no limits"] = Direct(kind => JointResults.Limits(kind, null, null, null, null, null, null)),
+        ["JointResults.Limits"] = Direct(kind => JointResults.Limits(kind, null, null, null, null, 0, 1, null)),
+        ["JointResults.Limits, no limits"] = Direct(kind => JointResults.Limits(kind, null, null, null, null, null, null, null)),
         ["JointResults.OutsideLimits"] = Direct(kind => JointResults.OutsideLimits(kind, new JointValue(-1, 0, 20), Limits)),
         ["JointResults.TreeFault"] = Direct(kind => JointResults.TreeFault([], kind, Guid.NewGuid(), Guid.NewGuid())),
         ["TransmissionKinds"] = Direct(kind => TransmissionKinds.For(kind)),
@@ -137,10 +137,10 @@ public sealed partial class JointKindTests
         => Compared().Matches(text).Select(match => match.Value)
             .Concat(Arm().Matches(text).Where(arm => !(Default().Match(text, arm.Index) is { Success: true } rest && rest.Groups["throws"].Success)).Select(arm => arm.Value));
 
-    [GeneratedRegex("""([!=]=\s*|\bis\s+(not\s+)?\(?|\bKind:\s*(not\s+)?|\bor\s+)((\w+\.)*Joint(Record|Kind)\.(Fixed|Pivot|Slider|Planar)\b(?!( or [\w.]+)*(:|\s*=>))|"(pivot|slider|planar)")""")]
+    [GeneratedRegex("""([!=]=\s*|\bis\s+(not\s+)?\(?|\bKind:\s*(not\s+)?|\bor\s+)((\w+\.)*Joint(Record|Kind)\.(Fixed|Pivot|Slider|Planar|Ball|TurningSlide)\b(?!( or [\w.]+)*(:|\s*=>))|"(pivot|slider|planar|ball|turning-slide)")""")]
     private static partial Regex Compared();
 
-    [GeneratedRegex(@"\bJoint(Record|Kind)\.(Fixed|Pivot|Slider|Planar)(\s*=>|:)")]
+    [GeneratedRegex(@"\bJoint(Record|Kind)\.(Fixed|Pivot|Slider|Planar|Ball|TurningSlide)(\s*=>|:)")]
     private static partial Regex Arm();
 
     [GeneratedRegex(@"(\b_\s*=>|\bdefault:)\s*(?<throws>throw\b)?")]

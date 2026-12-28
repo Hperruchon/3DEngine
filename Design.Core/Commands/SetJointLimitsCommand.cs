@@ -18,5 +18,8 @@ public sealed record SetJointLimitsCommand : Command
     public double? UpperSin { get; init; }
     public double? LowerDistance { get; init; }
     public double? UpperDistance { get; init; }
+
+    // ADR-0893 (row S11.2, TASK-1762): the cosine of the largest lean of a ball.
+    public double? TiltCos { get; init; }
     public bool None { get; init; }
 }

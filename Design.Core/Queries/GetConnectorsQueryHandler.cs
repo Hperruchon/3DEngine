@@ -64,12 +64,14 @@ public sealed class GetConnectorsQueryHandler : IQueryHandler
 
     // Items 4 and 5: each face name of the solid in the order of GetFaces, the order of the first face of each name in the
     // B-Rep. A name of one plane gives its centre and its outward normal; a whole side of a cylinder of the design gives its
-    // axis and its radius; each other curved name gives no frame.
+    // axis and its radius; a part of a sphere gives its centre, its radius and the way out of its mouth (ADR-0893 item 5); each other curved name gives no frame.
     // ADR-0193 item 2 (phase P11a, TASK-0479): AddJoint reads the same faces for a connector of a joint.
     internal static List<FaceConnector> Faces(Document document, Guid body, KernelSolid solid)
     {
         var faces = new List<FaceConnector>();
-        foreach (var tag in Brep.Of(solid).Faces.Select(face => face.Tag).Distinct())
+        var brep = Brep.Of(solid);
+        IReadOnlyDictionary<FaceTag, SideCurve>? curves = null;
+        foreach (var tag in brep.Faces.Select(face => face.Tag).Distinct())
         {
             var reference = new DatumReference(tag.Feature, tag.Element, tag.Item);
             var pieces = solid.Polygons.Where(polygon => polygon.Tag == tag).ToList();
@@ -82,6 +84,11 @@ public sealed class GetConnectorsQueryHandler : IQueryHandler
             {
                 var (x, y, z) = side.Base.ToDoubles();
                 faces.Add(new FaceConnector(reference, ConnectorKind.Cylinder, new DatumPoint(x, y, z), Unit(side.Axis), side.Radius.ToDouble()));
+            }
+            else if ((curves ??= KernelProjection.Curves(document, body)).TryGetValue(tag, out var ball) && ball.Kind == SideCurveKind.Sphere)
+            {
+                var (x, y, z) = ball.Base.ToDoubles();
+                faces.Add(new FaceConnector(reference, ConnectorKind.Sphere, new DatumPoint(x, y, z), SphereMouth.Direction(document, body, brep, tag, curves), ball.Radius.ToDouble()));
             }
             else
             {

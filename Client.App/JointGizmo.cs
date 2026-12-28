@@ -73,7 +73,7 @@ internal static class JointGizmo
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(motions);
         return JointKinds.Of(joint.Kind, @fixed: null, pivot: connector, slider: null,
-            planar: motions.Any(motion => motion.JointId == joint.Id && motion.Motion == FreeMotion.Turn) ? TurnAxis(joint, connector) : null);
+            planar: motions.Any(motion => motion.JointId == joint.Id && motion.Motion == FreeMotion.Turn) ? TurnAxis(joint, connector) : null, ball: null, turningSlide: null);
     }
 
     // Items 1 and 4: the place of the handles of the gizmo; during a drag the origin moves with the drawing.
@@ -110,7 +110,7 @@ internal static class JointGizmo
         ArgumentNullException.ThrowIfNull(onBody);
         if (Hit(layout, shown.Free, ring, x, y) is { } handle)
             return handle;
-        return (BodyHandle(shown) is not null || (JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false) && ring is not null)) && onBody(x, y) ? GizmoHandle.Body : null;
+        return (BodyHandle(shown) is not null || (JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false) && ring is not null)) && onBody(x, y) ? GizmoHandle.Body : null;
     }
 
     // ADR-0241 item 1: the point of the body under a pixel, or null when the nearest body that the ray hits is another body or none.
@@ -128,7 +128,7 @@ internal static class JointGizmo
     {
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(connector);
-        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true))
+        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false))
             return connector;
         var (u, v, d) = (joint.Value.U, joint.Value.V, joint.Value.Distance);
         var p = connector.Pivot;
@@ -147,14 +147,14 @@ internal static class JointGizmo
         double Step(double part) => Math.Round(part, Decimals, MidpointRounding.AwayFromZero);
         switch (shown.Joint.Kind)
         {
-            case JointRecord.Slider:
+            case JointRecord.Slider or JointRecord.TurningSlide:
                 var distance = start.Distance + Step(Dot(offset, Unit(c.Normal)));
-                if (shown.Joint.Limits is { } limits)
+                if (shown.Joint.Limits is { Free: not JointLimits.FreeTravel } limits)
                     distance = distance < limits.Lower.Distance ? limits.Lower.Distance : distance > limits.Upper.Distance ? limits.Upper.Distance : distance;
                 return start with { Distance = distance };
             case JointRecord.Planar:
                 return start with { U = start.U + Step(Dot(offset, Unit(c.U))), V = start.V + Step(Dot(offset, Unit(c.V))) };
-            case JointRecord.Fixed or JointRecord.Pivot:
+            case JointRecord.Fixed or JointRecord.Pivot or JointRecord.Ball:
                 return start;
             default:
                 throw JointKinds.Unknown(shown.Joint.Kind);
@@ -169,7 +169,7 @@ internal static class JointGizmo
         var start = shown.Joint.Value;
         var c = shown.Connector;
         var (n, u, v) = (Unit(c.Normal), Unit(c.U), Unit(c.V));
-        var (dn, du, dv) = JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true) ? (0.0, value.U - start.U, value.V - start.V) : (value.Distance - start.Distance, 0.0, 0.0);
+        var (dn, du, dv) = JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false) ? (0.0, value.U - start.U, value.V - start.V) : (value.Distance - start.Distance, 0.0, 0.0);
         return new Vector3((float)((dn * n.X) + (du * u.X) + (dv * v.X)), (float)((dn * n.Y) + (du * u.Y) + (dv * v.Y)), (float)((dn * n.Z) + (du * u.Z) + (dv * v.Z)));
     }
 
@@ -180,7 +180,7 @@ internal static class JointGizmo
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(value);
         string Number(double x) => Math.Round(x, Decimals + 1, MidpointRounding.AwayFromZero).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        return JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true) ? $"U {Number(value.U)} {unit}, V {Number(value.V)} {unit}" : $"{Number(value.Distance)} {unit}";
+        return JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false) ? $"U {Number(value.U)} {unit}, V {Number(value.V)} {unit}" : $"{Number(value.Distance)} {unit}";
     }
 
     private static (double X, double Y, double Z) Unit((double X, double Y, double Z) a)
@@ -292,7 +292,7 @@ internal sealed class JointMoveActions(DocumentSession session)
     {
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(value);
-        var command = JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true)
+        var command = JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false)
             ? new Design.Core.Commands.SetJointValueCommand { JointId = joint.Id, U = value.U, V = value.V }
             : new Design.Core.Commands.SetJointValueCommand { JointId = joint.Id, Distance = value.Distance };
         var result = session.Apply(command).GetAwaiter().GetResult();

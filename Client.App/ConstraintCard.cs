@@ -36,6 +36,8 @@ internal static class ConstraintCard
                 JointRecord.Pivot => "status.pivot",
                 JointRecord.Slider => "status.slider",
                 JointRecord.Planar => "status.planar",
+                JointRecord.Ball => "status.ball",
+                JointRecord.TurningSlide => "status.turning-slide",
                 _ => throw new ArgumentException("The window has no text for this kind of a joint."),
             });
             var state = texts.Get(constraint.State switch

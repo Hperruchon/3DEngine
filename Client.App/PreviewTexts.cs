@@ -155,9 +155,17 @@ internal static class PreviewTexts
     internal static string LimitText(LimitChange change, string child, string unit)
     {
         ArgumentNullException.ThrowIfNull(change);
-        string Range(JointLimits? limits) => limits is null ? WindowTexts.Say("preview.no-limits")
-            : JointKinds.Of(change.Kind, @fixed: false, pivot: true, slider: false, planar: false) ? WindowTexts.Say("preview.range", TurnHandle.Text(limits.Lower), TurnHandle.Text(limits.Upper))
-            : $"{WindowTexts.Say("preview.range", Number(limits.Lower.Distance), Number(limits.Upper.Distance))} {unit}";
+        string Range(JointLimits? limits)
+        {
+            if (limits is null)
+                return WindowTexts.Say("preview.no-limits");
+            var turn = limits.Free == JointLimits.FreeTurn ? null : WindowTexts.Say("preview.range", TurnHandle.Text(limits.Lower), TurnHandle.Text(limits.Upper));
+            var travel = limits.Free == JointLimits.FreeTravel ? null : $"{WindowTexts.Say("preview.range", Number(limits.Lower.Distance), Number(limits.Upper.Distance))} {unit}";
+            var lean = limits.TiltCos is { } cos ? WindowTexts.Say("preview.lean", $"{Number(Math.Acos(cos) * 180 / Math.PI)}\u00B0") : null;
+            string?[] parts = JointKinds.Of<string?[]>(change.Kind, @fixed: [travel], pivot: [turn], slider: [travel], planar: [travel], ball: [lean, turn], turningSlide: [turn, travel]);
+            return string.Join(", ", parts.OfType<string>());
+        }
+
         return WindowTexts.Say("preview.limit", child, Change(Range(change.Before), Range(change.After)));
     }
 }

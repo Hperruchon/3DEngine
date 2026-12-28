@@ -52,7 +52,7 @@ internal sealed class DriveTool(WindowTexts texts)
 
     public State Shown { get; private set; } = new(true, false, null, null, null, [], [], []);
 
-    private bool Turns => Shown.Joint is { } joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false);
+    private bool Turns => Shown.Joint is { } joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false);
 
     public void Toggle(string command)
     {

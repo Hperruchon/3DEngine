@@ -51,7 +51,7 @@ internal sealed class SessionDrives
             _known = _reading.IsCompletedSuccessfully ? _reading.Result ?? _known : _known;
         }
 
-        var joint = _known?.Joints.FirstOrDefault(joint => joint.Id == _joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false));
+        var joint = _known?.Joints.FirstOrDefault(joint => joint.Id == _joint && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: false, turningSlide: false));
         tool.Show(new(!ended, ended && _reading is not { IsCompletedSuccessfully: true, Result: not null }, joint, _known?.Motors.FirstOrDefault(motor => motor.Motor.JointId == joint?.Id),
             _known?.Transmissions.FirstOrDefault(transmission => transmission.Transmission.DrivenJointId == joint?.Id), [.. (_known?.Springs ?? []).Where(spring => spring.Spring.JointId == joint?.Id)],
             _known?.Sheets ?? [], Motors()));
