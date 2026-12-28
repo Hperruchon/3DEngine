@@ -27,5 +27,26 @@
   ],
   "readings": [
     "The limits of b are not in the sheet."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "old, bytes": "BallAndTurningSlideTests.JNT_24 has the bytes, and the kept old projects open with the same design"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 40, "sizeY": 40, "sizeZ": 10 }, "as": "bush" },
+      { "do": "CreateCylinder", "with": { "radius": 5, "height": 60 }, "as": "shaft" },
+      { "do": "AddJoint", "with": { "kind": "turning-slide", "parentBodyId": "${bush.bodyId}", "parentFeatureId": "${bush.bodyId}", "parentElement": "+z", "childBodyId": "${shaft.bodyId}", "childFeatureId": "${shaft.bodyId}", "childElement": "-z" }, "as": "joint" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "lowerDistance": 0, "upperDistance": 20 } },
+      { "ask": "GetJoints", "expect": { "joints[0].limits.free": { "answer": "a, Free" } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": -0.9998476951563913, "sin": 0.01745240643728344, "distance": 10 }, "answer": "a, turn 179 degrees" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": -0.9998476951563913, "sin": 0.01745240643728344, "distance": 20 }, "answer": "a, travel 20" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": -0.9998476951563913, "sin": 0.01745240643728344, "distance": 20.001 }, "answer": "a, travel 20.001" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "none": true } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": 1, "sin": 0, "distance": 0 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "lowerCos": 0, "lowerSin": -1, "upperCos": 0, "upperSin": 1 } },
+      { "ask": "GetJoints", "expect": { "joints[0].limits.free": { "answer": "b, Free" } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": 1, "sin": 0, "distance": 1000 }, "answer": "b, travel 1000" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "cos": -0.017452406437283477, "sin": 0.9998476951563913, "distance": 1000 }, "answer": "b, turn 91 degrees" }
+    ]
+  }
 }

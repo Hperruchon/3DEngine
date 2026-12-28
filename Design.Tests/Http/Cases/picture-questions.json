@@ -1,0 +1,12 @@
+{
+  "case": "picture-questions",
+  "title": "A host with no window has no picture, and a bad question is refused first",
+  "source": "case ACC-P2 (TASK-1763)",
+  "run": {
+    "lines": [
+      { "send": "GET /picture", "refused": "E-API-NOT-SUPPORTED", "expect": { "status": 501 } },
+      { "send": "GET /picture?${question}", "refused": "E-API-BAD-REQUEST", "expect": { "status": 400 },
+        "each": { "question": ["width=255", "width=1601", "height=191", "height=1201", "width=", "width=8e2", "view=back", "view=1", "view=front,top", "size=3", "width=300&width=400"] } }
+    ]
+  }
+}

@@ -26,5 +26,35 @@
   ],
   "readings": [
     "The rule of the sheet, from the centre to the centre of the circle, is true only for more than half of a sphere. For a shallow cup it goes into the material. The direction that is always right goes away from the face. For more than half of a sphere the two are the same."
-  ]
+  ],
+  "run": {
+    "slow": "the app takes 3 to 9 seconds for each hollow sphere, each neck and each face of them",
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "cup_box" },
+      { "do": "Translate", "with": { "bodyId": "${cup_box.bodyId}", "dx": -8.5, "dy": 0, "dz": 0 }, "as": "cup_block" },
+      { "do": "CreateSphere", "with": { "radius": 5.2 }, "as": "cup_room" },
+      { "do": "Subtract", "with": { "minuendBodyId": "${cup_block.bodyId}", "subtrahendBodyId": "${cup_room.bodyId}" }, "as": "cup" },
+      { "ask": "GetConnectors", "with": { "bodyId": "${cup.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "cup, direction", "value": [1, 0, 0], "tolerance": 1e-9 } }, "at": "faces[kind=Sphere].reference", "as": "cup_face" },
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "shallow_box" },
+      { "do": "Translate", "with": { "bodyId": "${shallow_box.bodyId}", "dx": -11.5, "dy": 0, "dz": 0 }, "as": "shallow_block" },
+      { "do": "CreateSphere", "with": { "radius": 5.2 }, "as": "shallow_room" },
+      { "do": "Subtract", "with": { "minuendBodyId": "${shallow_block.bodyId}", "subtrahendBodyId": "${shallow_room.bodyId}" }, "as": "shallow" },
+      { "ask": "GetConnectors", "with": { "bodyId": "${shallow.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "shallow cup, direction", "value": [1, 0, 0], "tolerance": 1e-9 } }, "at": "faces[kind=Sphere].reference", "as": "shallow_face" },
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "half_box" },
+      { "do": "Translate", "with": { "bodyId": "${half_box.bodyId}", "dx": -10, "dy": 0, "dz": 0 }, "as": "half_block" },
+      { "do": "CreateSphere", "with": { "radius": 5.2 }, "as": "half_room" },
+      { "do": "Subtract", "with": { "minuendBodyId": "${half_block.bodyId}", "subtrahendBodyId": "${half_room.bodyId}" }, "as": "half" },
+      { "ask": "GetConnectors", "with": { "bodyId": "${half.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "half cup, direction", "value": [1, 0, 0], "tolerance": 1e-9 } }, "at": "faces[kind=Sphere].reference", "as": "half_face" },
+      { "do": "CreateSphere", "with": { "radius": 5 }, "as": "sphere" },
+      { "ask": "GetConnectors", "with": { "bodyId": "${sphere.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "whole, direction", "value": [0, 0, 1], "tolerance": 1e-9 } } },
+      { "do": "CreateCylinder", "with": { "radius": 2, "height": 10 }, "as": "rod" },
+      { "do": "Translate", "with": { "bodyId": "${rod.bodyId}", "dx": 0, "dy": 0, "dz": -8 }, "as": "neck" },
+      { "do": "Union", "with": { "firstBodyId": "${sphere.bodyId}", "secondBodyId": "${neck.bodyId}" }, "as": "ball" },
+      { "ask": "GetConnectors", "with": { "bodyId": "${ball.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "ball, direction", "value": [0, 0, -1], "tolerance": 1e-9 } }, "at": "faces[kind=Sphere].reference", "as": "head" },
+      { "do": "AddJoint", "with": { "kind": "pivot", "parentBodyId": "${half.bodyId}", "parentFeatureId": "${half_face.featureId}", "parentElement": "${half_face.element}", "childBodyId": "${ball.bodyId}", "childFeatureId": "${head.featureId}", "childElement": "${head.element}" }, "refused": "E-JOINT-CONNECTOR-INVALID" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${half.bodyId}", "parentFeatureId": "${half_face.featureId}", "parentElement": "${half_face.element}", "childBodyId": "${ball.bodyId}", "childFeatureId": "${head.featureId}", "childElement": "${head.element}" }, "as": "joint" },
+      { "ask": "GetJoints", "expect": { "joints[0].alignment": { "answer": "alignment that is not given" } } },
+      { "ask": "GetConnectors", "with": { "bodyId": "${ball.bodyId}" }, "expect": { "faces[kind=Sphere].direction": { "answer": "neck after the command", "value": [1, 0, 0], "tolerance": 1e-9 }, "faces[kind=Sphere].point": { "value": [0, 0, 0], "tolerance": 1e-9 } } }
+    ]
+  }
 }

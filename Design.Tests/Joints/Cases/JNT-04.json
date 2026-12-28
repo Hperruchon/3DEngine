@@ -26,5 +26,25 @@
   "readings": [
     "The sheet gives (36.666667, 33.333333, 6.666667).",
     "Only an absent quaternion means no turn. Four zeros are refused."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "cosine of the lean": "the app gives no such number: the lines set limits of 1e-5 degree on each side of it",
+      "own turn, cosine": "the app gives no such number: the lines set limits of 1e-5 degree on each side of it",
+      "own turn, sine": "the app gives no such number: the lines set limits of 1e-5 degree on each side of it"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": -50, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": -50 }, "as": "joint" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 1, "qx": 2, "qy": 3, "qz": 4 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre.x": { "answer": "point, x" }, "centre.y": { "answer": "point, y" }, "centre.z": { "answer": "point, z" } } },
+      { "ask": "GetJoints", "expect": { "joints[0].value.turn": { "answer": "record", "value": [1, 2, 3, 4], "tolerance": 0 } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0, "qx": 0, "qy": 0, "qz": 0 }, "answer": "empty" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.13333350630756235 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.13333316035843368, "lowerCos": -0.882353023309543, "lowerSin": 0.47058808129457447, "upperCos": -0.8904314516966604, "upperSin": 0.4551173802760976 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.13333316035843368, "lowerCos": -0.8740056574027428, "lowerSin": 0.4859157445771842, "upperCos": -0.8823528590432604, "upperSin": 0.47058838929385427 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.13333316035843368, "lowerCos": -0.8823528590432604, "lowerSin": 0.47058838929385427, "upperCos": -0.882353023309543, "upperSin": 0.47058808129457447 } }
+    ]
+  }
 }

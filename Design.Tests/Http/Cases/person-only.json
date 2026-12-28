@@ -1,0 +1,11 @@
+{
+  "case": "person-only",
+  "title": "On the desktop only the person opens and saves the Document",
+  "source": "ADR-0223, item 3 (TASK-0533)",
+  "run": {
+    "hosts": ["fork"],
+    "lines": [
+      { "send": "POST ${route}", "each": { "route": ["/document/open", "/document/save"] }, "with": { "name": "agent" }, "refused": "E-API-PERSON-ONLY", "expect": { "status": 409 } }
+    ]
+  }
+}
