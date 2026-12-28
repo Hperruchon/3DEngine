@@ -166,11 +166,38 @@ public sealed class UnfreedZoneTests : IDisposable
         c33.Whole();
     }
 
+    // The review found these pulls. The true depth is the lowest point of the top line less the highest point of the bottom line, measured on the mesh.
+    // In all but the last pull a line goes past the middle of the depth, or both lines move.
+    [Fact]
+    public async Task A_deep_pull_of_a_mouth_never_gives_a_depth_that_is_too_large()
+    {
+        foreach (var (top, bottom, truth) in new[] { (-13.0, 0.0, 4.237), (-16, 0, 2.907), (-20, 0, 1.134), (0, 13, 4.237), (-13, 4, 2.464), (-8, 0, 6.454) })
+        {
+            using var plate = new UnfreedZoneTests();
+            var root = await plate.Free(new CreateBoxCommand { SizeX = 100, SizeY = 100, SizeZ = 10 });
+            var part = Output(await plate.Applied(new HoleCommand { BodyId = root, FeatureId = root, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 4 }));
+            var (up, down) = (await plate.At(root, new(0, 0, 5)), await plate.At(root, new(0, 0, -5)));
+            if (top != 0)
+                await plate.Applied(Pull(root, up.ToString(), dz: top));
+            if (bottom != 0)
+                await plate.Applied(Pull(root, down.ToString(), dz: bottom));
+            var zone = (await plate.Ask(part)).Zones.Single();
+            Assert.Equal("depends", zone.Answer);
+            Assert.InRange(zone.UsefulDepth!.Value, truth - 0.001, truth + 0.001);
+            Assert.Equal("refused", Zones(await plate.Ask(part, zone.StepId, depth: truth + 0.01)).Single());
+            Assert.Equal("good", Zones(await plate.Ask(part, zone.StepId, depth: truth - 0.01)).Single());
+        }
+    }
+
     // The judge: random cuts and pulls. The free base without its cuts, in a second document, says which points of each wall still lie in matter.
     // A word "good" with a lost point is a false answer.
-    // In this pull a wall loses matter.
+    // In these three pulls a wall loses matter: one answer has no depth, one is refused, and one has a depth. The seeds 1 to 60 gave no false word.
     [Fact]
-    public async Task No_random_pull_gives_a_word_that_the_free_base_alone_denies() => await Judge(new Random(23), 23);
+    public async Task No_random_pull_gives_a_word_that_the_free_base_alone_denies()
+    {
+        foreach (var seed in new[] { 23, 25, 29 })
+            await Judge(new Random(seed), seed);
+    }
 
     private static async Task Judge(Random random, int seed)
     {

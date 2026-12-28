@@ -42,10 +42,10 @@ A free form takes cuts, holes and added matter that stay exact. Out of scope: a 
 ## Method
 - `MixedShape` makes the free skin, the kept matter, the cuts and the added matter. `ZoneCheck` reads the mesh of the part and finds each exact face again (ADR-0891).
 - Judge: random boxes with cuts and pulls. The free base without cuts says, by a ray, if a point behind each exact wall is in matter. This way uses no part of `ZoneCheck`.
-- Before the review, the judge gave no false word on the seeds 1 to 60 (16 of them were refused). Seed 23, where a wall loses matter, stays in the test.
+- Before the review, the judge gave no false word on the seeds 1 to 60 (16 of them were refused). Three seeds where a wall loses matter stay in the test.
 - Planted faults: a lost face that is not seen, and an end of a cut that is not shortened. The first had no test with the first seeds, thus the seeds changed.
 - Limits: a cut that is not a hole and that loses matter has no useful depth, only "it depends". A boolean step after the free base takes no free tool body.
-- Review: the useful depth was too large when a pull moved a mouth of a through hole past the middle, thus a false "good". Each mouth is now one closed line. The six inputs of the review were run one time and give the true depth. No test keeps them.
+- Review: the useful depth was too large when a pull moved a mouth of a through hole past the middle, thus a false "good". Each mouth is now one closed line. The six inputs of the review are a test.
 Self-review: the diff was read again. The four gate failures (step interface, name of the mesh class, scenes of the write gate, size words) are corrected.
 ## Outcome
 Status: Active
