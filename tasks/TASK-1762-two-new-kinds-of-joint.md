@@ -109,4 +109,4 @@ Status: Active
 
 ## Method
 
-Self-review: the diff was read file by file. Each place that decides by the kind names the two kinds, by `JointKinds.Of`.
+Self-review: the diff was read file by file. Each place that decides by the kind names the two kinds, by `JointKinds.Of`. Another agent reviewed the code and the ADR: one low finding, the temporary marks, now in ADR-0893.
