@@ -1,7 +1,7 @@
 ---
 id: 1761
 title: Expected answers of the assembly, the screws and the clamp
-status: Active
+status: Done
 phase: B11.0
 opened: 2026-12-28
 depends-on: []
@@ -37,4 +37,4 @@ Another agent calculated C5, C6, C16, C17 and C21 again. Its six findings are co
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.908
