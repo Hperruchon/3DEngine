@@ -674,3 +674,8 @@ En français : l'app refuse les demandes qui viennent d'une page web ; l'assista
 Three cases of the sheet had wrong numbers and are corrected; no word changes: C5 (first angle 0.0043, not 0.0086), C6 (0.1012 and 0.0512 mm), C21 (6.858 MPa and 196.5 N, with the Poisson factor 0.37 of PLA, the worst side).
 Another agent calculated C5, C6, C16, C17 and C21 again. Its six findings are corrected. Each planted error has a right answer with the same name.
 Limits: one agent only calculated the other cases, and no test reads the files yet. C29, C34 and C35 give rules, not calculated numbers.
+
+## v0.909 — The test of box 1 passes on each day (P0.566, TASK-1765)
+
+The test compared a made project with a kept one of 2026-12-27, and the app writes the date of the day. The comparison now ignores the value of the date.
+En français : le test de la boîte 1 ne dépend plus du jour.

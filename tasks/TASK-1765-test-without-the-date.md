@@ -1,7 +1,7 @@
 ---
 id: 1765
 title: The test of box 1 passes on each day
-status: Active
+status: Done
 phase: P0.566
 opened: 2026-12-28
 depends-on: []
@@ -35,7 +35,7 @@ The test compares a made project with a kept project of 2026-12-27. The app writ
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.909
 
 ## Method
 
