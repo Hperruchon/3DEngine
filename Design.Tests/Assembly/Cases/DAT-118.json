@@ -1,0 +1,20 @@
+{
+  "case": "DAT-118",
+  "title": "A threaded insert has a maker and a model",
+  "source": "docs/design/sheets/faits-a-confirmer.md, case DAT-118",
+  "rows": ["B11.2"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "insert", "value": "M4" }
+  ],
+  "answers": [
+    { "name": "no model: word", "verdict": "not-verified", "how": "the hole depends on the model" },
+    { "name": "RX-M4x8.1: hole", "unit": "mm", "value": 5.6, "tolerance": 1e-9, "how": "sheet of the maker" },
+    { "name": "RX-M4x8.1: wall", "unit": "mm", "value": 2.1, "tolerance": 1e-9, "how": "same" },
+    { "name": "Albany: hole", "unit": "mm", "value": 5.3, "tolerance": 1e-9, "how": "sheet of the maker" },
+    { "name": "Albany: wall", "unit": "mm", "value": 1.25, "tolerance": 1e-9, "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "one common row 'insert M4'", "name": "no model: word", "verdict": "good" }
+  ]
+}

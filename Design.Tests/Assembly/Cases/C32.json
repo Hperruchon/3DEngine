@@ -1,0 +1,22 @@
+{
+  "case": "C32",
+  "title": "What falls",
+  "source": "docs/design/sheets/vis-montage.md, case C32",
+  "rows": ["B11.15", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "box 1", "value": "its catch, filling full" },
+    { "name": "clamp", "value": "open and turned over" },
+    { "name": "hinge box", "value": "open and turned over" }
+  ],
+  "answers": [
+    { "name": "box 1", "value": "nothing falls", "how": "C20: the hold is 2.71 times the weight" },
+    { "name": "box 1 with no catch, opening down", "value": "the lid falls", "how": "nothing holds the lid" },
+    { "name": "clamp", "value": "the pad falls", "how": "the pad has only its seat" },
+    { "name": "hinge box", "value": "the bits fall", "how": "the box is open" },
+    { "name": "box 1 with a bump of 0.05: word", "verdict": "depends", "how": "the low overlap 0.05 - 0.125 is less than 0, and the high overlap is more than 0" }
+  ],
+  "plantedErrors": [
+    { "error": "no catch, and the lid stays", "name": "box 1 with no catch, opening down", "value": "nothing falls" }
+  ]
+}

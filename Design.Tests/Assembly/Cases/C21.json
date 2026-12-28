@@ -1,0 +1,27 @@
+{
+  "case": "C21",
+  "title": "A pin pressed in a ring",
+  "source": "docs/design/sheets/vis-montage.md, case C21",
+  "rows": ["B11.16", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "pin", "value": 3, "unit": "mm" },
+    { "name": "ring", "value": "8 outside, 8 long", "unit": "mm" },
+    { "name": "tightness on the diameter", "value": "0 to 0.012", "unit": "mm" },
+    { "name": "stiffness", "value": 2910, "unit": "MPa" },
+    { "name": "Poisson factor", "value": 0.43 },
+    { "name": "friction", "value": "0.12 to 0.38" }
+  ],
+  "answers": [
+    { "name": "largest pressure", "unit": "MPa", "value": 6.623900673, "tolerance": 0.01, "sheet": "6.678", "how": "0.012 x 2910 / (3 x (73 / 55 + 0.43))" },
+    { "name": "force, low", "unit": "N", "value": 0, "tolerance": 1e-9, "how": "the tightness can be 0" },
+    { "name": "force, high", "unit": "N", "value": 189.7835309, "tolerance": 0.2, "sheet": "191.3", "how": "0.38 x pressure x pi x 3 x 8" },
+    { "name": "word", "verdict": "depends", "how": "the tightness that you get decides" }
+  ],
+  "plantedErrors": [
+    { "error": "the tightness on the radius is taken as on the diameter", "name": "largest pressure", "value": 13.24780135, "unit": "MPa" }
+  ],
+  "readings": [
+    "Difference from the sheet: 6.678 MPa and 191.3 N. The law of section 6 with the values of box 1 gives 6.624 MPa and 189.8 N. The sheet needs a Poisson factor of 0.416, which it does not name. The word is the same."
+  ]
+}

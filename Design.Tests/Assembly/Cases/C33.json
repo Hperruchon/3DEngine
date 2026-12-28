@@ -1,0 +1,20 @@
+{
+  "case": "C33",
+  "title": "The safe torque of the clamp nut",
+  "source": "docs/design/sheets/vis-montage.md, case C33",
+  "rows": ["B11.5", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "low hold", "value": 555.1665458, "unit": "N" },
+    { "name": "pitch", "value": 1, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "torque", "unit": "N mm", "value": 88.3575, "tolerance": 0.1, "sheet": "88", "how": "555.17 x 1 / (2 pi)" },
+    { "name": "shown", "value": "0.08 N·m", "how": "rounded down, to the safe side" },
+    { "name": "work of one turn", "unit": "N mm", "value": 555.1665458, "tolerance": 0.1, "how": "2 pi x torque = force x pitch" },
+    { "name": "place", "value": "Détail only", "how": "the sheet asks for it" }
+  ],
+  "plantedErrors": [
+    { "error": "the diameter is the pitch", "name": "torque", "value": 530.145, "unit": "N mm" }
+  ]
+}

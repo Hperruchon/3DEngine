@@ -1,0 +1,26 @@
+{
+  "case": "C3",
+  "title": "Two parts that leave only together",
+  "source": "docs/design/sheets/vis-montage.md, case C3",
+  "rows": ["B11.9", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "A", "value": "[0..20,0..10,0..6] + [15..20,0..5,6..10] + [20..25,0..5,6..10]", "unit": "mm" },
+    { "name": "B", "value": "[20..40,0..10,0..6] + [20..25,5..10,6..10] + [15..20,5..10,6..10]", "unit": "mm" },
+    { "name": "tray", "value": "inside x -1 to 41, y -1 to 11, walls 20 high", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "A alone, free directions", "value": "none", "how": "sweep of each box along the six axes against the open interiors of the other boxes" },
+    { "name": "B alone, free directions", "value": "none", "how": "same" },
+    { "name": "A and B together, free directions", "value": "+z", "how": "same, against the tray only" },
+    { "name": "A leaves B along", "value": "-x", "how": "same, outside the tray; -y is free also" },
+    { "name": "word", "verdict": "good", "how": "the group goes in as one" },
+    { "name": "text", "value": "Assemble A et B d'abord", "how": "the group is the first step" }
+  ],
+  "plantedErrors": [
+    { "error": "no base is declared", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "With no base the tray itself can leave along -z, so the answer does not say that A and B are a group in the tray."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "case": "C22",
+  "title": "Room for the key",
+  "source": "docs/design/sheets/vis-montage.md, case C22",
+  "rows": ["B11.14", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "key for M4", "value": "head 23, two arms 23 and 66, less 2 in the socket", "unit": "mm" },
+    { "name": "key for M6", "value": "33 and 85, less 3 in the socket", "unit": "mm" },
+    { "name": "shelf", "value": 10, "unit": "mm" },
+    { "name": "wall", "value": 10, "unit": "mm" },
+    { "name": "arm", "value": 66, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "M4: short arm", "unit": "mm", "value": 21, "tolerance": 0.000001, "how": "23 - 2" },
+    { "name": "M4: long arm", "unit": "mm", "value": 64, "tolerance": 0.000001, "how": "66 - 2" },
+    { "name": "M6: short arm", "unit": "mm", "value": 30, "tolerance": 0.000001, "how": "33 - 3" },
+    { "name": "M6: long arm", "unit": "mm", "value": 82, "tolerance": 0.000001, "how": "85 - 3" },
+    { "name": "shelf 10 above an M4 head: word", "verdict": "refused", "how": "10 is less than 21" },
+    { "name": "one wall: free sector", "unit": "degree", "value": 197.429484, "tolerance": 0.005, "sheet": "197.43", "how": "360 - 2 acos(10 / 66)" },
+    { "name": "three walls: free sector", "unit": "degree", "value": 17.42948404, "tolerance": 0.005, "sheet": "17.43", "how": "197.43 - 2 x 90" },
+    { "name": "three walls: word", "verdict": "refused", "how": "less than one step of 60 degrees of the key" }
+  ],
+  "plantedErrors": [
+    { "error": "the test counts parts that come later: a shelf that comes after the screw", "name": "shelf after the screw: word", "verdict": "refused" },
+    { "error": "a key of 2.5 on a socket of 3", "name": "key of 2.5 on a socket of 3: word", "verdict": "good" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "case": "C28",
+  "title": "A file of triangles",
+  "source": "docs/design/sheets/vis-montage.md, case C28",
+  "rows": ["B11.13", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "file", "value": "STL" }
+  ],
+  "answers": [
+    { "name": "least distance 0.02", "value": "checked", "how": "more than the error of the triangles" },
+    { "name": "least distance 0.005: word", "verdict": "not-verified", "how": "too near for the triangles" },
+    { "name": "one triangle removed: word", "verdict": "not-verified", "how": "the surface is open" },
+    { "name": "one triangle removed: text", "value": "Pas vérifié: le fichier est ouvert", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "the file is skipped: the list notVerified must still have its line", "name": "lines of notVerified for this file", "value": 0, "unit": "line" }
+  ]
+}

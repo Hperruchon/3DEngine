@@ -1,0 +1,22 @@
+{
+  "case": "C30",
+  "title": "The arm places a part",
+  "source": "docs/design/sheets/vis-montage.md, case C30",
+  "rows": ["ARM.1", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "chamfer", "value": 1, "unit": "mm" },
+    { "name": "gap on the diameter", "value": 0.33, "unit": "mm" },
+    { "name": "load", "value": "0.1 kg at 0.3 m" }
+  ],
+  "answers": [
+    { "name": "permitted error", "unit": "mm", "value": 1.165, "tolerance": 0.000001, "how": "1 + 0.33 / 2" },
+    { "name": "error 7: word", "verdict": "refused", "how": "more than 1.165" },
+    { "name": "error 1.0: word", "verdict": "good", "how": "less than 1.165" },
+    { "name": "no chamfer: permitted error", "unit": "mm", "value": 0.165, "tolerance": 0.000001, "how": "0.33 / 2" },
+    { "name": "moment of the load", "unit": "N m", "value": 0.2943, "tolerance": 0.0005, "sheet": "0.294", "how": "0.1 x 9.81 x 0.3" }
+  ],
+  "plantedErrors": [
+    { "error": "the gap is not divided by two", "name": "permitted error", "value": 1.33, "unit": "mm" }
+  ]
+}

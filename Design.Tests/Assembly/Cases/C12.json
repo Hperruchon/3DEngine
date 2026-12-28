@@ -1,0 +1,23 @@
+{
+  "case": "C12",
+  "title": "The movement of the clamp screw",
+  "source": "docs/design/sheets/vis-montage.md, case C12",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "pitch", "value": 1, "unit": "mm" },
+    { "name": "nut floor", "value": 14, "unit": "mm" },
+    { "name": "nut top", "value": 19.2, "unit": "mm" },
+    { "name": "tip", "value": "23 with the jaw open, 53 closed", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "jaw open, turns", "unit": "turn", "value": 9, "tolerance": 0.000001, "how": "(23 - 14) / 1" },
+    { "name": "jaw open, the tip passes the nut top by", "unit": "mm", "value": 3.8, "tolerance": 0.000001, "how": "23 - 19.2" },
+    { "name": "jaw closed, turns", "unit": "turn", "value": 39, "tolerance": 0.000001, "how": "(53 - 14) / 1" },
+    { "name": "travel in use", "unit": "turn", "value": 30, "tolerance": 0.000001, "how": "39 - 9" }
+  ],
+  "plantedErrors": [
+    { "error": "pitch 0.8", "name": "jaw open, turns", "value": 11.25, "unit": "turn" },
+    { "error": "pitch 0.8", "name": "jaw closed, turns", "value": 48.75, "unit": "turn" }
+  ]
+}

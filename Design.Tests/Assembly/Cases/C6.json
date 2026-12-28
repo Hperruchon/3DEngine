@@ -1,0 +1,26 @@
+{
+  "case": "C6",
+  "title": "A pin in a hole with two closed ends",
+  "source": "docs/design/sheets/vis-montage.md, case C6",
+  "rows": ["B11.12", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "pin", "value": "3 x 30", "unit": "mm" },
+    { "name": "gap around", "value": 0.05, "unit": "mm" },
+    { "name": "gap at each end", "value": 0.1, "unit": "mm" },
+    { "name": "test box", "value": "factor 1.1, angle = 2 x 0.055 / 15.075", "unit": "rad" }
+  ],
+  "answers": [
+    { "name": "both ends closed: word", "verdict": "refused", "how": "enclosed" },
+    { "name": "largest movement along", "unit": "mm", "value": 0.1012, "tolerance": 0.0001, "sheet": "0.1004", "how": "linear program with six variables, first test box" },
+    { "name": "largest movement across", "unit": "mm", "value": 0.0512, "tolerance": 0.0001, "sheet": "0.0504", "how": "same" },
+    { "name": "largest tilt", "unit": "rad", "value": 0.0034, "tolerance": 0.0001, "how": "0.05 / 15 plus the allowance for the square terms" },
+    { "name": "one end open: word", "verdict": "good", "how": "the pin leaves through the open end" }
+  ],
+  "plantedErrors": [
+    { "error": "the free turn of the pin about its own axis is forgotten", "name": "both ends closed: word", "verdict": "not-verified" }
+  ],
+  "readings": [
+    "Difference from the sheet: 0.1004 and 0.0504 come from the box with factor 1.25 and half of the angle. The first box that proves has factor 1.1 and gives 0.1012 and 0.0512. The true movements are 0.1 and 0.05. Each set is a valid upper limit."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "case": "C29",
+  "title": "The same bytes on each device",
+  "source": "docs/design/sheets/vis-montage.md, case C29",
+  "rows": ["B11.20", "B11.21", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "devices", "value": "Windows, Linux, macOS and the phone" }
+  ],
+  "answers": [
+    { "name": "the plan", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
+    { "name": "the answers", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
+    { "name": "the PDF", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" },
+    { "name": "the complete project", "value": "same bytes on each device", "how": "comparison of the SHA-256 of the bytes" }
+  ],
+  "plantedErrors": [
+    { "error": "one call of Math.Acos in the block: the determinism gate must fail", "name": "result of the gate", "value": "passes" }
+  ]
+}

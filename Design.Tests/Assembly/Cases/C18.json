@@ -1,0 +1,26 @@
+{
+  "case": "C18",
+  "title": "The clamp nut in solid plastic and in a skin",
+  "source": "docs/design/sheets/vis-montage.md, case C18",
+  "rows": ["B11.5", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "nut M6", "value": "face 8.9, hole 6.4", "unit": "mm" },
+    { "name": "solid plastic", "value": 14, "unit": "mm" },
+    { "name": "skin", "value": 0.8, "unit": "mm" },
+    { "name": "strength of solid PLA", "value": "18.48 to 39", "unit": "MPa" },
+    { "name": "shear factor", "value": "0.45 with the low strength, 1/sqrt(3) with the high strength" }
+  ],
+  "answers": [
+    { "name": "sinks from", "unit": "N", "value": 555.1665458, "tolerance": 0.1, "sheet": "555", "how": "pi / 4 x (8.9^2 - 6.4^2) x 18.48" },
+    { "name": "punched out from", "unit": "N", "value": 3255.23537, "tolerance": 0.1, "sheet": "3255", "how": "pi x 8.9 x 14 x 8.316" },
+    { "name": "14 solid, asked 100: word", "verdict": "good", "how": "555.2 is more than 100" },
+    { "name": "skin: low", "unit": "N", "value": 186.0134497, "tolerance": 0.1, "sheet": "186", "how": "pi x 8.9 x 0.8 x 8.316" },
+    { "name": "skin, asked 100: word", "verdict": "good", "how": "186.0 is more than 100" },
+    { "name": "skin, asked 300: word", "verdict": "depends", "how": "300 is more than 186.0, and the high value counts the filling as solid" }
+  ],
+  "plantedErrors": [
+    { "error": "the hexagon is the pressed area", "name": "sinks from", "value": 1005.915032, "unit": "N" },
+    { "error": "the filling is counted", "name": "skin, asked 300: word", "verdict": "good" }
+  ]
+}

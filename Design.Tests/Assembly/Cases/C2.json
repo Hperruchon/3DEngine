@@ -1,0 +1,22 @@
+{
+  "case": "C2",
+  "title": "The clamp pad and the position of the joint",
+  "source": "docs/design/sheets/vis-montage.md, case C2",
+  "rows": ["B11.11", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "jaw closed", "value": "tip 53, pad 50 to 55", "unit": "mm" },
+    { "name": "jaw open by 30", "value": "tip 23, pad 20 to 25", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "closed, up", "unit": "mm", "value": 0, "tolerance": 0.0001, "how": "the pad touches the upper arm at 55" },
+    { "name": "open, free sideways from", "unit": "mm", "value": 3, "tolerance": 0.0001, "how": "23 - 20: the tip leaves the seat" },
+    { "name": "open, free sideways to", "unit": "mm", "value": 30, "tolerance": 0.0001, "how": "55 - 25" },
+    { "name": "word", "verdict": "good", "how": "the pad goes in with the jaw open" },
+    { "name": "text", "value": "Ouvre d'abord à 30 mm", "how": "the position of the joint is a part of the step" }
+  ],
+  "plantedErrors": [
+    { "error": "the limits of the joint are removed: the right word is not-verified", "name": "word", "verdict": "refused" },
+    { "error": "a part blocks the jaw between the two positions: the step must fail", "name": "word", "verdict": "good" }
+  ]
+}

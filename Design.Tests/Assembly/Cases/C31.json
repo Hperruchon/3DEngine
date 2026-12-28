@@ -1,0 +1,19 @@
+{
+  "case": "C31",
+  "title": "A push with a finger",
+  "source": "docs/design/sheets/vis-montage.md, case C31",
+  "rows": ["B11.15", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "limits", "value": "facile to 45, pénible to 82", "unit": "N" }
+  ],
+  "answers": [
+    { "name": "45 N", "value": "facile", "how": "at the limit of 45" },
+    { "name": "60 N", "value": "pénible", "how": "more than 45, to 82" },
+    { "name": "100 N", "value": "ça dépend de la personne", "how": "more than 82" },
+    { "name": "first answer", "value": "possible", "how": "the effort does not change it" }
+  ],
+  "plantedErrors": [
+    { "error": "refused because of the effort", "name": "first answer", "value": "refusé" }
+  ]
+}

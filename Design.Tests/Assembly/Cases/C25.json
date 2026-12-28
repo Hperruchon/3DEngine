@@ -1,0 +1,19 @@
+{
+  "case": "C25",
+  "title": "The clearance of the clamp screw",
+  "source": "docs/design/sheets/vis-montage.md, case C25",
+  "rows": ["B11.3", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "screw", "value": "M6" },
+    { "name": "smallest free hole", "value": 6.4, "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "hole 5.0: word", "verdict": "refused", "how": "5.0 is less than 6" },
+    { "name": "hole 5.0: text", "value": "La vis mord", "how": "same" },
+    { "name": "hole 6.4: word", "verdict": "good", "how": "the smallest permitted hole" }
+  ],
+  "plantedErrors": [
+    { "error": "only the axis line of the screw is compared", "name": "hole 5.0: word", "verdict": "good" }
+  ]
+}

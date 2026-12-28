@@ -1,0 +1,21 @@
+{
+  "case": "C14",
+  "title": "The largest head",
+  "source": "docs/design/sheets/vis-montage.md, case C14",
+  "rows": ["B11.3", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "seats", "value": "M4 7.10, M6 10.10", "unit": "mm" },
+    { "name": "largest knurled heads", "value": "M4 7.22, M6 10.22", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "M4: overlap", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "how": "7.22 - 7.10" },
+    { "name": "M6: overlap", "unit": "mm", "value": 0.12, "tolerance": 0.000001, "how": "10.22 - 10.10" },
+    { "name": "M4: word", "verdict": "refused", "how": "the knurled head does not enter" },
+    { "name": "M6: word", "verdict": "refused", "how": "same" }
+  ],
+  "plantedErrors": [
+    { "error": "only smooth heads, 7.00", "name": "M4: word", "verdict": "good" },
+    { "error": "only smooth heads, 10.00", "name": "M6: word", "verdict": "good" }
+  ]
+}

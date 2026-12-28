@@ -1,0 +1,18 @@
+{
+  "case": "false-good",
+  "title": "The false good answers of today, each with its case and the row that corrects it",
+  "source": "docs/design/sheets/vis-montage.md, section 9",
+  "answers": [
+    { "today": "a lid with no gap", "cases": ["C8", "C9"], "correctedBy": ["B11.12"] },
+    { "today": "a stuck part that is hidden in a group", "cases": ["C4"], "correctedBy": ["B11.9"] },
+    { "today": "a screw that holds by a hair: a thread in use of more than 0 passes", "cases": ["C15", "C16"], "correctedBy": ["B11.3", "B11.5"] },
+    { "today": "a screw that is not in the order", "cases": ["C23"], "correctedBy": ["B11.13"] },
+    { "today": "a file of triangles, or a body with no solid, is skipped", "cases": ["C28"], "correctedBy": ["B11.3", "B11.13", "B11.14"] },
+    { "today": "a knurled head of 10.22 in a hole of 10.10", "cases": ["C14"], "correctedBy": ["B11.3"] },
+    { "today": "a head that cuts a body beside its axis", "cases": ["C25"], "correctedBy": ["B11.3"] },
+    { "today": "a counterbore that is counted as hold", "cases": ["C15"], "correctedBy": ["B11.3"] },
+    { "today": "a boss or a lid that breaks before the thread, and a strength with no spread", "cases": ["C16"], "correctedBy": ["B11.5"] },
+    { "today": "a tool that is tested with later parts, or that does not fit the head", "cases": ["C22"], "correctedBy": ["B11.14"] },
+    { "today": "a joint that moves through a part between two steps", "cases": ["C2"], "correctedBy": ["B11.11"] }
+  ]
+}

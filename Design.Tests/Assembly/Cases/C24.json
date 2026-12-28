@@ -1,0 +1,24 @@
+{
+  "case": "C24",
+  "title": "The list to buy",
+  "source": "docs/design/sheets/vis-montage.md, case C24",
+  "rows": ["B11.8", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "rail", "value": 4, "unit": "screw" },
+    { "name": "pattern", "value": "3 x 4" }
+  ],
+  "answers": [
+    { "name": "one rail", "unit": "screw", "value": 4, "tolerance": 0, "how": "given" },
+    { "name": "two rails", "unit": "screw", "value": 8, "tolerance": 0, "how": "2 x 4" },
+    { "name": "pattern 3 x 4", "unit": "screw", "value": 12, "tolerance": 0, "how": "3 x 4" },
+    { "name": "clamp, screw M6 x 60", "unit": "screw", "value": 1, "tolerance": 0, "how": "one part" },
+    { "name": "clamp, nut M6", "unit": "nut", "value": 1, "tolerance": 0, "how": "one part" }
+  ],
+  "plantedErrors": [
+    { "error": "the nut is removed from the project", "name": "text", "value": "Il manque 1 écrou M6" }
+  ],
+  "readings": [
+    "The planted error changes the project. The text is then the right answer, and a list with no such line is the fault."
+  ]
+}

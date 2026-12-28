@@ -1,0 +1,27 @@
+{
+  "case": "C35",
+  "title": "A complete project from another person",
+  "source": "docs/design/sheets/vis-montage.md, case C35",
+  "rows": ["B11.21", "B11.22"],
+  "checked": "one agent calculated it apart from the sheet; no second agent",
+  "given": [
+    { "name": "files", "value": "one good file and nine bad files" }
+  ],
+  "answers": [
+    { "name": "good file", "value": "opens", "how": "the same design as the sender" },
+    { "name": "a compressed entry of 1 MB that holds 1 GB of zeros: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "1001 entries: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "two entries with one name: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "two names that differ only by a capital: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "a name with '..': word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "an entry that says 1 MB and holds 17 MB: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "a total of 257 MB: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "a wrong hash: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "two documents: word", "verdict": "refused", "how": "no file is written and the open project does not change" },
+    { "name": "memory during each refusal, at most", "unit": "MB more", "value": 100, "tolerance": 0, "how": "a limit of the sheet" }
+  ],
+  "plantedErrors": [
+    { "error": "the size in the header is believed", "name": "an entry that says 1 MB and holds 17 MB: word", "verdict": "good" },
+    { "error": "each asset is written before the last check", "name": "files written for a wrong hash", "value": 1, "unit": "file" }
+  ]
+}
