@@ -36,7 +36,6 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
         [nameof(OuterSizes)] = "the harness has no live camera or measure, which the session screen gives",
         [nameof(SceneMarks)] = "the harness has no live camera or measure, which the session screen gives",
         [nameof(BendingTool)] = "it draws only on a chosen face, hole, joint or place, after more than one press",
-        [nameof(HollowTool)] = "it draws only on a chosen face, hole, joint or place, after more than one press",
         [nameof(JointControls)] = "it draws only on a chosen face, hole, joint or place, after more than one press",
         [nameof(PlaceControls)] = "it draws only on a chosen face, hole, joint or place, after more than one press",
         [nameof(RepeatTool)] = "it draws only on a chosen face, hole, joint or place, after more than one press",
@@ -82,7 +81,8 @@ public sealed class EachScreenTests(EachScreenTests.Screens screens) : IClassFix
     [MemberData(nameof(Each), DisableDiscoveryEnumeration = true)]
     public void Each_Screen_Opens_Closes_And_Answers(string setting, string command)
     {
-        Assert.Empty(screens.Faults(setting, command));
+        var faults = screens.Faults(setting, command);
+        Assert.True(faults.Count == 0, string.Join("\n", faults));
         // The last case also checks that each piece of the window was reached: a test of its own opened all screens again, longer than a slow machine permits.
         if (screens.Ran < Each().Count)
             return;
