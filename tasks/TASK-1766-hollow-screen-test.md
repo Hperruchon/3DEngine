@@ -1,7 +1,7 @@
 ---
 id: 1766
 title: The test of the screens waits for the trial of a tool
-status: Active
+status: Done
 phase: P0.567
 opened: 2026-12-28
 depends-on: []
@@ -40,7 +40,7 @@ trial of the tool ends in time, and the test did not wait for the trial.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.913
 
 ## Method
 

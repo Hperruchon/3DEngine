@@ -705,3 +705,8 @@ Limits: CheckPoses, CheckEnvelope and CheckTravel refuse the two kinds with E-JO
 Limit: a joint on a sphere of many flat pieces takes seconds.
 Proofs: JNT-1 to JNT-10 and JNT-24 pass. The tests found the two planted faults in the limit of the ball. A reviewer calculated JNT-6 and JNT-7 again, accepted the ADR and found one low point, now written in the ADR.
 Window tests: 871 passed. The 2 cases of BoxOneByHandTests failed only because box-1.3de keeps the date 2026-12-27; P0.566 (commit 85e1f8c6d) corrects that test.
+
+## v0.913 — The test of the screens waits for the trial of a tool (P0.567, TASK-1766)
+
+The screen « Creuser » failed sometimes on GitHub and on the PC: one size shows only when the trial of the tool ends in time. The test now waits for each trial, and the size of the inside that is not made yet stands in its list, as the size of the outside does. A failure gives its whole message.
+En français : un test qui échouait par moments sur l'écran « Creuser » donne maintenant toujours le même résultat.
