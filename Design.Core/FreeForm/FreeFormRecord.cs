@@ -15,6 +15,9 @@ namespace Design.Core.FreeForm;
 internal sealed record FreeFormRecord(long X, long Y, long Z,
     ImmutableSortedDictionary<int, Vector3D> Offsets, ImmutableSortedDictionary<(int, int), int> Creases)
 {
+    /// <summary>The thickness of the matter that stays around each step, in mm (sheet 3.6).</summary>
+    public ImmutableSortedDictionary<Guid, double> Kept { get; init; } = ImmutableSortedDictionary<Guid, double>.Empty;
+
     public static FreeFormRecord Start(long x, long y, long z) => new(x, y, z,
         ImmutableSortedDictionary<int, Vector3D>.Empty, ImmutableSortedDictionary<(int, int), int>.Empty);
 

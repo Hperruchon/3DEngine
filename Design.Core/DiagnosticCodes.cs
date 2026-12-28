@@ -493,4 +493,6 @@ public static class DiagnosticCodes
     public const string CageItemNotFound = "E-CAGE-ITEM-NOT-FOUND";
     public const string CageLimit = "E-CAGE-LIMIT";
     public const string FreeUnsupported = "E-FREE-UNSUPPORTED";
+    // Row B9.4, TASK-1760: a free form takes a part of the original faces of an exact step.
+    public const string FreeFaceGone = "W-FREE-FACE-GONE";
 }

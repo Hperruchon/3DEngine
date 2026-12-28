@@ -74,7 +74,9 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
         }
 
         // ADR-0083 item 4 (TASK-0258): a mesh body is no operand of a cut, as the body or as the tool.
-        if (new[] { minuend, subtrahend }.FirstOrDefault(body => !body.HasExactSolid()) is { } meshBody)
+        // A free form takes a cut as its first body only: the cut keeps its exact faces (TASK-1760).
+        var free = minuend.Kind == ExactSolid.FreeKind;
+        if (new[] { minuend, subtrahend }.FirstOrDefault(body => !body.HasExactSolid() && !(free && body == minuend)) is { } meshBody)
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{meshBody.Handle.Id}' is {meshBody.MeshName()}, which takes no part in a cut (ADR-0083 item 4).")));
 
@@ -109,9 +111,13 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
         // The commit consumes both operands (ADR-0021 item 3). The backend keeps
         // their geometry until the session ends (ADR-0021, "Consequences").
         var handle = new BodyHandle(subtract.CommandId);
+        var (mixed, refused) = free ? FreeForm.MixedBody.Step(subtract, document, backend, minuend, ct) : default;
+        if (refused is not null)
+            return Task.FromResult(refused);
         try
         {
-            boolean.Subtract(
+            if (!free)
+                boolean.Subtract(
                 handle,
                 // ADR-0037 item 2: the solids of the bodies, under their geometry keys. ADR-0191 item 6 (TASK-0474): the result is
                 // in the frame of the minuend, so the subtrahend goes into that frame.
@@ -137,9 +143,9 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
         var (datums, warnings) = GoneFaces(document, subtract, minuend, subtrahend, handle.Id);
         return Task.FromResult(CommandHandlerResult.Success(
             outputs,
-            diagnostics: warnings,
+            diagnostics: [.. warnings, .. mixed?.Warnings(handle.Id) ?? []],
             // The result takes the name and the visibility of the minuend (ADR-0028 item 5), and its placement (ADR-0191 item 6).
-            createdBodies: new[] { new BodyRecord(handle, "Solid", minuend.Name, minuend.Visible, Placement: minuend.Placement, Role: minuend.Role) /* ADR-0197 item 2 */ },
+            createdBodies: new[] { new BodyRecord(handle, free ? ExactSolid.FreeKind : "Solid", minuend.Name, minuend.Visible, Placement: minuend.Placement, Role: minuend.Role) /* ADR-0197 item 2 */ },
             consumedBodies: new[] { new BodyHandle(subtract.MinuendBodyId), new BodyHandle(subtract.SubtrahendBodyId) },
             changedDatums: datums));
     }

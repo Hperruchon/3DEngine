@@ -57,6 +57,8 @@ public sealed class UnionCommandHandler : ICommandHandler, ICommandEncoder
             new BooleanStep.Operands(union.CommandId, union.FirstBodyId, union.SecondBodyId),
             "unite",
             (ops, result, first, second) => ops.Union(result, first, second),
-            union);
+            union,
+            addsMatter: true,
+            ct);
     }
 }

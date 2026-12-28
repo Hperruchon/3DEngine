@@ -196,3 +196,13 @@ internal interface IFreeableStep
     /// <summary>The start grid of the cage with these counts, or the reason why there is none.</summary>
     (StartGrid? Grid, ErrorDetail? Fault) Grid(long x, long y, long z);
 }
+
+/// <summary>
+/// A step that can work on a free form (B9.4, sheet forme-libre.md, 3.5). A step without this answer is refused there: the exact parts never take
+/// a step that nobody checked.
+/// </summary>
+internal interface IZoneStep
+{
+    /// <summary>The solid that the step puts into the exact parts, in the frame of the first body, or the reason why there is none.</summary>
+    (KernelSolid? Tool, string? Reason) ToolOn(KernelWalk walk, KernelSolid before);
+}

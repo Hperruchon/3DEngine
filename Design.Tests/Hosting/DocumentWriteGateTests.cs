@@ -335,13 +335,13 @@ public class DocumentWriteGateTests
 
     [NativeManifoldFact]
     public async Task No_Query_Of_The_Catalog_Changes_The_Document_The_Events_Or_The_Geometry()
-        => await NoneChanges(await NewScene(), [.. HandlerCatalog.QueryHandlers().Where(handler => !IsOfScrews(handler) && handler is not GetCageQueryHandler)]);
+        => await NoneChanges(await NewScene(), [.. HandlerCatalog.QueryHandlers().Where(handler => !IsOfScrews(handler) && handler is not (GetCageQueryHandler or GetUnfreedZonesQueryHandler))]);
 
     [NativeManifoldFact]
     public async Task No_Query_Of_The_Screws_Changes_The_Document_The_Events_Or_The_Geometry()
         => await NoneChanges(await NewScrewScene(), [.. HandlerCatalog.QueryHandlers().Where(IsOfScrews)]);
 
-    // The checks refuse a free body (ADR-0879), so the query of its cage has its own scene.
+    // The checks refuse a free body (ADR-0879), so the queries of its cage and of its exact zones have their own scene.
     [NativeManifoldFact]
     public async Task The_Query_Of_A_Cage_Changes_No_Document_No_Event_And_No_Geometry()
     {
@@ -349,7 +349,7 @@ public class DocumentWriteGateTests
         var session = new DocumentSession(DesignHosting.CreateDefault(backend));
         var free = await Applied(session, new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 5 }, "bodyId");
         await Applied(session, new FreeBaseCommand { FeatureId = free, CellsX = 1, CellsY = 1, CellsZ = 1 }, "featureId");
-        await NoneChanges(new Scene(session, backend, new Dictionary<string, object?>(StringComparer.Ordinal) { ["featureId"] = free }), [new GetCageQueryHandler()]);
+        await NoneChanges(new Scene(session, backend, new Dictionary<string, object?>(StringComparer.Ordinal) { ["featureId"] = free, ["bodyId"] = free }), [new GetCageQueryHandler(), new GetUnfreedZonesQueryHandler()]);
     }
 
     // Each query runs one time. The records are compared after each query, and the geometry one time at the end, because a read

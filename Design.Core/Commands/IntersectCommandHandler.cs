@@ -58,6 +58,8 @@ public sealed class IntersectCommandHandler : ICommandHandler, ICommandEncoder
             new BooleanStep.Operands(intersect.CommandId, intersect.FirstBodyId, intersect.SecondBodyId),
             "intersect",
             (ops, result, first, second) => ops.Intersect(result, first, second),
-            intersect);
+            intersect,
+            addsMatter: false,
+            ct);
     }
 }

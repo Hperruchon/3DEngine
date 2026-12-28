@@ -391,13 +391,14 @@ names. Do not read all of them.
 | [0880](0880-a-free-form-is-a-mesh-beside-the-kernel.md) | A free form is a mesh beside the kernel, and the kernel keeps the exact planes | Accepted | Geometry | — | — |
 | [0863](0863-the-middle-arc-of-a-wire-can-pass-half-a-turn.md) | The middle arc of a wire can turn by more than half a turn | Accepted | Calculation, queries | — | — |
 | [0875](0875-the-real-sizes-of-a-screw.md) | The check of a screw reads the real sizes from the sheets, on the side that is worst | Amended | Queries, assembly | 0255, 0256, 0873 | 0882 |
-| [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Accepted | Contracts, geometry, free form | 0028 | — |
+| [0879](0879-a-free-form-is-a-change-of-its-base.md) | A free form is a change of the step that makes its base | Amended | Contracts, geometry, free form | 0028 | 0891 |
 | [0881](0881-a-fixing-is-one-record.md) | A fixing is one record that names its pieces of hardware and its holes | Accepted | Contracts, assembly | — | — |
 | [0870](0870-the-page-fabriquer-takes-the-limits-of-a-person.md) | « Fabriquer » takes the filling, the plate and two limits, and the catch reads the filling of the box | Accepted | Checks, window | 0814 | — |
 | [0882](0882-the-force-that-a-screw-holds.md) | The force that a screw holds is the weakest of its modes of failure, with a low and a high side | Accepted | Queries, assembly | 0256, 0875 | — |
 | [0886](0886-the-tests-are-checked-by-their-names.md) | The tests are checked by their names, and no file holds their number | Accepted | Pipeline | 0275, 0290 | — |
 | [0853](0853-the-air-of-a-motion-has-a-high-estimate.md) | The air of a motion has a high estimate, as four pushes on the joints | Accepted | Calculation, queries | — | — |
 | [0889](0889-the-list-to-buy-counts-each-copy.md) | The list to buy counts the hardware of each copy, and one writer makes each table | Accepted | Assembly, clients | 0262, 0263, 0267 | — |
+| [0891](0891-the-exact-zones-of-a-free-form-come-last.md) | The exact zones of a free form come last, and a check finds each lost face | Accepted | Contracts, geometry, free form | 0879 | — |
 | [0884](0884-a-common-behaviour-is-tested-at-its-mechanism.md) | A common behaviour is tested at its common mechanism | Accepted | Process, run | 0802, 0824 | — |
 | [0885](0885-a-bound-is-declared-and-one-test-reads-the-declarations.md) | A parameter declares its bound, and one test reads each declaration | Accepted | Contracts, workflow | 0013 | — |
 

@@ -241,6 +241,7 @@ public sealed class DocumentFileTests : IDisposable
         ["FreeBase"] = new FreeBaseCommand { FeatureId = Guid.NewGuid(), CellsX = 2, CellsY = 3, CellsZ = 4 },
         ["MoveCagePoints"] = new MoveCagePointsCommand { FeatureId = Guid.NewGuid(), Points = "3,8", Dx = 0.1, Dy = -2.5, Dz = 3, Mirror = "xy" },
         ["SetCageCrease"] = new SetCageCreaseCommand { FeatureId = Guid.NewGuid(), Edges = "3:8,8:9", Crease = 255 },
+        ["KeepMatter"] = new KeepMatterCommand { FeatureId = Guid.NewGuid(), StepId = Guid.NewGuid(), Thickness = 1.6 },
         ["UnfreeBase"] = new UnfreeBaseCommand { FeatureId = Guid.NewGuid() },
         ["SetCylinderSize"] = new SetCylinderSizeCommand { CylinderId = Guid.NewGuid(), Radius = 4.5, Height = 6.75 },
         ["SetConeSize"] = new SetConeSizeCommand { ConeId = Guid.NewGuid(), Radius = 0.1 + 0.2, Height = 6.75 },

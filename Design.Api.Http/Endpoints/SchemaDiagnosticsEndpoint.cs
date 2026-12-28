@@ -118,6 +118,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.CageItemNotFound,      "Error",   "CAGE"), // ADR-0879, TASK-1740
         new(DiagnosticCodes.CageLimit,             "Error",   "CAGE"), // ADR-0879, TASK-1740
         new(DiagnosticCodes.FreeUnsupported,       "Error",   "FREE"), // ADR-0879, TASK-1740
+        new(DiagnosticCodes.FreeFaceGone,          "Warning", "FREE"), // ADR-0891, TASK-1760
         new(DiagnosticCodes.ExportBodyFailed,      "Error",   "EXPORT"), // ADR-0070 item 3, TASK-0200
         new(DiagnosticCodes.ExportKindRefused,     "Error",   "EXPORT"), // finding E155, TASK-0224
         new(DiagnosticCodes.CommandKindRefused,    "Error",   "CMD"), // ADR-0071 item 2, TASK-0202

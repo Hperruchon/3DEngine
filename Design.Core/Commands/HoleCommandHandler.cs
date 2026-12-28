@@ -86,11 +86,19 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
         var operand = document.Bodies.FirstOrDefault(body => body.Handle.Id == hole.BodyId);
         if (operand is null)
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{hole.BodyId}' exists in the Document.");
-        if (!operand.HasExactSolid())
+        var free = operand.Kind == ExactSolid.FreeKind;
+        if (!operand.HasExactSolid() && !free)
             return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{operand.Handle.Id}' is {operand.MeshName()}, which takes no part in a cut, as for a Subtract.");
         if (operand.OwnFault() is { } fault)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {fault.Code}, so its solid comes from an earlier state and it takes no hole.");
+        // On a free form the hole stands on the exact faces that the steps give before the skin moves (TASK-1760).
         var (local, reason) = Features.KernelProjection.OfRecord(document, operand, local: true);
+        if (free)
+        {
+            var (before, why) = FreeForm.MixedShape.Of(ShapeSteps.KernelWalk.Of(document), operand.Handle.Id, ct);
+            (local, reason) = (before?.Reference, why);
+        }
+
         if (local is null)
             return Failure(DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body '{operand.Handle.Id}': {reason}");
 
@@ -112,11 +120,15 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
         // Item 5: the tool goes under a key of the step (ADR-0037 item 3), and the result under the handle of the command. The
         // body and the tool are in the frame of the body, so the result keeps the placement of the body.
         var handle = new BodyHandle(hole.CommandId);
+        var (mixed, refused) = free ? FreeForm.MixedBody.Step(hole, document, backend, operand, ct) : default;
+        if (refused is not null)
+            return Task.FromResult(refused);
         try
         {
             var tool = new BodyHandle(HoleTool.Key(handle.Id));
             extrude.Extrude(tool, HoleTool.Backend(shape));
-            boolean.Subtract(handle, new BodyHandle(operand.GeometryKey), tool);
+            if (!free)
+                boolean.Subtract(handle, new BodyHandle(operand.GeometryKey), tool);
         }
         catch (Exception ex)
         {
@@ -127,10 +139,10 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
         var (datums, warnings) = Sketch.FaceGone.After(document, operand, handle.Id, result);
         return Task.FromResult(CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { ["bodyId"] = handle.Id }),
-            diagnostics: warnings,
+            diagnostics: [.. warnings, .. mixed?.Warnings(handle.Id) ?? []],
             // Item 5: the result takes the name, the visibility, the placement and the role of the body, as a Subtract takes
             // those of the minuend (ADR-0028 item 5).
-            createdBodies: [new BodyRecord(handle, "Solid", operand.Name, operand.Visible, Placement: operand.Placement, Role: operand.Role)],
+            createdBodies: [new BodyRecord(handle, free ? ExactSolid.FreeKind : "Solid", operand.Name, operand.Visible, Placement: operand.Placement, Role: operand.Role)],
             consumedBodies: [new BodyHandle(hole.BodyId)],
             changedDatums: datums));
     }

@@ -58,12 +58,18 @@ internal abstract class PairStep(Command command, Guid first, Guid second) : Lat
         var (a, firstReason) = KernelProjection.Solid(walk, first);
         if (a is null)
             return (null, firstReason);
-        var (b, secondReason) = KernelProjection.Solid(walk, second);
+        var (b, secondReason) = Second(walk);
         if (b is null)
             return (null, secondReason);
-        b = Placements.Apply(KernelProjection.AtStep(walk.Graph, second, this), b);
         var result = KernelProjection.Boolean(walk.Document, Command, a, b);
         return result is null ? (null, $"The {Command.Name} '{Command.CommandId}' leaves no solid in the owned kernel.") : (result, null);
+    }
+
+    // The solid of the second body in the frame of the first.
+    protected (KernelSolid? Solid, string? Reason) Second(KernelWalk walk)
+    {
+        var (solid, reason) = KernelProjection.Solid(walk, second);
+        return solid is null ? (null, reason) : (Placements.Apply(KernelProjection.AtStep(walk.Graph, second, this), solid), null);
     }
 
     // ADR-0181 item 6: the step keeps the curves of the two bodies, as it keeps their tags.
@@ -79,9 +85,11 @@ internal abstract class PairStep(Command command, Guid first, Guid second) : Lat
     public sealed override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
 }
 
-internal sealed class SubtractStep(SubtractCommand subtract) : PairStep(subtract, subtract.MinuendBodyId, subtract.SubtrahendBodyId)
+internal sealed class SubtractStep(SubtractCommand subtract) : PairStep(subtract, subtract.MinuendBodyId, subtract.SubtrahendBodyId), IZoneStep
 {
     public override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine => PlanarBoolean.Subtract;
+
+    public (KernelSolid? Tool, string? Reason) ToolOn(KernelWalk walk, KernelSolid before) => Second(walk);
 
     public override bool Turns(Guid operand) => operand == subtract.SubtrahendBodyId;
 
@@ -92,9 +100,11 @@ internal sealed class SubtractStep(SubtractCommand subtract) : PairStep(subtract
     protected override void Run(IBooleanOps ops, BodyHandle result, BodyHandle a, BodyHandle b) => ops.Subtract(result, a, b);
 }
 
-internal sealed class UnionStep(UnionCommand union) : PairStep(union, union.FirstBodyId, union.SecondBodyId)
+internal sealed class UnionStep(UnionCommand union) : PairStep(union, union.FirstBodyId, union.SecondBodyId), IZoneStep
 {
     public override Func<KernelSolid, KernelSolid, KernelSolid?>? Combine => PlanarBoolean.Union;
+
+    public (KernelSolid? Tool, string? Reason) ToolOn(KernelWalk walk, KernelSolid before) => Second(walk);
 
     public override bool Turns(Guid operand) => false;
 

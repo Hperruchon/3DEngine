@@ -213,7 +213,7 @@ internal static class Regeneration
                 if (failure is not null)
                     Fail(end, failure);
                 else if (stepChanged)
-                    Changed.Add(end with { Geometry = key, Fault = null, Kind = ExactSolid.Kind(end.Kind, edit.Primitive is { } sized && sized.CommandId == end.Handle.Id ? sized : list.CreatorBefore(end.Handle.Id, place)) });
+                    Changed.Add(end with { Geometry = key, Fault = null, Kind = ExactSolid.Kind(end.Kind, graph, end.Handle.Id) });
             }
         }
 
@@ -305,6 +305,15 @@ internal static class Regeneration
 
         private (Guid Key, bool Changed, string? Failure) Made(Guid handle)
         {
+            // TASK-1760: the exact steps after a free base are one solid: the skin first, the exact zones last.
+            if (FreeForm.MixedShape.Root(graph, handle) is { } root && root.Handle != handle)
+            {
+                var key = GeometryKeys.Derive(edit.Id, handle);
+                var mixed = FreeForm.MixedBody.Make(backend, After, handle, key, CancellationToken.None);
+                Diagnostics.AddRange(mixed.Warnings(handle));
+                return mixed.Fault is { } fault ? (handle, false, fault) : (key, true, null);
+            }
+
             var step = edit.Primitive is { } sized && sized.CommandId == handle ? ShapeStepList.Of(sized) : ShapeStepList.Of(list.CreatorBefore(handle, place));
             return step?.Rebuild(this, handle, GeometryKeys.Derive(edit.Id, handle)) ?? (handle, false, $"no command in effect creates the body '{handle}'");
         }
