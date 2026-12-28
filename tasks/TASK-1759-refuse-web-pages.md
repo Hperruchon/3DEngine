@@ -13,6 +13,7 @@ writes:
     - docs/CURRENT-STATE.md
     - docs/design/lane/done.json
     - docs/design/order.md
+    - docs/design/registry.md
     - docs/fr/ou-on-en-est.md
     - docs/fr/choix-faits-sans-toi.md
     - Design.Api.Http/DesignSurface.cs
@@ -36,12 +37,13 @@ the switch), and B16.2 stays open. It goes before B16.1 and B2.9 because the own
 ## Acceptance criteria
 
 - [x] On each route and each method, an `Origin` that is not one loopback name, also `null`, gives 403.
+- [x] With no `Origin`, `Sec-Fetch-Site: cross-site` gives 403 on each route and method. The other values and no header pass.
 - [x] Each POST route with a body gives 415 to `text/plain`, and the save and the open do it before `E-API-PERSON-ONLY`.
 - [x] The test takes the routes from the surface itself. A request with no `Origin` continues to work.
 
 ## Progress
 
-- 2026-12-28 · Limit: a browser sends no `Origin` with a plain GET, as an image of a page. The page cannot read the answer.
+- 2026-12-28 · Limit: an old browser that does not send `Sec-Fetch-Site` keeps the gap for a plain GET. The page cannot read the answer.
 
 ## Outcome
 

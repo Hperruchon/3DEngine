@@ -120,12 +120,17 @@ public static class DesignSurface
         // upgrade, TASK-0044). A browser sends the header with each POST, PUT and
         // DELETE; a script or an agent with no header passes. The list of permitted
         // hosts lives in SubscriberOptions, so a test and the desktop host can change it.
+        // A browser sends no Origin with a plain GET, as the one of an image. It then says
+        // in Sec-Fetch-Site that the page is of another site, and that gets 403 also.
         app.Use(async (context, next) =>
         {
             // Several headers become one text with commas, which OriginIsPermitted refuses.
             var origin = context.Request.Headers.Origin;
             var permitted = context.RequestServices.GetRequiredService<SubscriberOptions>().PermittedOriginHosts;
-            if (origin.Count > 0 && !OriginIsPermitted(origin.ToString(), permitted))
+            var refused = origin.Count > 0
+                ? !OriginIsPermitted(origin.ToString(), permitted)
+                : string.Equals(context.Request.Headers["Sec-Fetch-Site"].ToString(), "cross-site", StringComparison.OrdinalIgnoreCase);
+            if (refused)
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;

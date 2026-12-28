@@ -505,7 +505,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | Cutting file | `design export cut-dxf`, `GET /export/cut-dxf` | B15.4 |
 | Board | `design export board`, `GET /export/board` | S9.19 |
 | Picture of the view, requests of the person | `GET /picture`, `GET /requests`. A GET never changes a state: reading the requests does not empty the list | B16.12, B16.2 |
-| Door with a key, for an assistant | `http://127.0.0.1:5181/mcp`. 15 tools, a closed list. The port 5180 keeps its present rules, and since B16.2 it checks `Origin` on each request, and each route that takes a body checks its type (`JsonRequest.Refusal`) | B16.13 to B16.15 |
+| Door with a key, for an assistant | `http://127.0.0.1:5181/mcp`. 15 tools, a closed list. The port 5180 keeps its present rules, and since P0.564 it checks `Origin` on each request, or `Sec-Fetch-Site` when there is no `Origin`, and each route that takes a body checks its type (`JsonRequest.Refusal`) | B16.13 to B16.15 |
 | Reading of a STEP file | `POST /step-readings`, `design step read`, `design step import`. A route and not a query, because it writes assets | B19.9 |
 | Save dialog | `DialogPurpose` has the values 0 to 7 today [REPO, `ProjectFiles.cs:9-23`]. The next value is 8. The package that merges first takes it | B2.6 or B7.6 |
 

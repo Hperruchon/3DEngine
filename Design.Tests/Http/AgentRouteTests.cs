@@ -212,11 +212,13 @@ public sealed class AgentRouteTests
         }
     }
 
-    private static async Task<HttpStatusCode> SendFrom(Served served, string method, string route, string? origin, string? text = null)
+    private static async Task<HttpStatusCode> SendFrom(Served served, string method, string route, string? origin, string? text = null, string? site = null)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), route);
         if (origin is not null)
             Assert.True(request.Headers.TryAddWithoutValidation("Origin", origin));
+        if (site is not null)
+            Assert.True(request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", site));
         if (text is not null)
             request.Content = new StringContent(text, Encoding.UTF8, "text/plain");
         using var response = await served.Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
@@ -244,6 +246,9 @@ public sealed class AgentRouteTests
                 if (await SendFrom(served, method, route, origin, method == "GET" ? null : "{\"name\":\"agent\"}") is var status and not HttpStatusCode.Forbidden)
                     faults.Add($"{method} {route} from {origin}: {status}");
             }
+
+            if (await SendFrom(served, method, route, null, method == "GET" ? null : "{\"name\":\"agent\"}", "cross-site") is var other and not HttpStatusCode.Forbidden)
+                faults.Add($"{method} {route} from another site with no Origin: {other}");
         }
 
         Assert.Null(served.Host.Fork!.Count());
@@ -257,6 +262,21 @@ public sealed class AgentRouteTests
         Assert.True(faults.Count == 0, string.Join('\n', faults));
         Assert.Equal(0, served.EventCount());
         Assert.Equal(HttpStatusCode.Created, await SendFrom(served, "POST", "/fork", null));
+    }
+
+    // The values are those of the W3C text "Fetch Metadata Request Headers". An Origin that is present decides alone.
+    [Theory]
+    [InlineData(null, null, HttpStatusCode.OK)]
+    [InlineData(null, "none", HttpStatusCode.OK)]
+    [InlineData(null, "same-origin", HttpStatusCode.OK)]
+    [InlineData(null, "same-site", HttpStatusCode.OK)]
+    [InlineData(null, "cross-site", HttpStatusCode.Forbidden)]
+    [InlineData("http://localhost:3000", "cross-site", HttpStatusCode.OK)]
+    [InlineData("https://evil.example", "same-origin", HttpStatusCode.Forbidden)]
+    public async Task The_Site_Of_A_Page_Decides_When_There_Is_No_Origin(string? origin, string? site, HttpStatusCode expected)
+    {
+        await using var served = await Served.Start(toFork: true);
+        Assert.Equal(expected, await SendFrom(served, "GET", "/document", origin, site: site));
     }
 
     [Fact]
