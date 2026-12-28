@@ -222,7 +222,7 @@ public sealed class AcceptConsequenceTests
     }
 
     // Posts the proposal over HTTP, as an agent does, and waits for its preview at the version of the Document.
-    private static async Task<Guid> PostProposal(DesktopSurface surface, string json)
+    internal static async Task<Guid> PostProposal(DesktopSurface surface, string json)
     {
         using var client = new HttpClient { BaseAddress = new Uri(surface.Address) };
         using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");

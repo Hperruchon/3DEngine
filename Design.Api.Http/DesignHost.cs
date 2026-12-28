@@ -140,6 +140,9 @@ public sealed class DesignHost : IDisposable
     // withdraw them; only the window accepts or rejects one.
     public Proposals Proposals { get; }
 
+    // Row B16.12 (TASK-1763): the requests of a picture, for a host with a window.
+    public Pictures Pictures { get; init; } = new();
+
     // ADR-0242 item 1 (phase P23, TASK-0555): the last context of the person, or null before the first.
     public ContextMessage? Context => Broadcaster.Context;
 
@@ -217,6 +220,7 @@ public sealed class DesignHost : IDisposable
     public void Dispose()
     {
         Fork?.Dispose();
+        Pictures.Dispose();
         Proposals.Dispose();
         Session.Close();
         (Backend as IDisposable)?.Dispose();

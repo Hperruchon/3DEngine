@@ -1294,6 +1294,23 @@ public sealed class SessionScreen : IDisposable
         Console.WriteLine($"Loaded scene '{scene.Name}' with {scene.Entities.Count} entities.");
     }
 
+    // Row B16.12 (TASK-1763): the PNG file of the 3D view for the assistant, between two frames. A null view is the view of the person, and the flat view
+    // is null for the view from a corner. The lines of a tool, the selection and the texts are not in it. Null when the proposal has no preview.
+    public byte[]? Picture((FlatView? Flat, bool Corner) view, int width, int height, Guid? proposal)
+    {
+        if (_graphicsDevice?.Presenter is not { } presenter || _renderer is null || _ui is null)
+            throw new InvalidOperationException("Graphics device is not initialized.");
+        PreviewCard? card = null;
+        if (proposal is { } id && (card = _proposalDesk?.Preview(id)) is null)
+            return null;
+        var shown = new ViewPicture.Shown(_ui.Pieces.CameraAndLight.Light, _ui.Pieces.SectionControls.Section?.Cut, _ui.Pieces.Colours.Item1, _actions?.Focus, card);
+        var (size, window) = (((uint)width, (uint)height), presenter.Swapchain.Extent);
+        return view is (null, false)
+            // A window with no area has no ratio of its sides: the view is then the one of a square.
+            ? ViewPicture.Same(_graphicsDevice, _host, _images, size, shown, Camera, window.width > 0 && window.height > 0 ? (float)window.width / window.height : 1)
+            : ViewPicture.Around(_graphicsDevice, _host, _images, size, shown, view.Flat);
+    }
+
     public void Dispose()
     {
         // The scene renderer waits until the device is idle, so the renderer of the user
