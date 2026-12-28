@@ -67,13 +67,13 @@ internal static class JointGizmo
     }
 
     // Item 3: the frame of the ring of a turn of the joint: a pivot always has it; a planar joint has it when the free motions of the
-    // body hold a turn of the joint; each other kind has none.
+    // body hold a turn of the joint. Row S11.3: a turning slide has it too; the ring of a ball needs the camera (BallTurn.Ring).
     public static TurnHandle.Axis? Ring(JointRecord joint, TurnHandle.Axis connector, IReadOnlyList<FreeMotion> motions)
     {
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(motions);
         return JointKinds.Of(joint.Kind, @fixed: null, pivot: connector, slider: null,
-            planar: motions.Any(motion => motion.JointId == joint.Id && motion.Motion == FreeMotion.Turn) ? TurnAxis(joint, connector) : null, ball: null, turningSlide: null);
+            planar: motions.Any(motion => motion.JointId == joint.Id && motion.Motion == FreeMotion.Turn) ? TurnAxis(joint, connector) : null, ball: null, turningSlide: TurnAxis(joint, connector));
     }
 
     // Items 1 and 4: the place of the handles of the gizmo; during a drag the origin moves with the drawing.
@@ -110,7 +110,7 @@ internal static class JointGizmo
         ArgumentNullException.ThrowIfNull(onBody);
         if (Hit(layout, shown.Free, ring, x, y) is { } handle)
             return handle;
-        return (BodyHandle(shown) is not null || (JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false) && ring is not null)) && onBody(x, y) ? GizmoHandle.Body : null;
+        return (BodyHandle(shown) is not null || (JointKinds.Of(shown.Joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: true, turningSlide: true) && ring is not null)) && onBody(x, y) ? GizmoHandle.Body : null;
     }
 
     // ADR-0241 item 1: the point of the body under a pixel, or null when the nearest body that the ray hits is another body or none.
@@ -123,17 +123,25 @@ internal static class JointGizmo
     }
 
     // Item 3: the frame of the turn of a joint: the parent connector for a pivot; for a planar joint the same axes through the point
-    // that its value gives, about which its child turns (JointTree.Child).
+    // that its value gives, about which its child turns (JointTree.Child). A turning slide is the same with a distance only.
     public static TurnHandle.Axis TurnAxis(JointRecord joint, TurnHandle.Axis connector)
     {
         ArgumentNullException.ThrowIfNull(joint);
         ArgumentNullException.ThrowIfNull(connector);
-        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false))
+        if (!JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: true))
             return connector;
         var (u, v, d) = (joint.Value.U, joint.Value.V, joint.Value.Distance);
         var p = connector.Pivot;
         var (a, b, n) = (connector.U, connector.V, connector.Normal);
         return connector with { Pivot = (p.X + (u * a.X) + (v * b.X) + (d * n.X), p.Y + (u * a.Y) + (v * b.Y) + (d * n.Y), p.Z + (u * a.Z) + (v * b.Z) + (d * n.Z)) };
+    }
+
+    // Row S11.3: the ring of a turning slide moved along its axis, for a drag of the arrow.
+    public static TurnHandle.Axis Along(TurnHandle.Axis axis, double distance)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var (p, n) = (axis.Pivot, axis.Normal);
+        return axis with { Pivot = (p.X + (distance * n.X), p.Y + (distance * n.Y), p.Z + (distance * n.Z)) };
     }
 
     // Item 4: the value after a drag by the offset in the Document. A slider takes the part along the normal of its parent connector,
@@ -200,6 +208,59 @@ internal static class JointGizmo
 
     private static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b)
         => ((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
+}
+
+// Row S11.3 (TASK-1769, step-couleur-liaisons.md 3.4): a press on the part of a turning slide can slide it or turn it. The first pixels of
+// the drag decide, and the drag then stays with the arrow or with the ring. Each other intent passes at once.
+internal sealed class SlideOrTurn
+{
+    public const double DecidePoints = 8;
+
+    private GizmoStartIntent? _waits;
+
+    public IEnumerable<Intent> Of(IEnumerable<Intent> intents, Camera camera, double width, double height, JointGizmo.Shown? shown)
+    {
+        ArgumentNullException.ThrowIfNull(intents);
+        foreach (var intent in intents)
+        {
+            if (intent is GizmoStartIntent { Handle: GizmoHandle.Body } start && shown is { Joint.Kind: JointRecord.TurningSlide })
+            {
+                _waits = start;
+                continue;
+            }
+
+            if (_waits is { } waits)
+            {
+                if (intent is GizmoMoveIntent move)
+                {
+                    var (dx, dy) = (move.X - waits.X, move.Y - waits.Y);
+                    if (Math.Sqrt((dx * dx) + (dy * dy)) < DecidePoints)
+                        continue;
+                    _waits = null;
+                    yield return Slides(camera, width, height, shown, dx, dy) ? waits : waits with { Handle = GizmoHandle.Turn };
+                }
+                else if (intent is GizmoEndIntent or GizmoCancelIntent)
+                {
+                    _waits = null;
+                    continue;
+                }
+            }
+
+            yield return intent;
+        }
+    }
+
+    // True when the drag goes more along the axis on the screen than across it. An axis that points at the eye gives a turn.
+    private static bool Slides(Camera camera, double width, double height, JointGizmo.Shown? shown, double dx, double dy)
+    {
+        if (shown is not { } gizmo || TranslateGizmo.WorldLength(camera, width, height, gizmo.Origin) is not { } length)
+            return false;
+        var (o, n) = (gizmo.Origin, gizmo.Connector.Normal);
+        if (SketchOverlay.Segment(camera, width, height, o, (o.X + (length * n.X), o.Y + (length * n.Y), o.Z + (length * n.Z))) is not { } line)
+            return false;
+        var axis = line.B - line.A;
+        return axis.Length() > DecidePoints && Math.Abs((dx * axis.X) + (dy * axis.Y)) >= Math.Abs((dx * axis.Y) - (dy * axis.X));
+    }
 }
 
 // ADR-0240 item 4 (phase R38b1, TASK-0553): the drag of the joint gizmo, as GizmoActions holds the drag of the translate gizmo. It

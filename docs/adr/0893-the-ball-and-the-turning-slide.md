@@ -35,5 +35,5 @@ ADR-0193 items 1, 4 and 5 and ADR-0231 item 1 give four kinds. A ball in a cup a
 ## Consequences
 
 - The calculations use only +, -, × and exact fractions, so a replay gives the same result on each platform.
-- S11.3 places the kinds in the window. Until then a ball has the mark of a pivot, and a turning slide the mark of a slider. S11.4 and S11.5 replace the refusals of the three checks.
+- S11.3 placed the kinds in the window, each with its own mark (TASK-1769). S11.4 and S11.5 replace the refusals of the three checks.
 - Rejected: three angles, because their result depends on their order, and a normalized turn, because it changes what was given.

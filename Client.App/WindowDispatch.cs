@@ -846,7 +846,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // identifier of its command.
                 // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
                 case SetJointValueAction setJoint:
-                    _ui.Pieces.NumberPad.End(_turn.Send(setJoint.Joint, new Design.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
+                    _ui.Pieces.NumberPad.End(_turn.Send(setJoint.Joint, setJoint.Value));
+                    break;
+                case SetJointDistanceAction setSlide:
+                    _ui.Pieces.NumberPad.End(_turn.SendDistance(setSlide.Joint, setSlide.Distance));
+                    break;
+                case SetJointLimitsAction setLimits:
+                    _ui.Pieces.NumberPad.End(_turn.SendLimits(setLimits.Joint, setLimits.Lean, setLimits.From, setLimits.To, setLimits.Travel));
                     break;
                 // ADR-0202 items 2 and 3 (phase R27, TASK-0503): the pad "Turn" of a body sends one PlaceBody, and "Snap" arms the
                 // next tap.
@@ -951,6 +957,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = RestContacts();
                     break;
                 case CloseFunctionAction:
+                    if (JointArm.Ready)
+                        _line.Text = JointArm.StoppedMessage;
                     EndArms();
                     Fits.End();
                     break;
@@ -1207,7 +1215,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
         var hit = Picker.Nearest(ray, _scene.PickBodies);
         var mesh = hit is { } on && IsMesh(on.Id);
-        var face = hit is { } native && !mesh ? _actions.FaceAt(native) : null;
+        var face = hit is { } native && !mesh ? _actions.JointFaceAt(native) : null;
         var message = FaceArm.Tap(hit, mesh, hit is { } at ? _scene.PlacementOf(at.Id) : Design.Contracts.BodyPlacement.Identity, face);
         if (!FaceArm.Ready)
             return message;
@@ -1231,11 +1239,26 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         var hit = Picker.Nearest(ray, _scene.PickBodies);
         var mesh = hit is { } on && IsMesh(on.Id);
         // ADR-0228 item 4: the face under a first tap on another native body, for a joint as placed.
-        var face = hit is { } other && !mesh && other.Id != JointArm.Child ? _actions.FaceAt(other) : null;
+        var face = hit is { } other && !mesh && other.Id != JointArm.Child ? _actions.JointFaceAt(other) : null;
         var message = JointArm.Tap(hit, mesh, hit is { } at ? _scene.PlacementOf(at.Id) : Design.Contracts.BodyPlacement.Identity,
             (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z), face);
         // ADR-0233 item 2 (phase R38c, TASK-0545): the arm of "Fix here" has its kind, so its parent connector sends the joint.
         return JointArm.Ready && JointArm.Kind is { } kind ? SendJoint(kind) : message;
+    }
+
+    // Row S11.3: the card of the kinds, after the taps. The command field alone had them, and each other press ends the arm.
+    public void ShowJointKinds(WindowFrame pieces)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        if (!JointArm.Ready || JointArm.Child is not { } child || pieces.NumberPad.Pad is not null)
+            return;
+        var kinds = new List<FunctionTool.Choice>();
+        foreach (var (label, kind) in PlaceControls.JointKinds)
+            kinds.Add(new(WindowTexts.Say(label), new JointKindAction(kind)));
+        pieces.FunctionTool.Show(child, new(WindowTexts.Say(PlaceControls.JointLabel), [], kinds[3..])
+        {
+            Cross = new CloseFunctionAction(), Rows = [new(null, kinds[..3])],
+        }, []);
     }
 
     // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends. ADR-0228 item 4: the kind of a

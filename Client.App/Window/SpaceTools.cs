@@ -64,9 +64,14 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("fixed", Space.Assemble, "fix", 0, "tool.fixed"),
         new("pivot", Space.Assemble, "pivot", 0, "tool.pivot"),
         new("slider", Space.Assemble, "pull", 0, "tool.slider"),
+        new("turning-slide", Space.Assemble, "turning-slide", 0, "tool.turning-slide"),
+        new("ball", Space.Assemble, "ball", 0, "tool.ball"),
         new("face-on-face", Space.Assemble, "place", 0, "tool.face-on-face"),
         new("move", Space.Assemble, "place", 0, "tool.move"),
         new("turn", Space.Assemble, "turn", 0, "tool.turn"),
+        new("slide", Space.Assemble, "pull", 0, "tool.slide"),
+        new("joint-limits", Space.Assemble, "sizes", 0, "tool.joint-limits", 2),
+        new("slide-limits", Space.Assemble, "sizes", 0, "tool.slide-limits"),
         new("hide", Space.Assemble, "hide", 0, "tool.hide", 7),
         new("show", Space.Assemble, "views", 0, "tool.show", 7),
         new("show-all", Space.Assemble, "views", 0, "tool.show-all"),
@@ -107,7 +112,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid", "hollow", "round", "tongue", "wire", "motor", "spring", "transmission", "balance", "materials", "shopping", "colour", "named-sizes"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "turning-slide", "ball", "slide", "joint-limits", "slide-limits", "fix-here", "face-on-face", "remove", "hole", "join", "repeat", "lid", "hollow", "round", "tongue", "wire", "motor", "spring", "transmission", "balance", "materials", "shopping", "colour", "named-sizes"];
 
     // The text of a tool for the person, or null for a command that is not a tool.
     public static string? TextOf(string key)

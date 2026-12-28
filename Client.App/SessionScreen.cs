@@ -50,6 +50,7 @@ public sealed class SessionScreen : IDisposable
     // ADR-0266 (phase R29, TASK-0582): the drag of the arrow of the selected face, the target that shows in this frame, and the
     // target kept with the body, its geometry key and the face, so that a frame does not query the size again.
     private readonly FaceDrag _faceDrag = new();
+    private readonly SlideOrTurn _slideOrTurn = new();
     private FaceDrag.Target? _faceShown;
     private (Guid Body, Guid? Key, Design.Contracts.Sketch.DatumReference Face, FaceDrag.Target? Target)? _faceKept;
 
@@ -470,7 +471,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0199 item 3 (phase R23, TASK-0497): the turn handle of the child of a pivot takes the place of the gizmo. A press on it
         // starts a drag of the intent layer of the gizmo; the handle of that drag is not read, because one handle shows.
         _turnShown = TurnShown();
-        var turnPicture = _turnShown is { } turnShown ? TurnHandle.Layout(Camera, window.width, window.height, turnShown.Axis, turnShown.Joint.Value, turnShown.Joint.Limits, null) : null;
+        var turnPicture = _turnShown is { } turnShown ? TurnHandle.Layout(Camera, window.width, window.height, turnShown.Joint, turnShown.Axis, turnShown.Joint.Value, null) : null;
         if (turnPicture is not null)
             _intents.HitTest = (x, y) => TurnHandle.Hit(turnPicture, x, y) ? GizmoHandle.Turn : null;
         // ADR-0240 items 1 and 3 (phase R38b1, TASK-0553): the joint gizmo of a held body. A free handle wins over the ring of the turn;
@@ -501,7 +502,8 @@ public sealed class SessionScreen : IDisposable
         _gesture.Step(intents, _delta.TotalSeconds);
         if (_ui is not null)
             _ui.CameraGesture = _gesture.Running;
-        foreach (var taken in intents)
+        // Row S11.3: a drag of the part of a turning slide goes to the arrow or to the ring.
+        foreach (var taken in _slideOrTurn.Of(intents, Camera, window.width, window.height, _jointShown))
         {
             var (passed, hold) = AcceptHold.Pass(taken, _dispatch?.ProposalAccept);
             if (hold)
@@ -527,7 +529,7 @@ public sealed class SessionScreen : IDisposable
 
             // ADR-0199 item 4 (phase R23, TASK-0497): a drag of the turn handle turns the drawing, and its end sends one SetJointValue.
             if (_turn is not null && _renderer is not null
-                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, (joint, value) => _dispatch?.Pull(joint, value, out var said) == true ? said : _turn.Send(joint, value), out var turnRejection))
+                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, (joint, value) => _dispatch?.Pull(joint, value, out var said) == true ? said : _turn.Send(joint, value), out var turnRejection, BodyPoint))
             {
                 _line.Text = turnRejection ?? _line.Text;
                 continue;
@@ -669,12 +671,16 @@ public sealed class SessionScreen : IDisposable
     // ADR-0199 item 3 (phase R23, TASK-0497): the joint and the frame of the turn handle: the selected body is visible, a tight pivot
     // holds it, and the handle shows where the gizmo would show (the mode Scene, no pad, no home screen and no paper of the lines).
     // ADR-0240 item 3 (phase R38b1, TASK-0553): a planar joint whose turn is free gets the same ring, about the normal through the point
-    // of its value (JointGizmo.Ring).
+    // of its value (JointGizmo.Ring). Row S11.3: the ring of the own turn of a ball stands at the end of its axis (BallTurn.Ring).
     private (Design.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? TurnShown()
     {
         if (HandleBody() is not { } body || TurnHandle.HolderOf(_joints!.Live, _renderer!.LiveBodies, body) is not { } joint)
             return null;
-        return JointGizmo.Ring(joint, TurnHandle.Of(joint, _renderer.PlacementOf(joint.ParentBodyId)), MotionsOf(body)) is { } axis ? (joint, axis) : null;
+        var connector = TurnHandle.Of(joint, _renderer.PlacementOf(joint.ParentBodyId));
+        var ring = BallTurn.Is(joint.Kind)
+            ? BallTurn.Ring(Camera, _window.Extent.width, _window.Extent.height, connector, joint.Value)
+            : JointGizmo.Ring(joint, connector, MotionsOf(body));
+        return ring is { } axis ? (joint, axis) : null;
     }
 
     // ADR-0199 item 3 and ADR-0240 item 1: the selected body when a handle of a joint can show on it: the body is visible, the mode is
@@ -725,9 +731,10 @@ public sealed class SessionScreen : IDisposable
     {
         if (_renderer is null || _joints is null)
             return;
-        var turn = value is null ? ((double W, double X, double Y, double Z)?)null : TurnHandle.Turn(axis, joint.Value, value);
+        var turn = value is null ? ((double W, double X, double Y, double Z)?)null
+            : axis.Ball is { } ball ? BallTurn.Between(ball, joint.Value, value) : TurnHandle.Turn(axis, joint.Value, value);
         foreach (var body in TurnHandle.Subtree(_joints.Live, joint.ChildBodyId))
-            _renderer.PreviewTurn(body, axis.Pivot, turn);
+            _renderer.PreviewTurn(body, (axis.Ball ?? axis).Pivot, turn);
     }
 
     // ADR-0199 items 1 to 6: the joint that holds the selected body for the window, with the picture of the turn handle and the
@@ -749,6 +756,14 @@ public sealed class SessionScreen : IDisposable
 
         var dragging = _turn?.Joint == joint.Id && _turn.Value is not null;
         var value = dragging ? _turn!.Value! : joint.Value;
+        // Row S11.3: a ball and a turning slide show their values and the limit that they touch. Their travel is not asked, so no word says « libre ».
+        if (Design.Core.Commands.JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: true))
+        {
+            var now = _jointMove?.Joint == joint.Id ? _jointMove.Value ?? value : value;
+            return new JointShown(body, joint.Id, joint.Kind, now, TurnHandle.Layout(Camera, _window.Extent.width, _window.Extent.height, joint, JointGizmo.Along(shown.Axis, now.Distance - joint.Value.Distance), now, null),
+                Note: TurnHandle.ValueNote(joint, now, _host.Session.LengthUnit), Dragging: dragging, MoveText: moveText, MoveAt: moveAt) { Limits = joint.Limits };
+        }
+
         var (travel, state, refusal) = (default(Design.Core.Queries.TravelInfo), TurnHandle.Travel.None, default(string));
         if (joint.Limits is not null)
         {
@@ -1201,6 +1216,7 @@ public sealed class SessionScreen : IDisposable
         _dispatch.ShowRound(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowTongue(_ui.Pieces, Camera, window.width, window.height);
         _dispatch.ShowHollow(_ui.Pieces, Camera, window.width, window.height);
+        _dispatch.ShowJointKinds(_ui.Pieces);
         _dispatch.ShowCameraLight(version);
         _dispatch.ShowColours(version);
         _renderer.PreviewTilt(_dispatch.ShowCatch(_ui.Pieces, version, Camera, window.width, window.height, ScreenBox), _joints?.Live);

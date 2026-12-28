@@ -11,6 +11,7 @@ internal sealed class JointControls
 {
     // The name of the command that turns the selected body, and the unit of its pad.
     public const string TurnLabel = "tool.turn";
+    public const string SlideLabel = "tool.slide", LimitsLabel = "tool.joint-limits", SlideLimitsLabel = "tool.slide-limits";
     public const string DegreeUnit = "°";
 
     // Item 3: the items of the handle on the screen, for a test. ADR-0240 item 4: the value of a move by hand.
@@ -28,8 +29,8 @@ internal sealed class JointControls
     // Item 1: true when a joint holds the body.
     public bool Held(Guid body) => Joint?.Body == body;
 
-    // Item 2: true when the body is the child of a pivot that holds it.
-    public bool Turns(Guid body) => Held(body) && JointKinds.Of(Joint!.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false);
+    // Item 2: true when the body is the child of a pivot that holds it. Row S11.3: a turning slide and a ball turn too.
+    public bool Turns(Guid body) => Held(body) && JointKinds.Of(Joint!.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: true, turningSlide: true);
 
     // The handle and the value of a move, on the background list: over the scene and under each window.
     // Row B2.12: a text of the joint goes above or below the labels of the sizes, never over them (screens.md 2.2, rule 3).
@@ -59,6 +60,10 @@ internal sealed class JointControls
         Stroke(list, picture.Range, ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), 3f);
         Stroke(list, picture.Free, Theme.Correct, 4f);
         Stroke(list, picture.Blocked, ContactColour, 4f);
+        // Row S11.3: the axis of a ball and the circle of its largest lean, which is white when the part touches it.
+        Stroke(list, picture.Cone, picture.AtLimit ? 0xFFFFFFFF : quiet, picture.AtLimit ? 4f : 2f);
+        if (picture.Centre is { } centre)
+            list.AddLine(centre, picture.Pivot, Theme.Accent, 2f);
         list.AddLine(picture.Pivot, picture.Knob, Theme.Accent, 1.5f);
         list.AddCircleFilled(picture.Pivot, 3f, Theme.Accent);
 
@@ -75,7 +80,7 @@ internal sealed class JointControls
         items[TurnKnobItem] = new Vector4(picture.Knob.X - TurnHandle.KnobPoints, picture.Knob.Y - TurnHandle.KnobPoints, picture.Knob.X + TurnHandle.KnobPoints, picture.Knob.Y + TurnHandle.KnobPoints);
 
         // Item 4: during a drag the angle shows beside the knob.
-        if (joint.Dragging)
+        if (joint is { Dragging: true, Picture.Centre: null })
         {
             var text = TurnHandle.Text(joint.Value);
             var at = picture.Knob + new Vector2(TurnHandle.KnobPoints + 6f, -ImGui.GetTextLineHeight() / 2f);
@@ -90,7 +95,20 @@ internal sealed class JointControls
             var size = ImGui.CalcTextSize(note);
             var bottom = picture.Circle.Count > 0 ? picture.Circle.Max(point => point.Y) : picture.Pivot.Y;
             var at = new Vector2(picture.Pivot.X - (size.X / 2f), bottom + 10f);
+
+            // Row S11.3: a screen that is too narrow for the line shows one value on each line. The text of a ball
+            // stands above its circles and not on its part.
+            var screen = ImGui.GetIO().DisplaySize.X;
+            if (size.X + 16f > screen)
+            {
+                note = note.Replace(TurnHandle.NoteBreak, "\n", StringComparison.Ordinal);
+                size = ImGui.CalcTextSize(note);
+            }
+
+            if (picture.Centre is not null)
+                at = new Vector2(picture.Pivot.X - (size.X / 2f), picture.Circle.Concat(picture.Cone).Append(picture.Pivot).Min(point => point.Y) - size.Y - 14f);
             at = Off(at, size, labels);
+            at.X = Math.Clamp(at.X, 8f, Math.Max(8f, screen - size.X - 8f));
             list.AddRectFilled(at - new Vector2(4f, 2f), at + size + new Vector2(4f, 2f), ImGui.GetColorU32(Theme.Plate(0.85f)), 4f);
             list.AddText(at, joint.Travel == TurnHandle.Travel.Contact ? ContactColour : ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), note);
             items[TurnNoteItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);

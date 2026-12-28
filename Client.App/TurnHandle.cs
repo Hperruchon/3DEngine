@@ -37,7 +37,12 @@ internal static class TurnHandle
         (double X, double Y, double Z) Pivot,
         (double X, double Y, double Z) U,
         (double X, double Y, double Z) V,
-        (double X, double Y, double Z) Normal);
+        (double X, double Y, double Z) Normal)
+    {
+        // Row S11.3: the radius of the ring on the screen, and the connector of a ball, whose ring is at the end of its axis.
+        public double Points { get; init; } = RadiusPoints;
+        public Axis? Ball { get; init; }
+    }
 
     // Item 3: the parent connector of the joint with the placement of the parent body, as JointTree.Child places the child.
     public static Axis Of(JointRecord joint, BodyPlacement parent)
@@ -191,6 +196,65 @@ internal static class TurnHandle
         return length > 0 ? (w / length, k * n.X / length, k * n.Y / length, k * n.Z / length) : (1, 0, 0, 0);
     }
 
+    // Row S11.3: the picture of the ring for each kind. A ball shows its own turn, at the end of its axis at this value, and the circle of
+    // its largest lean.
+    public static Picture? Layout(Camera camera, double width, double height, JointRecord joint, Axis axis, JointValue value, TravelInfo? travel)
+    {
+        ArgumentNullException.ThrowIfNull(joint);
+        ArgumentNullException.ThrowIfNull(axis);
+        ArgumentNullException.ThrowIfNull(value);
+        var limits = BallTurn.OwnLimits(joint.Limits);
+        if (axis.Ball is not { } ball)
+            return Layout(camera, width, height, axis, value, limits, travel);
+        return BallTurn.Ring(camera, width, height, ball, value) is { } ring && Layout(camera, width, height, ring, BallTurn.Own(value), limits, null) is { } picture
+            ? picture with { Centre = Pixel(camera, width, height, ball.Pivot), Cone = BallTurn.Cone(camera, width, height, ball, joint.Limits), AtLimit = BallTurn.AtLimit(value, joint.Limits) is not null }
+            : null;
+    }
+
+    // Row S11.3: the values of a ball or of a turning slide in one line, and the limit that the value touches.
+    public const string NoteBreak = "  ·  ";
+
+    public static string ValueNote(JointRecord joint, JointValue value, string unit)
+    {
+        ArgumentNullException.ThrowIfNull(joint);
+        ArgumentNullException.ThrowIfNull(value);
+        static string Shown(double number) => WindowTexts.Number((Math.Round(number, 2, MidpointRounding.AwayFromZero) + 0.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+        var (limits, turns) = (joint.Limits, BallTurn.OwnLimits(joint.Limits));
+        var parts = new List<string>();
+        string? touched = null;
+        if (BallTurn.Is(joint.Kind))
+        {
+            var (lean, toward, own) = BallTurn.Of(value);
+            parts.AddRange([WindowTexts.Say("joint.leans", Shown(lean)), WindowTexts.Say("joint.towards", Shown(toward)), WindowTexts.Say("joint.own", Shown(own))]);
+            touched = BallTurn.AtLimit(value, limits) is { } most ? $"{Shown(most)}°" : Touched(own);
+        }
+        else
+        {
+            parts.AddRange([WindowTexts.Say("joint.turns", Shown(Degrees(value))), WindowTexts.Say("joint.slides", Shown(value.Distance), unit)]);
+            touched = Touched(Degrees(value));
+            if (touched is null && limits is { Free: not JointLimits.FreeTravel } && (value.Distance == limits.Lower.Distance || value.Distance == limits.Upper.Distance))
+                touched = $"{Shown(value.Distance)} {unit}";
+        }
+
+        if (touched is not null)
+            parts.Add(WindowTexts.Say("joint.at-limit", touched));
+        return string.Join(NoteBreak, parts);
+
+        string? Touched(double degrees) => turns is not null && new[] { turns.Lower, turns.Upper }.Any(end => Math.Abs(Math.IEEERemainder(Degrees(end) - degrees, 360)) < 1e-6) ? $"{Shown(degrees)}°" : null;
+    }
+
+    // Row S11.3: the value of a drag of the ring for each kind. A turning slide keeps its distance, and a ball keeps its lean.
+    public static JointValue Dragged(JointRecord joint, (double A, double B) from, (double A, double B) to)
+    {
+        ArgumentNullException.ThrowIfNull(joint);
+        var limits = BallTurn.OwnLimits(joint.Limits);
+        if (!BallTurn.Is(joint.Kind))
+            return Dragged(joint.Value, from, to, limits) with { Distance = joint.Value.Distance, U = joint.Value.U, V = joint.Value.V };
+        var own = BallTurn.Own(joint.Value);
+        var turned = Dragged(own, from, to, limits);
+        return turned == own ? joint.Value : BallTurn.WithOwn(joint.Value, turned);
+    }
+
     // Item 5: a point turned by a unit quaternion of doubles.
     public static (double X, double Y, double Z) Rotate((double W, double X, double Y, double Z) q, (double X, double Y, double Z) p)
     {
@@ -242,7 +306,13 @@ internal static class TurnHandle
         IReadOnlyList<Vector2> Blocked,
         Vector2 Knob,
         Vector2? Contact,
-        bool KnobBlocked);
+        bool KnobBlocked)
+    {
+        // Row S11.3: the centre of a ball, the circle of its largest lean, and true when the lean is at that limit.
+        public Vector2? Centre { get; init; }
+        public IReadOnlyList<Vector2> Cone { get; init; } = [];
+        public bool AtLimit { get; init; }
+    }
 
     // Items 3 and 6: the picture of the handle, or null when the pivot is not in front of the camera. The arc of the limits goes
     // counterclockwise from the lower limit to the upper limit, as JointTree.InLimits reads them. The free part is that arc up to the
@@ -256,7 +326,7 @@ internal static class TurnHandle
         if (!(width > 0 && height > 0) || TranslateGizmo.WorldLength(camera, width, height, axis.Pivot) is not { } axisLength
             || Pixel(camera, width, height, axis.Pivot) is not { } pivot)
             return null;
-        var radius = axisLength * RadiusPoints / TranslateGizmo.AxisPoints;
+        var radius = axisLength * axis.Points / TranslateGizmo.AxisPoints;
         Vector2? At(double degrees)
         {
             var t = degrees * Math.PI / 180;
@@ -309,6 +379,9 @@ internal static class TurnHandle
         var point = new Vector2((float)x, (float)y);
         if (Vector2.Distance(point, picture.Knob) <= KnobHitPoints)
             return true;
+        // Row S11.3: the circle of a ball crosses its part, and a press there holds the part. Only the knob turns it on itself.
+        if (picture.Centre is not null)
+            return false;
         for (var i = 0; i + 1 < picture.Circle.Count; i++)
         {
             if (Distance(point, picture.Circle[i], picture.Circle[i + 1]) <= LineHitPoints)
@@ -371,6 +444,9 @@ internal sealed class TurnActions(DocumentSession session)
     private TurnHandle.Axis? _axis;
     private (double A, double B) _from;
 
+    // Row S11.3: the point of the part of a ball under the press, or null for a drag of a ring.
+    private BallTurn.Grab? _grab;
+
     // The value of the drag in progress, or null.
     public JointValue? Value { get; private set; }
 
@@ -389,13 +465,21 @@ internal sealed class TurnActions(DocumentSession session)
     // rejection or null.
     public bool Apply(
         Client.Core.Input.Intent intent, Camera camera, double width, double height, (JointRecord Joint, TurnHandle.Axis Axis)? shown,
-        Action<JointRecord, TurnHandle.Axis, JointValue?> preview, Func<Guid, JointValue, string?> send, out string? rejection)
+        Action<JointRecord, TurnHandle.Axis, JointValue?> preview, Func<Guid, JointValue, string?> send, out string? rejection,
+        Func<double, double, (double X, double Y, double Z)?>? pointOn = null)
     {
         ArgumentNullException.ThrowIfNull(preview);
         ArgumentNullException.ThrowIfNull(send);
         rejection = null;
         switch (intent)
         {
+            // Row S11.3: a press on the part of a ball holds that point.
+            case Client.Core.Input.GizmoStartIntent { Handle: Client.Core.Input.GizmoHandle.Body } press when shown is { Axis.Ball: { } ball } held:
+                Reset(preview);
+                if (pointOn?.Invoke(press.X, press.Y) is { } point && BallTurn.GrabOf(camera, width, height, ball.Pivot, point, press.X, press.Y) is { } grab)
+                    (_joint, _axis, _grab, Value) = (held.Joint, held.Axis, grab, held.Joint.Value);
+                return true;
+
             // ADR-0240 item 3 (phase R38b1, TASK-0553): a press on the ring only; the joint gizmo takes its other handles. ADR-0241 item 2
             // (phase R38b2, TASK-0554): and a press on the body of a pivot, which turns it as the ring does.
             case Client.Core.Input.GizmoStartIntent start when shown is { } handle
@@ -435,8 +519,12 @@ internal sealed class TurnActions(DocumentSession session)
     {
         if (_joint is not { } joint || _axis is not { } axis || Value is null)
             return;
-        if (TurnHandle.Direction(camera, width, height, axis, x, y) is { } to)
-            Value = TurnHandle.Stopped(joint.Value, TurnHandle.Dragged(joint.Value, _from, to, joint.Limits), Contact, joint.Limits);
+        if (_grab is { } grab && axis.Ball is { } ball)
+            Value = BallTurn.Under(camera, width, height, ball.Pivot, grab, x, y) is { } under
+                ? BallTurn.Dragged(ball, joint.Value, grab.Direction, under, joint.Limits) ?? Value
+                : Value;
+        else if (TurnHandle.Direction(camera, width, height, axis, x, y) is { } to)
+            Value = TurnHandle.Stopped(joint.Value, TurnHandle.Dragged(joint, _from, to), Contact, joint.Limits);
         preview(joint, axis, Value);
     }
 
@@ -444,14 +532,51 @@ internal sealed class TurnActions(DocumentSession session)
     {
         if (_joint is { } joint && _axis is { } axis)
             preview(joint, axis, null);
-        (_joint, _axis, Value) = (null, null, null);
+        (_joint, _axis, _grab, Value) = (null, null, null, null);
     }
 
-    // Items 4 and 5: one SetJointValue with the cosine and the sine of the value; the rejection of the engine, or null.
+    // Row S11.3: the limits of the pads of a ball and of a turning slide. A pair with no number has no limit, and the limits of the other
+    // motion stay, because SetJointLimits replaces them all. The sentence of a refusal, or null.
+    public string? SendLimits(Ui.JointShown shown, double? lean, double? from, double? to, bool travel)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        if (from is null != to is null)
+            return WindowTexts.Say("joint.limit-both");
+        if (from > to || (!travel && to - from >= 360))
+            return WindowTexts.Say("joint.limit-order");
+        if (lean is < 0 or > 180)
+            return WindowTexts.Say("joint.limit-lean");
+        var (now, turns) = (shown.Limits, BallTurn.OwnLimits(shown.Limits));
+        var (lower, upper) = travel
+            ? (turns?.Lower, turns?.Upper)
+            : (from is { } a ? TurnHandle.FromDegrees(a) : null, to is { } b ? TurnHandle.FromDegrees(b) : null);
+        var slides = now is { Free: not JointLimits.FreeTravel, TiltCos: null } && !BallTurn.Is(shown.Kind) ? now : null;
+        return Rejection(session.Apply(new SetJointLimitsCommand
+        {
+            JointId = shown.JointId,
+            LowerCos = lower?.Cos, LowerSin = lower?.Sin, UpperCos = upper?.Cos, UpperSin = upper?.Sin,
+            LowerDistance = travel ? from : slides?.Lower.Distance,
+            UpperDistance = travel ? to : slides?.Upper.Distance,
+            TiltCos = lean is { } most ? TurnHandle.FromDegrees(most)!.Cos : null,
+        }).GetAwaiter().GetResult());
+    }
+
+    // Row S11.3: one SetJointValue with the distance of a turning slide; its angle stays.
+    public string? SendDistance(Guid joint, double distance)
+        => Rejection(session.Apply(new SetJointValueCommand { JointId = joint, Distance = distance }).GetAwaiter().GetResult());
+
+    // Items 4 and 5: one SetJointValue with the cosine and the sine of the value; the rejection of the engine, or null. Row S11.3: a ball
+    // takes the four numbers of its turn.
     public string? Send(Guid joint, JointValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        var result = session.Apply(new Design.Core.Commands.SetJointValueCommand { JointId = joint, Cos = value.Cos, Sin = value.Sin }).GetAwaiter().GetResult();
+        return Rejection(session.Apply(value.Turn is { } q
+            ? new SetJointValueCommand { JointId = joint, Qw = q.W, Qx = q.X, Qy = q.Y, Qz = q.Z }
+            : new SetJointValueCommand { JointId = joint, Cos = value.Cos, Sin = value.Sin }).GetAwaiter().GetResult());
+    }
+
+    private static string? Rejection(CommandResult result)
+    {
         if (result.Status == CommandStatus.Applied)
             return null;
         Console.WriteLine($"[WARN] The command {result.CommandName} was not applied: {result.Error?.Code} {result.Error?.Message}");

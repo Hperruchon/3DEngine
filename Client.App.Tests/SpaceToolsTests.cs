@@ -20,7 +20,7 @@ public sealed class SpaceToolsTests
     // The commands that need a state that the window of this test does not make: a joint in the hand, a sheet, a primitive, a flat view.
     private static readonly string[] Others =
     [
-        "Fixed", "Pivot", "Slider", "Status", "Set size", "Snap", "Show", "Scale the sheet views", "Export PDF", "Export SVG", "Export DXF", "Add view to sheet",
+        "Fixed", "Pivot", "Slider", "Turning slide", "Ball", "Slide", "Joint limits", "Slide limits", "Status", "Set size", "Snap", "Show", "Scale the sheet views", "Export PDF", "Export SVG", "Export DXF", "Add view to sheet",
         "Images", "Save", "Edit sketch", "Circle here", "Lines", "Section", "Joints", "Colours", "Sheet page", "Hidden too",
     ];
 

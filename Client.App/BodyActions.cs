@@ -497,11 +497,11 @@ internal sealed class BodyActions(DocumentSession session)
 
     // ADR-0233 item 3 (phase R38c, TASK-0545): the joint of "Face on face": one AddJoint of the kind "planar" with a face of the
     // child and a face of the parent, each a named face of a native body or the connector of a tap on a mesh body. The child moves
-    // onto the face and keeps its place along it, as AddJoint gives a planar joint.
+    // onto the face and keeps its place along it, as AddJoint gives a planar joint. Row S11.3: two parts of a sphere give a ball.
     public string? AddFaceOnFace(Guid child, DatumReference? childFace, MeshConnector? childMesh, Guid parent, DatumReference? parentFace, MeshConnector? parentMesh)
         => Rejection(session.Apply(new AddJointCommand
         {
-            Kind = Design.Contracts.Joints.JointRecord.Planar,
+            Kind = IsBall(child, childFace) && IsBall(parent, parentFace) ? Design.Contracts.Joints.JointRecord.Ball : Design.Contracts.Joints.JointRecord.Planar,
             ParentBodyId = parent,
             ParentFeatureId = parentFace?.FeatureId,
             ParentElement = parentFace?.Element,
@@ -542,6 +542,28 @@ internal sealed class BodyActions(DocumentSession session)
             Ny = hit.Normal.Y,
             Nz = hit.Normal.Z,
         }).GetAwaiter().GetResult().Result?.Reference;
+
+    // Row S11.3: the face under a tap of a joint: the plane face, or the part of a sphere, which takes a ball.
+    public DatumReference? JointFaceAt(PickHit hit) => FaceAt(hit) ?? BallAt(hit);
+
+    // The part of a sphere whose surface holds the point of the hit and whose radius goes along the normal there. A drawn triangle lies a
+    // little inside its sphere, so the nearest sphere wins, at most a tenth of its radius away.
+    private DatumReference? BallAt(PickHit hit)
+    {
+        double Off(FaceConnector face)
+        {
+            var (x, y, z) = (hit.Point.X - face.Point!.X, hit.Point.Y - face.Point.Y, hit.Point.Z - face.Point.Z);
+            var length = Math.Sqrt((x * x) + (y * y) + (z * z));
+            return Math.Abs((x * hit.Normal.X) + (y * hit.Normal.Y) + (z * hit.Normal.Z)) >= 0.9 * length ? Math.Abs(length - face.Radius!.Value) / face.Radius.Value : double.PositiveInfinity;
+        }
+
+        return Spheres(hit.Id).Select(face => (face.Reference, Off: Off(face))).Where(face => face.Off < 0.1).OrderBy(face => face.Off).Select(face => face.Reference).FirstOrDefault();
+    }
+
+    private IEnumerable<FaceConnector> Spheres(Guid body)
+        => session.Query<ConnectorsInfo>(new GetConnectorsQuery { BodyId = body }).GetAwaiter().GetResult().Result?.Faces.Where(face => face is { Kind: ConnectorKind.Sphere, Point: not null, Radius: > 0 }) ?? [];
+
+    private bool IsBall(Guid body, DatumReference? face) => face is not null && Spheres(body).Any(ball => ball.Reference == face);
 
     // Row B6.4: a face that GetFaceAt does not name, because it is curved.
     public bool IsCurved(PickHit hit) => session.Query<FaceInfo>(new GetFaceAtQuery

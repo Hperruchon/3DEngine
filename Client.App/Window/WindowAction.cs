@@ -271,8 +271,12 @@ internal sealed record SetBodyValueAction(Guid Sketch, Guid Constraint, double V
 internal sealed record SetDistanceAction(Guid Body, double Distance) : WindowAction;
 
 // ADR-0199 item 2 (phase R23, TASK-0497): the cosine and the sine of an apply of the pad of the angle of a pivot, for one
-// SetJointValue.
-internal sealed record SetJointValueAction(Guid Joint, double Cos, double Sin) : WindowAction;
+// SetJointValue. Row S11.3: or the turn of a ball; and the distance of a turning slide, and the limits of both kinds, as the pads give them.
+internal sealed record SetJointValueAction(Guid Joint, JointValue Value) : WindowAction;
+
+internal sealed record SetJointDistanceAction(Guid Joint, double Distance) : WindowAction;
+
+internal sealed record SetJointLimitsAction(JointShown Joint, double? Lean, double? From, double? To, bool Travel) : WindowAction;
 
 // ADR-0202 items 2 and 3 (phase R27, TASK-0503): an apply of the pad "Turn" of a body that no joint holds, by an angle in degrees
 // about the axis of the Document with the index (0 for x, 1 for y, 2 for z), for one PlaceBody; and "Snap", which arms the next
@@ -580,7 +584,11 @@ internal sealed record JointShown(
     string? Note = null,
     bool Dragging = false,
     string? MoveText = null,
-    Vector2? MoveAt = null);
+    Vector2? MoveAt = null)
+{
+    // Row S11.3: the limits of a ball or of a turning slide, for their pads.
+    public JointLimits? Limits { get; init; }
+}
 
 // Row B2.10 (TASK-0677): an example of the start.
 internal enum StartExample { Axis, Arm, Lid }
