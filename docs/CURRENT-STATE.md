@@ -727,3 +727,11 @@ With no word in the file: a refusal leaves the content as it was, the saved proj
 Proofs: a lean limit with 1e-5 too much and an Origin `null` that passes each made converted cases fail. A fresh reviewer tried 27 wrong inputs, and its findings are corrected or stated.
 Limits: a case cannot measure triangles, call a function inside the engine or wait for a window. The content is compared without the masses. A planted error of an answer in prose is compared by its text only.
 JNT-10 takes 80 to 100 seconds, so it is a slow test. Open: `GetMassProperties` of a box with a spherical hollow did not answer in 90 seconds, in a debug build.
+
+## v0.916 — The STEP export holds the colour of each part (B18.5, TASK-1768)
+
+Each solid of a body with a saved colour, own or of its source, has a `STYLED_ITEM` with value / 255 at 9 decimals (ADR-0898, it amends ADR-0070).
+The colour of a material and of a view is not in the file. No texture goes in: the window says it. The HTTP route and the command line do not.
+The second reader (Open CASCADE) gives linear values, and `check.js` converts them. The note of COL-9 names another triple, but its answers agree.
+Proofs: `check.js` read 13 local samples, one with a colour and an instance; a wrong colour in the list fails. The 12 samples with no colour have the same text, random identifiers apart.
+COL-9 runs as a case file. A file with a colour has no kept reference, and no other program than Open CASCADE opened it.

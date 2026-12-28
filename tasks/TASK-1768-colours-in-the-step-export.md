@@ -1,7 +1,7 @@
 ---
 id: 1768
 title: Colours in the STEP export
-status: Active
+status: Done
 phase: B18.5
 opened: 2026-12-28
 depends-on: []
@@ -52,4 +52,4 @@ Self-review: the diff was read; a wrong colour in the list makes `check.js` fail
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.916
