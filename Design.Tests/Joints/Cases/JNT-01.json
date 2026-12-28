@@ -20,5 +20,14 @@
   ],
   "readings": [
     "The sheet gives (8.660254, 5, 12)."
-  ]
+  ],
+  "run": {
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "turning-slide", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": -10, "childY1": 0, "childZ1": 0, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": -9, "childY3": 0, "childZ3": 0 }, "as": "child_joint" },
+      { "do": "SetJointValue", "with": { "jointId": "${child_joint.jointId}", "cos": 0.8660254037844387, "sin": 0.49999999999999994, "distance": 12 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre.x": { "answer": "point, x" }, "centre.y": { "answer": "point, y" }, "centre.z": { "answer": "point, z" } } }
+    ]
+  }
 }

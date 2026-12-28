@@ -26,5 +26,35 @@
   "readings": [
     "The count 343 depends on the rounding of the sine and the cosine of the computer. Only 0 is a rule.",
     "The sheet plants a margin of 0.01 degree. This value is itself on the edge of 30.01, so the margin here is 0.02."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "good values that are refused": "BallAndTurningSlideTests has the 716 values",
+      "largest extra lean of the margin, near 0": "the lines try a lean of 0.0025 and of 0.0026 with a limit next to 0"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": 0, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": 0 }, "as": "joint" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "lowerCos": 0.7071067811865476, "lowerSin": -0.7071067811865475, "upperCos": 0.7071067811865476, "upperSin": 0.7071067811865475 }, "answer": "alone" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.8660254037844387 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9659032363886045, "qx": 0, "qy": 0.2589033370468979, "qz": 0 }, "answer": "30.01" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9659256004264754, "qx": -0.15576169690802139, "qy": 0.2067027532885976, "qz": 0 }, "answer": "30.0001" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.8660254037844387, "lowerCos": 0.7071067811865476, "lowerSin": -0.7071067811865475, "upperCos": 0.7071067811865476, "upperSin": 0.7071067811865475 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": "${q.w}", "qx": "${q.x}", "qy": "${q.y}", "qz": "${q.z}" }, "each": { "q": [{ "w": 0.9098437264664094, "x": -0.04347803142829238, "y": 0.16811707346419702, "z": 0.37686961114246337 }, { "w": 0.9098437264664094, "x": -0.14962033353535809, "y": 0.08813311182418333, "z": -0.37686961114246337 }] }, "answer": "own turn 45 and -45" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9065203163653296, "qx": -0.04200929630861167, "qy": 0.16849008466583743, "qz": 0.38479504467944603 }, "answer": "own turn 46" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "none": true } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 1, "qx": 0, "qy": 0, "qz": 0 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.9999999999999999 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9999999997620176, "qx": 0, "qy": 0.000021816615648198463, "qz": 0 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9999999997425982, "qx": 0, "qy": 0.00002268928027397953, "qz": 0 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 1, "qx": 0, "qy": 0, "qz": 0 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": -1 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0, "qx": 1, "qy": 0, "qz": 0 }, "why": "a ball upside down has a lean of 180 degrees and no own turn" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 1, "qx": 0, "qy": 0, "qz": 0 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "none": true } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": -0.9999999999999999, "lowerCos": -0.9998476951563913, "lowerSin": -0.01745240643728344, "upperCos": -0.9998476951563913, "upperSin": 0.01745240643728344 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0, "qx": 1, "qy": 0, "qz": 0 }, "refused": "E-JOINT-LIMIT" }
+    ]
+  }
 }

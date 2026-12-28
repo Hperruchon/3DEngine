@@ -1,0 +1,21 @@
+{
+  "case": "web-page-origin",
+  "title": "Only one Origin with a loopback name passes, and Sec-Fetch-Site decides when there is no Origin",
+  "source": "case ACC-D4 without the switch (TASK-1759); the W3C text \"Fetch Metadata Request Headers\" for the values of Sec-Fetch-Site",
+  "run": {
+    "hosts": ["fork"],
+    "lines": [
+      { "send": "GET /document", "expect": { "status": 200 } },
+      { "send": "GET /document", "each": { "site": ["none", "same-origin", "same-site"] }, "headers": { "Sec-Fetch-Site": "${site}" }, "expect": { "status": 200 } },
+      { "send": "GET /document", "headers": { "Sec-Fetch-Site": "cross-site" }, "expect": { "status": 403 } },
+      { "send": "GET /document", "headers": { "Origin": "http://localhost:3000", "Sec-Fetch-Site": "cross-site" }, "expect": { "status": 200 } },
+      { "send": "GET /document", "headers": { "Origin": "https://evil.example", "Sec-Fetch-Site": "same-origin" }, "expect": { "status": 403 } },
+      { "send": "GET /document", "headers": { "Origin": "${origin}" }, "expect": { "status": 200 },
+        "each": { "origin": ["http://localhost:5180", "HTTP://LOCALHOST", "https://127.0.0.1:3000", "http://[::1]:5180"] } },
+      { "send": "GET /document", "headers": { "Origin": "${origin}" }, "expect": { "status": 403 },
+        "each": { "origin": ["", "localhost", "http://localhost.evil.example", "http://localhostevil.example:5180", "http://evil.example:5180", "http://127.0.0.1.evil.example",
+          "http://localhost@evil.example", "http://[::2]", "http://localhost, https://evil.example", "http://localhost/, https://evil.example",
+          "https://evil.example, http://localhost", "http://localhost#, https://evil.example", "http://evil@localhost", "file://localhost", "chrome-extension://localhost"] } }
+    ]
+  }
+}

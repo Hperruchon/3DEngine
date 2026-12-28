@@ -87,6 +87,7 @@ internal static class ReasonTexts
         Codes.StlTooLarge => "reason.stl-too-large",
         Codes.MeshUnsupported => "reason.mesh",
         Codes.FreeUnsupported => "reason.free-unsupported",
+        Codes.FreeFaceGone => "reason.free-face-gone",
         Codes.CageInvalid => "reason.cage-invalid",
         Codes.CageItemNotFound => "reason.cage-item-not-found",
         Codes.CageLimit => "reason.cage-limit",

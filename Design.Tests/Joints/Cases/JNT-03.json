@@ -29,5 +29,27 @@
   ],
   "readings": [
     "The sheet gives (0.892399101, -0.239117618, 0.099045761, 0.369643811), (0, 25, 43.301270) and (7.071068, 31.123724, 39.765736)."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "quaternion, w": "it is the input of the command",
+      "quaternion, x": "it is the input of the command",
+      "quaternion, y": "it is the input of the command",
+      "quaternion, z": "it is the input of the command",
+      "cosine of the lean": "the app gives no such number; JNT-04 and the random turns of BallAndTurningSlideTests hold it by the limits",
+      "own turn, cosine": "the app gives no such number; JNT-04 and the random turns of BallAndTurningSlideTests hold it by the limits",
+      "own turn, sine": "the app gives no such number; JNT-04 and the random turns of BallAndTurningSlideTests hold it by the limits"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "first" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${first.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": -50, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": -50 }, "as": "first_joint" },
+      { "do": "SetJointValue", "with": { "jointId": "${first_joint.jointId}", "qw": 0.892399100833, "qx": -0.239117618394, "qy": 0.0990457605413, "qz": 0.369643810614 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${first.bodyId}" }, "expect": { "centre.x": { "answer": "first point, x" }, "centre.y": { "answer": "first point, y" }, "centre.z": { "answer": "first point, z" } } },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "second" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${second.bodyId}", "childMesh": "frame", "childX1": -10, "childY1": 0, "childZ1": -50, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": -9, "childY3": 0, "childZ3": -50 }, "as": "second_joint" },
+      { "do": "SetJointValue", "with": { "jointId": "${second_joint.jointId}", "qw": 0.892399100833, "qx": -0.239117618394, "qy": 0.0990457605413, "qz": 0.369643810614 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${second.bodyId}" }, "expect": { "centre.x": { "answer": "second point, x" }, "centre.y": { "answer": "second point, y" }, "centre.z": { "answer": "second point, z" } } }
+    ]
+  }
 }

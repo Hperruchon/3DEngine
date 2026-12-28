@@ -23,7 +23,7 @@ internal static class PrimitiveSize
     // the new size, or null when the command does not change that kind of step.
     public static CommandHandlerResult Apply(
         Command command, Document document, IGeometryBackend backend, Guid target, string kind, string output, Codes? codes = null,
-        Func<Command, ErrorDetail?>? fault = null)
+        Func<Command, ErrorDetail?>? fault = null, bool keepsNoFault = false)
     {
         codes ??= Size;
         var list = FeatureList.Of(document);
@@ -58,6 +58,10 @@ internal static class PrimitiveSize
         });
         if (outcome.Refusal is { } refusal)
             return CommandHandlerResult.Failure(refusal);
+        // TASK-1760: a pull that spoils an exact step is refused; a new size keeps the last solid with the fault. A log that holds one opens.
+        if (keepsNoFault && !SketchResults.ApplyingEntry.Value
+            && outcome.Bodies.FirstOrDefault(body => body.Fault is not null && document.Bodies.Any(old => old.Handle == body.Handle && old.Fault is null)) is { Fault: { } made })
+            return Failure(DiagnosticCodes.FreeUnsupported, made.Message);
 
         // ADR-0246 item 5 (TASK-1650): an edit that only a removed part would show is refused, as a move of this part is. A log that holds one opens.
         if (!SketchResults.ApplyingEntry.Value && outcome.Bodies.Count == 0 && Dependants.Removed(list.Consumer, target) is { } removed)

@@ -11,7 +11,7 @@ namespace Design.Core.ShapeSteps;
 
 // ADR-0198 (phase K23, TASK-0496): a hole in one body. Its tool comes from the solid of the body, so the hole follows a face that a
 // rebuild moves (item 6).
-internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole)
+internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole), IZoneStep
 {
     public (Guid Id, double Diameter, double? Depth) Values => (hole.CommandId, hole.Diameter, hole.Depth);
 
@@ -96,6 +96,12 @@ internal sealed class HoleStep(HoleCommand hole) : LaterStep(hole)
     }
 
     public override KernelProjection.Placement? Placed(FeatureGraph graph) => null;
+
+    public (KernelSolid? Tool, string? Reason) ToolOn(KernelWalk walk, KernelSolid before)
+    {
+        var (shape, _, message) = HoleTool.Of(hole, before, walk.Graph.Placement(hole.BodyId, walk.Graph.Order(hole.CommandId)), check: false);
+        return shape is null ? (null, message) : (HoleTool.Kernel(hole.CommandId, shape), null);
+    }
 
     // Item 7: the tool of a hole is a cylinder, so the hole always removes one.
     public override CutMass.Removal? Removal => new(_ => true, RemovedTool);

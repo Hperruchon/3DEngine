@@ -52,7 +52,7 @@ internal static class OldProjectContent
 
     // Opens the project for an edit, as the app does, and reads its design. The assets are the files of the folder "assets"
     // beside the project. A failure of the open is a DocumentFileException, whose message gives the step.
-    public static async Task<JsonObject> Read(string path, string? assetFolder)
+    public static async Task<JsonObject> Read(string path, string? assetFolder, bool masses = true)
     {
         var assets = new AssetBytes();
         if (Directory.Exists(assetFolder))
@@ -64,7 +64,7 @@ internal static class OldProjectContent
         try
         {
             await DocumentFile.Open(session, path);
-            return await Read(session);
+            return await Read(session, masses);
         }
         finally
         {
@@ -72,7 +72,7 @@ internal static class OldProjectContent
         }
     }
 
-    public static async Task<JsonObject> Read(DocumentSession session)
+    public static async Task<JsonObject> Read(DocumentSession session, bool masses = true)
     {
         ArgumentNullException.ThrowIfNull(session);
         var document = await session.Read((document, _) => new
@@ -132,7 +132,8 @@ internal static class OldProjectContent
             var triangles = await session.Query<Tessellation>(new GetTessellationQuery { BodyId = id });
             var shape = new JsonObject();
             await Add(shape, "Box", new GetBoundingBoxQuery { BodyId = id });
-            await Add(shape, "Mass", new GetMassPropertiesQuery { BodyId = id });
+            if (masses)
+                await Add(shape, "Mass", new GetMassPropertiesQuery { BodyId = id });
             if (triangles.Result is { } mesh)
                 shape["Triangles"] = new JsonObject { ["Count"] = mesh.TriangleCount, ["Hash"] = Hash(mesh) };
             shapes[id.ToString()] = shape;

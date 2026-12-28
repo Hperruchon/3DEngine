@@ -31,5 +31,26 @@
   ],
   "readings": [
     "The sheet gives (0.965925826, 0, 0.258819045, 0) and (25, 0, 43.301270), then (0.965925826, -0.258819045, 0, 0) and (0, 25, 43.301270)."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "a, quaternion, w": "it is the input of the command",
+      "a, quaternion, x": "it is the input of the command",
+      "a, quaternion, y": "it is the input of the command",
+      "a, quaternion, z": "it is the input of the command",
+      "b, quaternion, w": "it is the input of the command",
+      "b, quaternion, x": "it is the input of the command",
+      "b, quaternion, y": "it is the input of the command",
+      "b, quaternion, z": "it is the input of the command"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": -50, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": -50 }, "as": "child_joint" },
+      { "do": "SetJointValue", "with": { "jointId": "${child_joint.jointId}", "qw": 0.965925826289, "qx": 0, "qy": 0.258819045103, "qz": 0 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre.x": { "answer": "a, point, x" }, "centre.y": { "answer": "a, point, y" }, "centre.z": { "answer": "a, point, z" } } },
+      { "do": "SetJointValue", "with": { "jointId": "${child_joint.jointId}", "qw": 0.965925826289, "qx": -0.258819045103, "qy": 0, "qz": 0 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre.x": { "answer": "b, point, x" }, "centre.y": { "answer": "b, point, y" }, "centre.z": { "answer": "b, point, z" } } }
+    ]
+  }
 }

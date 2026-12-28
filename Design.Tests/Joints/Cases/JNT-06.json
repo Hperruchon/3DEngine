@@ -26,5 +26,30 @@
   ],
   "readings": [
     "The sheet does not say if the second axis turns with the ball. The sign of its own turn, -8.213211, holds only for an axis that does not turn."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "a, whole turn": "the app gives no such number, and no limit reads it",
+      "b, lean": "the lines set limits of 1e-6 degree on each side of it",
+      "c, lean": "the same",
+      "c, own turn": "the same"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": 0, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": 0 }, "as": "joint" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.8660254037844387 } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.6903455270798549, "qx": 0.15304591873303092, "qy": 0.15304591873303094, "qz": 0.6903455270798547 }, "answer": "a" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9698463103929541, "qx": 0.17101007166283433, "qy": 0.17101007166283433, "qz": -0.030153689607045803 }, "answer": "b" },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9330127018922194, "qx": 0.24999999999999997, "qy": 0.24999999999999997, "qz": -0.06698729810778066 }, "answer": "c" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.8830222297507226 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.8830222133679739 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "none": true } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9330127018922194, "qx": 0.24999999999999997, "qy": 0.24999999999999997, "qz": -0.06698729810778066 } },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.7500000115439314 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.7499999884553956, "lowerCos": 0.9897433211041099, "lowerSin": -0.14285712558289446, "upperCos": 0.9998476951563913, "upperSin": 0.01745240643728351 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.7499999884553956, "lowerCos": 0.9396926207859084, "lowerSin": -0.3420201433256687, "upperCos": 0.9897433161174548, "upperSin": -0.14285716013145375 }, "refused": "E-JOINT-LIMIT" },
+      { "do": "SetJointLimits", "with": { "jointId": "${joint.jointId}", "tiltCos": 0.7499999884553956, "lowerCos": 0.9897433161174548, "lowerSin": -0.14285716013145375, "upperCos": 0.9897433211041099, "upperSin": -0.14285712558289446 } }
+    ]
+  }
 }

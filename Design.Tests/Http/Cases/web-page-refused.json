@@ -1,0 +1,16 @@
+{
+  "case": "web-page-refused",
+  "title": "A web page reaches no route",
+  "source": "case ACC-D4 without the switch (TASK-1759). A browser sends text/plain with no question, so a body of this type is refused also with no Origin. The routes come from the surface, so a later route is in the case. A new POST route that takes no body gets its name in except",
+  "run": {
+    "hosts": ["fork", "plain"],
+    "lines": [
+      { "send": "* *", "each": { "origin": ["https://evil.example", "null"] }, "with": { "name": "agent" }, "headers": { "Origin": "${origin}", "Content-Type": "text/plain" }, "expect": { "status": 403, "events": 0 } },
+      { "send": "* *", "with": { "name": "agent" }, "headers": { "Sec-Fetch-Site": "cross-site", "Content-Type": "text/plain" }, "expect": { "status": 403, "events": 0 } },
+      { "send": "GET /fork", "expect": { "status": 404 }, "why": "no refused request opened a fork" },
+      { "send": "POST *", "except": ["/fork"], "with": { "name": "agent" }, "headers": { "Content-Type": "text/plain" }, "expect": { "status": 415, "events": 0 } },
+      { "send": "POST /document/open", "with": { "name": "agent" }, "headers": { "Origin": "https://evil.example" }, "expect": { "status": 403 } },
+      { "send": "POST /fork", "expect": { "status": 201 } }
+    ]
+  }
+}

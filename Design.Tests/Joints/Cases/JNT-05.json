@@ -16,5 +16,22 @@
   ],
   "readings": [
     "The two places are not in the sheet. A centre at the origin of its part cannot show the planted error."
-  ]
+  ],
+  "run": {
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 20, "sizeY": 20, "sizeZ": 20 }, "as": "parent" },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "block" },
+      { "do": "Translate", "with": { "bodyId": "${block.bodyId}", "dx": 7, "dy": -3, "dz": 11 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${parent.bodyId}", "parentMesh": "frame", "parentX1": 2, "parentY1": 5, "parentZ1": -4, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 3, "parentY3": 5, "parentZ3": -4, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 7, "childY1": -3, "childZ1": 11, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 8, "childY3": -3, "childZ3": 11 }, "as": "joint" },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre": { "answer": "distance from the centre of the ball to the centre of the cup", "from": [2, 5, -4] } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9659258262890683, "qx": 0, "qy": 0.25881904510252074, "qz": 0 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre": { "answer": "distance from the centre of the ball to the centre of the cup", "from": [2, 5, -4] } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.9659258262890683, "qx": -0.25881904510252074, "qy": 0, "qz": 0 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre": { "answer": "distance from the centre of the ball to the centre of the cup", "from": [2, 5, -4] } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 0.8923991008325228, "qx": -0.23911761839433449, "qy": 0.09904576054128764, "qz": 0.3696438106143861 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre": { "answer": "distance from the centre of the ball to the centre of the cup", "from": [2, 5, -4] } } },
+      { "do": "SetJointValue", "with": { "jointId": "${joint.jointId}", "qw": 1, "qx": 2, "qy": 3, "qz": 4 } },
+      { "ask": "GetMassProperties", "with": { "bodyId": "${child.bodyId}" }, "expect": { "centre": { "answer": "distance from the centre of the ball to the centre of the cup", "from": [2, 5, -4] } } }
+    ]
+  }
 }

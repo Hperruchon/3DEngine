@@ -57,6 +57,7 @@ internal static class ShapeStepList
             UnfreeBaseCommand unfree => unfree.FeatureId,
             MoveCagePointsCommand move => move.FeatureId,
             SetCageCreaseCommand crease => crease.FeatureId,
+            KeepMatterCommand keep => keep.FeatureId,
             _ => BySize.TryGetValue(command.GetType(), out var line) ? line.Target!(command) : null,
         };
 

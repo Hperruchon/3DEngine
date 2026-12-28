@@ -18,7 +18,9 @@ internal static class BooleanStep
         Operands operands,
         string verb,
         Action<IBooleanOps, BodyHandle, BodyHandle, BodyHandle> backendStep,
-        Command step)
+        Command step,
+        bool addsMatter,
+        CancellationToken ct)
     {
         // 1. Both operands must be live in the Document projection, before the capability check, so a bad reference has
         // the same code on each backend. A consumed body is not live (ADR-0021 item 4).
@@ -30,7 +32,9 @@ internal static class BooleanStep
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{operands.Second}' exists in the Document.");
 
         // ADR-0181 item 2: a mesh body of an STL file takes no part in a boolean, as it takes no part in a cut.
-        if (new[] { first, second }.FirstOrDefault(body => !body.HasExactSolid()) is { } meshBody)
+        // A free form takes a union as its first body only: the added matter keeps its exact faces (TASK-1760).
+        var free = addsMatter && first.Kind == ExactSolid.FreeKind;
+        if (new[] { first, second }.FirstOrDefault(body => !body.HasExactSolid() && !(free && body == first)) is { } meshBody)
             return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{meshBody.Handle.Id}' is {meshBody.MeshName()}, which takes no part in a boolean (ADR-0181 item 2).");
 
         // The command consumes both operands, and ADR-0021 item 2 permits a handle one time in the consumed list, so a body
@@ -62,9 +66,13 @@ internal static class BooleanStep
         // 4. The new handle comes from the CommandId (ADR-0012 §4), and the solids of the operands from their geometry keys
         // (ADR-0037 item 2). The commit consumes both operands (ADR-0021 item 3).
         var handle = new BodyHandle(operands.CommandId);
+        var (mixed, refused) = free ? FreeForm.MixedBody.Step(step, document, backend, first, ct) : default;
+        if (refused is not null)
+            return Task.FromResult(refused);
         try
         {
-            backendStep(boolean, handle, new BodyHandle(first.GeometryKey), new BodyHandle(Placements.SecondOperand(backend, handle.Id, first, second)));
+            if (!free)
+                backendStep(boolean, handle, new BodyHandle(first.GeometryKey), new BodyHandle(Placements.SecondOperand(backend, handle.Id, first, second)));
         }
         catch (Exception ex)
         {
@@ -76,11 +84,11 @@ internal static class BooleanStep
         var (datums, warnings) = exact is null ? ([], []) : GoneFaces(document, first, second, handle.Id, exact);
         return Task.FromResult(CommandHandlerResult.Success(
             outputs,
-            diagnostics: warnings,
+            diagnostics: [.. warnings, .. mixed?.Warnings(handle.Id) ?? []],
             // ADR-0181 item 2: the result takes the name and the visibility of the first body, as a cut takes those of the
             // minuend (ADR-0028 item 5).
             // ADR-0191 item 6: and the placement of the first body.
-            createdBodies: new[] { new BodyRecord(handle, "Solid", first.Name, first.Visible, Placement: first.Placement, Role: first.Role) /* ADR-0197 item 2 */ },
+            createdBodies: new[] { new BodyRecord(handle, free ? ExactSolid.FreeKind : "Solid", first.Name, first.Visible, Placement: first.Placement, Role: first.Role) /* ADR-0197 item 2 */ },
             consumedBodies: new[] { new BodyHandle(operands.First), new BodyHandle(operands.Second) },
             changedDatums: datums));
     }

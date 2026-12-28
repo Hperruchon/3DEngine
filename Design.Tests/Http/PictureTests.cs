@@ -2,42 +2,25 @@ using System.Net;
 using System.Text.Json;
 using Design.Api.Http;
 using Design.Core.Geometry;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 
 namespace Design.Tests.Http;
 
-// Row B16.12 (TASK-1763), case ACC-P2: the answers of GET /picture. A test plays the window: it says that it draws and answers after "a frame".
+// Row B16.12 (TASK-1763), case ACC-P2: the answers of GET /picture while a window draws, and Cases/picture-questions.json has the others. A test plays the window: it says that it draws and answers after "a frame".
 public sealed class PictureTests
 {
     private static readonly byte[] File = [1, 2, 3];
 
     private static async Task With(TimeSpan limit, Func<DesignHost, Func<string, Task<(HttpStatusCode Status, string? Code, byte[] Body)>>, Task> check)
     {
-        using var host = new DesignHost(new InProcessMeshBackend(), forks: () => new InProcessMeshBackend()) { Pictures = new Pictures(limit) };
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.AddDesignSurface(host);
-        await using var app = builder.Build();
-        app.MapDesignSurface();
-        await app.StartAsync();
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-        await check(host, async query =>
+        await using var served = await ServedHost.Start(new DesignHost(new InProcessMeshBackend(), forks: () => new InProcessMeshBackend()) { Pictures = new Pictures(limit) });
+        await check(served.Host, async query =>
         {
-            using var answer = await http.GetAsync("/picture" + query);
+            using var answer = await served.Http.GetAsync("/picture" + query);
             var body = await answer.Content.ReadAsByteArrayAsync();
             var refused = answer.Content.Headers.ContentType?.MediaType != "image/png";
             return (answer.StatusCode, refused ? JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("code").GetString() : null, body);
         });
     }
-
-    [Fact]
-    public Task A_Host_With_No_Window_Refuses_And_A_Bad_Question_Is_Refused_First() => With(TimeSpan.FromSeconds(5), async (_, get) =>
-    {
-        Assert.Equal((HttpStatusCode.NotImplemented, "E-API-NOT-SUPPORTED"), Short(await get("")));
-        foreach (var bad in new[] { "width=255", "width=1601", "height=191", "height=1201", "width=", "width=8e2", "view=back", "view=1", "view=front,top", "size=3", "width=300&width=400" })
-            Assert.Equal((HttpStatusCode.BadRequest, "E-API-BAD-REQUEST"), Short(await get("?" + bad)));
-    });
 
     [Fact]
     public Task The_Window_Answers_One_Request_For_Each_Frame() => With(TimeSpan.FromSeconds(5), async (host, get) =>

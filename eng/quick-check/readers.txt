@@ -7,6 +7,7 @@
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
 Design.Tests.Hosting.AllCommandsTests | testdata/projects testdata/stl
+Design.Tests.Scenarios.CaseFileTests | Design.Tests/**/Cases/** eng/quick-check/slow-tests.txt
 Design.Tests.Sizes.NamedSizeTests | Design.Tests/Sizes/Cases
 Design.Tests.Sizes.SizeFormulaTests | Design.Tests/Sizes/Cases
 Design.Tests.Cli.CliParamTests | Design.Tests/Data/Cases/sheets

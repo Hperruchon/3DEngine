@@ -22,5 +22,28 @@
   ],
   "readings": [
     "The answer of the turning slide comes from section 3.2, part 7. The case of the sheet names the ball only."
-  ]
+  ],
+  "run": {
+    "notRun": {
+      "old, bytes": "BallAndTurningSlideTests.JNT_24 has the bytes",
+      "old, places": "the kept old projects open with the same design (Persistence)",
+      "old, hash": "the kept old projects open with the same design (Persistence)"
+    },
+    "lines": [
+      { "do": "CreateBox", "with": { "sizeX": 40, "sizeY": 40, "sizeZ": 10 }, "as": "bush" },
+      { "do": "CreateCylinder", "with": { "radius": 5, "height": 60 }, "as": "shaft" },
+      { "do": "AddJoint", "with": { "kind": "turning-slide", "parentBodyId": "${bush.bodyId}", "parentFeatureId": "${bush.bodyId}", "parentElement": "+z", "childBodyId": "${shaft.bodyId}", "childFeatureId": "${shaft.bodyId}", "childElement": "-z" }, "as": "joint" },
+      { "ask": "CheckPoses", "with": { "poses": "${joint.jointId}:1:0" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${joint.jointId}" } } },
+      { "ask": "CheckEnvelope", "with": { "bodyId": "${shaft.bodyId}", "featureId": "${shaft.bodyId}", "element": "+z", "jointId": "${joint.jointId}" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${joint.jointId}" } } },
+      { "ask": "CheckTravel", "with": { "jointId": "${joint.jointId}" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${joint.jointId}" } } },
+      { "send": "GET /export/urdf", "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "body.error.message": { "answer": "slide, URDF", "contains": "${joint.jointId}" } } },
+      { "do": "RemoveJoint", "with": { "jointId": "${joint.jointId}" } },
+      { "do": "CreateBox", "with": { "sizeX": 2, "sizeY": 2, "sizeZ": 2 }, "as": "child" },
+      { "do": "AddJoint", "with": { "kind": "ball", "parentBodyId": "${bush.bodyId}", "parentMesh": "frame", "parentX1": 0, "parentY1": 0, "parentZ1": 0, "parentX2": 0, "parentY2": 0, "parentZ2": 1, "parentX3": 1, "parentY3": 0, "parentZ3": 0, "childBodyId": "${child.bodyId}", "childMesh": "frame", "childX1": 0, "childY1": 0, "childZ1": 0, "childX2": 0, "childY2": 0, "childZ2": 1, "childX3": 1, "childY3": 0, "childZ3": 0 }, "as": "ball" },
+      { "ask": "CheckPoses", "with": { "poses": "${ball.jointId}:1:0" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${ball.jointId}" } } },
+      { "ask": "CheckEnvelope", "with": { "bodyId": "${child.bodyId}", "featureId": "${child.bodyId}", "element": "+z", "jointId": "${ball.jointId}" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${ball.jointId}" } } },
+      { "ask": "CheckTravel", "with": { "jointId": "${ball.jointId}" }, "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "message": { "contains": "${ball.jointId}" } } },
+      { "send": "GET /export/urdf", "refused": "E-JOINT-KIND-UNSUPPORTED", "expect": { "body.error.message": { "answer": "ball, URDF", "contains": "${ball.jointId}" } } }
+    ]
+  }
 }

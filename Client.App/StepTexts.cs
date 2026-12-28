@@ -300,6 +300,7 @@ internal sealed class StepTexts
         "SetBodyVisibility" => "step.set-body-visibility",
         "SetBoxSize" => "step.set-box-size",
         "SetCageCrease" => "step.set-cage-crease",
+        "KeepMatter" => "step.keep-matter",
         "SetChamfer" => "step.set-chamfer",
         "SetConeSize" => "step.set-cone-size",
         "SetCylinderSize" => "step.set-cylinder-size",

@@ -27,12 +27,12 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 114 of the 153 commands and 54 of the 76 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window.
+**Promise 8, the same commands for all.** The window sends 114 of the 154 commands and 54 of the 77 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 40 commands have no place in the window.
 It sends `SetJointLimits` and `RemoveFit` only for a lid:
 
 - bodies: `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
-- free form: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`;
+- free form: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`, `KeepMatter`;
 - copies and references: `AddInstance`, `AddPattern`, `MirrorBody`, `SetMirror`, `MakeIndependent`, `AddPartReference`;
 - joints and groups: `SetJointState`, `AddGroup`;
 - motion: `RemoveContactShape`;
@@ -47,7 +47,7 @@ It sends `SetJointLimits` and `RemoveFit` only for a lid:
 These rows of `docs/design/order.md` give them a place:
 
 - B6.6: `MirrorBody`, `SetMirror`;
-- B9.6: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`;
+- B9.6: `FreeBase`, `UnfreeBase`, `MoveCagePoints`, `SetCageCrease`, `KeepMatter`;
 - S11.3: `SetJointState`, and `SetJointLimits` for each joint that is not of a lid;
 - B11.18: the screws, the hardware, the fixings and `SetHole`.
 
@@ -314,6 +314,7 @@ stays the same. Manifold computes each boolean, each transform and each mesh. Ma
   for the triangles of a curve.
 - **Surfaces, a closed list of five:** plane, cylinder, cone, sphere, torus. Each one is analytic and exact.
   A free form is a mesh beside the kernel. It adds no surface, and each exact answer about it is a reason or "not verified" (ADR-0879).
+  It takes only cuts, holes and unions. A cut must be straight where it opens. Added matter must stay inside the free base (ADR-0891).
 - **Curves, a closed list of three:** line, circle, ellipse. A fourth type records an approximate intersection, and it says so.
 - **Topology, a closed list of seven:** vertex, edge, coedge, loop, face, shell, solid.
 - **Operations, a closed list of seven:** extrude a sketch, revolve a sketch, boolean, transform, flat chamfer, section by a plane, round of a

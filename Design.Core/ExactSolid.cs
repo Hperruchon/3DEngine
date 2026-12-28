@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Core.ShapeSteps;
+using Design.Core.Sketch;
 
 namespace Design.Core;
 
@@ -27,8 +28,8 @@ public static class ExactSolid
     internal const string FreeText = "A free form is a mesh with no exact face, edge or volume. Make its base exact again, or use an exact part.";
 
     // The kind of a body after its creator ran again: FreeBase and UnfreeBase are the only edits that change it.
-    internal static string Kind(string before, Command? creator)
-        => creator is FreedBase ? FreeKind : before != FreeKind ? before : ((IFreeableStep)ShapeStepList.Of(creator)!).BodyKind;
+    internal static string Kind(string before, FeatureGraph graph, Guid body)
+        => FreeForm.MixedShape.Root(graph, body) is not null ? FreeKind : before != FreeKind ? before : (graph.Step(body) as IFreeableStep)?.BodyKind ?? "Solid";
 
     // Why a check has no solid of these bodies: a free form has none and has no fault.
     internal static string WhyNoSolid(this Document document, params Guid[] bodies)

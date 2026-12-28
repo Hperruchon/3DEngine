@@ -62,6 +62,8 @@ internal sealed class FreedStep(FreedBase free) : FirstStep(free)
                 return Moved(move);
             case SetCageCreaseCommand set:
                 return Creased(set);
+            case KeepMatterCommand keep:
+                return Kept(keep);
             default:
                 return (ShapeStepList.Of(free.Base)?.Resized(edit) is { } sized ? new FreedBase(sized, free.Form) : null, null);
         }
@@ -86,6 +88,14 @@ internal sealed class FreedStep(FreedBase free) : FirstStep(free)
             points.Add(point);
         }
         return (new FreedBase(free.Base, free.Form.Moved(grid, points, new(move.Dx, move.Dy, move.Dz), move.Mirror)), null);
+    }
+
+    private (Command? Free, ErrorDetail? Fault) Kept(KeepMatterCommand keep)
+    {
+        if (!double.IsFinite(keep.Thickness) || keep.Thickness < 0)
+            return Invalid("The thickness of the kept matter is not 0 or a positive number.");
+        var kept = free.Form.Kept;
+        return (new FreedBase(free.Base, free.Form with { Kept = keep.Thickness == 0 ? kept.Remove(keep.StepId) : kept.SetItem(keep.StepId, keep.Thickness) }), null);
     }
 
     private (Command? Free, ErrorDetail? Fault) Creased(SetCageCreaseCommand set)

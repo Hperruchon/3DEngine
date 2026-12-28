@@ -710,3 +710,20 @@ Window tests: 871 passed. The 2 cases of BoxOneByHandTests failed only because b
 
 The screen « Creuser » failed sometimes on GitHub and on the PC: one size shows only when the trial of the tool ends in time. The test now waits for each trial, and the size of the inside that is not made yet stands in its list, as the size of the outside does. A failure gives its whole message.
 En français : un test qui échouait par moments sur l'écran « Creuser » donne maintenant toujours le même résultat.
+
+## v0.914 — The cuts and the holes of a free form stay exact (B9.4, TASK-1760)
+
+The exact cuts and the added matter join the free skin last, and a check finds each exact face again (ADR-0891). A lost face is refused with a place.
+A cut that is shorter at its open end gives "it depends" with its useful depth. `KeepMatter` records a thickness around a cut. No old project changes.
+Limits: a cut with uneven ends, or with later matter in it, has no useful depth. There is no window (B9.6). Walls, clearance and mass wait for B9.5.
+Proofs: C8, C12, C13, C14, C16, C33, a judge with a second way, two planted faults, and the kept old projects.
+The review found a depth that was too large after a deep pull. The second look found "good" for a cut that a later union fills, and no depth for a cut that ends in a pocket. All are corrected, and the inputs are rows of one test. No reviewer read the last two corrections.
+
+## v0.915 — One test runs the case files of the geometry, the joints and the routes (P0.568, TASK-1767)
+
+`CaseFileTests` finds each case file with the member `run` and sends its commands, questions and requests to a real host over HTTP. The form is in the header of `CaseRun.cs`. No ADR: ADR-0884 gives the strategy.
+It replaces 12 test methods: the refusals of web pages, of the open, of the save and of the picture, and the cases JNT-01 to JNT-10 and JNT-24. The reviewed answers did not change.
+With no word in the file: a refusal leaves the content as it was, the saved project opens again with the same content, and each answer is used or has a reason.
+Proofs: a lean limit with 1e-5 too much and an Origin `null` that passes each made converted cases fail. A fresh reviewer tried 27 wrong inputs, and its findings are corrected or stated.
+Limits: a case cannot measure triangles, call a function inside the engine or wait for a window. The content is compared without the masses. A planted error of an answer in prose is compared by its text only.
+JNT-10 takes 80 to 100 seconds, so it is a slow test. Open: `GetMassProperties` of a box with a spherical hollow did not answer in 90 seconds, in a debug build.

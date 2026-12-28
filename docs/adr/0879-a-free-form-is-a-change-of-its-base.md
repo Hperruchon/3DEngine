@@ -1,13 +1,13 @@
 ---
 id: 0879
 title: A free form is a change of the step that makes its base
-status: Accepted
+status: Amended
 topic: Contracts, geometry, free form
 date: 2026-12-27
 supersedes: []
 superseded-by: []
 amends: ['0028']
-amended-by: []
+amended-by: ['0891']
 enforced-by: Design.Tests/FreeForm/FreeFormCommandTests.cs
 notes: TASK-1740. Amends ADR-0028 item 6 - a free form changes the kind of its body.
 ---
