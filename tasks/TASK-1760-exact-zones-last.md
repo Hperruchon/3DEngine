@@ -1,7 +1,7 @@
 ---
 id: 1760
 title: The cuts and the holes of a free form stay exact
-status: Active
+status: Done
 phase: B9.4
 opened: 2026-12-28
 depends-on: [1740, 1741]
@@ -17,6 +17,7 @@ writes:
     - Design.Core/Queries/GetUnfreedZonesQueryHandler.cs
     - Design.Tests/FreeForm/UnfreedZoneTests.cs
   modify:
+    - Design.Tests/Hosting/AllCommandsTests.cs
     - docs/**
     - Design.Core/**
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
@@ -49,4 +50,4 @@ A free form takes cuts, holes and added matter that stay exact. Out of scope: a 
 - Second look: a plug that a later union puts into a cut left "good" and a depth. Such a cut now has no depth. A cut that ends in a pocket now has its depth. The inputs are rows of the same test.
 Self-review: the diff was read again. The four gate failures (step interface, name of the mesh class, scenes of the write gate, size words) are corrected.
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.914

@@ -16,7 +16,7 @@ public sealed class KeepMatterCommandHandler : ICommandHandler, ICommandEncoder
     {
         ["featureId"] = new("guid", Required: true),
         ["stepId"] = new("guid", Required: true),
-        ["thickness"] = new("number", Required: true, Unit: UnitKinds.Length),
+        ["thickness"] = new("number", Required: true, Unit: UnitKinds.Length, AtLeast: 0),
     };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } = new Dictionary<string, FieldSchema>

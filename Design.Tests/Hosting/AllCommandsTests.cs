@@ -146,6 +146,7 @@ public class AllCommandsTests
     private static readonly IReadOnlyDictionary<string, (double? Above, double? AtLeast)> OtherBounds = Others(
     [
         ("ChamferEdges SetChamfer", "size", 0.001, "A cut has a least size of one micrometre."),
+        ("KeepMatter", "thickness", 0, "Zero takes the kept matter away."),
         ("RoundEdges SetRound", "radius", 0.001, "A cut has a least size of one micrometre."),
         ("AddTongue SetTongue", "height thickness", null, "The tongue has its own least wall and its own code."),
         ("RepeatShape SetRepeat", "height width", null, "The repeat has its own code, and it gives the least size with it."),
@@ -161,6 +162,7 @@ public class AllCommandsTests
         ("CheckToolAccess", "diameter length", null, "The bus checks the bounds of commands only."),
         ("CheckWireMotion", "freeLength", null, "The bus checks the bounds of commands only."),
         ("GetMeasuredErrors", "size", null, "The bus checks the bounds of commands only."),
+        ("GetUnfreedZones", "depth thickness", null, "The bus checks the bounds of commands only."),
     ]);
 
     private static Dictionary<string, (double?, double?)> Others((string Names, string Parameters, double? AtLeast, string Reason)[] rows)

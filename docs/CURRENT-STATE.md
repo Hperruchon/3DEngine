@@ -710,3 +710,11 @@ Window tests: 871 passed. The 2 cases of BoxOneByHandTests failed only because b
 
 The screen « Creuser » failed sometimes on GitHub and on the PC: one size shows only when the trial of the tool ends in time. The test now waits for each trial, and the size of the inside that is not made yet stands in its list, as the size of the outside does. A failure gives its whole message.
 En français : un test qui échouait par moments sur l'écran « Creuser » donne maintenant toujours le même résultat.
+
+## v0.914 — The cuts and the holes of a free form stay exact (B9.4, TASK-1760)
+
+The exact cuts and the added matter join the free skin last, and a check finds each exact face again (ADR-0891). A lost face is refused with a place.
+A cut that is shorter at its open end gives "it depends" with its useful depth. `KeepMatter` records a thickness around a cut. No old project changes.
+Limits: a cut with uneven ends, or with later matter in it, has no useful depth. There is no window (B9.6). Walls, clearance and mass wait for B9.5.
+Proofs: C8, C12, C13, C14, C16, C33, a judge with a second way, two planted faults, and the kept old projects.
+The review found a depth that was too large after a deep pull. The second look found "good" for a cut that a later union fills, and no depth for a cut that ends in a pocket. All are corrected, and the inputs are rows of one test. No reviewer read the last two corrections.
