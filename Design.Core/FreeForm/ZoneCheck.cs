@@ -72,7 +72,6 @@ internal static class ZoneCheck
                 loop.Min(point => other.Min(near => (near - point).Length()))))![0]));
 
         // 4. Each exact face of the base is still there. What a zone loses decides its word.
-        var rimPoints = rim.SelectMany(loop => loop).ToList();
         var states = new List<ZoneState>();
         var walls = faces.Where(face => !onBase.Contains(face.Plane.Canonical())).ToList();
         var found = new double[walls.Count];
@@ -114,7 +113,7 @@ internal static class ZoneCheck
                 hurt.Add(flat);
             }
 
-            states.Add(State(zone, axis, pieceList, hurt, rimPoints));
+            states.Add(State(zone, axis, pieceList, hurt, rim));
         }
 
         // A face that no zone made cannot be there. If the parts and the reference disagree, nothing is good.
@@ -132,14 +131,14 @@ internal static class ZoneCheck
     public static Verdict Enough(ZoneState state, double needed) =>
         state.Depth is { } depth ? needed <= depth ? Verdict.Good : Verdict.Refused : Verdict.Depends;
 
-    private static ZoneState State(UnfreedZone zone, List<Vector3D> axis, List<(Flat Flat, List<Vector3D> Piece)> faces, List<Flat> hurt, List<Vector3D> rim)
+    private static ZoneState State(UnfreedZone zone, List<Vector3D> axis, List<(Flat Flat, List<Vector3D> Piece)> faces, List<Flat> hurt, IEnumerable<IReadOnlyList<Vector3D>> rim)
     {
         if (axis.Count == 0)
             return new ZoneState(zone, Verdict.Good, null, null);
         if (axis.Count > 2 || (axis.Count == 2 && !(axis[0].Dot(axis[1]) < -1 + 1e-12)))
             return hurt.Count == 0 ? new ZoneState(zone, Verdict.Good, null, null) : new ZoneState(zone, Verdict.Depends, null, "unknown-depth");
 
-        // The two ends of the depth: what the base gives, then the first corner of the rim on a side of the cut.
+        // The two ends of the depth: what the base gives, then the first corner of a rim on a side of the cut.
         var way = axis[0];
         var sides = faces.Where(face => face.Flat.Along(zone.Axes[0])).ToList();
         if (sides.Count == 0)
@@ -150,14 +149,20 @@ internal static class ZoneCheck
             return new ZoneState(zone, hurt.Count == 0 ? Verdict.Good : Verdict.Depends, null, hurt.Count == 0 ? null : "unknown-depth");
         var (low, high) = (axis.Count == 1 ? ends.Max() : all.Min(), all.Max());
         var (start, stop) = (low, high);
-        var middle = (low + high) / 2;
-        foreach (var point in rim.Where(point => sides.Any(face => face.Flat.Holds(face.Piece, point, OnPlane))))
+        var mouths = rim.Select(loop => sides.SelectMany(face => loop.Where(point => face.Flat.Holds(face.Piece, point, OnPlane)).Select(point => (face.Flat.Plane, Place: point.Dot(way)))).ToList())
+            .Where(mouth => mouth.Count > 0).Select(mouth => (Low: mouth.Min(point => point.Place), High: mouth.Max(point => point.Place), Sides: mouth.Select(point => point.Plane).ToHashSet())).ToList();
+        if (axis.Count == 1)
         {
-            var place = point.Dot(way);
-            if (axis.Count == 2 && place < middle)
-                start = Math.Max(start, place);
-            else
-                stop = Math.Min(stop, place);
+            stop = mouths.Select(mouth => mouth.Low).Append(stop).Min();
+        }
+        else
+        {
+            // Each mouth of a through cut is one closed line round all its sides, and one line is above the other on each side. A pull can move a line
+            // past the middle of the depth, so the middle does not say which mouth it is. Two mouths that overlap leave no depth.
+            if (mouths.Count != 2 || !mouths[0].Sides.SetEquals(mouths[1].Sides))
+                return new ZoneState(zone, hurt.Count == 0 ? Verdict.Good : Verdict.Depends, null, hurt.Count == 0 ? null : "unknown-depth");
+            var (under, over) = mouths[0].High <= mouths[1].Low ? (mouths[0], mouths[1]) : (mouths[1], mouths[0]);
+            (start, stop) = (Math.Max(start, under.High), Math.Min(stop, over.Low));
         }
 
         var depth = Math.Max(0, stop - start);

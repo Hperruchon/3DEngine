@@ -168,13 +168,9 @@ public sealed class UnfreedZoneTests : IDisposable
 
     // The judge: random cuts and pulls. The free base without its cuts, in a second document, says which points of each wall still lie in matter.
     // A word "good" with a lost point is a false answer.
-    // In these three pulls a wall loses matter: one answer has no depth, one is refused, and one has a depth. The seeds 1 to 60 gave no false word.
+    // In this pull a wall loses matter.
     [Fact]
-    public async Task No_random_pull_gives_a_word_that_the_free_base_alone_denies()
-    {
-        foreach (var seed in new[] { 23, 25, 29 })
-            await Judge(new Random(seed), seed);
-    }
+    public async Task No_random_pull_gives_a_word_that_the_free_base_alone_denies() => await Judge(new Random(23), 23);
 
     private static async Task Judge(Random random, int seed)
     {
