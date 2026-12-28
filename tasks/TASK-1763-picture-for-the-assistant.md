@@ -1,7 +1,7 @@
 ---
 id: 1763
 title: The assistant gets a picture of the part
-status: Active
+status: Done
 phase: P0.565
 opened: 2026-12-28
 depends-on: []
@@ -56,7 +56,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.910
 
 ## Method
 

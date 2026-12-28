@@ -679,3 +679,11 @@ Limits: one agent only calculated the other cases, and no test reads the files y
 
 The test compared a made project with a kept one of 2026-12-27, and the app writes the date of the day. The comparison now ignores the value of the date.
 En français : le test de la boîte 1 ne dépend plus du jour.
+
+## v0.910 — The assistant gets a picture of the part, row B16.12 (P0.565, TASK-1763)
+
+`GET /picture` gives a PNG of the current view or of a standard view, with the open proposal in amber, without the panels of the window.
+The row goes before its dependency B16.2, which is only partly done: the owner said ok on 2026-12-27.
+Limits: the selection and a movement in progress are not in the picture. Meshes are made again for each picture, so a large project costs a long frame. `design-api-http` answers 501.
+Proofs: 1184 of 1184 selected tests of Design.Tests. On the real program: current, front and iso in 25 to 47 ms, 82 ms with a proposal, the same bytes when the window is minimised, and an unchanged document hash.
+Not checked on the real program: the late answer after 5 s (tested in a test host with 50 ms), and a section, colours, focus or images in the picture. No reviewer: no calculation that says "good" changes.
