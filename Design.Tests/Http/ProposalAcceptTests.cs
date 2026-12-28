@@ -343,9 +343,10 @@ public sealed class ProposalAcceptTests
             [typeof(Design.Core.Features.DependantEntry)] = ["Kind", "Id", "Name", "BodyId", "SheetId", "OtherBodyId", "OtherName"],
             // ADR-0249 item 4 (phase K31, TASK-0564).
             [typeof(LimitChange)] = ["JointId", "Kind", "ChildBodyId", "Before", "After"],
-            [typeof(Design.Contracts.Joints.JointLimits)] = ["Lower", "Upper"],
+            [typeof(Design.Contracts.Joints.JointLimits)] = ["Lower", "Upper", "TiltCos", "Free"],
             // None is the static value (1, 0, 0) and no member of a value.
-            [typeof(Design.Contracts.Joints.JointValue)] = ["Cos", "Sin", "Distance", "U", "V", "None"],
+            [typeof(Design.Contracts.Joints.JointValue)] = ["Cos", "Sin", "Distance", "U", "V", "Turn", "None"],
+            [typeof(Design.Contracts.Joints.JointTurn)] = ["W", "X", "Y", "Z"],
             [typeof(CommandResult)] = ["CommandId", "CommandName", "Status", "AppliedAtSeq", "DocumentVersion", "Outputs", "Diagnostics", "Error", "DurationMs"],
             [typeof(Diagnostic)] = ["Severity", "Code", "Message", "Path", "Data"],
             [typeof(ErrorDetail)] = ["Code", "Message", "Cause", "Retriable"],
@@ -368,7 +369,7 @@ public sealed class ProposalAcceptTests
                 $"{type.Name} has the members {string.Join(", ", type.GetProperties().Select(property => property.Name))}; PreviewContent names {string.Join(", ", names)} (ADR-0188 item 6).");
 
         // The records that PreviewContent compares with the equality of the record hold no list, so that equality compares content.
-        foreach (var type in new[] { typeof(SketchChange), typeof(SketchState), typeof(MassProperties), typeof(PairCheck), typeof(Aabb), typeof(DatumPoint), typeof(LimitChange), typeof(Design.Contracts.Joints.JointLimits), typeof(Design.Contracts.Joints.JointValue) })
+        foreach (var type in new[] { typeof(SketchChange), typeof(SketchState), typeof(MassProperties), typeof(PairCheck), typeof(Aabb), typeof(DatumPoint), typeof(LimitChange), typeof(Design.Contracts.Joints.JointLimits), typeof(Design.Contracts.Joints.JointTurn), typeof(Design.Contracts.Joints.JointValue) })
             foreach (var property in type.GetProperties())
                 Assert.False(
                     property.PropertyType != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyType),

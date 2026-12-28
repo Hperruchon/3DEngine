@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 26 décembre 2026, à la version v0.911.
+Mis à jour le 26 décembre 2026, à la version v0.912.
 
 ## L'étape en cours : de petits objets imprimés
 

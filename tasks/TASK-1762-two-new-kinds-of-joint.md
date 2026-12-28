@@ -1,11 +1,12 @@
 ---
 id: 1762
 title: The ball and the turning slide are two new kinds of joint
-status: Active
+status: Done
 phase: S11.2
 opened: 2026-12-28
 depends-on: []
 governed-by: [0193, 0231, 0893]
+removed-tests: [Design.Tests.Queries.GetConnectorsQueryTests 1]
 writes:
   create:
     - Design.Core/Queries/SphereMouth.cs
@@ -13,6 +14,7 @@ writes:
     - docs/adr/0893-the-ball-and-the-turning-slide.md
     - tasks/TASK-1762-two-new-kinds-of-joint.md
   modify:
+    - Design.Tests/Http/ProposalAcceptTests.cs
     - Client.App/BodyActions.cs
     - Client.App/ConstraintCard.cs
     - Client.App/ConstraintMarks.cs
@@ -105,7 +107,7 @@ A project holds a ball and a turning slide: their record, commands, place, limit
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.912
 
 ## Method
 
