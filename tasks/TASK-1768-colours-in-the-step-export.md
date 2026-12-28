@@ -48,7 +48,7 @@ The STEP file holds the colour of each part (ADR-0898).
 
 ## Method
 
-Self-review: the diff was read; a wrong colour in the list makes `check.js` fail.
+Self-review: the diff was read; a wrong colour in the list makes `check.js` fail. The text keys are in order.
 
 ## Outcome
 
