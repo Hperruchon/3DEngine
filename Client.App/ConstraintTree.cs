@@ -131,7 +131,7 @@ internal static class ConstraintTree
         var seen = new HashSet<Guid>();
         for (var at = body; seen.Add(at) && TurnHandle.HolderOf(joints, bodies, at) is { } joint; at = joint.ParentBodyId)
         {
-            (moves, turns) = JointKinds.Of(joint.Kind, @fixed: (moves, turns), pivot: (moves, turns + 1), slider: (moves + 1, turns), planar: (moves + 2, turns + 1));
+            (moves, turns) = JointKinds.Of(joint.Kind, @fixed: (moves, turns), pivot: (moves, turns + 1), slider: (moves + 1, turns), planar: (moves + 2, turns + 1), ball: (moves, turns + 3), turningSlide: (moves + 1, turns + 1));
         }
 
         return (moves, turns);

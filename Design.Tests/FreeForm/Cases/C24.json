@@ -1,0 +1,24 @@
+{
+  "case": "C24",
+  "title": "A strip on a cylinder",
+  "source": "docs/design/sheets/forme-libre.md, case C24",
+  "rows": ["B10.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "cylinder", "value": "radius 20, axis y" },
+    { "name": "strip", "value": "10 x 10, x and y from -5 to 5, seen along z, on the top of the cylinder" },
+    { "name": "heights", "value": "raised by 0.8, engraved by 0.6", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "raised: matter added", "unit": "mm3", "value": 80.823772, "tolerance": 0.001, "sheet": "80.824", "how": "10 x integral from -5 to 5 of sqrt(20.8^2 - x^2) - sqrt(20^2 - x^2)" },
+    { "name": "engraved: matter removed", "unit": "mm3", "value": 60.663768, "tolerance": 0.001, "sheet": "60.664", "how": "the same with 20 and 19.4" },
+    { "name": "stretch at the edge of the strip", "unit": "", "value": 1.032796, "tolerance": 0.000001, "sheet": "1.0328", "how": "1 / cos(a) with sin(a) = 5 / 20" },
+    { "name": "stretch in percent", "unit": "%", "value": 3.3, "tolerance": 0.05, "sheet": "3.3", "how": "the shown number" }
+  ],
+  "plantedErrors": [
+    { "error": "flat top: one plane at 20.8", "name": "raised: matter added", "value": 101.033143, "unit": "mm3" }
+  ],
+  "readings": [
+    "The numbers are for a true cylinder. With 64 facets that have a vertex on the top line and moved vertices at radius 20.8, the raised matter is 80.792118 and the engraved matter is 60.634753. The test must use sufficient facets or its own number."
+  ]
+}

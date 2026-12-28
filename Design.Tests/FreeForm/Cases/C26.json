@@ -1,0 +1,31 @@
+{
+  "case": "C26",
+  "title": "A bar is bent, twisted and made thinner",
+  "source": "docs/design/sheets/forme-libre.md, case C26",
+  "rows": ["B10.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "bar", "value": "x and y from -5 to 5, z from 0 to 100" },
+    { "name": "bend", "value": "90 degrees over the full length, in the plane xz" },
+    { "name": "twist", "value": "90 degrees over the full length, about z, positive" },
+    { "name": "taper", "value": "scale from 1 at z = 0 to 1/2 at z = 100, about z" },
+    { "name": "mesh", "value": "8 x 8 x 64 cells, two triangles for each square" },
+    { "name": "diagonals of the four long sides", "value": "three rules: all go up in the positive turn about z; all go up against it; mirrored or alternate, so half of them go each way" }
+  ],
+  "answers": [
+    { "name": "bend: middle radius", "unit": "mm", "value": 63.661977, "tolerance": 0.0001, "sheet": "63.6620", "how": "100 / (pi / 2)" },
+    { "name": "bend: outer arc length", "unit": "mm", "value": 107.853982, "tolerance": 0.0001, "sheet": "107.8540", "how": "(R + 5) pi / 2" },
+    { "name": "bend: inner arc length", "unit": "mm", "value": 92.146018, "tolerance": 0.0001, "sheet": "92.1460", "how": "(R - 5) pi / 2" },
+    { "name": "bend: volume, true form", "unit": "mm3", "value": 10000, "tolerance": 0.001, "sheet": "10,000", "how": "area x length of the middle line" },
+    { "name": "bend: volume, mesh", "unit": "mm3", "value": 9998.996042, "tolerance": 0.001, "sheet": "9,998.996", "how": "100 R x 64 sin(pi / 128), and the sum over the triangles; the side of the diagonals changes nothing" },
+    { "name": "twist: volume, true form", "unit": "mm3", "value": 10000, "tolerance": 0.001, "sheet": "10,000", "how": "each section keeps its area" },
+    { "name": "twist: volume, mesh, all diagonals up in the direction of the twist", "unit": "mm3", "value": 9988.77055, "tolerance": 0.001, "how": "sum over the triangles; on the four long sides each diagonal goes up in the positive turn about z" },
+    { "name": "twist: volume, mesh, all diagonals up against the twist", "unit": "mm3", "value": 10009.221574, "tolerance": 0.001, "how": "sum over the triangles, with the other diagonals" },
+    { "name": "twist: volume, mesh, mirrored or alternate diagonals", "unit": "mm3", "value": 9998.996062, "tolerance": 0.001, "how": "sum over the triangles; the middle of the two values above" },
+    { "name": "taper to one half: volume", "unit": "mm3", "value": 5833.333333, "tolerance": 0.001, "sheet": "5,833.333", "how": "100 x 100 x (1 + 1/2 + 1/4) / 3; the mesh gives the same" }
+  ],
+  "plantedErrors": [
+    { "error": "the angle is taken in degrees: 90 is read as 90 radians", "name": "bend: middle radius", "value": 1.111111, "unit": "mm" },
+    { "error": "the bend keeps the inner side at its length, not the middle", "name": "bend: outer arc length", "value": 115.707963, "unit": "mm" }
+  ]
+}

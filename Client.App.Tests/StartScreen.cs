@@ -271,10 +271,13 @@ internal sealed class StartScreen : IDisposable
         Frames(3);
     }
 
+    // A tool tries its choice on a copy, off the thread of the frame.
+    public bool Tries => _dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false } || _dispatch.RoundArm is { Body: not null, Settled: false } || _dispatch.TongueArm is { Body: not null, Settled: false };
+
     public void SettleRepeat()
     {
         Frames(2);
-        while (_dispatch.RepeatArm is { Place: not null, Settled: false } || _dispatch.HollowArm is { Active: true, Settled: false } || _dispatch.RoundArm is { Body: not null, Settled: false } || _dispatch.TongueArm is { Body: not null, Settled: false })
+        while (Tries)
         {
             Thread.Sleep(1);
             Frame();

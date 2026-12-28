@@ -94,6 +94,7 @@ internal static class MachineWords
     public const string LostBody = "a joint lost a body";
     public const string OutOfStops = "the value of a joint is not between its stops";
     public const string CountedAsFixed = "a body can still slide on its face and counts as fixed";
+    public const string FreeCountedAsFixed = "a ball joint or a turning slide counts as fixed";
     public const string StandsStill = "a body that no tight joint holds is too far away to be touched";
     public const string CanTouch = "a moving part can touch a body that no tight joint holds";
     public const string NotHeld = "joined bodies that can move are not held";

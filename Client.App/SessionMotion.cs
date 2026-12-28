@@ -145,7 +145,7 @@ internal sealed class SessionMotion
                 if (moved.TryGetValue(joint.Id, out var way))
                 {
                     var axis = TurnHandle.Of(joint, placement(parent));
-                    var turns = JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false);
+                    var turns = JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false);
                     var own = turns ? Quaterniond.About(axis.Normal, way) : Quaterniond.None;
                     var pivot = new Vector3((float)axis.Pivot.X, (float)axis.Pivot.Y, (float)axis.Pivot.Z);
                     var step = turns ? pivot - own.Of(pivot) : new Vector3((float)axis.Normal.X, (float)axis.Normal.Y, (float)axis.Normal.Z) * (float)way;
@@ -165,11 +165,11 @@ internal sealed class SessionMotion
     // The joints that an order can move, with the name of their part. The limits of a pivot are around its place, as one way with no full turn.
     private static IReadOnlyList<OrderJoint> Joints(IReadOnlyList<JointRecord> joints, Func<Guid, string> name)
     {
-        var moving = joints.Where(joint => joint.State == JointRecord.Tight && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false)).ToList();
+        var moving = joints.Where(joint => joint.State == JointRecord.Tight && JointKinds.Of(joint.Kind, @fixed: false, pivot: true, slider: true, planar: false, ball: false, turningSlide: false)).ToList();
         var names = OrderWords.Names([.. moving.Select(joint => name(joint.ChildBodyId))]);
         return [.. moving.Select((joint, index) =>
         {
-            if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false))
+            if (JointKinds.Of(joint.Kind, @fixed: false, pivot: false, slider: true, planar: false, ball: false, turningSlide: false))
                 return new OrderJoint(joint.Id, names[index], false, joint.Value.Distance, joint.Limits?.Lower.Distance, joint.Limits?.Upper.Distance);
             var now = TurnHandle.Degrees(joint.Value);
             double? low = joint.Limits is { } limits ? now - Positive(now - TurnHandle.Degrees(limits.Lower)) : null;

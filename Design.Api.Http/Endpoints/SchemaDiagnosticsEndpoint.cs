@@ -47,6 +47,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ApiPreviewFailed,      "Error",   "API"), // TASK-0456
         new(DiagnosticCodes.ApiProposalResultChanged, "Warning", "API"), // TASK-0463
         new(DiagnosticCodes.ApiHostStopped,        "Error",   "API"), // TASK-0461
+        new(DiagnosticCodes.ApiPictureLate,        "Error",   "API"), // TASK-1763
         new(DiagnosticCodes.ApiForkNotFound,       "Error",   "API"), // ADR-0220, TASK-0529
         new(DiagnosticCodes.ApiForkInReview,       "Error",   "API"), // ADR-0220, TASK-0529
         new(DiagnosticCodes.ApiForkFull,           "Error",   "API"), // ADR-0220, TASK-0529

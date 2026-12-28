@@ -268,7 +268,7 @@ internal sealed partial class ShownResults(StartScreen screen, IReadOnlyDictiona
         }
     }
 
-    // Draws until no query runs and each frame asks the same as the frame before. Some pieces ask on each frame.
+    // Draws until no query and no trial of a tool runs, and each frame asks the same as the frame before. Some pieces ask on each frame.
     private void Settle()
     {
         var clock = Stopwatch.StartNew();
@@ -278,9 +278,9 @@ internal sealed partial class ShownResults(StartScreen screen, IReadOnlyDictiona
                 throw new TimeoutException("The window asks without an end.");
             screen.Frame();
             var now = _answers.State;
-            same = now.Running == 0 && now.Count - last.Count == asked ? same + 1 : 0;
+            same = now.Running == 0 && !screen.Tries && now.Count - last.Count == asked ? same + 1 : 0;
             (asked, last) = (now.Count - last.Count, now);
-            if (now.Running > 0)
+            if (now.Running > 0 || screen.Tries)
                 Thread.Sleep(1);
         }
     }
@@ -290,7 +290,7 @@ internal sealed partial class ShownResults(StartScreen screen, IReadOnlyDictiona
     [
         ("Play ", @"^0[.,]0 s$", "the play bar begins at the time zero"),
         ("FunctionTool ", @"^[\d.,]+ mm$", "a size that the tool proposes for a part that is not made yet: no answer has it"),
-        ("", @"^(Outside:|Dehors :)", "a size of the hollow part that is not made yet: no answer has it"),
+        ("", @"^((Outside:|Dehors :) .*|(Inside|Dedans) [\d.,]+( × [\d.,]+)* \w+)$", "a size of the hollow part that is not made yet: no answer has it"),
         ("CameraLight ", @"^(Lens|Objectif|Strength|Force) ?:", "the lens and the light are settings of the view, not of the design"),
         ("Play ", @"^(E\.g\.|P\. ex\.|Ex\.)", "an example in the text of the window"),
     ];

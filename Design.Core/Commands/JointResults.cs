@@ -19,6 +19,12 @@ internal sealed record MeshPoints(string? Mode, IReadOnlyList<double?> Numbers)
 // ADR-0193 items 2, 4, 5 and 8 (phase P11a, TASK-0479): the shared checks and results of the commands of a joint.
 internal static class JointResults
 {
+    // ADR-0893 (row S11.2, TASK-1762): the four numbers of the turn of a ball, as a command gives them.
+    public readonly record struct TurnParts(double? W, double? X, double? Y, double? Z)
+    {
+        public bool Any => W is not null || X is not null || Y is not null || Z is not null;
+    }
+
     public static CommandHandlerResult Failure(string code, string message)
         => CommandHandlerResult.Failure(new ErrorDetail(code, message));
 
@@ -35,9 +41,10 @@ internal static class JointResults
     // Item 2 (the answer Q1 A): the connector of one side of a joint. A side names a face with featureId, element and an
     // optional itemId, as GetConnectors names it, or a datum with datumId, and not both. A face is a plane or the side of a
     // cylinder; a datum is in effect, has no fault, and is on a feature whose chain of consumers ends at the body (the rule of
-    // GetConnectors). The frame goes into the frame of the body with the placement of the body now.
+    // GetConnectors). The frame goes into the frame of the body with the placement of the body now. A part of a sphere is a
+    // connector only when `sphere` is true, for a ball (ADR-0893 item 5).
     public static (JointConnector? Connector, CommandHandlerResult? Refusal) Connector(
-        Document document, BodyRecord body, string side, Guid? featureId, string? element, Guid? itemId, Guid? datumId, MeshPoints mesh)
+        Document document, BodyRecord body, string side, Guid? featureId, string? element, Guid? itemId, Guid? datumId, MeshPoints mesh, bool sphere)
     {
         ArgumentNullException.ThrowIfNull(mesh);
         if (mesh.Mode is not null || mesh.Numbers.Any(number => number is not null))
@@ -68,7 +75,9 @@ internal static class JointResults
         if (GetConnectorsQueryHandler.Faces(document, body.Handle.Id, solid).FirstOrDefault(face => face.Reference == reference) is not { } found)
             return (null, Bad($"The body '{body.Handle.Id}' of the {side} connector has no face '{feature}/{name}{(itemId is { } item ? "/" + item : "")}'."));
         if (found.Point is not { } point || found.Direction is not { } direction)
-            return (null, Bad($"The face '{feature}/{name}' of the {side} connector is curved and not the side of a cylinder, so it gives no frame (ADR-0193 item 2)."));
+            return (null, Bad($"The face '{feature}/{name}' of the {side} connector is curved and is not the side of a cylinder or a part of a sphere, so it gives no frame (ADR-0193 item 2)."));
+        if (found.Kind == ConnectorKind.Sphere && !sphere)
+            return (null, Bad($"The face '{feature}/{name}' of the {side} connector is a part of a sphere, which is a connector of a joint of the kind 'ball' only (ADR-0893 item 5)."));
         if (found.Kind == ConnectorKind.Plane && KernelProjection.OfRecord(document, body, local: true).Solid is { } shape)
         {
             // The centre and the normal of a plane come from the shape of the body, with no placement, so the frame has the same
@@ -109,10 +118,26 @@ internal static class JointResults
 
     // Item 4: the value of a joint of the kind, from the numbers of a command. A fixed joint takes no number; a pivot takes a
     // cosine and a sine of a length greater than zero that give a turn; a slider takes a finite distance.
-    public static (JointValue? Value, CommandHandlerResult? Refusal) Value(string kind, string what, double? cos, double? sin, double? distance)
+    // ADR-0893: a ball takes the four numbers of its turn or none; a turning slide takes the turn, the distance or both, and a part that is
+    // not given is zero.
+    public static (JointValue? Value, CommandHandlerResult? Refusal) Value(string kind, string what, double? cos, double? sin, double? distance, TurnParts turn = default)
     {
+        if (turn.Any && !JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: false))
+            return (null, OnlyBallTurns(kind));
         switch (kind)
         {
+            case JointRecord.Ball:
+                if (cos is not null || sin is not null || distance is not null)
+                    return (null, Invalid($"A ball takes qw, qx, qy and qz for its {what}, and no cosine, no sine and no distance (ADR-0893)."));
+                if (!turn.Any)
+                    return (JointValue.None, null);
+                if (turn is not { W: { } w, X: { } x, Y: { } y, Z: { } z })
+                    return (null, Invalid("The numbers qw, qx, qy and qz of a ball come all four together (ADR-0893)."));
+                if (!double.IsFinite((w * w) + (x * x) + (y * y) + (z * z)) || Placements.Turn(new BodyPlacement(w, x, y, z, 0, 0, 0)) is null)
+                    return (null, Invalid("The numbers qw, qx, qy and qz of a ball are finite and not all zero, and give a turn (ADR-0893)."));
+                return (JointValue.None with { Turn = new JointTurn(w, x, y, z) }, null);
+            case JointRecord.TurningSlide:
+                return cos is null && sin is null && distance is null ? (JointValue.None, null) : TurningSlideParts(JointValue.None, cos, sin, distance);
             case JointRecord.Fixed:
                 return cos is null && sin is null && distance is null
                     ? (JointValue.None, null)
@@ -122,7 +147,7 @@ internal static class JointResults
                     return (null, Invalid($"A pivot takes a cosine and a sine for its {what}, and no distance (ADR-0193 item 4)."));
                 if (cos is not { } c || sin is not { } s)
                     return (null, Invalid($"A pivot takes a cosine and a sine for its {what} (ADR-0193 item 4)."));
-                if (!(double.IsFinite(c) && double.IsFinite(s) && double.IsFinite((c * c) + (s * s))) || Placements.Turn(JointTree.Turn(c, s)) is null)
+                if (!GivesTurn(c, s))
                     return (null, Invalid($"The cosine and the sine of the {what} of a pivot are finite and not both zero, and give a turn (ADR-0193 item 4)."));
                 return (new JointValue(c, s, 0), null);
             case JointRecord.Planar:
@@ -140,6 +165,27 @@ internal static class JointResults
         }
     }
 
+    public static CommandHandlerResult OnlyBallTurns(string kind)
+        => Invalid($"A joint of the kind {kind} takes no qw, qx, qy and qz: only a ball takes them (ADR-0893).");
+
+    private static bool GivesTurn(double cos, double sin)
+        => double.IsFinite((cos * cos) + (sin * sin)) && Placements.Turn(JointTree.Turn(cos, sin)) is not null;
+
+    // ADR-0893: the new value of a turning slide from the parts of a command, as PlanarParts: a part that is not given stays.
+    public static (JointValue? Value, CommandHandlerResult? Refusal) TurningSlideParts(JointValue current, double? cos, double? sin, double? distance)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        if (cos is null && sin is null && distance is null)
+            return (null, Invalid("A turning slide takes one part of its value at least: cos and sin, or distance (ADR-0893)."));
+        if ((cos is null) != (sin is null))
+            return (null, Invalid("The cosine and the sine of a turning slide come together (ADR-0893)."));
+        if (distance is { } d && !double.IsFinite(d))
+            return (null, Invalid("The distance of a turning slide is finite (ADR-0893)."));
+        if (cos is { } c && sin is { } s && !GivesTurn(c, s))
+            return (null, Invalid("The cosine and the sine of a turning slide are finite and not both zero, and give a turn (ADR-0893)."));
+        return (new JointValue(cos ?? current.Cos, sin ?? current.Sin, distance ?? current.Distance), null);
+    }
+
     // ADR-0231 item 4: the new value of a planar joint from the parts of SetJointValue. Each part that the command gives replaces
     // its part of the current value, and each other part stays, so a drag along the face gives U and V only. The cosine and the
     // sine come together and give a turn; each number is finite; the command gives one part at least.
@@ -152,7 +198,7 @@ internal static class JointResults
             return (null, Invalid("The cosine and the sine of a planar joint come together (ADR-0231 item 4)."));
         if (new[] { cos, sin, distance, u, v }.Any(part => part is { } number && !double.IsFinite(number)))
             return (null, Invalid("Each part of the value of a planar joint is finite (ADR-0231 item 4)."));
-        if (cos is { } c && sin is { } s && (!double.IsFinite((c * c) + (s * s)) || Placements.Turn(JointTree.Turn(c, s)) is null))
+        if (cos is { } c && sin is { } s && !GivesTurn(c, s))
             return (null, Invalid("The cosine and the sine of a planar joint are not both zero, and give a turn (ADR-0231 item 4)."));
         return (new JointValue(cos ?? current.Cos, sin ?? current.Sin, distance ?? current.Distance) { U = u ?? current.U, V = v ?? current.V }, null);
     }
@@ -160,16 +206,22 @@ internal static class JointResults
     // Item 5: the limits of a joint of the kind, or null. The four numbers of the limits of a pivot, or the two distances of a
     // slider, come all together or not at all; a fixed joint has no limits; the lower distance of a slider is not above the upper.
     public static (JointLimits? Limits, CommandHandlerResult? Refusal) Limits(
-        string kind, double? lowerCos, double? lowerSin, double? upperCos, double? upperSin, double? lowerDistance, double? upperDistance)
+        string kind, double? lowerCos, double? lowerSin, double? upperCos, double? upperSin, double? lowerDistance, double? upperDistance, double? tiltCos)
     {
-        var none = JointKinds.Of(kind, @fixed: "A fixed joint has no limits (ADR-0193 item 5).", pivot: null, slider: null, planar: "A planar joint has no limits (ADR-0231 item 4).");
+        var none = JointKinds.Of(kind, @fixed: "A fixed joint has no limits (ADR-0193 item 5).", pivot: null, slider: null, planar: "A planar joint has no limits (ADR-0231 item 4).",
+            ball: null, turningSlide: null);
         double?[] turns = [lowerCos, lowerSin, upperCos, upperSin];
         double?[] distances = [lowerDistance, upperDistance];
-        if (turns.All(part => part is null) && distances.All(part => part is null))
+        if (turns.All(part => part is null) && distances.All(part => part is null) && tiltCos is null)
             return (null, null);
         if (none is not null)
             return (null, Invalid(none));
-        var isPivot = JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false);
+        var isBall = JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: false);
+        if (tiltCos is not null && !isBall)
+            return (null, Invalid($"A joint of the kind {kind} takes no tiltCos: only a ball has a limit of its lean (ADR-0893)."));
+        if (JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: false, ball: true, turningSlide: true))
+            return TwoLimits(isBall, turns, distances, tiltCos);
+        var isPivot = JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false, ball: false, turningSlide: false);
         if (isPivot && (distances.Any(part => part is not null) || turns.Any(part => part is null)))
             return (null, Invalid("The limits of a pivot are lowerCos, lowerSin, upperCos and upperSin, all four, and no distance (ADR-0193 item 5)."));
         if (!isPivot && (turns.Any(part => part is not null) || distances.Any(part => part is null)))
@@ -186,13 +238,45 @@ internal static class JointResults
         return (new JointLimits(lower!, upper!), null);
     }
 
+    // ADR-0893: the limits of a ball (its lean, and its own turn) or of a turning slide (its turn, and its travel). A turning slide takes one
+    // or the two. A ball has its own turn limited only with a lean limit, because the own turn has no value at a lean of 180°.
+    private static (JointLimits? Limits, CommandHandlerResult? Refusal) TwoLimits(bool isBall, double?[] turns, double?[] distances, double? tiltCos)
+    {
+        var (hasTurn, hasTravel) = (turns.Any(part => part is not null), distances.Any(part => part is not null));
+        if (isBall && hasTravel)
+            return (null, Invalid("The limits of a ball are tiltCos, or tiltCos with lowerCos, lowerSin, upperCos and upperSin, and no distance (ADR-0893)."));
+        if ((hasTurn && turns.Any(part => part is null)) || (hasTravel && distances.Any(part => part is null)))
+            return (null, Invalid("The limits lowerCos, lowerSin, upperCos and upperSin come all four together, and lowerDistance and upperDistance come together (ADR-0893)."));
+        if (hasTurn && !(GivesTurn(turns[0]!.Value, turns[1]!.Value) && GivesTurn(turns[2]!.Value, turns[3]!.Value)))
+            return (null, Invalid("The cosine and the sine of a limit are finite and not both zero, and give a turn (ADR-0893)."));
+        if (hasTravel && !(double.IsFinite(distances[0]!.Value) && double.IsFinite(distances[1]!.Value) && distances[0] <= distances[1]))
+            return (null, Invalid("The two distances of the limits of a turning slide are finite, and the lower one is not above the upper one (ADR-0893)."));
+        if (tiltCos is { } tilt && !(tilt >= -1 && tilt < 1))
+            return (null, Invalid("The number tiltCos of a ball is from -1 to below 1 (ADR-0893)."));
+        if (isBall && !(tiltCos > (hasTurn ? -1 : double.NegativeInfinity)))
+            return (null, Invalid("A ball with a limit of its own turn has also a limit of its lean: tiltCos above -1 (ADR-0893)."));
+        return (new JointLimits(new JointValue(turns[0] ?? 1, turns[1] ?? 0, distances[0] ?? 0), new JointValue(turns[2] ?? 1, turns[3] ?? 0, distances[1] ?? 0))
+        {
+            TiltCos = tiltCos,
+            Free = !hasTurn ? JointLimits.FreeTurn : !isBall && !hasTravel ? JointLimits.FreeTravel : null,
+        }, null);
+    }
+
     // Item 5: a value outside the limits of its joint.
     public static CommandHandlerResult? OutsideLimits(string kind, JointValue value, JointLimits? limits)
         => JointTree.InLimits(kind, value, limits)
             ? null
-            : Failure(DiagnosticCodes.JointLimit, JointKinds.Of(kind, @fixed: false, pivot: true, slider: false, planar: false)
-                ? $"The turn ({value.Cos}, {value.Sin}) is outside the limits of the pivot, counterclockwise from ({limits!.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin}) (ADR-0193 item 5)."
-                : $"The distance {value.Distance} is outside the limits of the slider, from {limits!.Lower.Distance} to {limits.Upper.Distance} (ADR-0193 item 5).");
+            : Failure(DiagnosticCodes.JointLimit, kind switch
+            {
+                JointRecord.Pivot => $"The turn ({value.Cos}, {value.Sin}) is outside the limits of the pivot, counterclockwise from ({limits!.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin}) (ADR-0193 item 5).",
+                JointRecord.Slider => $"The distance {value.Distance} is outside the limits of the slider, from {limits!.Lower.Distance} to {limits.Upper.Distance} (ADR-0193 item 5).",
+                JointRecord.TurningSlide => $"The turn ({value.Cos}, {value.Sin}) or the distance {value.Distance} is outside the limits of the turning slide: "
+                    + (limits!.Free == JointLimits.FreeTurn ? "each turn" : $"the turn counterclockwise from ({limits.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin})")
+                    + (limits.Free == JointLimits.FreeTravel ? ", each distance (ADR-0893)." : $", the distance from {limits.Lower.Distance} to {limits.Upper.Distance} (ADR-0893)."),
+                JointRecord.Ball => $"The turn ({value.Turn?.W ?? 1}, {value.Turn?.X ?? 0}, {value.Turn?.Y ?? 0}, {value.Turn?.Z ?? 0}) is outside the limits of the ball: the cosine of its lean is {limits!.TiltCos} or more"
+                    + (limits.Free == JointLimits.FreeTurn ? " (ADR-0893)." : $", and its own turn goes counterclockwise from ({limits.Lower.Cos}, {limits.Lower.Sin}) to ({limits.Upper.Cos}, {limits.Upper.Sin}) (ADR-0893)."),
+                _ => throw JointKinds.Unknown(kind),
+            });
 
     public static CommandHandlerResult UnknownState(string state)
         => Invalid($"The state '{state}' is not a state of a joint: {string.Join(", ", JointRecord.States)} (ADR-0194 item 1, ADR-0807 item 5).");
@@ -201,7 +285,7 @@ internal static class JointResults
     // joint that stops waiting (ADR-0807 item 5) read this. A waiting joint is in no tree, so it passes both.
     public static CommandHandlerResult? TreeFault(IReadOnlyCollection<JointRecord> joints, string kind, Guid parent, Guid child)
     {
-        if (!JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: true) && JointTree.ParentOf(joints, child) is { } held)
+        if (!JointKinds.Of(kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false) && JointTree.ParentOf(joints, child) is { } held)
             return Failure(DiagnosticCodes.JointParentInUse, $"The body '{child}' is the child of the joint '{held.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The state \"waiting\" keeps the joint (ADR-0807 item 5).");
         return JointTree.IsAncestor(joints, child, parent)
             ? Failure(DiagnosticCodes.JointLoop, $"The body '{child}' is above the body '{parent}' in the tree of the joints, so the joint closes a loop (ADR-0193 item 6). The state \"waiting\" keeps the joint (ADR-0807 item 5).")
@@ -214,7 +298,7 @@ internal static class JointResults
     {
         var order = JointTree.LogOrder(document);
         var place = order.GetValueOrDefault(joint.Id, JointTree.Last);
-        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && !JointKinds.Of(other.Kind, @fixed: false, pivot: false, slider: false, planar: true)
+        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && !JointKinds.Of(other.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false)
                 && order.GetValueOrDefault(other.Id, JointTree.Last).CompareTo(place) > 0) is { } later
             ? Failure(DiagnosticCodes.JointParentInUse, $"The body '{joint.ChildBodyId}' is the child of the later joint '{later.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The joint stays waiting (ADR-0807 item 5).")
             : null;

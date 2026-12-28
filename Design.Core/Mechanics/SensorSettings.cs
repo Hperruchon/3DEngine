@@ -64,7 +64,7 @@ internal static partial class SensorSettings
 
     public static double Value(string number) => MachineDrives.Number(number, "1", "1");
 
-    private static string? UnitOf(string kind) => JointKinds.Of(kind, @fixed: null, pivot: "deg", slider: "mm", planar: null);
+    private static string? UnitOf(string kind) => JointKinds.Of(kind, @fixed: null, pivot: "deg", slider: "mm", planar: null, ball: null, turningSlide: null);
 
     [GeneratedRegex("^joint:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}) (from|to) (-?[0-9.]+) (mm|deg)\\z")]
     private static partial Regex RangeForm();

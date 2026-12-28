@@ -1,13 +1,13 @@
 ---
 id: 0231
 title: The planar joint puts a face of the child on a face of the parent, and a query gives the free motions of each body
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0193']
-amended-by: []
+amended-by: ['0893']
 enforced-by: Design.Tests/Commands/PlanarJointTests.cs
 notes: P11c2. C1 A of 2026-12-05, G5 A and G6 A of 2026-12-06 and ADR-0213 item 3 give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---

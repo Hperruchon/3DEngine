@@ -40,10 +40,18 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     public ShadowPace? Pace { get; set; }
 
-    // One picture alone has no later frame that takes the edge lines of a large body, so it searches them at the upload.
-    public bool LinesAtOnce
+    // One picture alone has no later frame that takes the edge lines of a large body, the cut of a section or the shapes of a proposal, so it makes them
+    // in the update.
+    public bool AllAtOnce
     {
-        init => _bodies.MostTrianglesAtUpload = value ? int.MaxValue : _bodies.MostTrianglesAtUpload;
+        init
+        {
+            if (!value)
+                return;
+            _bodies.MostTrianglesAtUpload = int.MaxValue;
+            _section = new SectionView { RunCut = cut => Task.FromResult(cut()) };
+            _preview = new PreviewMeshes { RunPrepare = work => Task.FromResult(work()) };
+        }
     }
 
     // The highlight of the selected body (ADR-0029 item 2).
@@ -239,6 +247,13 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
         => Focus is { } focus ? _bodies.BoxOf(focus) : _bodies.Union(hiddenToo);
 
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId) => _bodies.BoxOf(bodyId);
+
+    // The box of what one picture shows: the visible bodies or the focus, the shapes of the proposal and the images.
+    public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Drawn(IReadOnlyList<ImageQuad>? images)
+    {
+        var shapes = ProposalPreview is null ? null : _preview.Bounds;
+        return SceneBox(shapes is { } drawn ? Client.Core.Measuring.Dimensions.Union(Union(false) is { } known ? [known, drawn] : [drawn]) : Union(false), images);
+    }
 
     // V248 (TASK-0593): the gaps of the selected body, with each hidden body while "Hidden too" is on.
     public (bool Board, IReadOnlyList<Client.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(

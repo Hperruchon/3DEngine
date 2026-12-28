@@ -1,0 +1,19 @@
+{
+  "case": "C36",
+  "title": "A project with text in an app with another font file",
+  "source": "docs/design/sheets/forme-libre.md, case C36",
+  "rows": ["B10.3"],
+  "checked": "one agent: a property, with no number to calculate",
+  "given": [
+    { "name": "project", "value": "a part with one text; the font file that the text used is an asset of the project" },
+    { "name": "second app", "value": "the same version, but its own font file has other bytes and other outlines" }
+  ],
+  "answers": [
+    { "name": "hash of the design is the same in the two apps", "property": "yes", "how": "the replay reads the font by the hash in the record" },
+    { "name": "font that the replay reads", "property": "the asset of the project", "how": "the font of the app is used only when a text is added" }
+  ],
+  "plantedErrors": [
+    { "error": "the text reads the font of the app", "name": "font that the replay reads", "value": "the file of the app" },
+    { "error": "the outlines of the other font go into the design", "name": "hash of the design is the same in the two apps", "value": "no" }
+  ]
+}

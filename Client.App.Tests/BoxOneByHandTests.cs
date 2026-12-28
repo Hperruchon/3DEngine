@@ -67,7 +67,7 @@ public sealed class BoxOneByHandTests
         Until(screen, () => checks.Shown is [var first, ..] && !first.StartsWith('…'));
         Assert.Equal(["5 bon", "0 refusé", "1 pas vérifié"], checks.Shown.Select(Spaces));
 
-        // The PC and the phone give the kept project, but for the drawn identities and the version of the app. When a change is wanted, copy the made file.
+        // The PC and the phone give the kept project, but for the drawn identities, the version of the app and the date of the day. When a change is wanted, copy the made file.
         var made = Path.Combine(folder, "box-1.3de");
         screen.Press(CommandField.Item);
         screen.Frame(new TextSample("Enregistrer", 0));
@@ -189,6 +189,7 @@ public sealed class BoxOneByHandTests
         using var file = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
         var ids = new Dictionary<string, string>();
         var text = Regex.Replace(file.ReadToEnd().ReplaceLineEndings("\n"), "\"backend\":\\{[^}]*\\},\"app\":\"[^\"]*\"", "");
+        text = Regex.Replace(text, "\"date\":\"\\d{4}-\\d{2}-\\d{2}\"", "\"date\":\"\"");
         return Regex.Replace(text, "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", id => ids.TryGetValue(id.Value, out var known) ? known : ids[id.Value] = $"id{ids.Count}");
     }
 }

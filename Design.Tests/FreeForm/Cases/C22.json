@@ -1,0 +1,25 @@
+{
+  "case": "C22",
+  "title": "A lighter mesh and its distance in both directions",
+  "source": "docs/design/sheets/forme-libre.md, case C22",
+  "rows": ["B10.2"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "cube", "value": "20 x 20 x 20, each face 10 x 10 squares of 2 triangles: 1,200 triangles, lightened to 12" },
+    { "name": "plate", "value": "x and y from -10 to 10, z from 0 to 2, 12 triangles: the result" },
+    { "name": "bump", "value": "the source: the plate, and on its top a pyramid with base x and y from -5 to 5 and its point at (0,0,3), 22 triangles" },
+    { "name": "saddle", "value": "two blocks with base x and y from -10 to 10 at z = 0 and top corners (-10,-10,10) (10,-10,12) (10,10,10) (-10,10,12); the top of the source has the diagonal between the corners at 10, the top of the result the other diagonal" }
+  ],
+  "answers": [
+    { "name": "triangles of the light cube", "unit": "count", "value": 12, "tolerance": 0, "sheet": "12", "how": "2 for each face" },
+    { "name": "cube: largest distance, both directions", "unit": "mm", "value": 0, "tolerance": 0.001, "sheet": "0", "how": "each point of one lies on the other" },
+    { "name": "bump: largest distance, both directions", "unit": "mm", "value": 1, "tolerance": 0.001, "sheet": "1.000", "how": "the point of the pyramid is 1 above the plate; the shown upper value is 1.000 to 1.001" },
+    { "name": "bump: from the result to the source only", "unit": "mm", "value": 0.980581, "tolerance": 0.001, "how": "5 / sqrt(26), from (0,0,2) to a side of the pyramid" },
+    { "name": "saddle: largest distance, both directions", "unit": "mm", "value": 1.980295, "tolerance": 0.001, "how": "2 / sqrt(1.02), at the middle of a diagonal; the two diagonals are 2 apart there" },
+    { "name": "saddle: largest distance at the vertices", "unit": "mm", "value": 0, "tolerance": 1e-9, "how": "the two blocks have the same 8 vertices" }
+  ],
+  "plantedErrors": [
+    { "error": "one direction only, from the result to the source", "name": "bump: largest distance, both directions", "value": 0.980581, "unit": "mm" },
+    { "error": "distance at the vertices only", "name": "saddle: largest distance, both directions", "value": 0, "unit": "mm" }
+  ]
+}

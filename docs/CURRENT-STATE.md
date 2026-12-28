@@ -674,3 +674,39 @@ En français : l'app refuse les demandes qui viennent d'une page web ; l'assista
 Three cases of the sheet had wrong numbers and are corrected; no word changes: C5 (first angle 0.0043, not 0.0086), C6 (0.1012 and 0.0512 mm), C21 (6.858 MPa and 196.5 N, with the Poisson factor 0.37 of PLA, the worst side).
 Another agent calculated C5, C6, C16, C17 and C21 again. Its six findings are corrected. Each planted error has a right answer with the same name.
 Limits: one agent only calculated the other cases, and no test reads the files yet. C29, C34 and C35 give rules, not calculated numbers.
+
+## v0.909 — The test of box 1 passes on each day (P0.566, TASK-1765)
+
+The test compared a made project with a kept one of 2026-12-27, and the app writes the date of the day. The comparison now ignores the value of the date.
+En français : le test de la boîte 1 ne dépend plus du jour.
+
+## v0.910 — The assistant gets a picture of the part, row B16.12 (P0.565, TASK-1763)
+
+`GET /picture` gives a PNG of the current view or of a standard view, with the open proposal in amber, without the panels of the window.
+The row goes before its dependency B16.2, which is only partly done: the owner said ok on 2026-12-27.
+Limits: the selection and a movement in progress are not in the picture. Meshes are made again for each picture, so a large project costs a long frame. `design-api-http` answers 501.
+Proofs: 1184 of 1184 selected tests of Design.Tests. On the real program: current, front and iso in 25 to 47 ms, 82 ms with a proposal, the same bytes when the window is minimised, and an unchanged document hash.
+Not checked on the real program: the late answer after 5 s (tested in a test host with 50 ms), and a section, colours, focus or images in the picture. No reviewer: no calculation that says "good" changes.
+
+## v0.911 — The expected answers of the repair, the text and the bends (B10.0, TASK-1764)
+
+`Design.Tests/FreeForm/Cases/` holds the answers C20 to C27, C34 and C36, written before the code of B10.1 to B10.5.
+Two agents calculated the eight files with numbers apart from the product, and all numbers agree. Each planted error has one right answer with the same name.
+Two lines of the sheet are completed: C20 has a corner at the origin; the twist of C26 gives 10,000 mm3 only for the true form, and with 8 x 8 x 64 cells 9,988.771, 10,009.222 or 9,998.996, by the rule of the diagonals.
+Added: the mesh numbers of C21, a pair of meshes with the same vertices and a distance of 1.980 (C22), a shell that crosses itself with no open edge (C34), and a relief equal to the radius, which is refused (C25).
+Limits: no test reads the files yet. C25 and C36 are rules, not calculated numbers; the wall word of C25 is not verified without a limit. C24 is for a true cylinder. C27 selects the place of the first dot, because the sheet does not give it.
+
+## v0.912 — The ball and the turning slide, two new kinds of joint (S11.2, TASK-1762)
+
+A joint can be a ball (three turns about one point) or a turning slide (a turn and a move on one axis). The record, the commands, the placement, the limits, the connectors and the free motions know the two kinds (ADR-0893).
+A ball records the four numbers of its turn and no angle. Its limits are the cosine of its lean and, with a lean limit above -1, its own turn. A margin of 1e-9 accepts a value that is on its limit. The connector of a ball can be a part of a sphere.
+The saved form only gets added fields: the kept old projects open with the same design and keep their bytes.
+Limits: CheckPoses, CheckEnvelope and CheckTravel refuse the two kinds with E-JOINT-KIND-UNSUPPORTED until S11.4 and S11.5. The window shows the marks of a pivot and of a slider for them until S11.3.
+Limit: a joint on a sphere of many flat pieces takes seconds.
+Proofs: JNT-1 to JNT-10 and JNT-24 pass. The tests found the two planted faults in the limit of the ball. A reviewer calculated JNT-6 and JNT-7 again, accepted the ADR and found one low point, now written in the ADR.
+Window tests: 871 passed. The 2 cases of BoxOneByHandTests failed only because box-1.3de keeps the date 2026-12-27; P0.566 (commit 85e1f8c6d) corrects that test.
+
+## v0.913 — The test of the screens waits for the trial of a tool (P0.567, TASK-1766)
+
+The screen « Creuser » failed sometimes on GitHub and on the PC: one size shows only when the trial of the tool ends in time. The test now waits for each trial, and the size of the inside that is not made yet stands in its list, as the size of the outside does. A failure gives its whole message.
+En français : un test qui échouait par moments sur l'écran « Creuser » donne maintenant toujours le même résultat.

@@ -1,0 +1,27 @@
+{
+  "case": "C21",
+  "title": "A hole through an imported ball",
+  "source": "docs/design/sheets/forme-libre.md, case C21",
+  "rows": ["B10.1"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "ball", "value": "radius 20, centre at the origin" },
+    { "name": "hole", "value": "diameter 8, axis z through the centre, through all" },
+    { "name": "mesh of the ball", "value": "64 parts around z, 32 equal parts from pole to pole, vertices on the ball, 3,968 triangles" },
+    { "name": "mesh of the hole", "value": "64 facets, vertices on the circle, at the same angles as the ball" }
+  ],
+  "answers": [
+    { "name": "length of the hole wall, true curves", "unit": "mm", "value": 39.191836, "tolerance": 0.0001, "sheet": "39.1918", "how": "2 x sqrt(20^2 - 4^2)" },
+    { "name": "volume of the ball, true curves", "unit": "mm3", "value": 33510.321638, "tolerance": 0.001, "sheet": "33,510.32", "how": "4/3 pi 20^3" },
+    { "name": "matter left, true curves", "unit": "mm3", "value": 31519.944626, "tolerance": 0.001, "sheet": "31,519.94", "how": "4/3 pi (20^2 - 4^2)^1.5" },
+    { "name": "area of the 64 facets against the circle", "unit": "", "value": 0.998394393, "tolerance": 0.000001, "sheet": "0.998394", "how": "(32 / pi) sin(2 pi / 64)" },
+    { "name": "volume of the ball, mesh", "unit": "mm3", "value": 33375.966095, "tolerance": 0.001, "how": "sum over the triangles, and sum of 32 cut pyramids" },
+    { "name": "matter left, mesh", "unit": "mm3", "value": 31390.344572, "tolerance": 0.001, "how": "the same two ways, for the mesh outside the prism of 64 sides" },
+    { "name": "length of the hole wall, mesh", "unit": "mm", "value": 39.182219, "tolerance": 0.0001, "how": "height between the two points of the outline at radius 4" },
+    { "name": "mouths of the hole", "unit": "count", "value": 2, "tolerance": 0, "how": "the line enters the ball one time and leaves it one time" }
+  ],
+  "plantedErrors": [
+    { "error": "the hole stops at the first skin", "name": "mouths of the hole", "value": 1, "unit": "count" },
+    { "error": "the numbers of the true ball are given for the mesh", "name": "matter left, mesh", "value": 31519.944626, "unit": "mm3" }
+  ]
+}

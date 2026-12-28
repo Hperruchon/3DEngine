@@ -1015,6 +1015,16 @@ the SIXpack, with a log of 68 entries and the native backend, one preview took 1
 
 ## 10 The picture
 
+`GET /picture` gives a PNG file of the 3D view of the window, with no panel and no text. Each parameter is optional:
+
+- `view` is `current`, `front`, `top`, `right` or `iso`. `current` is the view of the person. The other views show all the bodies.
+- `width` is 256 to 1600 pixels (800 with no value). `height` is 192 to 1200 pixels (600 with no value).
+- `proposal` is the identifier of an open proposal. Its bodies are in amber outline.
+
+An example is `GET /picture?view=front&width=800&height=600`. The camera, the selection and the Document do not change, and a
+minimised window answers. The picture does not show the selection or a movement that the person makes now. It is no check: take each
+measure from a query. `design-api-http` has no window and answers HTTP 501.
+
 `GetViewLines` gives the lines of the live bodies along one exact frame. It changes nothing and needs no sheet. The nine
 numbers are the right, the up and the direction to the eye, each as x, y and z. The front view has the right (1, 0, 0), the
 up (0, 0, 1) and the eye at (0, -1, 0). Each line gives its body, its two ends on the plane of the view in millimetres,
@@ -1088,7 +1098,9 @@ status `Rejected`. A request that the surface refuses gives HTTP 4xx with `{ "er
 | `E-API-FORK-FULL` | The fork holds 256 commands (HTTP 409). | Ask for a review, or close the fork. |
 | `E-API-FORK-FAILED` | The fork could not replay the log of the Document (HTTP 500). | Read `GET /fork` for the cause, close the fork and open a new one. |
 | `E-API-OPEN-PENDING` | The host opens another file (HTTP 503). | Connect again after the start. |
-| `E-API-HOST-STOPPED` | The host stopped while `GET /proposals/{id}/preview` waited (HTTP 503). | Connect again after the start, and post the proposal again. |
+| `E-API-HOST-STOPPED` | The host stopped while `GET /proposals/{id}/preview` or `GET /picture` waited (HTTP 503). | Connect again after the start, and post the proposal again. |
+| `E-API-PICTURE-LATE` | The window drew no frame in 5 s (HTTP 503). | Ask for the picture again later. |
+| `E-API-NOT-SUPPORTED` | The host has no window for `GET /picture`, or a body of the proposal is too large for a preview (HTTP 501). | Use `GetViewLines`. |
 
 Here are three refusals that an agent meets often. The box that `CreateBox` made is not live after the `Translate`:
 

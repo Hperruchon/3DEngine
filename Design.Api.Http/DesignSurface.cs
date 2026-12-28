@@ -155,6 +155,8 @@ public static class DesignSurface
         // ADR-0242 items 1 and 2 (phase P23, TASK-0555): the context of the person.
         app.MapGet("/context", ContextEndpoint.Get);
         app.MapPut("/context", ContextEndpoint.Put);
+        // Row B16.12 (TASK-1763): the picture of the 3D view, which the window draws.
+        app.MapGet("/picture", PictureEndpoint.Get);
 
         // ADR-0030 item 4.
         app.MapGet("/document", DocumentEndpoint.Get);

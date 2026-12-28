@@ -124,7 +124,7 @@ internal static class JointFollow
 
         // ADR-0237 item 1 (phase P11d2, TASK-0550): the result takes several parent joints when each later one is planar.
         var parents = after.Where(pair => pair.Merged.ChildBodyId == first).ToList();
-        if (parents.Skip(1).FirstOrDefault(pair => !JointKinds.Of(pair.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true)) is { Joint: not null } later)
+        if (parents.Skip(1).FirstOrDefault(pair => !JointKinds.Of(pair.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false)) is { Joint: not null } later)
             return new Break(later.Joint, parents[0].Joint);
         var merged = after.Select(pair => pair.Merged).ToList();
         return parents.FirstOrDefault(pair => JointTree.IsAncestor(merged, first, pair.Merged.ParentBodyId)) is { Joint: not null } loop ? new Break(loop.Joint, null) : null;
@@ -173,8 +173,8 @@ internal static class JointFollow
             return connector;
         var none = new MeshPoints(null, []);
         var (read, _) = connector.Face is { } face
-            ? JointResults.Connector(document, record, side, face.FeatureId, face.Element, face.ItemId, null, none)
-            : JointResults.Connector(document, record, side, null, null, null, connector.DatumId, none);
+            ? JointResults.Connector(document, record, side, face.FeatureId, face.Element, face.ItemId, null, none, sphere: true)
+            : JointResults.Connector(document, record, side, null, null, null, connector.DatumId, none, sphere: false);
         return read is null ? connector : read with { Frame = Aligned(read.Frame, connector.Frame.U) };
     }
 

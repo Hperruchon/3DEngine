@@ -1,6 +1,9 @@
 using Client.App;
 using SDL;
+using Client.Core.Models;
 using Client.Vulkan;
+using Design.Api.Http;
+using Design.Core.Proposing;
 using static SDL.SDL3;
 
 namespace Client.Desktop;
@@ -178,6 +181,22 @@ internal static class DesktopHost
 
     // The window loop of one session, until the window closes, the surface stops, or an open is accepted. The sentence of
     // the failure when the loop failed (V92), else null: until TASK-0225 the run then gave the exit code 0.
+    // Row B16.12 (TASK-1763): the picture of one request, or null when its proposal is not open. The state comes after the shapes of the proposal, because
+    // a proposal that closes loses them.
+    private static byte[]? Picture(SessionScreen engine, DesignHost host, PictureRequest request)
+    {
+        (FlatView?, bool) view = request.View switch
+        {
+            PictureView.Front => (FlatView.Front, false),
+            PictureView.Top => (FlatView.Top, false),
+            PictureView.Right => (FlatView.Right, false),
+            PictureView.Iso => (null, true),
+            _ => (null, false),
+        };
+        var png = engine.Picture(view, request.Width, request.Height, request.Proposal);
+        return request.Proposal is { } id && host.Proposals.Find(id)?.State != ProposalStates.Open ? null : png;
+    }
+
     private static unsafe string? Show(Window window, DesktopSurface surface, bool later)
     {
         try
@@ -215,6 +234,7 @@ internal static class DesktopHost
                 engine.Render();
                 var renderTime = System.Diagnostics.Stopwatch.GetElapsedTime(now);
                 lastFrame = now;
+                surface.Host.Pictures.Answer(request => Picture(engine, surface.Host, request));
                 if (measurePending && !engine.HomeShown)
                 {
                     measurePending = false;
@@ -224,6 +244,7 @@ internal static class DesktopHost
                 measureRun?.AfterFrame(renderTime.TotalMilliseconds, interval.TotalMilliseconds);
             }
 
+            surface.Host.Pictures.Begin();
             window.FollowLiveResize(() =>
             {
                 if (liveFailure is not null)
@@ -277,6 +298,7 @@ internal static class DesktopHost
             {
                 // The engine of this session ends here; the next session gives its own frame.
                 window.FollowLiveResize(null);
+                surface.Host.Pictures.End();
             }
         }
         catch (Exception ex)

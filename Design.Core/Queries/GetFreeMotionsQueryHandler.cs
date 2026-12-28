@@ -83,7 +83,7 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
     // from its test, with the body at the place of the pass.
     private static ConstraintState State(IReadOnlyDictionary<Guid, BodyRecord> live, ParentPass.Placed pass, (JointRecord Joint, string Role) role)
     {
-        if (!JointKinds.Of(role.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true) || role.Role != ParentPass.Fails)
+        if (!JointKinds.Of(role.Joint.Kind, @fixed: false, pivot: false, slider: false, planar: true, ball: false, turningSlide: false) || role.Role != ParentPass.Fails)
             return new ConstraintState(role.Joint.Id, role.Role);
         var (gap, cos, sin) = PlanarForms.Miss(pass.Placement, ParentPass.Face(role.Joint, Placements.Of(live[role.Joint.ParentBodyId])));
         return new ConstraintState(role.Joint.Id, role.Role) { Miss = new ConstraintMiss(gap, cos, sin) };
@@ -174,6 +174,18 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
                 new FreeMotion(joint.Id, FreeMotion.Move, Point(value.U, value.V, value.Distance), Axis(1, 0, 0)),
                 new FreeMotion(joint.Id, FreeMotion.Move, Point(value.U, value.V, value.Distance), Axis(0, 1, 0)),
                 new FreeMotion(joint.Id, FreeMotion.Turn, Point(value.U, value.V, value.Distance), Axis(0, 0, 1)),
+            ],
+            // ADR-0893: the turn and the slide have one axis. The three axes of a ball are those of the frame of the parent.
+            JointRecord.TurningSlide =>
+            [
+                new FreeMotion(joint.Id, FreeMotion.Turn, Point(0, 0, value.Distance), Axis(0, 0, 1)),
+                new FreeMotion(joint.Id, FreeMotion.Move, Point(0, 0, value.Distance), Axis(0, 0, 1)),
+            ],
+            JointRecord.Ball =>
+            [
+                new FreeMotion(joint.Id, FreeMotion.Turn, Point(0, 0, 0), Axis(1, 0, 0)),
+                new FreeMotion(joint.Id, FreeMotion.Turn, Point(0, 0, 0), Axis(0, 1, 0)),
+                new FreeMotion(joint.Id, FreeMotion.Turn, Point(0, 0, 0), Axis(0, 0, 1)),
             ],
             _ => throw JointKinds.Unknown(joint.Kind),
         };

@@ -151,11 +151,11 @@ public sealed class PlaceByConnectorsCommandHandler : ICommandHandler, ICommandE
             return JointResults.Refused(DiagnosticCodes.JointLoop, $"The body '{parent.Handle.Id}' is under the body '{child.Handle.Id}' through tight joints, so a move of the child moves the parent too (ADR-0194 item 4).");
 
         var (parentConnector, parentRefusal) = JointResults.Connector(document, parent, "parent", place.ParentFeatureId, place.ParentElement, place.ParentItemId, place.ParentDatumId,
-            new MeshPoints(place.ParentMesh, [place.ParentX1, place.ParentY1, place.ParentZ1, place.ParentX2, place.ParentY2, place.ParentZ2, place.ParentX3, place.ParentY3, place.ParentZ3]));
+            new MeshPoints(place.ParentMesh, [place.ParentX1, place.ParentY1, place.ParentZ1, place.ParentX2, place.ParentY2, place.ParentZ2, place.ParentX3, place.ParentY3, place.ParentZ3]), sphere: false);
         if (parentRefusal is not null)
             return Task.FromResult(parentRefusal);
         var (childConnector, childRefusal) = JointResults.Connector(document, child, "child", place.ChildFeatureId, place.ChildElement, place.ChildItemId, place.ChildDatumId,
-            new MeshPoints(place.ChildMesh, [place.ChildX1, place.ChildY1, place.ChildZ1, place.ChildX2, place.ChildY2, place.ChildZ2, place.ChildX3, place.ChildY3, place.ChildZ3]));
+            new MeshPoints(place.ChildMesh, [place.ChildX1, place.ChildY1, place.ChildZ1, place.ChildX2, place.ChildY2, place.ChildZ2, place.ChildX3, place.ChildY3, place.ChildZ3]), sphere: false);
         if (childRefusal is not null)
             return Task.FromResult(childRefusal);
 

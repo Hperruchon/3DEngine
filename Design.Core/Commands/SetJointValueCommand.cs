@@ -16,4 +16,10 @@ public sealed record SetJointValueCommand : Command
     public double? Distance { get; init; }
     public double? U { get; init; }
     public double? V { get; init; }
+
+    // ADR-0893 (row S11.2, TASK-1762): the whole turn of a ball, the four numbers of a quaternion, all or none.
+    public double? Qw { get; init; }
+    public double? Qx { get; init; }
+    public double? Qy { get; init; }
+    public double? Qz { get; init; }
 }

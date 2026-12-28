@@ -1,0 +1,27 @@
+{
+  "case": "C23",
+  "title": "Letters on a plane face",
+  "source": "docs/design/sheets/forme-libre.md, case C23",
+  "rows": ["B10.3"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "curve", "value": "second degree, points (0,0) (5,8) (10,0)" },
+    { "name": "I", "value": "2 x 10" },
+    { "name": "O", "value": "10 x 10 with a hole of 6 x 6" },
+    { "name": "L", "value": "stem 2 x 10 at the left, foot 2 high to 6 at the right; seen from outside the part" },
+    { "name": "heights", "value": "raised by 0.8, engraved by 0.6", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "segments of the curve", "unit": "count", "value": 20, "tolerance": 0, "sheet": "20", "how": "ceil(sqrt(|P0 - 2 P1 + P2| / 0.04)) = sqrt(16 / 0.04)" },
+    { "name": "area below the segments", "unit": "mm2", "value": 26.6, "tolerance": 1e-9, "sheet": "26.6000", "how": "80/3 x (1 - 1/20^2)" },
+    { "name": "area below the true curve", "unit": "mm2", "value": 26.666667, "tolerance": 0.000001, "sheet": "26.6667", "how": "2/3 x 10 x 4" },
+    { "name": "I raised: matter added", "unit": "mm3", "value": 16, "tolerance": 0.000001, "sheet": "16.0", "how": "2 x 10 x 0.8; the 0.1 inside the part adds nothing" },
+    { "name": "I engraved: matter removed", "unit": "mm3", "value": 12, "tolerance": 0.000001, "sheet": "12.0", "how": "2 x 10 x 0.6" },
+    { "name": "O raised: matter added", "unit": "mm3", "value": 51.2, "tolerance": 0.000001, "sheet": "51.2", "how": "(100 - 36) x 0.8" },
+    { "name": "L: centre of its area from its left edge", "unit": "mm", "value": 1.857143, "tolerance": 0.000001, "how": "(20 x 1 + 8 x 4) / 28" }
+  ],
+  "plantedErrors": [
+    { "error": "the O is filled", "name": "O raised: matter added", "value": 80, "unit": "mm3" },
+    { "error": "the text is in the mirror", "name": "L: centre of its area from its left edge", "value": 4.142857, "unit": "mm" }
+  ]
+}

@@ -142,7 +142,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             for (var before = 0; before != found.Count;)
             {
                 before = found.Count;
-                foreach (var joint in document.Joints.Where(joint => JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: false) && joint.State == JointRecord.Tight))
+                foreach (var joint in document.Joints.Where(joint => JointKinds.Of(joint.Kind, @fixed: true, pivot: false, slider: false, planar: false, ball: false, turningSlide: false) && joint.State == JointRecord.Tight))
                 {
                     if (found.Contains(joint.ParentBodyId) || found.Contains(joint.ChildBodyId))
                         found.UnionWith([joint.ParentBodyId, joint.ChildBodyId]);
