@@ -1,7 +1,7 @@
 ---
 id: 1767
 title: One test runs the case files of the geometry, the joints and the routes
-status: Active
+status: Done
 phase: P0.568
 opened: 2026-12-28
 depends-on: []
@@ -56,7 +56,7 @@ A new geometry, joint or route adds a case file and no C#. One theory finds each
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.915
 
 ## Method
 
