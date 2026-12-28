@@ -269,10 +269,11 @@ public static class DesignSurface
 
     // An Origin header names a permitted host, compared without case. The value
     // "null", which a sandboxed page sends, is not an address and is refused. An
-    // origin has no path, so a second origin after a "/" is refused also.
+    // origin has no path, user or fragment, so a second origin after a "/" or a "#" is refused also.
     internal static bool OriginIsPermitted(string origin, IReadOnlyList<string> permittedHosts)
         => Uri.TryCreate(origin, UriKind.Absolute, out var uri)
-        && uri.PathAndQuery.Length <= 1
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        && uri.PathAndQuery.Length <= 1 && uri.Fragment.Length == 0 && uri.UserInfo.Length == 0
         && permittedHosts.Any(host => string.Equals(host, uri.Host, StringComparison.OrdinalIgnoreCase));
 
     private static bool TryParseBindingAddress(string url, out BindingAddress address)

@@ -290,7 +290,7 @@ public sealed class AgentRouteTests
         {
             "", "localhost", "http://localhost.evil.example", "http://localhostevil.example:5180", "http://evil.example:5180", "http://127.0.0.1.evil.example",
             "http://localhost@evil.example", "http://[::2]", "http://localhost, https://evil.example", "http://localhost/, https://evil.example",
-            "https://evil.example, http://localhost",
+            "https://evil.example, http://localhost", "http://localhost#, https://evil.example", "http://evil@localhost", "file://localhost", "chrome-extension://localhost",
         })
         {
             Assert.True(await SendFrom(served, "GET", "/document", origin) == HttpStatusCode.Forbidden, origin);

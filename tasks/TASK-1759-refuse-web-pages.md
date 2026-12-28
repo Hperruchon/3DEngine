@@ -51,4 +51,4 @@ Status: Active
 
 ## Method
 
-Self-review: the diff was read. The save with no check of its type, and the check of `Origin` for WebSocket only, each made the test fail.
+Self-review: the diff was read. The save with no check of its type, and the check of `Origin` for WebSocket only, each made the test fail. A fresh reviewer sent the requests of a real browser page and of raw sockets: none passed. Its one low finding (an origin with another scheme, a user or a fragment) is corrected.
